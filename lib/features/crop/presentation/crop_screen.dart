@@ -1,0 +1,434 @@
+import 'package:snappaper/core/widgets/editor_components.dart';
+
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:snappaper/core/geometry/crop_geometry.dart';
+import 'package:snappaper/core/geometry/quad.dart';
+import 'package:snappaper/core/imaging/detection/outline_review.dart';
+import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
+import 'package:snappaper/features/crop/presentation/widgets/crop_loupe.dart';
+import 'package:snappaper/features/crop/presentation/widgets/crop_painter.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+/// Full-screen "crop to paper" editor, CamScanner style:
+/// 4 corner handles + 4 edge handles, magnifier while dragging, auto-detect.
+/// Pops with the chosen [Quad] (normalised coordinates) or null on cancel.
+///
+/// [imagePath] must be the UNCROPPED photo. When the page was cropped before,
+/// pass the frame that was used as [initialQuad] (in that photo's frame): the
+/// editor then opens on the whole original with the previous crop pre-selected
+/// instead of running auto-detect, so nothing that was cut off is out of reach.
+class CropScreen extends StatefulWidget {
+  const CropScreen({
+    super.key,
+    required this.imagePath,
+    this.initialQuad,
+    this.isCard = false,
+    this.expectedAspect,
+  });
+
+  final String imagePath;
+  final Quad? initialQuad;
+
+  /// The picture is an ID / bank card: "Auto" outlines the card, not a sheet of
+  /// paper under it. [expectedAspect] is the card's width / height.
+  final bool isCard;
+  final double? expectedAspect;
+
+  @override
+  State<CropScreen> createState() => _CropScreenState();
+}
+
+class _CropScreenState extends State<CropScreen> {
+  late final ImageProvider _provider = ResizeImage(
+    FileImage(File(widget.imagePath)),
+    width: 2000,
+  );
+
+  Size? _imageSize;
+  Quad _q = PerspectiveCrop.full(); // in the DISPLAY frame (after [_turns])
+  int _turns = 0; // clockwise quarter turns the picture is shown with
+  bool _detecting = true;
+
+  // Auto detect was unsure (or found nothing): a hint asks the person to check
+  // the outline. It goes away with the first touch, rotation or edit.
+  bool _review = false;
+  bool _found = true;
+
+  // The crop the editor opened with (null for a first crop): "Reset" returns
+  // to it, and leaving without changes needs no confirmation.
+  ({Quad quad, int turns})? _saved;
+  bool _touched = false;
+
+  CropHandle? _active;
+  Offset _startFinger = Offset.zero;
+  Offset _lastFinger = Offset.zero;
+  ({double x, double y}) _startPoint = (x: 0, y: 0);
+
+  static const double _cornerHit = 40; // touch radius (logical px)
+  static const double _edgeHit = 34;
+
+  @override
+  void initState() {
+    super.initState();
+    final stream = _provider.resolve(const ImageConfiguration());
+    late ImageStreamListener listener;
+    listener = ImageStreamListener((info, _) {
+      if (mounted) {
+        setState(
+          () => _imageSize = Size(
+            info.image.width.toDouble(),
+            info.image.height.toDouble(),
+          ),
+        );
+      }
+      stream.removeListener(listener);
+    });
+    stream.addListener(listener);
+
+    final initial = widget.initialQuad;
+    if (initial != null && PerspectiveCrop.isUsable(initial)) {
+      final e = CropGeometry.toEditorFrame(initial);
+      _q = e.quad;
+      _turns = e.turns;
+      _saved = e;
+      _detecting = false;
+    } else {
+      _autoDetect();
+    }
+  }
+
+  Future<void> _autoDetect() async {
+    setState(() => _detecting = true);
+    final r = await PerspectiveCrop.detectChecked(
+      widget.imagePath,
+      isCard: widget.isCard,
+      expectedAspect: widget.isCard ? widget.expectedAspect : null,
+    );
+    if (!mounted) return;
+    setState(() {
+      _q = CropGeometry.toDisplayFrame(r.quad, _turns);
+      _detecting = false;
+      _found = r.found;
+      // Documents only: the threshold was measured on documents.
+      _review =
+          !widget.isCard &&
+          OutlineReview.needsReview(found: r.found, confidence: r.confidence);
+    });
+  }
+
+  void _resetToSaved() {
+    final saved = _saved;
+    if (saved == null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _q = saved.quad;
+      _turns = saved.turns;
+      _active = null;
+      _touched = false;
+      _review = false;
+    });
+  }
+
+  void _rotate({required bool clockwise}) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _q = clockwise ? CropGeometry.rotateCw(_q) : CropGeometry.rotateCcw(_q);
+      _turns = (_turns + (clockwise ? 1 : 3)) % 4;
+      _active = null;
+      _touched = true;
+      _review = false;
+    });
+  }
+
+  Rect _imageRect(Size box) {
+    final raw = _imageSize!;
+    final s = _turns.isOdd ? Size(raw.height, raw.width) : raw;
+    final scale = math.min(box.width / s.width, box.height / s.height);
+    final w = s.width * scale, h = s.height * scale;
+    return Rect.fromLTWH((box.width - w) / 2, (box.height - h) / 2, w, h);
+  }
+
+  Offset _px(({double x, double y}) p, Rect r) =>
+      Offset(r.left + p.x * r.width, r.top + p.y * r.height);
+
+  ({double x, double y}) _mid(int edge) {
+    final a = _q[edge], b = _q[(edge + 1) % 4];
+    return (x: (a.x + b.x) / 2, y: (a.y + b.y) / 2);
+  }
+
+  /// Corners win over edge handles when both are in reach.
+  CropHandle? _hitTest(Offset local, Rect r) {
+    int? bestCorner;
+    var bestD = _cornerHit;
+    for (var i = 0; i < 4; i++) {
+      final d = (_px(_q[i], r) - local).distance;
+      if (d < bestD) {
+        bestD = d;
+        bestCorner = i;
+      }
+    }
+    if (bestCorner != null) return (corner: true, index: bestCorner);
+
+    int? bestEdge;
+    bestD = _edgeHit;
+    for (var i = 0; i < 4; i++) {
+      final d = (_px(_mid(i), r) - local).distance;
+      if (d < bestD) {
+        bestD = d;
+        bestEdge = i;
+      }
+    }
+    if (bestEdge != null) return (corner: false, index: bestEdge);
+    return null;
+  }
+
+  void _onDown(Offset local, Rect r) {
+    final hit = _hitTest(local, r);
+    if (hit != null) {
+      HapticFeedback.selectionClick();
+      _startFinger = local;
+      _lastFinger = local;
+      if (hit.corner) _startPoint = _q[hit.index];
+    }
+    setState(() {
+      _active = hit;
+      if (hit != null) {
+        _touched = true;
+        _review = false;
+      }
+    });
+  }
+
+  void _onMove(Offset local, Rect r) {
+    final h = _active;
+    if (h == null) return;
+    if (h.corner) {
+      // Absolute, relative to where the drag began, so the handle never jumps.
+      final d = local - _startFinger;
+      setState(
+        () => _q = CropGeometry.moveCorner(
+          _q,
+          h.index,
+          _startPoint.x + d.dx / r.width,
+          _startPoint.y + d.dy / r.height,
+        ),
+      );
+    } else {
+      // Edges slide along their own normal, which works for tilted pages too.
+      final d = local - _lastFinger;
+      _lastFinger = local;
+      setState(
+        () => _q = CropGeometry.moveEdge(
+          _q,
+          h.index,
+          d.dx / r.width,
+          d.dy / r.height,
+          r.width / r.height,
+        ),
+      );
+    }
+  }
+
+  void _endDrag() => setState(() => _active = null);
+
+  /// Quiet margins left and right of the editing area, in the app's own
+  /// surface colour (so nothing looks cut off or boxed in). Touches there
+  /// never reach the crop handles, so a back/home swipe from the screen edge
+  /// cannot grab a corner by accident, and a handle dragged to the edge of the
+  /// photo stays clear of the system gesture zone.
+  Widget _withSideMargins(Widget child) {
+    final gestures = MediaQuery.systemGestureInsetsOf(context);
+    double width(double inset) => math.min(48.0, math.max(28.0, inset + 8));
+    return Padding(
+      padding: EdgeInsets.only(
+        left: width(gestures.left),
+        right: width(gestures.right),
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ok = PerspectiveCrop.isUsable(_q);
+    return EditorScaffold(
+      title: 'Crop',
+      // Crop handles sit at the photo's edge, so the pills keep their own row.
+      overlapStage: false,
+      // Backing out after edits asks first, so a stray tap can't throw away a
+      // carefully placed frame. The photo itself is never modified.
+      dirty: _touched,
+      discardMessage: 'The crop you just adjusted will not be applied.',
+      onConfirm: !ok || _detecting
+          ? null
+          : () =>
+                Navigator.pop(context, CropGeometry.toSourceFrame(_q, _turns)),
+      leading: [
+        EditorPillGroup(
+          children: [
+            EditorGroupButton(
+              icon: Icons.rotate_left_rounded,
+              tooltip: 'Rotate left',
+              onPressed: () => _rotate(clockwise: false),
+            ),
+            EditorGroupButton(
+              icon: Icons.rotate_right_rounded,
+              tooltip: 'Rotate right',
+              onPressed: () => _rotate(clockwise: true),
+            ),
+          ],
+        ),
+      ],
+      trailing: [
+        if (_saved != null)
+          EditorActionPill(
+            icon: Icons.restart_alt,
+            label: 'Reset',
+            onTap: _resetToSaved,
+          ),
+      ],
+      stage: _imageSize == null
+          ? const Center(child: CircularProgressIndicator())
+          : _withSideMargins(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final box = Size(c.maxWidth, c.maxHeight);
+                    final r = _imageRect(box);
+                    final a = _active;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      // Start tracking at the touch-down point (no touch-slop lag).
+                      dragStartBehavior: DragStartBehavior.down,
+                      onPanDown: (d) => _onDown(d.localPosition, r),
+                      onPanUpdate: (d) => _onMove(d.localPosition, r),
+                      onPanEnd: (_) => _endDrag(),
+                      onPanCancel: _endDrag,
+                      child: Stack(
+                        children: [
+                          Positioned.fromRect(
+                            rect: r,
+                            child: RotatedBox(
+                              quarterTurns: _turns,
+                              child: Image(image: _provider, fit: BoxFit.fill),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: CropPainter(
+                                corners: [for (final p in _q) _px(p, r)],
+                                mids: [
+                                  for (var i = 0; i < 4; i++) _px(_mid(i), r),
+                                ],
+                                rect: r,
+                                color: scheme.primary,
+                                active: a,
+                              ),
+                            ),
+                          ),
+                          if (_review && !_detecting)
+                            Positioned(
+                              left: 8,
+                              right: 8,
+                              top: 8,
+                              // Never in the way of the handles: it ignores touches.
+                              child: IgnorePointer(
+                                child: _ReviewHint(found: _found),
+                              ),
+                            ),
+                          if (_detecting)
+                            const Positioned.fill(
+                              child: Center(child: CircularProgressIndicator()),
+                            ),
+                          if (a != null)
+                            CropLoupe(
+                              provider: _provider,
+                              point: a.corner ? _q[a.index] : _mid(a.index),
+                              imageRect: r,
+                              box: box,
+                              turns: _turns,
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+      sheet: [
+        EditorToolRow(
+          children: [
+            EditorToolAction(
+              icon: Icons.auto_awesome,
+              label: 'Auto detect',
+              onTap: _detecting
+                  ? null
+                  : () async {
+                      await _autoDetect();
+                      if (mounted) setState(() => _touched = true);
+                    },
+            ),
+            EditorToolAction(
+              icon: Icons.crop_free,
+              label: 'Full image',
+              onTap: () => setState(() {
+                _q = PerspectiveCrop.full();
+                _touched = true;
+                _review = false;
+              }),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// "Check the outline" hint over the top of the photo (see [OutlineReview]).
+class _ReviewHint extends StatelessWidget {
+  const _ReviewHint({required this.found});
+
+  final bool found;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.inverseSurface.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 18,
+                color: scheme.onInverseSurface,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  OutlineReview.message(found: found),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onInverseSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

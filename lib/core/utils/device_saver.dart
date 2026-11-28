@@ -1,0 +1,68 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// Result of [DeviceSaver.save].
+enum SaveOutcome { saved, cancelled }
+
+/// "Save to device": the user picks where the file goes.
+///
+/// Android streams the file through a native channel with a truncating write, so Replace works.
+/// Other platforms use the file_picker save screen.
+class DeviceSaver {
+  DeviceSaver._();
+
+  static const MethodChannel _channel = MethodChannel('snappaper/save');
+  static bool _busy = false;
+
+  /// True while a save screen is open; a second tap must not start another.
+  static bool get busy => _busy;
+
+  /// Saves either the file at [path] or [bytes] under [name]. Throws on
+  /// failure; returns [SaveOutcome.cancelled] when the user backs out.
+  static Future<SaveOutcome> save({
+    String? path,
+    Uint8List? bytes,
+    required String name,
+    required String mime,
+  }) async {
+    assert(path != null || bytes != null);
+    if (_busy) throw StateError('A save is already in progress.');
+    _busy = true;
+    File? temp;
+    try {
+      if (Platform.isAndroid) {
+        var source = path;
+        if (source == null) {
+          final dir = await getTemporaryDirectory();
+          temp = File(
+            '${dir.path}/save_${DateTime.now().microsecondsSinceEpoch}.tmp',
+          );
+          await temp.writeAsBytes(bytes!, flush: true);
+          source = temp.path;
+        }
+        final saved = await _channel.invokeMethod<String>('saveFile', {
+          'path': source,
+          'name': name,
+          'mime': mime,
+        });
+        return saved == null ? SaveOutcome.cancelled : SaveOutcome.saved;
+      }
+      final data = bytes ?? await File(path!).readAsBytes();
+      final saved = await FilePicker.saveFile(
+        dialogTitle: 'Save to device',
+        fileName: name,
+        bytes: data,
+        mimeType: mime,
+      );
+      return saved == null ? SaveOutcome.cancelled : SaveOutcome.saved;
+    } finally {
+      _busy = false;
+      try {
+        await temp?.delete();
+      } catch (_) {}
+    }
+  }
+}
