@@ -237,7 +237,8 @@ class EditorScaffold extends StatelessWidget {
                             EditorBottomBar(
                               title: title,
                               onClose: showClose
-                                  ? (onClose ?? () => Navigator.maybePop(context))
+                                  ? (onClose ??
+                                        () => Navigator.maybePop(context))
                                   : null,
                               onConfirm: busy ? null : onConfirm,
                               confirmLabel: confirmLabel,
@@ -911,6 +912,7 @@ class EditorBottomBar extends StatelessWidget {
   });
 
   final String title;
+
   /// Null hides the ✕ (the title stays centred).
   final VoidCallback? onClose;
 

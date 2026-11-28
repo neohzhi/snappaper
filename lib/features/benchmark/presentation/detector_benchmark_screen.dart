@@ -8,6 +8,7 @@ import 'package:snappaper/core/imaging/detection/quad_detector.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/benchmark/data/benchmark_runner.dart';
 import 'package:snappaper/features/benchmark/data/benchmark_store.dart';
+import 'package:snappaper/features/benchmark/data/detector_comparison.dart';
 import 'package:snappaper/features/crop/presentation/crop_screen.dart';
 
 /// Developer screen: runs every [QuadDetector] over a set of photos and scores
@@ -321,6 +322,109 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
     _Filter.cards => 'ID cards',
   };
 
+  /// The pairs shown by [_showSnapEffect]: the model's outline without and with
+  /// the step that moves its sides onto the real page edges.
+  static const _snapPairs = [
+    (
+      'Edges fitted (what the app uses)',
+      'photo-model-lines',
+      'photo-model-lines-snap',
+    ),
+    ('Hull corners', 'photo-model-zoom', 'photo-model-zoom-snap'),
+  ];
+
+  /// Whether the step after the model (snapping the outline to the edges of the
+  /// page) made the outline better or worse, on the labelled photos.
+  Future<void> _showSnapEffect(BenchmarkStore store) async {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    String pct(double? v) =>
+        v == null ? '-' : '${(v * 100).toStringAsFixed(2)}%';
+    String signed(double v) =>
+        '${v > 0 ? '+' : ''}${(v * 100).toStringAsFixed(2)}%';
+    final sections = <Widget>[];
+    for (final (label, before, after) in _snapPairs) {
+      final r = DetectorComparison.compare(
+        store.cases,
+        _outcomes,
+        before,
+        after,
+      );
+      sections.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: text.titleSmall),
+              const SizedBox(height: 4),
+              if (r == null)
+                Text(
+                  'No results for both yet. Run the benchmark '
+                  '(Re-run everything if the results are old).',
+                  style: text.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                )
+              else ...[
+                Text(
+                  r.verdict,
+                  style: text.titleMedium?.copyWith(
+                    color: r.verdict == 'It helps'
+                        ? scheme.primary
+                        : r.verdict == 'It makes things worse'
+                        ? scheme.error
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${r.compared} photos compared. Snap helped ${r.helped}, '
+                  'worse on ${r.worse}, same on ${r.same}.',
+                ),
+                Text(
+                  'Good (within 1.5 %): ${r.passedBefore} → ${r.passedAfter} '
+                  '(${r.rescued} rescued, ${r.lost} lost).',
+                ),
+                Text(
+                  'Mean error: ${pct(r.meanBefore)} → ${pct(r.meanAfter)}'
+                  '${r.meanChange == null ? '' : ' (${signed(r.meanChange!)})'}.',
+                ),
+                if (r.worst.isNotEmpty)
+                  Text(
+                    'Hurt most: ${[for (final w in r.worst) '#${w.number} ${signed(w.change)}'].join(', ')}',
+                  ),
+                if (r.best.isNotEmpty)
+                  Text(
+                    'Helped most: ${[for (final b in r.best) '#${b.number} ${signed(b.change)}'].join(', ')}',
+                  ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Does snapping help?'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: sections,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _goTo(BenchmarkStore store) async {
     final ctl = TextEditingController();
     final n = await showDialog<int>(
@@ -485,6 +589,11 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
               : 'Detector benchmark',
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.compare_arrows_rounded),
+            tooltip: 'Does snapping to the edges help?',
+            onPressed: store == null ? null : () => _showSnapEffect(store),
+          ),
           IconButton(
             icon: const Icon(Icons.pin_outlined),
             tooltip: 'Go to photo number',
