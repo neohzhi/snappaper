@@ -5,5 +5,3 @@ export.
 
 - Android / iOS application ID: `com.snappaper.app`
 - Dart package name: `snappaper`
-
-Run it with `flutter pub get` and `flutter run`.
