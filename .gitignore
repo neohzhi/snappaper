@@ -48,4 +48,5 @@ app.*.map.json
 .widget_preview/
 
 dataset.zip
+detector_benchmark_old.zip
 detector_benchmark.zip
