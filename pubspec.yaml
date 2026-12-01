@@ -27,7 +27,7 @@ dependencies:
   flutter_litert: ^4.2.0
   package_info_plus: 10.2.2
   gal: ^3.0.1
-  material_ui: 1.11.1
+  material_ui: ^1.12.0
   
 dev_dependencies:
   flutter_test:

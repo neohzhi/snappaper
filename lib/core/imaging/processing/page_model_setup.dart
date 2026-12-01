@@ -14,6 +14,7 @@ class ModelLoadResult {
     required this.bytes,
     required this.changed,
     this.error,
+    this.millis = 0,
   });
 
   /// 'override' or 'bundled' (empty when [error] is set).
@@ -24,12 +25,18 @@ class ModelLoadResult {
   final bool changed;
   final String? error;
 
+  /// How long choosing and installing the model took. A forced reload always
+  /// does the full read-and-hash, so it shows the worst case of a first launch
+  /// after an update.
+  final int millis;
+
   String get summary {
     if (error != null) return 'Could not load the model: $error';
     final mb = (bytes / (1024 * 1024)).toStringAsFixed(1);
+    final took = millis > 0 ? ' Took $millis ms.' : '';
     return changed
-        ? 'Loaded the $source model ($mb MB). Scans, the live preview and the benchmark use it from now on.'
-        : 'The $source model ($mb MB) is already the one in use.';
+        ? 'Loaded the $source model ($mb MB). Scans, the live preview and the benchmark use it from now on.$took'
+        : 'The $source model ($mb MB) is already the one in use.$took';
   }
 }
 
@@ -93,6 +100,7 @@ class PageModelSetup {
   /// fails, instead of switching to none.
   static Future<ModelLoadResult> prepare({bool force = false}) async {
     final before = PageModelRuntime.modelPath;
+    final clock = Stopwatch()..start();
     try {
       final base = await getApplicationSupportDirectory();
       final dir = Directory('${base.path}/page_model')
@@ -115,6 +123,7 @@ class PageModelSetup {
               source: 'bundled',
               bytes: f.lengthSync(),
               changed: before != f.path,
+              millis: clock.elapsedMilliseconds,
             );
           }
         }
@@ -123,7 +132,7 @@ class PageModelSetup {
       final Uint8List bytes;
       final String source;
       if (hasOverride) {
-        bytes = override.readAsBytesSync();
+        bytes = await override.readAsBytes();
         source = 'override';
       } else {
         final data = await rootBundle.load(PageModelRuntime.assetPath);
@@ -136,8 +145,8 @@ class PageModelSetup {
         // Written under a temporary name first: an interrupted write never
         // leaves a half-written model that would be trusted next time.
         final tmp = File('${target.path}.part');
-        tmp.writeAsBytesSync(bytes, flush: true);
-        tmp.renameSync(target.path);
+        await tmp.writeAsBytes(bytes, flush: true);
+        await tmp.rename(target.path);
       }
       marker.writeAsStringSync('${build ?? ''}\n$name\n$source', flush: true);
       PageModelRuntime.modelPath = target.path;
@@ -149,6 +158,7 @@ class PageModelSetup {
         source: source,
         bytes: bytes.length,
         changed: before != target.path,
+        millis: clock.elapsedMilliseconds,
       );
     } catch (e) {
       if (!force) PageModelRuntime.modelPath = null;
@@ -157,6 +167,7 @@ class PageModelSetup {
         bytes: 0,
         changed: false,
         error: '$e',
+        millis: clock.elapsedMilliseconds,
       );
     }
   }
