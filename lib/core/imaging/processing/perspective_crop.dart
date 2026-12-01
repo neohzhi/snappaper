@@ -302,23 +302,23 @@ class PerspectiveCrop {
     ]);
     if (!usable) return refined;
     // The decision uses the model's own outline (as measured); what is
-    // RETURNED is that outline snapped to the real page edges (see
-    // [snapModelOutline]).
-    if (refined == null) return snapModelOutline(upright, m);
+    // RETURNED is that outline, snapped to the real page edges only when
+    // [snapModelOutlines] is on (see [finishModelOutline]).
+    if (refined == null) return finishModelOutline(upright, m);
     return PageModelGate.modelWins(conf, PageModelPost.quadIou(refined, m))
-        ? snapModelOutline(upright, m)
+        ? finishModelOutline(upright, m)
         : refined;
   }
 
   /// Model first, classical second (documents). The learned model's zoomed
-  /// outline, snapped to the real edges ([snapModelOutline]), is THE answer; the
+  /// outline ([finishModelOutline]) is THE answer; the
   /// classical pipeline only runs when the model is missing, finds nothing or
   /// returns an implausible shape. It also skips the classical detector, the
   /// slowest step of a photo. Set false to go back to the gate; the benchmark runs
   /// both (`photo-model-first`, `photo-fused-model`).
   static bool modelFirst = true;
 
-  /// The model's outline for [upright] (zoomed, snapped to the edges), or null.
+  /// The model's outline for [upright] (zoomed; see [finishModelOutline]), or null.
   static List<double>? modelOutline(img.Image upright) {
     final rgb = _lap('dRgb', () => PageModelRuntime.rgbOf(upright));
     final first = _lap(
@@ -336,7 +336,7 @@ class PerspectiveCrop {
     if (!isUsable([for (var i = 0; i < 8; i += 2) (x: m[i], y: m[i + 1])])) {
       return null;
     }
-    return _lap('dSnap', () => snapModelOutline(upright, m));
+    return _lap('dSnap', () => finishModelOutline(upright, m));
   }
 
   /// Where [_lap] adds up milliseconds (the scan pipeline's stage map) while one
@@ -361,6 +361,10 @@ class PerspectiveCrop {
   /// wall, a stack's top sheet) keeps the model's line, so the worst case is the
   /// model outline unchanged; a result that moved the outline's overlap below
   /// [snapMinIou] is dropped.
+  ///
+  /// This is the measurement primitive (the benchmark's `-snap` detectors call
+  /// it directly); the app uses [finishModelOutline], which obeys
+  /// [snapModelOutlines].
   static List<double> snapModelOutline(img.Image upright, List<double> model) {
     final r = refineFlat(upright, model);
     if (identical(r, model)) return model;
@@ -369,6 +373,25 @@ class PerspectiveCrop {
 
   /// Smallest overlap (IoU) between the model's outline and its snapped version.
   static const double snapMinIou = 0.9;
+
+  /// Whether the app snaps the model's outline to the photo's edges after the
+  /// model ([snapModelOutline]). OFF by default: the model's outline already
+  /// has its four sides fitted to the mask boundary (`PageModelRuntime.linesDefault`),
+  /// and on 594 labelled photos (benchmark detectors v23) the snap made it worse
+  /// more often than better (273 worse, 120 better, 201 same), lost 29 good
+  /// outlines while rescuing 10, and raised the mean error from 1.29 % to
+  /// 1.37 % of the diagonal. It was no better in any confidence band or error
+  /// band, so no acceptance rule was found that keeps only the wins. The
+  /// benchmark still measures the snap ("Does snapping help?"): switch this on
+  /// only if a newer run says it helps.
+  static bool snapModelOutlines = false;
+
+  /// What the app returns for the model's outline [model]: the outline itself,
+  /// or its snapped version when [snapModelOutlines] is on.
+  static List<double> finishModelOutline(
+    img.Image upright,
+    List<double> model,
+  ) => snapModelOutlines ? snapModelOutline(upright, model) : model;
 
   /// Finds the outline with several detector settings and keeps the one the
   /// evidence trusts most (see [QuadFusion]); slower than the single 384 px pass.

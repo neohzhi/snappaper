@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/features/settings/application/camera_quality.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
@@ -91,13 +92,16 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
                 const SettingsDivider(),
+                const _CameraQualityRow(),
+                const SettingsDivider(),
                 SettingsSwitchRow(
-                  icon: Icons.hd_outlined,
-                  title: 'HD quality',
-                  value: camera.hdQuality,
+                  icon: Icons.auto_fix_high_outlined,
+                  title: 'Auto-adjust quality',
+                  subtitle: 'Lowers the quality if this phone can\'t keep up',
+                  value: camera.autoQuality,
                   onChanged: (v) {
                     HapticFeedback.selectionClick();
-                    ref.read(cameraSettingsProvider.notifier).setHdQuality(v);
+                    ref.read(cameraSettingsProvider.notifier).setAutoQuality(v);
                   },
                 ),
               ],
@@ -130,6 +134,120 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Camera quality as one card row: a three-way choice with a line under it
+/// saying what the chosen level means, in the same style as the Theme card.
+class _CameraQualityRow extends ConsumerWidget {
+  const _CameraQualityRow();
+
+  static String _describe(CameraQuality q) => switch (q) {
+    CameraQuality.standard =>
+      '1080p. The smoothest live outline; small print is a little softer.',
+    CameraQuality.hd =>
+      '4K. Sharp text on a full page with a smooth outline. Recommended.',
+    CameraQuality.max =>
+      'The camera\'s maximum. Sharpest for small or distant pages; the '
+          'outline can lag on some phones.',
+  };
+
+  static String _name(CameraQuality q) => switch (q) {
+    CameraQuality.standard => 'Fast (1080p)',
+    CameraQuality.hd => 'HD (4K)',
+    CameraQuality.max => 'Maximum',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final camera = ref.watch(cameraSettingsProvider);
+    // What the camera really runs at: a phone that could not keep up with the
+    // chosen level was stepped down, and the choice shown is the real one.
+    final shown = camera.effectiveQuality;
+    final reduced = shown != camera.quality;
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const SettingsIconBadge(Icons.hd_outlined),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Camera quality',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SegmentedButton<CameraQuality>(
+            expandedInsets: EdgeInsets.zero,
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: CameraQuality.standard,
+                icon: Icon(Icons.speed_outlined),
+                label: Text('Fast'),
+              ),
+              ButtonSegment(
+                value: CameraQuality.hd,
+                icon: Icon(Icons.hd_outlined),
+                label: Text('HD'),
+              ),
+              ButtonSegment(
+                value: CameraQuality.max,
+                icon: Icon(Icons.high_quality_outlined),
+                label: Text('Max'),
+              ),
+            ],
+            selected: {shown},
+            onSelectionChanged: (s) {
+              HapticFeedback.selectionClick();
+              ref.read(cameraSettingsProvider.notifier).setQuality(s.first);
+            },
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _describe(shown),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          if (reduced) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${_name(camera.quality)} ran slowly on this phone, so '
+                    'the camera is using ${_name(shown)}. Pick '
+                    '${_name(camera.quality)} again to retry.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

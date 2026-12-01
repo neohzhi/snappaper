@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/core/imaging/processing/model_speed_test.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
+import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
 import 'package:snappaper/core/perf/import_tuning.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/benchmark/presentation/detector_benchmark_screen.dart';
@@ -27,6 +28,21 @@ class DeveloperScreen extends ConsumerWidget {
     } catch (_) {
       return 'Model file unreadable';
     }
+  }
+
+  /// Loads the newest model now: the override file if there is one, otherwise
+  /// the bundled one. Needed when a new model was installed over the old build
+  /// without changing the version; running scans, the live preview and the
+  /// benchmark pick it up without restarting the app.
+  static Future<void> _reloadModel(BuildContext context) async {
+    AppSnack.show(
+      context,
+      'Loading the model…',
+      duration: const Duration(seconds: 2),
+    );
+    final r = await PageModelSetup.prepare(force: true);
+    if (!context.mounted) return;
+    AppSnack.show(context, r.summary);
   }
 
   /// Times the model on this phone (it decides whether it can run live).
@@ -221,11 +237,21 @@ class DeveloperScreen extends ConsumerWidget {
                   ),
                 ),
                 const SettingsDivider(),
+                ValueListenableBuilder<int>(
+                  valueListenable: PageModelSetup.revision,
+                  builder: (context, _, _) => SettingsNavRow(
+                    icon: Icons.timer_outlined,
+                    title: 'Model speed',
+                    subtitle: _modelInfo(),
+                    onTap: () => _measureModel(context),
+                  ),
+                ),
+                const SettingsDivider(),
                 SettingsNavRow(
-                  icon: Icons.timer_outlined,
-                  title: 'Model speed',
-                  subtitle: _modelInfo(),
-                  onTap: () => _measureModel(context),
+                  icon: Icons.sync_rounded,
+                  title: 'Reload model',
+                  subtitle: 'Use the newest bundled or override model now',
+                  onTap: () => _reloadModel(context),
                 ),
               ],
             ),

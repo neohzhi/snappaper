@@ -247,8 +247,9 @@ class LiveQuadDetector extends QuadDetector {
   }
 }
 
-/// The shipped document pipeline: the learned model first (zoomed, snapped to
-/// the edges), the classical pipeline only as a fallback ([PerspectiveCrop.modelFirst]).
+/// The shipped document pipeline: the learned model first (zoomed, edges fitted;
+/// snapped to the photo's edges only when [PerspectiveCrop.snapModelOutlines] is
+/// on), the classical pipeline only as a fallback ([PerspectiveCrop.modelFirst]).
 class ModelFirstQuadDetector extends QuadDetector {
   const ModelFirstQuadDetector();
 
@@ -312,7 +313,7 @@ class QuadDetectors {
   /// Bump whenever any detector's behaviour changes: saved benchmark results
   /// are only reused when this matches, so a stale result can never be shown
   /// for new code.
-  static const String version = 'v23';
+  static const String version = 'v24';
 
   static const List<QuadDetector> all = [
     PhotoQuadDetector(),

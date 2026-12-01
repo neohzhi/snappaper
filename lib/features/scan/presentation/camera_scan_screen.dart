@@ -22,6 +22,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/features/scan/data/camera_speed_guard.dart';
+import 'package:snappaper/features/settings/application/camera_quality.dart';
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -78,12 +80,28 @@ class _Shot {
 
 class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  /// Preview/stream/photo share one resolution in the `camera` plugin. 1080p
-  /// keeps the live outline smooth everywhere; HD quality (Settings, or
-  /// "Sharper quality" here) uses the maximum.
-  ResolutionPreset get _preset => ref.read(cameraSettingsProvider).hdQuality
-      ? ResolutionPreset.max
-      : ResolutionPreset.veryHigh;
+  /// Preview/stream/photo share one resolution in the `camera` plugin. The
+  /// default is HD (4K): a page filling the frame already reaches the 2600 px
+  /// the app saves, with a quarter of the frame data of the camera maximum.
+  /// 1080p and the maximum are one tap away in the camera menu, and a phone
+  /// that cannot keep up is stepped down by [_guard] (see [_stepDownQuality]).
+  CameraQuality get _quality =>
+      ref.read(cameraSettingsProvider).effectiveQuality;
+
+  ResolutionPreset get _preset => switch (_quality) {
+    CameraQuality.standard => ResolutionPreset.veryHigh,
+    CameraQuality.hd => ResolutionPreset.ultraHigh,
+    CameraQuality.max => ResolutionPreset.max,
+  };
+
+  /// Watches frame arrival and detection time at HD or maximum and says when
+  /// the phone cannot keep up (see [CameraSpeedGuard]).
+  final CameraSpeedGuard _guard = CameraSpeedGuard();
+  bool _steppingDown = false;
+
+  /// False at 1080p (nothing slower to step down to) and when the person
+  /// turned "Auto-adjust quality" off in Settings.
+  bool _watchSpeed = false;
 
   CameraController? _controller;
   String? _error;
@@ -195,6 +213,10 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       _auto.reset();
       _autoProgress.value = 0;
       _autoHolding = false;
+      _guard.reset();
+      _watchSpeed =
+          ref.read(cameraSettingsProvider).autoQuality &&
+          _quality.slower != null;
     });
     try {
       final cameras = await availableCameras();
@@ -269,6 +291,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       _verifiedRun = 0;
       _live = null;
       _stable = 0;
+      _guard.reset(); // the first frames after a pause are never representative
       try {
         await c.startImageStream(_onFrame);
       } catch (_) {}
@@ -289,9 +312,36 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     } catch (_) {}
   }
 
-  Future<void> _toggleQuality() async {
-    final settings = ref.read(cameraSettingsProvider.notifier);
-    settings.setHdQuality(!ref.read(cameraSettingsProvider).hdQuality);
+  /// The person picked a quality in the camera menu.
+  Future<void> _setQuality(CameraQuality q) async {
+    final before = _quality;
+    ref.read(cameraSettingsProvider.notifier).setQuality(q);
+    if (_quality == before) return; // same resolution: keep the camera running
+    await _restartCamera();
+  }
+
+  /// The phone could not keep up at the current quality: run one level lower,
+  /// remember it (see [CameraSettings.speedCap]) and say so.
+  Future<void> _stepDownQuality() async {
+    final next = _quality.slower;
+    if (next == null || _steppingDown || _capturing || _finishing) return;
+    _steppingDown = true;
+    try {
+      ref.read(cameraSettingsProvider.notifier).capQuality(next);
+      _snack(
+        next == CameraQuality.standard
+            ? 'Switched to 1080p so the outline stays smooth. '
+                  'Change it in the camera menu.'
+            : 'Switched to HD (4K) so the outline stays smooth. '
+                  'Change it in the camera menu.',
+      );
+      await _restartCamera();
+    } finally {
+      _steppingDown = false;
+    }
+  }
+
+  Future<void> _restartCamera() async {
     final c = _controller;
     _controller = null;
     await c?.dispose();
@@ -314,6 +364,14 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   // ---- Live page detection ----
 
   void _onFrame(CameraImage image) {
+    // Every frame the camera hands over counts, also those dropped below.
+    if (_watchSpeed && !_capturing && !_finishing) {
+      _guard.frame(DateTime.now());
+      if (_guard.tripped && !_steppingDown) {
+        unawaited(_stepDownQuality());
+        return;
+      }
+    }
     if (_detectBusy || _capturing || _finishing) return;
     final now = DateTime.now();
     // 60 ms throttle gives ~15-16 FPS real-time outline tracking
@@ -379,11 +437,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
             _lastRawH = dims.height;
             // A verified frame is cheap by design: it says nothing about how fast the
             // phone runs the full detection, so it must not steer the size choice.
-            if (!verified) {
-              _tuneDetectSize(
-                DateTime.now().difference(startedAt).inMilliseconds,
-              );
-            }
+            final tookMs = DateTime.now().difference(startedAt).inMilliseconds;
+            if (_watchSpeed) _guard.detection(tookMs, verified: verified);
+            if (!verified) _tuneDetectSize(tookMs);
             _onDetected(q == null ? null : _toDisplay(q, rotation), sharpness);
           })
           .catchError((Object _) {
@@ -1018,18 +1074,36 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
             tooltip: 'Camera options',
             onSelected: (v) {
               switch (v) {
-                case 'quality':
-                  _toggleQuality();
+                case 'q_standard':
+                  _setQuality(CameraQuality.standard);
+                case 'q_hd':
+                  _setQuality(CameraQuality.hd);
+                case 'q_max':
+                  _setQuality(CameraQuality.max);
                 case 'gallery':
                   _exit(CameraScanExit.gallery);
               }
             },
             itemBuilder: (_) => [
+              appMenuHeader<String>('Camera quality'),
               appMenuItem<String>(
-                value: 'quality',
+                value: 'q_standard',
+                icon: Icons.speed_outlined,
+                label: 'Fast (1080p)',
+                selected: _quality == CameraQuality.standard,
+              ),
+              appMenuItem<String>(
+                value: 'q_hd',
+                icon: Icons.hd_outlined,
+                label: 'HD (4K)',
+                selected: _quality == CameraQuality.hd,
+              ),
+              appMenuItem<String>(
+                value: 'q_max',
                 icon: Icons.high_quality_outlined,
-                label: 'Sharper quality',
-                selected: _preset == ResolutionPreset.max,
+                label: 'Maximum',
+                subtitle: 'Sharpest, slower outline',
+                selected: _quality == CameraQuality.max,
               ),
               if (widget.allowGallery) ...[
                 appMenuDivider,

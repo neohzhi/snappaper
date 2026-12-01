@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/core/geometry/quad.dart';
@@ -33,6 +34,7 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
   Map<BenchmarkCase, Map<String, DetectorOutcome>> get _outcomes => _r.outcomes;
   bool get _running => _r.running;
   bool _exporting = false;
+  bool _importing = false;
   String? _exportProgress;
 
   // Browsing: filter, sort and the detector that "failed" is judged on.
@@ -79,6 +81,45 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
     if (files.isEmpty) return;
     await store.addPhotos([for (final f in files) f.path]);
     if (mounted) setState(() {});
+  }
+
+  /// Restores photos and hand-set corners from a zip made by Export (photos
+  /// included), e.g. after the benchmark was cleared or on a new phone.
+  Future<void> _importZip() async {
+    final store = _store;
+    if (store == null || _importing || _running) return;
+    PlatformFile? picked;
+    try {
+      picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['zip'],
+      );
+    } catch (e) {
+      if (mounted) AppSnack.show(context, 'Could not open the file picker: $e');
+      return;
+    }
+    if (picked == null) return;
+    final path = picked.path;
+    if (path == null) {
+      if (mounted) AppSnack.show(context, 'Could not read that file.');
+      return;
+    }
+    setState(() => _importing = true);
+    try {
+      final n = await store.importZip(path);
+      if (!mounted) return;
+      AppSnack.show(
+        context,
+        n == 0
+            ? 'Nothing to add: the zip has no new labelled photos (a '
+                  'results-only export has none).'
+            : 'Added $n photo${n == 1 ? '' : 's'} with their corners.',
+      );
+    } catch (e) {
+      if (mounted) AppSnack.show(context, 'Could not import: $e');
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
   }
 
   Future<void> _label(BenchmarkCase c) async {
@@ -633,6 +674,7 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
               if (v == 'force') _runAll(force: true);
               if (v == 'timing') _r.setAccurateTiming(!_r.accurateTiming);
               if (v == 'fast') _r.setFast(!_r.fast);
+              if (v == 'import') _importZip();
               if (v == 'removeFirst') _removeFirst();
               if (v == 'deleteAll') _deleteAll();
             },
@@ -654,6 +696,11 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
                 child: const Text('Accurate timing (one photo at a time)'),
               ),
               const PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'import',
+                enabled: !_importing && !_running,
+                child: const Text('Import an export zip (photos + corners)…'),
+              ),
               const PopupMenuItem(
                 value: 'removeFirst',
                 child: Text('Remove the oldest photos…'),

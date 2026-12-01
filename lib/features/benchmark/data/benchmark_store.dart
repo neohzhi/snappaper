@@ -263,6 +263,59 @@ class BenchmarkStore {
     await save();
   }
 
+  /// Restores the photos and hand-set corners from a zip made by [exportZip]
+  /// (`ground_truth.json` + `photos/`), so a benchmark that was cleared or
+  /// moved to another phone can be re-run. Returns how many photos were added;
+  /// 0 when the zip has no photos (a results-only export) or nothing usable.
+  /// Photos already in the benchmark (same size and same corners) are skipped,
+  /// so importing the same zip twice adds nothing. The zip is read as a stream
+  /// and unpacked one photo at a time, off the UI thread, so a large export
+  /// never has to fit in memory.
+  Future<int> importZip(String zipPath) async {
+    final dir = _dir.path;
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final found = await Isolate.run(
+      () => _extractBenchmarkZip(zipPath, dir, stamp),
+    );
+    // One pass over what is already here: photo size -> the corner sets that
+    // go with it, so the duplicate test is a map lookup per incoming photo.
+    final known = <int, List<Quad>>{};
+    for (final c in cases) {
+      final t = c.truth;
+      if (t != null) (known[_safeLength(c.path)] ??= []).add(t);
+    }
+    var added = 0;
+    for (final e in found) {
+      final path = e.path;
+      final truth = [
+        for (var i = 0; i < 8; i += 2) (x: e.corners[i], y: e.corners[i + 1]),
+      ];
+      final size = _safeLength(path);
+      final sets = known[size] ??= [];
+      if (sets.any((t) => _sameCorners(t, truth))) {
+        try {
+          await File(path).delete();
+        } catch (_) {}
+        continue;
+      }
+      sets.add(truth);
+      cases.add(BenchmarkCase(path: path, truth: truth, isCard: e.isCard));
+      added++;
+    }
+    if (added > 0) await save();
+    return added;
+  }
+
+  static bool _sameCorners(Quad a, Quad b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if ((a[i].x - b[i].x).abs() > 1e-6 || (a[i].y - b[i].y).abs() > 1e-6) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   Future<void> remove(BenchmarkCase c) async {
     await _deleteFiles(
       c,
@@ -713,4 +766,94 @@ void _makeThumbnail(String src, String dest, int side) {
   final tmp = File('$dest.part')
     ..writeAsBytesSync(img.encodeJpg(im, quality: 88), flush: true);
   tmp.renameSync(dest);
+}
+
+/// One photo of an exported benchmark zip: its file inside the zip, the card
+/// flag and the 8 corner numbers (TL, TR, BR, BL; fractions of the upright photo).
+class BenchmarkManifestEntry {
+  const BenchmarkManifestEntry(this.file, this.isCard, this.corners);
+
+  final String file;
+  final bool isCard;
+  final List<double> corners;
+}
+
+/// The labelled photos listed in the `ground_truth.json` text [json] of an
+/// export. Entries without a file name or without 8 finite corner numbers are
+/// left out; text that is not an export gives an empty list (never throws).
+List<BenchmarkManifestEntry> parseBenchmarkManifest(String json) {
+  try {
+    final root = jsonDecode(json);
+    final cases = root is Map ? root['cases'] : null;
+    if (cases is! List) return const [];
+    final out = <BenchmarkManifestEntry>[];
+    for (final c in cases) {
+      if (c is! Map) continue;
+      final file = c['file'];
+      final corners = c['corners'];
+      if (file is! String || file.isEmpty) continue;
+      if (corners is! List || corners.length != 8) continue;
+      final nums = <double>[];
+      for (final v in corners) {
+        if (v is! num || !v.isFinite) break;
+        nums.add(v.toDouble());
+      }
+      if (nums.length != 8) continue;
+      out.add(BenchmarkManifestEntry(file, c['is_card'] == true, nums));
+    }
+    return out;
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// An unpacked photo: where it was written, its card flag and corners.
+class ExtractedBenchmarkPhoto {
+  const ExtractedBenchmarkPhoto(this.path, this.isCard, this.corners);
+
+  final String path;
+  final bool isCard;
+  final List<double> corners;
+}
+
+/// Top level for the isolate. Reads [zipPath] as a stream, unpacks each listed
+/// photo into [destDir] (names start with [stamp] so they never clash) and
+/// returns what it wrote. Only photos named in the manifest are touched, and
+/// only by their base name, so a crafted entry name cannot write elsewhere.
+List<ExtractedBenchmarkPhoto> _extractBenchmarkZip(
+  String zipPath,
+  String destDir,
+  int stamp,
+) {
+  final input = InputFileStream(zipPath);
+  try {
+    final archive = ZipDecoder().decodeStream(input);
+    ArchiveFile? manifestFile;
+    final byName = <String, ArchiveFile>{};
+    for (final f in archive) {
+      if (!f.isFile) continue;
+      if (f.name == 'ground_truth.json') manifestFile = f;
+      byName[f.name] = f;
+    }
+    if (manifestFile == null) return const [];
+    final manifest = parseBenchmarkManifest(
+      utf8.decode(manifestFile.readBytes() ?? Uint8List(0)),
+    );
+    final out = <ExtractedBenchmarkPhoto>[];
+    for (var i = 0; i < manifest.length; i++) {
+      final m = manifest[i];
+      final f = byName[m.file];
+      if (f == null) continue;
+      final bytes = f.readBytes();
+      f.clear();
+      if (bytes == null || bytes.isEmpty) continue;
+      final base = m.file.split(RegExp(r'[\\/]')).last;
+      final dest = '$destDir/${stamp}_${i}_$base';
+      File(dest).writeAsBytesSync(bytes, flush: true);
+      out.add(ExtractedBenchmarkPhoto(dest, m.isCard, m.corners));
+    }
+    return out;
+  } finally {
+    input.closeSync();
+  }
 }
