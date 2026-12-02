@@ -13,7 +13,7 @@ import 'package:image/image.dart' as img;
 ///  - [sharpness], [shadow], [glare], [showThrough]: 0..1
 ///
 /// [look] is the base colour treatment: [ImageFilters.original],
-/// [ImageFilters.auto] (magic colour), [ImageFilters.bw] or [ImageFilters.gray].
+/// [ImageFilters.auto] (No shadow), [ImageFilters.bw] or [ImageFilters.gray].
 class PageAdjust {
   const PageAdjust({
     this.look = ImageFilters.auto,
@@ -31,7 +31,7 @@ class PageAdjust {
   final double sharpness;
 
   /// How much of the uneven lighting / shadow is divided out (1 = fully, which
-  /// is what the Magic colour, B&W and Grayscale filters have always done).
+  /// is what the No shadow, B&W and Grayscale filters have always done).
   final double shadow;
 
   /// Restores text that is washed out by a bright reflection.
@@ -208,7 +208,7 @@ class PageAdjuster {
         // Coloured ink, stamps and pens. Judged AFTER the paper colour has been
         // divided out (below), exactly like the original filters did, so a
         // warm-lit sheet still turns white instead of being read as "ink".
-        var chroma = math.max(r, math.max(g, b)) - math.min(r, math.min(g, b));
+        var chroma = 0.0;
 
         if (bg != null) {
           final p = x0[x], q = x1[x], t = tx[x];
@@ -224,11 +224,12 @@ class PageAdjuster {
             b *= 1 + shadow * (255.0 / bgB - 1);
           }
 
-          final cr = r > 255.0 ? 255.0 : r;
-          final cg = g > 255.0 ? 255.0 : g;
-          final cb = b > 255.0 ? 255.0 : b;
-          chroma =
-              math.max(cr, math.max(cg, cb)) - math.min(cr, math.min(cg, cb));
+          if (isAuto) {
+            final cr = r > 255.0 ? 255.0 : r;
+            final cg = g > 255.0 ? 255.0 : g;
+            final cb = b > 255.0 ? 255.0 : b;
+            chroma = _spread(cr, cg, cb);
+          }
 
           // Glare: a reflection washes ink out towards the paper colour, so
           // inside a glare patch the distance from white is stretched back.
@@ -244,6 +245,8 @@ class PageAdjuster {
           }
         }
 
+        if (bg == null && isAuto) chroma = _spread(r, g, b);
+
         if (isBw || isGray) {
           final v = 0.299 * r + 0.587 * g + 0.114 * b;
           final t8 = lut[v >= 599 ? 599 : v.toInt()];
@@ -251,18 +254,14 @@ class PageAdjuster {
           px[o + 1] = t8;
           px[o + 2] = t8;
         } else if (isAuto && chroma > 18.0) {
-          // Magic colour keeps coloured ink vivid: tone the brightness through
+          // No shadow keeps coloured ink vivid: tone the brightness through
           // the curve, then push the colour away from grey a little.
           final lum = 0.299 * r + 0.587 * g + 0.114 * b;
           final target = lut[lum >= 599 ? 599 : lum.toInt()].toDouble();
           final k = lum > 1.0 ? target / lum : 1.0;
-          px[o] = (target + (r * k - target) * 1.15).clamp(0.0, 255.0).toInt();
-          px[o + 1] = (target + (g * k - target) * 1.15)
-              .clamp(0.0, 255.0)
-              .toInt();
-          px[o + 2] = (target + (b * k - target) * 1.15)
-              .clamp(0.0, 255.0)
-              .toInt();
+          px[o] = _byte(target + (r * k - target) * 1.15);
+          px[o + 1] = _byte(target + (g * k - target) * 1.15);
+          px[o + 2] = _byte(target + (b * k - target) * 1.15);
         } else {
           px[o] = lut[r >= 599 ? 599 : r.toInt()];
           px[o + 1] = lut[g >= 599 ? 599 : g.toInt()];
@@ -280,17 +279,7 @@ class PageAdjuster {
   }) {
     var image = img.bakeOrientation(decoded);
     if (image.width > maxSide || image.height > maxSide) {
-      image = image.width >= image.height
-          ? img.copyResize(
-              image,
-              width: maxSide,
-              interpolation: img.Interpolation.average,
-            )
-          : img.copyResize(
-              image,
-              height: maxSide,
-              interpolation: img.Interpolation.average,
-            );
+      image = _fitSide(image, maxSide);
     }
     image = _asRgb8(image);
     final w = image.width, h = image.height;
@@ -301,6 +290,91 @@ class PageAdjuster {
     renderRgb(px, w, h, a);
     return image;
   }
+
+  /// [image] scaled down so its longest side is [maxSide] (area average).
+  /// Plain 8-bit RGB pictures take [_boxDownRgb]; anything else the package.
+  static img.Image _fitSide(img.Image image, int maxSide) {
+    final landscape = image.width >= image.height;
+    if (image.numChannels == 3 &&
+        image.format == img.Format.uint8 &&
+        !image.hasPalette &&
+        image.data != null &&
+        image.data!.rowStride == image.width * 3) {
+      final sw = image.width, sh = image.height;
+      // The same sizes copyResize works out.
+      final w = landscape ? maxSide : (maxSide * (sw / sh)).round();
+      final h = landscape ? (maxSide * (sh / sw)).round() : maxSide;
+      if (w > 0 && h > 0 && (w != sw || h != sh)) {
+        final src = image.buffer.asUint8List(
+          image.data!.toUint8List().offsetInBytes,
+          sw * sh * 3,
+        );
+        return img.Image.fromBytes(
+          width: w,
+          height: h,
+          bytes: _boxDownRgb(src, sw, sh, w, h).buffer,
+          numChannels: 3,
+          order: img.ChannelOrder.rgb,
+        );
+      }
+    }
+    return landscape
+        ? img.copyResize(
+            image,
+            width: maxSide,
+            interpolation: img.Interpolation.average,
+          )
+        : img.copyResize(
+            image,
+            height: maxSide,
+            interpolation: img.Interpolation.average,
+          );
+  }
+
+  /// Area-average downscale of 8-bit RGB [src] ([sw] x [sh]) to [w] x [h]:
+  /// each output pixel is the truncated mean of the whole-pixel block
+  /// [floor(x*dx), floor((x+1)*dx)) x [floor(y*dy), floor((y+1)*dy)) (at least
+  /// one pixel), exactly what `img.copyResize(..., Interpolation.average)`
+  /// produces for such pictures, without its per-block bookkeeping.
+  static Uint8List _boxDownRgb(Uint8List src, int sw, int sh, int w, int h) {
+    final out = Uint8List(w * h * 3);
+    final dx = sw / w, dy = sh / h;
+    final ax1s = Int32List(w), ax2s = Int32List(w);
+    for (var x = 0; x < w; x++) {
+      final a1 = (x * dx).toInt();
+      var a2 = ((x + 1) * dx).toInt();
+      if (a2 == a1) a2++;
+      ax1s[x] = a1;
+      ax2s[x] = a2;
+    }
+    final stride = sw * 3;
+    var di = 0;
+    for (var y = 0; y < h; y++) {
+      final ay1 = (y * dy).toInt();
+      var ay2 = ((y + 1) * dy).toInt();
+      if (ay2 == ay1) ay2++;
+      final rows = ay2 - ay1;
+      for (var x = 0; x < w; x++) {
+        final a1 = ax1s[x], cols = ax2s[x] - a1;
+        var r = 0, g = 0, b = 0;
+        var rowStart = ay1 * stride + a1 * 3;
+        for (var sy = 0; sy < rows; sy++, rowStart += stride) {
+          var p = rowStart;
+          for (var sx = 0; sx < cols; sx++, p += 3) {
+            r += src[p];
+            g += src[p + 1];
+            b += src[p + 2];
+          }
+        }
+        final count = rows * cols;
+        out[di++] = r ~/ count;
+        out[di++] = g ~/ count;
+        out[di++] = b ~/ count;
+      }
+    }
+    return out;
+  }
+
 
   /// Reads [inPath], writes the adjusted JPEG to [outPath]. Off the UI thread.
   static Future<void> renderFile(String inPath, String outPath, PageAdjust a) {
@@ -327,17 +401,7 @@ class PageAdjuster {
       }
       var image = img.bakeOrientation(decoded);
       if (image.width > maxSide || image.height > maxSide) {
-        image = image.width >= image.height
-            ? img.copyResize(
-                image,
-                width: maxSide,
-                interpolation: img.Interpolation.average,
-              )
-            : img.copyResize(
-                image,
-                height: maxSide,
-                interpolation: img.Interpolation.average,
-              );
+        image = _fitSide(image, maxSide);
       }
       image = _asRgb8(image);
       final w = image.width, h = image.height;
@@ -437,6 +501,17 @@ class PageAdjuster {
     }
     return lut;
   }
+
+  /// max - min of three values (plain comparisons: `math.max` / `math.min` on
+  /// doubles also handle NaN and -0, which the generic versions pay for).
+  static double _spread(double a, double b, double c) {
+    final hi = a > b ? (a > c ? a : c) : (b > c ? b : c);
+    final lo = a < b ? (a < c ? a : c) : (b < c ? b : c);
+    return hi - lo;
+  }
+
+  /// `v.clamp(0.0, 255.0).toInt()` without the generic `num.clamp`.
+  static int _byte(double v) => v < 0.0 ? 0 : (v > 255.0 ? 255 : v.toInt());
 
   static double _smoothstep(double lo, double hi, double v) {
     final t = ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
