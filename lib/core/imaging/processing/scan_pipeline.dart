@@ -251,12 +251,31 @@ class ScanPipeline {
       clock.reset();
     }
 
-    await _writeJpeg(cropped, originalOut, 92, useNative);
+    // The original is written by the phone's encoder while this isolate renders
+    // the filter: two cores instead of one. The filter works on its own copy
+    // when it would otherwise change the very pixels being written (a page that
+    // is not shrunk is filtered in place), so the original can never come out
+    // filtered, whichever encoder ends up writing it. 'encodeOriginal' is then
+    // only the time left to wait after the filter; 'overlap' = 1 marks it.
+    final original = _writeJpeg(cropped, originalOut, 92, useNative);
+    img.Image? page;
+    try {
+      if (ImageFilters.isRenderable(filter)) {
+        final inPlace =
+            cropped.width <= ImageFilters.maxSide &&
+            cropped.height <= ImageFilters.maxSide;
+        page = ImageFilters.fitAndFilter(
+          inPlace ? cropped.clone() : cropped,
+          filter,
+        );
+        lap('filter');
+        stages['overlap'] = 1;
+      }
+    } finally {
+      await original;
+    }
     lap('encodeOriginal');
-    if (ImageFilters.isRenderable(filter)) {
-      // Safe to modify in place: the original has already been written.
-      final page = ImageFilters.fitAndFilter(cropped, filter);
-      lap('filter');
+    if (page != null) {
       await _writeJpeg(page, pageOut, 90, useNative);
       lap('encodePage');
     }
