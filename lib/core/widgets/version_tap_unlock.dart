@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
-import 'package:snappaper/features/settings/application/unlock_tap_counter.dart';
+import 'package:snappaper/core/widgets/unlock_tap_counter.dart';
 
 /// Hidden developer gesture: tap [label] seven times (each tap within two
 /// seconds of the previous one).

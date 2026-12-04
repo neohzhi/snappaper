@@ -2,7 +2,7 @@ import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -210,7 +210,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   /// Makes sure the PDF file exists (edits only drop it; it is rebuilt here).
   Future<void> _ensurePdf() async {
     final p = _doc.pdfPath;
-    if (p != null && File(p).existsSync()) return;
+    if (p != null && await File(p).exists()) return;
+    if (!mounted) return;
     await _run(
       () => _storage.ensurePdf(_doc),
       'Preparing PDF…',
@@ -631,7 +632,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     // scans, Google scanner) fall back to their unfiltered original; cropping
     // them keeps that picture as the source for next time.
     var src = _doc.sourceOf(index);
-    if (src != null && !File(src.path).existsSync()) src = null;
+    if (src != null && !await File(src.path).exists()) src = null;
+    if (!mounted) return;
     final source =
         src?.path ??
         (_doc.hasOriginals

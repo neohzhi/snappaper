@@ -1,4 +1,4 @@
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;

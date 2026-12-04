@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/perf/import_tuning.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';

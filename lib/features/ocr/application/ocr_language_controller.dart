@@ -1,4 +1,4 @@
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/ocr/data/ocr_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

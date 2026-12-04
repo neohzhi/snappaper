@@ -1,6 +1,6 @@
 import 'package:snappaper/app/app.dart';
 import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 
 import 'package:flutter/foundation.dart';
@@ -50,8 +50,8 @@ void _installErrorHandlers() {
   };
 }
 
-/// Set to false once the grey-screen report is solved.
-const bool _showErrorDetails = true;
+/// Show exception details only in debug/profile builds, never in release.
+const bool _showErrorDetails = kDebugMode;
 
 /// Replaces a widget that failed to build, so the cause is visible instead of a plain grey box.
 /// Uses only basic widgets: it can be built above any Theme or MediaQuery.

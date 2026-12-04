@@ -1,5 +1,5 @@
 import 'package:snappaper/core/widgets/app_snack.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/features/ocr/application/ocr_language_controller.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';

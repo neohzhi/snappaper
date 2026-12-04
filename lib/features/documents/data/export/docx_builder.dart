@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/utils/swallow.dart';
 
 /// Writes and reads minimal .docx files (a docx is a zip of XML parts), with
 /// no native dependencies, so it works fully offline.
@@ -112,7 +113,9 @@ class DocxBuilder {
           w = info.width;
           h = info.height;
         }
-      } catch (_) {}
+      } catch (e, st) {
+        swallow('DocxBuilder.imageDimensions', e, st);
+      }
       final ratio = w / h;
       final double cx, cy;
       if (ratio > _maxW / _maxH) {

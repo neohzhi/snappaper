@@ -1,6 +1,6 @@
 import 'package:snappaper/core/widgets/editor_components.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dart:io';

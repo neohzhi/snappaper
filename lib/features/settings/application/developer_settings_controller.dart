@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 import 'package:snappaper/core/perf/import_tuning.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/settings/application/developer_settings.dart';
 
 /// Reads, saves and applies [DeveloperSettings].

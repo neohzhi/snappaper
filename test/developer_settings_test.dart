@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snappaper/features/settings/application/developer_settings.dart';
-import 'package:snappaper/features/settings/application/unlock_tap_counter.dart';
+import 'package:snappaper/core/widgets/unlock_tap_counter.dart';
 
 void main() {
   group('UnlockTapCounter', () {

@@ -12,7 +12,7 @@ import 'dart:async';
 import 'package:snappaper/core/utils/text_search.dart';
 import 'package:snappaper/core/widgets/highlighted_text.dart';
 import 'package:snappaper/core/widgets/app_menu.dart';
-import 'package:snappaper/core/providers/service_providers.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/core/widgets/doc_thumbnail.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:snappaper/features/documents/application/import_queue.dart';
@@ -386,7 +386,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _shareSelected() async {
     final docs = _selectedDocs();
     if (_stillEnhancing(docs)) return;
-    if (docs.any((d) => d.pdfPath == null || !File(d.pdfPath!).existsSync())) {
+    var needsPdf = false;
+    for (final d in docs) {
+      final p = d.pdfPath;
+      if (p == null || !await File(p).exists()) {
+        needsPdf = true;
+        break;
+      }
+    }
+    if (needsPdf) {
+      if (!mounted) return;
       _showMessage('Preparing PDF…');
     }
     final files = <ShareItem>[];

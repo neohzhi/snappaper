@@ -9,6 +9,7 @@ import 'package:snappaper/core/imaging/processing/page_adjust.dart';
 import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/imaging/processing/signature_stamper.dart';
+import 'package:snappaper/core/utils/swallow.dart';
 import 'package:snappaper/features/documents/data/pdf_builder.dart';
 import 'package:snappaper/features/documents/domain/page_edit.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
@@ -93,7 +94,9 @@ class StorageService {
     try {
       final f = File(path);
       if (await f.exists()) await f.delete();
-    } catch (_) {}
+    } catch (e, st) {
+      swallow('StorageService.tryDelete', e, st);
+    }
   }
 
   // ---- Metadata ----
@@ -107,7 +110,9 @@ class StorageService {
       await file.copy(
         '${file.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}',
       );
-    } catch (_) {}
+    } catch (e, st) {
+      swallow('StorageService.backupIndex', e, st);
+    }
   }
 
   /// The next save writes the index without the entries that could not be
@@ -121,8 +126,23 @@ class StorageService {
       if (await side.exists()) {
         try {
           final old = jsonDecode(await side.readAsString());
-          if (old is List) kept = old;
-        } catch (_) {}
+          if (old is List) {
+            kept = old;
+          } else {
+            throw const FormatException('Skipped sidecar is not a JSON list');
+          }
+        } catch (e, st) {
+          swallow('StorageService.keepSkipped.read', e, st);
+          // Preserve the unreadable sidecar before writing a fresh list.
+          try {
+            await side.rename(
+              '${side.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}',
+            );
+          } catch (backupErr, backupSt) {
+            swallow('StorageService.keepSkipped.backup', backupErr, backupSt);
+            return;
+          }
+        }
       }
       final known = {for (final e in kept) jsonEncode(e)};
       var added = false;
@@ -133,7 +153,9 @@ class StorageService {
         }
       }
       if (added) await side.writeAsString(jsonEncode(kept), flush: true);
-    } catch (_) {}
+    } catch (e, st) {
+      swallow('StorageService.keepSkipped', e, st);
+    }
   }
 
   /// Reads the library index. With [strict] (used before every write) any
