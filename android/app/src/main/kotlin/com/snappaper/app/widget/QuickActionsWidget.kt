@@ -8,13 +8,16 @@ import android.widget.RemoteViews
 import com.snappaper.app.R
 
 /**
- * Quick scan bar: Scan / Import / ID card / To PDF. Needs no data, so it never goes stale and
- * never shows anything private. 2 cells wide gets the compact two-button layout.
+ * Quick scan bar: Scan / Import / ID card / To PDF. Needs no data, so it never goes stale and never
+ * shows anything private. Three layouts, chosen from the real size (see [QuickPlan]):
+ *  - wide and short (about 4x1): four buttons in a row
+ *  - wide and tall (about 4x2 and up): 2x2 grid, tiles stretch to fill the height
+ *  - narrow: Scan + Import, tiles stretch
  */
 class QuickActionsWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) render(context, manager, id)
+        for (id in ids) render(context, manager, id, manager.getAppWidgetOptions(id))
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -23,21 +26,21 @@ class QuickActionsWidget : AppWidgetProvider() {
         id: Int,
         newOptions: Bundle,
     ) {
-        render(context, manager, id)
+        render(context, manager, id, newOptions)
     }
 
     companion object {
-        /** Below this width (dp) the four-button bar would be cramped. */
-        private const val COMPACT_BELOW_DP = 220
-
-        fun render(context: Context, manager: AppWidgetManager, id: Int) {
+        fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
-                val minWidth = manager.getAppWidgetOptions(id)
-                    .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                val compact = minWidth in 1 until COMPACT_BELOW_DP
+                val size = WidgetSizing.read(context, options)
+                val layout = QuickPlan.layout(size.widthDp, size.heightDp)
                 val views = RemoteViews(
                     context.packageName,
-                    if (compact) R.layout.widget_quick_compact else R.layout.widget_quick_full,
+                    when (layout) {
+                        QuickPlan.Layout.ROW4 -> R.layout.widget_quick_full
+                        QuickPlan.Layout.GRID -> R.layout.widget_quick_grid
+                        QuickPlan.Layout.COMPACT -> R.layout.widget_quick_compact
+                    },
                 )
                 views.setOnClickPendingIntent(
                     R.id.tile_scan, WidgetActions.pendingIntent(context, WidgetActions.SCAN),
@@ -45,7 +48,7 @@ class QuickActionsWidget : AppWidgetProvider() {
                 views.setOnClickPendingIntent(
                     R.id.tile_import, WidgetActions.pendingIntent(context, WidgetActions.IMPORT_FILE),
                 )
-                if (!compact) {
+                if (layout != QuickPlan.Layout.COMPACT) {
                     views.setOnClickPendingIntent(
                         R.id.tile_id, WidgetActions.pendingIntent(context, WidgetActions.ID_CARD),
                     )

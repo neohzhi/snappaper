@@ -24,10 +24,15 @@
     <string name="sp_widget_today">Today</string>
     <string name="sp_widget_yesterday">Yesterday</string>
     <string name="sp_widget_starred">starred</string>
+    <string name="sp_widget_stats_line">%1$s · %2$d starred</string>
     <string name="sp_widget_row_meta">%1$s · %2$s</string>
     <plurals name="sp_widget_documents">
         <item quantity="one">document</item>
         <item quantity="other">documents</item>
+    </plurals>
+    <plurals name="sp_widget_documents_count">
+        <item quantity="one">%d document</item>
+        <item quantity="other">%d documents</item>
     </plurals>
     <plurals name="sp_widget_pages">
         <item quantity="one">%d page</item>
@@ -42,6 +47,7 @@
     <string name="sp_shortcut_id_long">Scan an ID card</string>
 
     <!-- Sample content for the widget picker preview only. -->
+    <string name="sp_widget_preview_docs">documents</string>
     <string name="sp_widget_preview_subtitle">Last scan · Today</string>
     <string name="sp_widget_preview_row1">Rental agreement</string>
     <string name="sp_widget_preview_row1_meta">4 pages · Today</string>

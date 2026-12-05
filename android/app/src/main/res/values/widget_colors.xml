@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget palette. Light, brand teal (same seed as the app theme). -->
+<!-- Home screen widget palette. Fixed brand green (the app's theme seed 0F766E) on EVERY Android version: no wallpaper/dynamic colours, so the widget never turns blue. -->
 <resources>
-    <color name="sp_widget_bg">#F3F8F7</color>
+    <color name="sp_widget_bg_top">#F5FAF8</color>
+    <color name="sp_widget_bg_bottom">#E4F1EC</color>
+    <color name="sp_widget_border">#290F766E</color>
     <color name="sp_widget_primary">#0F766E</color>
     <color name="sp_widget_on_primary">#FFFFFF</color>
-    <color name="sp_widget_tonal">#D5EAE7</color>
+    <color name="sp_widget_tonal">#CDE5E1</color>
     <color name="sp_widget_on_tonal">#0B4F4A</color>
     <color name="sp_widget_text">#12201F</color>
     <color name="sp_widget_text_dim">#41585A</color>

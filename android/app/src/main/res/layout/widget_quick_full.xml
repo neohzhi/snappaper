@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick scan bar, 3-4 cells wide: Scan (large) + Import + ID card + To PDF. -->
+<!-- Quick scan bar, wide and short (about 4x1): four buttons in a row. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/sp_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:padding="8dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -17,12 +16,12 @@
             android:layout_height="match_parent"
             android:layout_weight="1.4"
             android:layout_marginStart="0dp"
+            android:background="@drawable/widget_tile_primary"
+            android:contentDescription="@string/sp_widget_scan_cd"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="2dp"
-            android:paddingEnd="2dp"
-            android:background="@drawable/widget_tile_primary"
-            android:contentDescription="@string/sp_widget_scan_cd">
+            android:paddingEnd="2dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -35,8 +34,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:importantForAccessibility="no"
                 android:ellipsize="end"
+                android:importantForAccessibility="no"
                 android:maxLines="1"
                 android:text="@string/sp_widget_scan"
                 android:textColor="@color/sp_widget_on_primary"
@@ -49,12 +48,12 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tile_tonal"
+            android:contentDescription="@string/sp_widget_import_cd"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="2dp"
-            android:paddingEnd="2dp"
-            android:background="@drawable/widget_tile_tonal"
-            android:contentDescription="@string/sp_widget_import_cd">
+            android:paddingEnd="2dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -67,8 +66,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:importantForAccessibility="no"
                 android:ellipsize="end"
+                android:importantForAccessibility="no"
                 android:maxLines="1"
                 android:text="@string/sp_widget_import"
                 android:textColor="@color/sp_widget_on_tonal"
@@ -81,12 +80,12 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tile_tonal"
+            android:contentDescription="@string/sp_widget_id_cd"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="2dp"
-            android:paddingEnd="2dp"
-            android:background="@drawable/widget_tile_tonal"
-            android:contentDescription="@string/sp_widget_id_cd">
+            android:paddingEnd="2dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -99,8 +98,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:importantForAccessibility="no"
                 android:ellipsize="end"
+                android:importantForAccessibility="no"
                 android:maxLines="1"
                 android:text="@string/sp_widget_id"
                 android:textColor="@color/sp_widget_on_tonal"
@@ -113,12 +112,12 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tile_tonal"
+            android:contentDescription="@string/sp_widget_pdf_cd"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="2dp"
-            android:paddingEnd="2dp"
-            android:background="@drawable/widget_tile_tonal"
-            android:contentDescription="@string/sp_widget_pdf_cd">
+            android:paddingEnd="2dp">
 
             <ImageView
                 android:layout_width="26dp"
@@ -131,8 +130,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:importantForAccessibility="no"
                 android:ellipsize="end"
+                android:importantForAccessibility="no"
                 android:maxLines="1"
                 android:text="@string/sp_widget_pdf"
                 android:textColor="@color/sp_widget_on_tonal"

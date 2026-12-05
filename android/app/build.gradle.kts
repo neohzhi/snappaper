@@ -96,4 +96,7 @@ dependencies {
     // Chinese OCR model (Latin is bundled by the plugin). Remove if you only
     // need Latin text.
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+
+    // JVM unit tests (src/test), e.g. the home screen widget size planner.
+    testImplementation("junit:junit:4.13.2")
 }
