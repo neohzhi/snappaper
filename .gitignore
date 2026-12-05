@@ -47,6 +47,4 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-dataset.zip
-detector_benchmark_old.zip
-detector_benchmark.zip
+*.zip
