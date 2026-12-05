@@ -3,6 +3,7 @@ package com.snappaper.app
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.webkit.MimeTypeMap
@@ -10,6 +11,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import com.snappaper.app.widget.WidgetBridge
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -29,6 +31,25 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result -> onCall(call, result) }
         // Photo decode/encode for the scan pipeline (background thread).
         PhotoCodec.register(flutterEngine.dartExecutor.binaryMessenger)
+        // Home screen widgets and launcher shortcuts.
+        WidgetBridge.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        WidgetBridge.detach()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Only a fresh launch carries a widget tap. A restored activity gets the old intent again
+        // and must not replay it.
+        if (savedInstanceState == null) WidgetBridge.onIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        WidgetBridge.onIntent(intent)
     }
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {

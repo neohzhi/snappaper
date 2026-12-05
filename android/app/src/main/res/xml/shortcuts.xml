@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: three one-tap entry points (Android 7.1+). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/sp_shortcut_scan_short"
+        android:shortcutLongLabel="@string/sp_shortcut_scan_long">
+        <intent
+            android:action="com.snappaper.app.action.SCAN"
+            android:targetPackage="com.snappaper.app"
+            android:targetClass="com.snappaper.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="import_file"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_import"
+        android:shortcutShortLabel="@string/sp_shortcut_import_short"
+        android:shortcutLongLabel="@string/sp_shortcut_import_long">
+        <intent
+            android:action="com.snappaper.app.action.IMPORT_FILE"
+            android:targetPackage="com.snappaper.app"
+            android:targetClass="com.snappaper.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="id_card"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_id"
+        android:shortcutShortLabel="@string/sp_shortcut_id_short"
+        android:shortcutLongLabel="@string/sp_shortcut_id_long">
+        <intent
+            android:action="com.snappaper.app.action.ID_CARD"
+            android:targetPackage="com.snappaper.app"
+            android:targetClass="com.snappaper.app.MainActivity" />
+    </shortcut>
+</shortcuts>

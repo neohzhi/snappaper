@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sp_widget_quick_label">Quick scan</string>
+    <string name="sp_widget_quick_desc">Scan, import a file, scan an ID card or turn photos into a PDF in one tap.</string>
+    <string name="sp_widget_library_label">Library</string>
+    <string name="sp_widget_library_desc">Your document count and favourites, with a Scan button. Recent documents only if you allow it in Settings.</string>
+
+    <string name="sp_widget_scan">Scan</string>
+    <string name="sp_widget_import">Import</string>
+    <string name="sp_widget_id">ID card</string>
+    <string name="sp_widget_pdf">To PDF</string>
+    <string name="sp_widget_scan_cd">Scan a document</string>
+    <string name="sp_widget_import_cd">Import a file</string>
+    <string name="sp_widget_id_cd">Scan an ID card</string>
+    <string name="sp_widget_pdf_cd">Turn images into a PDF</string>
+    <string name="sp_widget_search_cd">Search documents</string>
+    <string name="sp_widget_open_cd">Open Snappaper library</string>
+
+    <string name="sp_widget_app_name">Snappaper</string>
+    <string name="sp_widget_empty_subtitle">Nothing scanned yet</string>
+    <string name="sp_widget_empty_title">Scan your first page</string>
+    <string name="sp_widget_empty_meta">Tap to open the camera</string>
+    <string name="sp_widget_last_scan">Last scan · %1$s</string>
+    <string name="sp_widget_today">Today</string>
+    <string name="sp_widget_yesterday">Yesterday</string>
+    <string name="sp_widget_starred">starred</string>
+    <string name="sp_widget_row_meta">%1$s · %2$s</string>
+    <plurals name="sp_widget_documents">
+        <item quantity="one">document</item>
+        <item quantity="other">documents</item>
+    </plurals>
+    <plurals name="sp_widget_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+
+    <string name="sp_shortcut_scan_short">Scan</string>
+    <string name="sp_shortcut_scan_long">Scan a document</string>
+    <string name="sp_shortcut_import_short">Import</string>
+    <string name="sp_shortcut_import_long">Import a file</string>
+    <string name="sp_shortcut_id_short">ID card</string>
+    <string name="sp_shortcut_id_long">Scan an ID card</string>
+
+    <!-- Sample content for the widget picker preview only. -->
+    <string name="sp_widget_preview_subtitle">Last scan · Today</string>
+    <string name="sp_widget_preview_row1">Rental agreement</string>
+    <string name="sp_widget_preview_row1_meta">4 pages · Today</string>
+    <string name="sp_widget_preview_row2">Receipt</string>
+    <string name="sp_widget_preview_row2_meta">1 page · Yesterday</string>
+</resources>

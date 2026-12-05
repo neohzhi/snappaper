@@ -33,6 +33,8 @@ import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/features/id_card/presentation/id_card_screen.dart';
 import 'package:snappaper/features/scan/data/capture_service.dart';
 import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
+import 'package:snappaper/core/platform/launch_action.dart';
+import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +64,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// A scan / import / merge is running (disables the buttons). Purely local
   /// to this screen, so it stays plain widget state.
   bool _isScanning = false;
+
+  /// The camera screen is open (started from the Scan button, a widget or a
+  /// launcher shortcut). A second tap on a widget must not open a second one.
+  bool _cameraOpen = false;
+
+  /// A widget/shortcut action that opens the camera or a picker is running.
+  bool _launchBusy = false;
+
+  StreamSubscription<LaunchAction>? _launchSub;
 
   // ---- Shared state (Riverpod) ----
   //
@@ -107,10 +118,81 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(ref.read(importQueueProvider.notifier).resume());
     });
+    // Widget and launcher-shortcut taps.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_attachLaunchActions());
+    });
+  }
+
+  // ---- Home screen widgets and launcher shortcuts ----
+
+  /// Listens first, then asks for the action that started the app, so a tap
+  /// that arrives in between is not lost.
+  Future<void> _attachLaunchActions() async {
+    final service = ref.read(launchActionServiceProvider);
+    _launchSub = service.actions.listen((a) => unawaited(_handleLaunch(a)));
+    final initial = await service.attach();
+    if (initial != null && mounted) unawaited(_handleLaunch(initial));
+  }
+
+  /// Runs on top of whatever is open: nothing is popped, so unsaved work in an
+  /// editor is never discarded. The camera, pickers and documents are pushed
+  /// over it and return here as usual.
+  Future<void> _handleLaunch(LaunchAction action) async {
+    if (!mounted) return;
+    switch (action.kind) {
+      case LaunchActionKind.scan:
+        return _runExclusive(_startScan);
+      case LaunchActionKind.importFile:
+        return _runExclusive(_importFile);
+      case LaunchActionKind.gallery:
+        return _runExclusive(_importFromGallery);
+      case LaunchActionKind.idCard:
+        return _runExclusive(_openIdCards);
+      case LaunchActionKind.search:
+        _searchFocus.requestFocus();
+      case LaunchActionKind.favorites:
+        ref.read(libraryViewProvider.notifier).setFavoritesOnly(true);
+      case LaunchActionKind.openDocument:
+        return _openFromWidget(action.documentId);
+      case LaunchActionKind.library:
+        break; // just bringing the app forward
+    }
+  }
+
+  Future<void> _runExclusive(Future<void> Function() run) async {
+    if (_launchBusy) return;
+    _launchBusy = true;
+    try {
+      await run();
+    } finally {
+      _launchBusy = false;
+    }
+  }
+
+  /// Looks the document up in the library list (so a document in its Undo
+  /// window, or deleted since the widget was drawn, is not opened).
+  Future<void> _openFromWidget(String? id) async {
+    if (id == null) return;
+    final docs = await ref.read(documentsProvider.future);
+    if (!mounted) return;
+    ScannedDocument? doc;
+    for (final d in docs) {
+      if (d.id == id) {
+        doc = d;
+        break;
+      }
+    }
+    if (doc == null) {
+      _showMessage('That document is no longer available.');
+      return;
+    }
+    await _open(doc);
   }
 
   @override
   void dispose() {
+    _launchSub?.cancel();
     _searchDebounce?.cancel();
     _searchController.dispose();
     _searchFocus.dispose();
@@ -165,16 +247,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// Our own camera with a live page outline. Every shot is
   /// auto-cropped to the page and given the magic colour filter.
   Future<void> _startScan() async {
-    if (_isScanning) return;
+    if (_isScanning || _cameraOpen) return;
     unawaited(
       ScanPipeline.prewarm(),
     ); // workers + page model ready by the first shot
-    final result = await Navigator.of(context).push<Object?>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => const CameraScanScreen(),
-      ),
-    );
+    _cameraOpen = true;
+    final Object? result;
+    try {
+      result = await Navigator.of(context).push<Object?>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => const CameraScanScreen(),
+        ),
+      );
+    } finally {
+      _cameraOpen = false;
+    }
     if (!mounted || result == null) return;
     if (result is List<ProcessedPage>) {
       setState(() => _isScanning = true);

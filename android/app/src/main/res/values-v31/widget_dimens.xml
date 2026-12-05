@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Match the launcher's own widget corner radii so the widget sits in its cell like a system one. -->
+<resources>
+    <dimen name="sp_widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+    <dimen name="sp_widget_inner_radius">@android:dimen/system_app_widget_inner_radius</dimen>
+</resources>

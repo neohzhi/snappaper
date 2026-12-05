@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#0F766E"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_widget_import" android:top="9dp" android:bottom="9dp" android:left="9dp" android:right="9dp"/>
+</layer-list>

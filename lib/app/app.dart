@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
+import 'package:snappaper/features/widgets/application/widget_providers.dart';
 
 class SnappaperApp extends ConsumerWidget {
   const SnappaperApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps the home screen widgets in step with the library.
+    ref.watch(widgetSyncProvider);
     return MaterialApp(
       title: 'Snappaper',
       debugShowCheckedModeBanner: false,

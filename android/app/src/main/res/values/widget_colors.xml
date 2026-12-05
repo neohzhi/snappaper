@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget palette. Light, brand teal (same seed as the app theme). -->
+<resources>
+    <color name="sp_widget_bg">#F3F8F7</color>
+    <color name="sp_widget_primary">#0F766E</color>
+    <color name="sp_widget_on_primary">#FFFFFF</color>
+    <color name="sp_widget_tonal">#D5EAE7</color>
+    <color name="sp_widget_on_tonal">#0B4F4A</color>
+    <color name="sp_widget_text">#12201F</color>
+    <color name="sp_widget_text_dim">#41585A</color>
+    <color name="sp_widget_ripple">#33607070</color>
+</resources>

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
@@ -7,6 +9,9 @@ import 'package:snappaper/features/settings/application/settings_controllers.dar
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
+import 'package:snappaper/features/widgets/application/widget_providers.dart';
+import 'package:snappaper/features/widgets/data/widget_bridge.dart';
+import 'package:snappaper/core/widgets/app_snack.dart';
 
 /// App settings: how the app looks and how the camera behaves. Every change
 /// applies at once and is remembered.
@@ -107,6 +112,10 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (defaultTargetPlatform == TargetPlatform.android) ...[
+            const SettingsSectionHeader('Home screen'),
+            const _HomeWidgetsCard(),
+          ],
           const SettingsSectionHeader('More'),
           Card(
             child: Column(
@@ -250,6 +259,80 @@ class _CameraQualityRow extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+
+/// Add the widgets from inside the app, and choose what they may show.
+class _HomeWidgetsCard extends ConsumerWidget {
+  const _HomeWidgetsCard();
+
+  Future<void> _add(
+    BuildContext context,
+    WidgetRef ref,
+    HomeWidgetKind kind,
+  ) async {
+    HapticFeedback.selectionClick();
+    final shown = await ref.read(homeWidgetBridgeProvider).requestPin(kind);
+    if (!shown && context.mounted) {
+      AppSnack.show(
+        context,
+        'Could not open the launcher prompt. Long-press your home screen, '
+        'choose Widgets, then Snappaper.',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final showRecent = ref.watch(showRecentOnWidgetsProvider);
+    final canPin = ref.watch(widgetPinSupportedProvider).value ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Card(
+          child: Column(
+            children: [
+              if (canPin) ...[
+                SettingsNavRow(
+                  icon: Icons.bolt_outlined,
+                  title: 'Add Quick scan bar',
+                  subtitle: 'Scan, import, ID card and PDF in one tap',
+                  trailing: const Icon(Icons.add_circle_outline),
+                  onTap: () => _add(context, ref, HomeWidgetKind.quick),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.dashboard_outlined,
+                  title: 'Add Library widget',
+                  subtitle: 'Document count, favourites and a Scan button',
+                  trailing: const Icon(Icons.add_circle_outline),
+                  onTap: () => _add(context, ref, HomeWidgetKind.library),
+                ),
+                const SettingsDivider(),
+              ],
+              SettingsSwitchRow(
+                icon: Icons.visibility_outlined,
+                title: 'Show recent documents',
+                subtitle: 'Titles appear on your home screen',
+                value: showRecent,
+                onChanged: (v) {
+                  HapticFeedback.selectionClick();
+                  ref.read(showRecentOnWidgetsProvider.notifier).set(v);
+                },
+              ),
+            ],
+          ),
+        ),
+        SettingsNote(
+          canPin
+              ? 'Off keeps titles private: the Library widget shows only counts.'
+              : 'To add a widget, long-press your home screen, choose Widgets, '
+                    'then Snappaper. Off keeps titles private: the Library '
+                    'widget shows only counts.',
+        ),
+      ],
     );
   }
 }
