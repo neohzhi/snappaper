@@ -30,6 +30,21 @@
 	<string>Snappaper lets you import photos from your library to scan.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Snappaper saves your scanned pages to your photo library when you ask it to.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>snappaper</string>
+			</array>
+		</dict>
+	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -2,15 +2,13 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 
 /// The small summary of the library that the home screen widgets draw.
 ///
-/// Privacy rule, enforced here and again on the Android side: document titles
-/// leave the app only when [showRecent] is on. With it off, [recent] is empty
-/// and nothing but counts and the time of the last scan is sent.
+/// Titles are sent so the Recent scans widget can show them. Only that widget
+/// ever draws a title; Library and Quick scan never do.
 class WidgetSnapshot {
   const WidgetSnapshot({
     required this.total,
     required this.favorites,
     required this.lastScanAt,
-    required this.showRecent,
     required this.recent,
   });
 
@@ -21,42 +19,33 @@ class WidgetSnapshot {
   final int total;
   final int favorites;
   final DateTime? lastScanAt;
-  final bool showRecent;
   final List<WidgetRecent> recent;
 
-  factory WidgetSnapshot.fromDocuments(
-    List<ScannedDocument> docs, {
-    required bool showRecent,
-  }) {
+  factory WidgetSnapshot.fromDocuments(List<ScannedDocument> docs) {
     DateTime? last;
     var favorites = 0;
     for (final d in docs) {
       if (last == null || d.createdAt.isAfter(last)) last = d.createdAt;
       if (d.favorite) favorites++;
     }
-    final recent = <WidgetRecent>[];
-    if (showRecent) {
-      final sorted = [...docs]
-        ..sort((a, b) {
-          final c = b.updatedAt.compareTo(a.updatedAt);
-          return c != 0 ? c : b.createdAt.compareTo(a.createdAt);
-        });
-      for (final d in sorted.take(maxRecent)) {
-        recent.add(
-          WidgetRecent(
-            id: d.id,
-            title: cleanTitle(d.title),
-            pages: d.pageCount,
-            updatedAt: d.updatedAt,
-          ),
-        );
-      }
-    }
+    final sorted = [...docs]
+      ..sort((a, b) {
+        final c = b.updatedAt.compareTo(a.updatedAt);
+        return c != 0 ? c : b.createdAt.compareTo(a.createdAt);
+      });
+    final recent = [
+      for (final d in sorted.take(maxRecent))
+        WidgetRecent(
+          id: d.id,
+          title: cleanTitle(d.title),
+          pages: d.pageCount,
+          updatedAt: d.updatedAt,
+        ),
+    ];
     return WidgetSnapshot(
       total: docs.length,
       favorites: favorites,
       lastScanAt: last,
-      showRecent: showRecent,
       recent: recent,
     );
   }
@@ -75,7 +64,6 @@ class WidgetSnapshot {
     'total': total,
     'favorites': favorites,
     if (lastScanAt != null) 'lastScanAt': lastScanAt!.millisecondsSinceEpoch,
-    'showRecent': showRecent,
     'recent': [for (final r in recent) r.toJson()],
   };
 }

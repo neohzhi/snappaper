@@ -11,5 +11,6 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/widget_quick_full"
+    android:previewImage="@drawable/widget_preview_quick"
     android:previewLayout="@layout/widget_quick_full"
     android:description="@string/sp_widget_quick_desc" />

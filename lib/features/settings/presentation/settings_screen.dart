@@ -112,7 +112,8 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (defaultTargetPlatform == TargetPlatform.android) ...[
+          if (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS) ...[
             const SettingsSectionHeader('Home screen'),
             const _HomeWidgetsCard(),
           ],
@@ -286,53 +287,45 @@ class _HomeWidgetsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final showRecent = ref.watch(showRecentOnWidgetsProvider);
     final canPin = ref.watch(widgetPinSupportedProvider).value ?? false;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Card(
-          child: Column(
-            children: [
-              if (canPin) ...[
-                SettingsNavRow(
-                  icon: Icons.bolt_outlined,
-                  title: 'Add Quick scan bar',
-                  subtitle: 'Scan, import, ID card and PDF in one tap',
-                  trailing: const Icon(Icons.add_circle_outline),
-                  onTap: () => _add(context, ref, HomeWidgetKind.quick),
-                ),
-                const SettingsDivider(),
-                SettingsNavRow(
-                  icon: Icons.dashboard_outlined,
-                  title: 'Add Library widget',
-                  subtitle: 'Document count, favourites and a Scan button',
-                  trailing: const Icon(Icons.add_circle_outline),
-                  onTap: () => _add(context, ref, HomeWidgetKind.library),
-                ),
-                const SettingsDivider(),
-              ],
-              SettingsSwitchRow(
-                icon: Icons.visibility_outlined,
-                title: 'Show recent documents',
-                subtitle: 'Titles appear on your home screen',
-                value: showRecent,
-                onChanged: (v) {
-                  HapticFeedback.selectionClick();
-                  ref.read(showRecentOnWidgetsProvider.notifier).set(v);
-                },
-              ),
-            ],
+    if (!canPin) {
+      // iOS never lets an app add its own widget; older Android launchers may not either.
+      return SettingsNote(
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? 'To add a widget, touch and hold your home screen, tap +, '
+                  'then choose Snappaper.'
+            : 'To add a widget, long-press your home screen, choose Widgets, '
+                  'then Snappaper.',
+      );
+    }
+    return Card(
+      child: Column(
+        children: [
+          SettingsNavRow(
+            icon: Icons.bolt_outlined,
+            title: 'Add Quick scan',
+            subtitle: 'Scan, import, ID card, PDF',
+            trailing: const Icon(Icons.add_circle_outline),
+            onTap: () => _add(context, ref, HomeWidgetKind.quick),
           ),
-        ),
-        SettingsNote(
-          canPin
-              ? 'Off keeps titles private: the Library widget shows only counts.'
-              : 'To add a widget, long-press your home screen, choose Widgets, '
-                    'then Snappaper. Off keeps titles private: the Library '
-                    'widget shows only counts.',
-        ),
-      ],
+          const SettingsDivider(),
+          SettingsNavRow(
+            icon: Icons.dashboard_outlined,
+            title: 'Add Library',
+            subtitle: 'Document count and shortcuts',
+            trailing: const Icon(Icons.add_circle_outline),
+            onTap: () => _add(context, ref, HomeWidgetKind.library),
+          ),
+          const SettingsDivider(),
+          SettingsNavRow(
+            icon: Icons.history,
+            title: 'Add Recent scans',
+            subtitle: 'Your latest 3 scans',
+            trailing: const Icon(Icons.add_circle_outline),
+            onTap: () => _add(context, ref, HomeWidgetKind.recent),
+          ),
+        ],
+      ),
     );
   }
 }

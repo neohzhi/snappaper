@@ -5,7 +5,7 @@ import 'package:snappaper/core/platform/launch_action.dart';
 import 'package:snappaper/core/utils/swallow.dart';
 import 'package:snappaper/features/widgets/domain/widget_snapshot.dart';
 
-enum HomeWidgetKind { quick, library }
+enum HomeWidgetKind { quick, library, recent }
 
 /// Sends the library summary to the Android widgets and asks the launcher to
 /// add them. Everything is best effort: widgets are a convenience, so a

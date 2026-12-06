@@ -6,9 +6,8 @@ import org.json.JSONObject
 /**
  * What the widgets show, written by the Dart side whenever the library changes.
  *
- * Privacy: titles are only ever stored when the person turned "Show recent documents" on. The
- * Dart side already leaves them out otherwise; this class drops them again as a second guard.
- * The file is excluded from backup and device transfer (see data_extraction_rules.xml).
+ * Titles are kept so the Recent scans widget can show them; no other widget reads them. The file
+ * is private to the app and excluded from backup and device transfer (data_extraction_rules.xml).
  */
 class WidgetStore(context: Context) {
     private val prefs = context.applicationContext
@@ -20,11 +19,10 @@ class WidgetStore(context: Context) {
         val total: Int,
         val favorites: Int,
         val lastScanAt: Long?,
-        val showRecent: Boolean,
         val recent: List<Recent>,
     ) {
         companion object {
-            val EMPTY = Snapshot(0, 0, null, false, emptyList())
+            val EMPTY = Snapshot(0, 0, null, emptyList())
         }
     }
 
@@ -40,9 +38,8 @@ class WidgetStore(context: Context) {
 
     private fun parse(json: String): Snapshot? = try {
         val o = JSONObject(json)
-        val show = o.optBoolean("showRecent", false)
         val list = mutableListOf<Recent>()
-        if (show) {
+        run {
             val arr = o.optJSONArray("recent")
             if (arr != null) {
                 for (i in 0 until minOf(arr.length(), MAX_RECENT)) {
@@ -62,7 +59,6 @@ class WidgetStore(context: Context) {
             total = o.optInt("total", 0).coerceAtLeast(0),
             favorites = o.optInt("favorites", 0).coerceAtLeast(0),
             lastScanAt = if (o.has("lastScanAt") && !o.isNull("lastScanAt")) o.optLong("lastScanAt") else null,
-            showRecent = show,
             recent = list,
         )
     } catch (_: Exception) {
@@ -74,7 +70,6 @@ class WidgetStore(context: Context) {
         o.put("total", s.total)
         o.put("favorites", s.favorites)
         if (s.lastScanAt != null) o.put("lastScanAt", s.lastScanAt)
-        o.put("showRecent", s.showRecent)
         val arr = org.json.JSONArray()
         for (r in s.recent) {
             arr.put(

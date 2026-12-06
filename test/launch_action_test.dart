@@ -69,6 +69,30 @@ void main() {
       service.dispose();
     });
 
+    test('a tap delivered twice (push, then pull) runs once', () async {
+      final service = LaunchActionService(channel: channel);
+      await service.attach();
+      final got = <LaunchAction>[];
+      final sub = service.actions.listen(got.add);
+      Future<void> send(int seq) async {
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+              channel.name,
+              channel.codec.encodeMethodCall(
+                MethodCall('launchAction', {'action': 'scan', 'seq': seq}),
+              ),
+              (_) {},
+            );
+      }
+      await send(1);
+      await send(1); // same tap again
+      await send(2); // a new tap
+      await Future<void>.delayed(Duration.zero);
+      expect(got.length, 2);
+      await sub.cancel();
+      service.dispose();
+    });
+
     test('later taps arrive on the stream', () async {
       final service = LaunchActionService(channel: channel);
       await service.attach();

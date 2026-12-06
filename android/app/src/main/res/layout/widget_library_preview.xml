@@ -118,7 +118,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="26sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -151,7 +151,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="26sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -166,113 +166,6 @@
             </LinearLayout>
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/rows"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:visibility="gone">
-            <LinearLayout
-                android:id="@+id/row_1"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="0dp"
-                android:background="@drawable/widget_tile_tonal"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/row_1_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/row_1_meta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/row_2"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/widget_tile_tonal"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/row_2_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/row_2_meta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/row_3"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/widget_tile_tonal"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/row_3_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/row_3_meta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/empty_row"
@@ -310,8 +203,10 @@
             <LinearLayout
                 android:id="@+id/actions"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="0dp"
+                android:layout_weight="0.75"
                 android:layout_marginTop="6dp"
+                android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:visibility="visible">
         <LinearLayout
@@ -328,8 +223,8 @@
             android:paddingEnd="2dp">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_import"
                 android:tint="@color/sp_widget_on_tonal" />
@@ -343,7 +238,7 @@
                 android:maxLines="1"
                 android:text="@string/sp_widget_import"
                 android:textColor="@color/sp_widget_on_tonal"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
@@ -360,8 +255,8 @@
             android:paddingEnd="2dp">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_id"
                 android:tint="@color/sp_widget_on_tonal" />
@@ -375,7 +270,7 @@
                 android:maxLines="1"
                 android:text="@string/sp_widget_id"
                 android:textColor="@color/sp_widget_on_tonal"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
@@ -392,8 +287,8 @@
             android:paddingEnd="2dp">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_pdf"
                 android:tint="@color/sp_widget_on_tonal" />
@@ -407,7 +302,7 @@
                 android:maxLines="1"
                 android:text="@string/sp_widget_pdf"
                 android:textColor="@color/sp_widget_on_tonal"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
             </LinearLayout>

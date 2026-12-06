@@ -10,5 +10,6 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/widget_library_row"
+    android:previewImage="@drawable/widget_preview_library"
     android:previewLayout="@layout/widget_library_preview"
     android:description="@string/sp_widget_library_desc" />

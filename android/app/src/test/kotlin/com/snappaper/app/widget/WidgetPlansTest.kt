@@ -7,14 +7,11 @@ import org.junit.Test
 
 class WidgetPlansTest {
 
-    private fun lib(
-        w: Float = 320f,
-        h: Float,
-        fs: Float = 1f,
-        total: Int = 42,
-        recent: Int = 0,
-        wants: Boolean = false,
-    ) = LibraryPlan.plan(w, h, fs, total, recent, wants)
+    private fun lib(w: Float = 320f, h: Float, fs: Float = 1f, total: Int = 42) =
+        LibraryPlan.plan(w, h, fs, total)
+
+    private fun rec(h: Float, fs: Float = 1f, recent: Int = 3) =
+        RecentPlan.plan(320f, h, fs, recent)
 
     // ---- Library ----
 
@@ -45,20 +42,6 @@ class WidgetPlansTest {
         assertEquals(LibraryPlan.Body.EMPTY, lib(h = 180f, total = 0).body)
     }
 
-    @Test fun recentRowsGrowWithHeightInStrictOrder() {
-        val small = lib(h = 200f, total = 5, recent = 3, wants = true)
-        assertEquals(LibraryPlan.Body.RECENT, small.body)
-        assertEquals(2, small.recentRows)
-        assertFalse(small.showActions)
-        val big = lib(h = 320f, total = 5, recent = 3, wants = true)
-        assertEquals(3, big.recentRows)
-        assertTrue(big.showActions)
-    }
-
-    @Test fun recentOffNeverShowsRows() {
-        assertEquals(LibraryPlan.Body.STATS, lib(h = 320f, total = 5, recent = 3, wants = false).body)
-    }
-
     @Test fun narrowDropsSearchAndIdCard() {
         val p = lib(w = 150f, h = 300f)
         assertFalse(p.showSearch)
@@ -72,6 +55,35 @@ class WidgetPlansTest {
 
     @Test fun unknownSizeActsLikeFourByTwo() {
         assertEquals(LibraryPlan.Mode.CARD, lib(w = 0f, h = 0f).mode)
+    }
+
+    // ---- Recent scans ----
+
+    @Test fun recentShortIsOneTile() {
+        assertEquals(RecentPlan.Mode.ROW, rec(h = 100f).mode)
+    }
+
+    @Test fun recentRowsGrowWithHeightUpToThree() {
+        var last = 0
+        for (h in 100..500 step 5) {
+            val p = rec(h = h.toFloat())
+            if (p.mode == RecentPlan.Mode.CARD) {
+                assertTrue("rows shrank at h=$h", p.rows >= last)
+                assertTrue(p.rows in 1..3)
+                last = p.rows
+            }
+        }
+        assertEquals(3, last)
+    }
+
+    @Test fun recentNeverMoreRowsThanDocuments() {
+        assertEquals(2, rec(h = 400f, recent = 2).rows)
+    }
+
+    @Test fun recentNothingScannedShowsThePromptTile() {
+        val p = rec(h = 200f, recent = 0)
+        assertEquals(RecentPlan.Mode.CARD, p.mode)
+        assertEquals(0, p.rows)
     }
 
     // ---- Quick scan bar ----

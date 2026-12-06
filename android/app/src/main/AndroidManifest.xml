@@ -49,6 +49,17 @@
                 android:resource="@xml/quick_actions_widget_info" />
         </receiver>
         <receiver
+            android:name=".widget.RecentWidget"
+            android:exported="false"
+            android:label="@string/sp_widget_recent_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/recent_widget_info" />
+        </receiver>
+        <receiver
             android:name=".widget.LibraryWidget"
             android:exported="false"
             android:label="@string/sp_widget_library_label">

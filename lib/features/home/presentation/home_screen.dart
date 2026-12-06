@@ -69,8 +69,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// launcher shortcut). A second tap on a widget must not open a second one.
   bool _cameraOpen = false;
 
-  /// A widget/shortcut action that opens the camera or a picker is running.
-  bool _launchBusy = false;
+  /// Widget/shortcut actions that are still running. A second tap on the same
+  /// action (a second file picker, say) is ignored; a different one is not.
+  final Set<LaunchActionKind> _launchRunning = <LaunchActionKind>{};
 
   StreamSubscription<LaunchAction>? _launchSub;
 
@@ -135,38 +136,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (initial != null && mounted) unawaited(_handleLaunch(initial));
   }
 
-  /// Runs on top of whatever is open: nothing is popped, so unsaved work in an
-  /// editor is never discarded. The camera, pickers and documents are pushed
-  /// over it and return here as usual.
+  /// A widget or shortcut means "start this from the library". Screens above
+  /// home are closed first with the normal Back behaviour, one at a time, so a
+  /// screen that asks "discard changes?" can still ask (and then the action is
+  /// dropped rather than forced). The camera and pickers are then opened from
+  /// home, so scanning from a document page no longer stacks a second document
+  /// under the new one.
   Future<void> _handleLaunch(LaunchAction action) async {
     if (!mounted) return;
+    debugPrint('[widgets] handling $action');
+    // Already scanning: leave the open camera alone.
+    if (action.kind == LaunchActionKind.scan && _cameraOpen) return;
+    if (!await _returnToLibrary() || !mounted) return;
     switch (action.kind) {
       case LaunchActionKind.scan:
-        return _runExclusive(_startScan);
+        return _runOnce(action.kind, _startScan);
       case LaunchActionKind.importFile:
-        return _runExclusive(_importFile);
+        return _runOnce(action.kind, _importFile);
       case LaunchActionKind.gallery:
-        return _runExclusive(_importFromGallery);
+        return _runOnce(action.kind, _importFromGallery);
       case LaunchActionKind.idCard:
-        return _runExclusive(_openIdCards);
+        return _runOnce(action.kind, _openIdCards);
       case LaunchActionKind.search:
-        _searchFocus.requestFocus();
+        // After the frame, once the library is on screen again.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _searchFocus.requestFocus();
+        });
       case LaunchActionKind.favorites:
         ref.read(libraryViewProvider.notifier).setFavoritesOnly(true);
       case LaunchActionKind.openDocument:
         return _openFromWidget(action.documentId);
       case LaunchActionKind.library:
-        break; // just bringing the app forward
+        break; // home is already showing
     }
   }
 
-  Future<void> _runExclusive(Future<void> Function() run) async {
-    if (_launchBusy) return;
-    _launchBusy = true;
+  /// Pops every screen above home through the normal Back path. False when a
+  /// screen stayed (for example it is asking about unsaved changes).
+  Future<bool> _returnToLibrary() async {
+    final nav = Navigator.of(context);
+    for (var i = 0; i < 12 && nav.canPop(); i++) {
+      if (!await nav.maybePop()) return false;
+      if (!mounted) return false;
+    }
+    return !nav.canPop();
+  }
+
+  Future<void> _runOnce(
+    LaunchActionKind kind,
+    Future<void> Function() run,
+  ) async {
+    if (!_launchRunning.add(kind)) return;
     try {
       await run();
     } finally {
-      _launchBusy = false;
+      _launchRunning.remove(kind);
     }
   }
 

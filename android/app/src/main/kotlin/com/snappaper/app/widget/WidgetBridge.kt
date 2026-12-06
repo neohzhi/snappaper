@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -12,15 +13,21 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * Talks to Dart over the "snappaper/widgets" channel.
  *
- *  - attach        Dart is listening; returns the launch action that arrived before it was (or null).
+ *  - attach        Dart is listening; returns the launch action that is still waiting (or null).
+ *  - take          same, without changing anything else: Dart calls it whenever the app returns to
+ *                  the foreground, so a tap whose push was missed is still picked up.
  *  - sync(json)    library summary for the widgets; redraws the Library widget.
  *  - canPin        can this launcher add a widget from inside the app?
- *  - pin(kind)     ask the launcher to add the "quick" or "library" widget.
+ *  - pin(kind)     ask the launcher to add the "quick", "library" or "recent" widget.
  *  - launchAction  (native -> Dart) a widget/shortcut was tapped while the app was already running.
  *
- * A widget tap on a cold start arrives before Dart exists, so it is parked in [pending] and handed
- * over by "attach". Each action is delivered once: [onIntent] clears the intent afterwards so a
- * restored activity cannot replay it.
+ * Delivery is at-least-once, never twice. Every tap is parked in [pending] with a sequence number;
+ * it is pushed to Dart right away when Dart is attached, and removed only when Dart confirms. If the
+ * push is not confirmed (no handler yet, an error) it stays parked and "attach"/"take" return it. Dart
+ * ignores a sequence number it has already handled. The intent is scrubbed so a restored activity
+ * cannot replay it.
+ *
+ * Debug: `adb logcat -s SnappaperWidgets flutter`
  */
 object WidgetBridge {
     const val CHANNEL = "snappaper/widgets"
@@ -28,7 +35,9 @@ object WidgetBridge {
     private var channel: MethodChannel? = null
     private var appContext: Context? = null
     private var attached = false
-    private var pending: Map<String, String?>? = null
+    private var pending: Map<String, Any?>? = null
+    private var seq = 0
+    private const val TAG = "SnappaperWidgets"
 
     fun register(messenger: BinaryMessenger, context: Context) {
         appContext = context.applicationContext
@@ -48,20 +57,41 @@ object WidgetBridge {
     fun onIntent(intent: Intent?) {
         if (intent == null) return
         val name = WidgetActions.dartName(intent.action) ?: return
+        seq += 1
         val action = mapOf(
             "action" to name,
             "docId" to intent.getStringExtra(WidgetActions.EXTRA_DOC_ID),
+            "seq" to seq,
         )
         // Consume: the same intent must not fire again (config change, restore from recents).
         intent.action = Intent.ACTION_MAIN
         intent.removeExtra(WidgetActions.EXTRA_DOC_ID)
 
+        pending = action // the newest tap wins; cleared only when Dart confirms
         val ch = channel
+        Log.d(TAG, "tap $name seq=$seq attached=$attached")
         if (attached && ch != null) {
-            ch.invokeMethod("launchAction", action)
-        } else {
-            pending = action // the newest tap wins
+            ch.invokeMethod("launchAction", action, object : MethodChannel.Result {
+                override fun success(result: Any?) {
+                    if (pending === action) pending = null
+                    Log.d(TAG, "delivered seq=${action["seq"]}")
+                }
+
+                override fun error(code: String, message: String?, details: Any?) {
+                    Log.w(TAG, "push failed seq=${action["seq"]}: $code $message")
+                }
+
+                override fun notImplemented() {
+                    Log.w(TAG, "push not handled by Dart yet, seq=${action["seq"]} stays queued")
+                }
+            })
         }
+    }
+
+    private fun takePending(): Map<String, Any?>? {
+        val p = pending
+        pending = null
+        return p
     }
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {
@@ -69,10 +99,9 @@ object WidgetBridge {
             when (call.method) {
                 "attach" -> {
                     attached = true
-                    val p = pending
-                    pending = null
-                    result.success(p)
+                    result.success(takePending())
                 }
+                "take" -> result.success(takePending())
                 "sync" -> {
                     val json = call.arguments as? String
                     val ctx = appContext
@@ -80,7 +109,10 @@ object WidgetBridge {
                         result.success(false)
                     } else {
                         val ok = WidgetStore(ctx).write(json)
-                        if (ok) LibraryWidget.refreshAll(ctx)
+                        if (ok) {
+                            LibraryWidget.refreshAll(ctx)
+                            RecentWidget.refreshAll(ctx)
+                        }
                         result.success(ok)
                     }
                 }
@@ -105,6 +137,7 @@ object WidgetBridge {
         val provider = when (kind) {
             "quick" -> QuickActionsWidget::class.java
             "library" -> LibraryWidget::class.java
+            "recent" -> RecentWidget::class.java
             else -> return false
         }
         return AppWidgetManager.getInstance(ctx)

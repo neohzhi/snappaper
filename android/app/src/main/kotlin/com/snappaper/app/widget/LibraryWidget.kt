@@ -16,9 +16,10 @@ import java.util.Calendar
  *
  *  - short (about 4x1): one row. Title, one summary line ("42 documents · 5 starred", ellipsized,
  *    never clipped), Search and Scan buttons.
- *  - 2+ rows: header, then a body that fills the height: counters (default) or the latest
- *    documents (only if allowed in Settings), plus a row of Import / ID card / To PDF when there is
- *    room. Empty library: a "Scan your first page" button.
+ *  - 2+ rows: header, then counters that fill the height, plus a row of Import / ID card / To PDF
+ *    when there is room. Empty library: a "Scan your first page" button.
+ *
+ * Never shows a document title. (Titles live in the separate Recent scans widget.)
  */
 class LibraryWidget : AppWidgetProvider() {
 
@@ -36,10 +37,6 @@ class LibraryWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private val rowIds = intArrayOf(R.id.row_1, R.id.row_2, R.id.row_3)
-        private val rowTitleIds = intArrayOf(R.id.row_1_title, R.id.row_2_title, R.id.row_3_title)
-        private val rowMetaIds = intArrayOf(R.id.row_1_meta, R.id.row_2_meta, R.id.row_3_meta)
-
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             for (id in manager.getAppWidgetIds(ComponentName(context, LibraryWidget::class.java))) {
@@ -64,8 +61,6 @@ class LibraryWidget : AppWidgetProvider() {
                 heightDp = size.heightDp,
                 fontScale = res.configuration.fontScale,
                 total = snap.total,
-                recentCount = snap.recent.size,
-                wantsRecent = snap.showRecent,
             )
             val card = plan.mode == LibraryPlan.Mode.CARD
             val views = RemoteViews(
@@ -124,28 +119,6 @@ class LibraryWidget : AppWidgetProvider() {
                     views.setOnClickPendingIntent(
                         R.id.stat_fav, WidgetActions.pendingIntent(context, WidgetActions.FAVORITES),
                     )
-                }
-                LibraryPlan.Body.RECENT -> {
-                    views.setViewVisibility(R.id.rows, View.VISIBLE)
-                    for ((i, doc) in snap.recent.take(plan.recentRows).withIndex()) {
-                        val meta = context.getString(
-                            R.string.sp_widget_row_meta,
-                            res.getQuantityString(R.plurals.sp_widget_pages, doc.pages, doc.pages),
-                            dayLabel(context, doc.updatedAt),
-                        )
-                        views.setViewVisibility(rowIds[i], View.VISIBLE)
-                        views.setTextViewText(
-                            rowTitleIds[i],
-                            doc.title.ifBlank { context.getString(R.string.sp_widget_app_name) },
-                        )
-                        views.setTextViewText(rowMetaIds[i], meta)
-                        views.setOnClickPendingIntent(
-                            rowIds[i],
-                            WidgetActions.pendingIntent(
-                                context, WidgetActions.OPEN_DOCUMENT, doc.id, slot = i + 1,
-                            ),
-                        )
-                    }
                 }
                 LibraryPlan.Body.NONE -> Unit
             }

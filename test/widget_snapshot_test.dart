@@ -19,32 +19,29 @@ ScannedDocument _doc(
 );
 
 void main() {
-  group('WidgetSnapshot privacy', () {
-    test('sends no titles or ids when recent documents are off', () {
-      final s = WidgetSnapshot.fromDocuments([
-        _doc('a', title: 'Passport'),
-        _doc('b', title: 'Lease'),
-      ], showRecent: false);
-      expect(s.recent, isEmpty);
-      final json = s.toJson().toString();
-      expect(json.contains('Passport'), isFalse);
-      expect(json.contains('Lease'), isFalse);
-      expect(s.total, 2);
-    });
-
-    test('lists at most three, newest edit first, when on', () {
+  group('WidgetSnapshot recent', () {
+    test('lists at most three, newest edit first', () {
       final docs = [
         for (var i = 0; i < 5; i++)
           _doc('d$i', updated: DateTime(2026, 12, 1, i)),
       ];
-      final s = WidgetSnapshot.fromDocuments(docs, showRecent: true);
+      final s = WidgetSnapshot.fromDocuments(docs);
       expect([for (final r in s.recent) r.id], ['d4', 'd3', 'd2']);
+    });
+
+    test('carries a cleaned title, page count and id', () {
+      final s = WidgetSnapshot.fromDocuments([
+        _doc('a', title: '  Lease \n 2026 ', pages: 3),
+      ]);
+      expect(s.recent.single.title, 'Lease 2026');
+      expect(s.recent.single.pages, 3);
+      expect(s.toJson().containsKey('showRecent'), isFalse);
     });
   });
 
   group('WidgetSnapshot counts', () {
     test('empty library', () {
-      final s = WidgetSnapshot.fromDocuments(const [], showRecent: true);
+      final s = WidgetSnapshot.fromDocuments(const []);
       expect(s.total, 0);
       expect(s.favorites, 0);
       expect(s.lastScanAt, isNull);
@@ -56,7 +53,7 @@ void main() {
         _doc('a', favorite: true, created: DateTime(2026, 11, 1)),
         _doc('b', created: DateTime(2026, 12, 3)),
         _doc('c', favorite: true, created: DateTime(2026, 10, 1)),
-      ], showRecent: false);
+      ]);
       expect(s.favorites, 2);
       expect(s.lastScanAt, DateTime(2026, 12, 3));
     });

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sp_widget_quick_label">Quick scan</string>
-    <string name="sp_widget_quick_desc">Scan, import a file, scan an ID card or turn photos into a PDF in one tap.</string>
+    <string name="sp_widget_quick_desc">One-tap scan, import and ID card.</string>
     <string name="sp_widget_library_label">Library</string>
-    <string name="sp_widget_library_desc">Your document count and favourites, with a Scan button. Recent documents only if you allow it in Settings.</string>
+    <string name="sp_widget_library_desc">Document count and shortcuts.</string>
 
+    <string name="sp_widget_recent_label">Recent scans</string>
+    <string name="sp_widget_recent_desc">Your latest scans, one tap to open.</string>
     <string name="sp_widget_scan">Scan</string>
     <string name="sp_widget_import">Import</string>
     <string name="sp_widget_id">ID card</string>
@@ -53,4 +55,6 @@
     <string name="sp_widget_preview_row1_meta">4 pages · Today</string>
     <string name="sp_widget_preview_row2">Receipt</string>
     <string name="sp_widget_preview_row2_meta">1 page · Yesterday</string>
+    <string name="sp_widget_preview_row3">Boarding pass</string>
+    <string name="sp_widget_preview_row3_meta">1 page · 3 Dec</string>
 </resources>
