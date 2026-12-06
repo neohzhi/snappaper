@@ -61,7 +61,10 @@ void main() {
 
   group('cleanTitle', () {
     test('collapses whitespace and newlines', () {
-      expect(WidgetSnapshot.cleanTitle('  Tax \n  return\t2026 '), 'Tax return 2026');
+      expect(
+        WidgetSnapshot.cleanTitle('  Tax \n  return\t2026 '),
+        'Tax return 2026',
+      );
     });
 
     test('never empty', () {

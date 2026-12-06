@@ -26,7 +26,10 @@ void main() {
     });
 
     test('slowerOf never goes faster than the choice', () {
-      expect(CameraQuality.slowerOf(CameraQuality.max, null), CameraQuality.max);
+      expect(
+        CameraQuality.slowerOf(CameraQuality.max, null),
+        CameraQuality.max,
+      );
       expect(
         CameraQuality.slowerOf(CameraQuality.max, CameraQuality.hd),
         CameraQuality.hd,
@@ -104,7 +107,9 @@ void main() {
 
     test('a step down is remembered and survives a restart', () async {
       final (c, prefs) = await start();
-      c.read(cameraSettingsProvider.notifier).capQuality(CameraQuality.standard);
+      c
+          .read(cameraSettingsProvider.notifier)
+          .capQuality(CameraQuality.standard);
       expect(
         c.read(cameraSettingsProvider).effectiveQuality,
         CameraQuality.standard,
@@ -119,17 +124,20 @@ void main() {
       );
     });
 
-    test('choosing a level again forgets the cap and stores the choice', () async {
-      final (c, prefs) = await start();
-      final n = c.read(cameraSettingsProvider.notifier);
-      n.capQuality(CameraQuality.standard);
-      n.setQuality(CameraQuality.hd); // same level, but the cap must go
-      final s = c.read(cameraSettingsProvider);
-      expect(s.speedCap, isNull);
-      expect(s.effectiveQuality, CameraQuality.hd);
-      expect(prefs.getString('camera_quality'), 'hd');
-      expect(prefs.containsKey('camera_quality_cap'), isFalse);
-    });
+    test(
+      'choosing a level again forgets the cap and stores the choice',
+      () async {
+        final (c, prefs) = await start();
+        final n = c.read(cameraSettingsProvider.notifier);
+        n.capQuality(CameraQuality.standard);
+        n.setQuality(CameraQuality.hd); // same level, but the cap must go
+        final s = c.read(cameraSettingsProvider);
+        expect(s.speedCap, isNull);
+        expect(s.effectiveQuality, CameraQuality.hd);
+        expect(prefs.getString('camera_quality'), 'hd');
+        expect(prefs.containsKey('camera_quality_cap'), isFalse);
+      },
+    );
 
     test('toggling auto-adjust clears an old verdict either way', () async {
       final (c, prefs) = await start();

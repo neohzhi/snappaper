@@ -2,7 +2,6 @@ package com.snappaper.app.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -37,13 +36,6 @@ class LibraryWidget : AppWidgetProvider() {
     }
 
     companion object {
-        fun refreshAll(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            for (id in manager.getAppWidgetIds(ComponentName(context, LibraryWidget::class.java))) {
-                render(context, manager, id, manager.getAppWidgetOptions(id))
-            }
-        }
-
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
                 manager.updateAppWidget(id, build(context, options))

@@ -23,9 +23,22 @@ void main() {
   });
 
   test('result text says what happened', () {
-    const same = ModelLoadResult(source: 'bundled', bytes: 6291456, changed: false);
-    const diff = ModelLoadResult(source: 'override', bytes: 6291456, changed: true);
-    const bad = ModelLoadResult(source: '', bytes: 0, changed: false, error: 'x');
+    const same = ModelLoadResult(
+      source: 'bundled',
+      bytes: 6291456,
+      changed: false,
+    );
+    const diff = ModelLoadResult(
+      source: 'override',
+      bytes: 6291456,
+      changed: true,
+    );
+    const bad = ModelLoadResult(
+      source: '',
+      bytes: 0,
+      changed: false,
+      error: 'x',
+    );
     expect(same.summary, contains('already the one in use'));
     expect(diff.summary, contains('Loaded the override model (6.0 MB)'));
     expect(bad.summary, contains('Could not load the model: x'));

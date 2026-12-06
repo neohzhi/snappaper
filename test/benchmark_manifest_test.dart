@@ -24,8 +24,14 @@ void main() {
     final m = parseBenchmarkManifest(
       manifest([
         {'corners': goodCorners},
-        {'file': 'a.jpg', 'corners': [0.1, 0.2]},
-        {'file': 'b.jpg', 'corners': [...goodCorners.take(7), 'x']},
+        {
+          'file': 'a.jpg',
+          'corners': [0.1, 0.2],
+        },
+        {
+          'file': 'b.jpg',
+          'corners': [...goodCorners.take(7), 'x'],
+        },
         {'file': 'c.jpg', 'corners': goodCorners},
         'not a map',
       ]),

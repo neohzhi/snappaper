@@ -1,42 +1,78 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:snappaper/core/platform/launch_action.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:snappaper/core/utils/swallow.dart';
 import 'package:snappaper/features/widgets/domain/widget_snapshot.dart';
 
 enum HomeWidgetKind { quick, library, recent }
 
-/// Sends the library summary to the Android widgets and asks the launcher to
-/// add them. Everything is best effort: widgets are a convenience, so a
-/// failure here is logged and never reaches the person using the app. On
-/// platforms without the channel every call quietly does nothing.
+/// Sends the library summary to the home screen widgets and asks the launcher
+/// to add them, using the home_widget plugin. Everything is best effort:
+/// widgets are a convenience, so a failure is logged and never reaches the
+/// person using the app. Where the plugin has no native side (tests,
+/// desktop) every call quietly does nothing.
 class HomeWidgetBridge {
-  HomeWidgetBridge({MethodChannel? channel})
-    : _channel = channel ?? const MethodChannel(LaunchActionService.channelName);
+  /// "group." + the iOS bundle id. Must match the App Group enabled on the
+  /// Runner and widget extension targets in Xcode (the Swift widgets derive
+  /// the same value). Android ignores it.
+  static const String appGroupId = 'group.com.snappaper.app';
 
-  final MethodChannel _channel;
+  /// The key the widgets read (WidgetStore.kt, Support.swift).
+  static const String snapshotKey = 'snappaper.widget.snapshot';
+
+  static const Map<HomeWidgetKind, String> _android = {
+    HomeWidgetKind.quick: 'com.snappaper.app.widget.QuickActionsWidget',
+    HomeWidgetKind.library: 'com.snappaper.app.widget.LibraryWidget',
+    HomeWidgetKind.recent: 'com.snappaper.app.widget.RecentWidget',
+  };
+
+  /// WidgetKit `kind` strings of the Swift widgets.
+  static const Map<HomeWidgetKind, String> _ios = {
+    HomeWidgetKind.quick: 'QuickScanWidget',
+    HomeWidgetKind.library: 'LibraryWidget',
+    HomeWidgetKind.recent: 'RecentScansWidget',
+  };
+
+  bool _groupSet = false;
   String? _lastSent;
 
-  /// Pushes [snapshot] unless it is identical to the last one that got through.
+  /// Saves [snapshot] and redraws the widgets, unless it is identical to the
+  /// last one that got through.
   Future<void> sync(WidgetSnapshot snapshot) async {
     final json = jsonEncode(snapshot.toJson());
     if (json == _lastSent) return;
     try {
-      final ok = await _channel.invokeMethod<bool>('sync', json);
-      if (ok == true) _lastSent = json;
+      if (!_groupSet) {
+        await HomeWidget.setAppGroupId(appGroupId);
+        _groupSet = true;
+      }
+      final saved = await HomeWidget.saveWidgetData<String>(snapshotKey, json);
+      if (saved != true) return;
+      _lastSent = json;
+      for (final kind in HomeWidgetKind.values) {
+        try {
+          await HomeWidget.updateWidget(
+            qualifiedAndroidName: _android[kind],
+            iOSName: _ios[kind],
+          );
+        } on PlatformException catch (e, st) {
+          // One widget missing (not added yet on some launchers) must not stop the rest.
+          swallow('HomeWidgetBridge.updateWidget(${kind.name})', e, st);
+        }
+      }
     } on MissingPluginException {
-      // Not Android.
+      // No native side here.
     } catch (e, st) {
       swallow('HomeWidgetBridge.sync', e, st);
     }
   }
 
   /// Whether the launcher lets an app add a widget by itself (Android 8+ and a
-  /// launcher that supports it).
+  /// launcher that supports it). iOS never does.
   Future<bool> canPin() async {
     try {
-      return await _channel.invokeMethod<bool>('canPin') ?? false;
+      return await HomeWidget.isRequestPinWidgetSupported() ?? false;
     } on MissingPluginException {
       return false;
     } catch (e, st) {
@@ -49,7 +85,8 @@ class HomeWidgetBridge {
   /// shown.
   Future<bool> requestPin(HomeWidgetKind kind) async {
     try {
-      return await _channel.invokeMethod<bool>('pin', kind.name) ?? false;
+      await HomeWidget.requestPinWidget(qualifiedAndroidName: _android[kind]);
+      return true;
     } on MissingPluginException {
       return false;
     } catch (e, st) {

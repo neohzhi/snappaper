@@ -11,7 +11,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import com.snappaper.app.widget.WidgetBridge
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -25,31 +25,23 @@ class MainActivity : FlutterActivity() {
     private var pendingResult: MethodChannel.Result? = null
     private var pendingSource: String? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // A restored activity (after the system killed the app) gets its old launch intent again.
+        // Do not replay a widget tap from earlier.
+        if (savedInstanceState != null &&
+            intent?.action == HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
+        ) {
+            intent.action = Intent.ACTION_MAIN
+        }
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result -> onCall(call, result) }
         // Photo decode/encode for the scan pipeline (background thread).
         PhotoCodec.register(flutterEngine.dartExecutor.binaryMessenger)
-        // Home screen widgets and launcher shortcuts.
-        WidgetBridge.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
-    }
-
-    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        WidgetBridge.detach()
-        super.cleanUpFlutterEngine(flutterEngine)
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        // Only a fresh launch carries a widget tap. A restored activity gets the old intent again
-        // and must not replay it.
-        if (savedInstanceState == null) WidgetBridge.onIntent(intent)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        WidgetBridge.onIntent(intent)
     }
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {

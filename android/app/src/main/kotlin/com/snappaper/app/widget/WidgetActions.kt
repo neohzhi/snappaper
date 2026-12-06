@@ -2,69 +2,42 @@ package com.snappaper.app.widget
 
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
+import android.net.Uri
 import com.snappaper.app.MainActivity
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 
 /**
  * The one-tap actions a widget or launcher shortcut can ask the app for.
  *
- * Each action is a plain intent action on [MainActivity]. The Dart name is the lower-case
- * suffix ("IMPORT_FILE" -> "import_file"); keep it in step with LaunchActionKind in Dart.
+ * A tap opens the app with a URI: snappaper://widget/<action>?homeWidget=1[&id=<document id>].
+ * The home_widget plugin builds the PendingIntent (including the Android 14/15 background-launch
+ * options) and hands the URI to Dart (HomeWidget.widgetClicked / initiallyLaunchedFromHomeWidget).
+ * The action names match LaunchActionKind in Dart and the iOS widget links.
+ *
+ * The same URI shape is used by shortcuts.xml, which needs the literal action
+ * "es.antonborri.home_widget.action.LAUNCH".
  */
 object WidgetActions {
-    private const val PREFIX = "com.snappaper.app.action."
+    const val SCAN = "scan"
+    const val IMPORT_FILE = "import_file"
+    const val GALLERY = "gallery"
+    const val ID_CARD = "id_card"
+    const val SEARCH = "search"
+    const val FAVORITES = "favorites"
+    const val OPEN_DOCUMENT = "open_document"
+    const val LIBRARY = "library"
 
-    const val SCAN = PREFIX + "SCAN"
-    const val IMPORT_FILE = PREFIX + "IMPORT_FILE"
-    const val GALLERY = PREFIX + "GALLERY"
-    const val ID_CARD = PREFIX + "ID_CARD"
-    const val SEARCH = PREFIX + "SEARCH"
-    const val FAVORITES = PREFIX + "FAVORITES"
-    const val OPEN_DOCUMENT = PREFIX + "OPEN_DOCUMENT"
-    const val LIBRARY = PREFIX + "LIBRARY"
-
-    const val EXTRA_DOC_ID = "com.snappaper.app.extra.DOC_ID"
-
-    private val known = setOf(
-        SCAN, IMPORT_FILE, GALLERY, ID_CARD, SEARCH, FAVORITES, OPEN_DOCUMENT, LIBRARY,
-    )
-
-    /** The name Dart understands, or null when [action] is not one of ours. */
-    fun dartName(action: String?): String? =
-        if (action != null && action in known) action.removePrefix(PREFIX).lowercase() else null
-
-    /**
-     * A PendingIntent that opens the app with [action].
-     *
-     * PendingIntents are matched on action/data/class/request code, NOT on extras. Rows that open
-     * different documents would otherwise collapse into one PendingIntent (every row opening the
-     * same document), so each row passes its own [slot] as the request code. Extras are refreshed
-     * on every redraw (FLAG_UPDATE_CURRENT).
-     *
-     * No data URI on purpose: Flutter treats an intent's data as a deep link and would push it into
-     * the navigator as a route.
-     *
-     * CLEAR_TOP + SINGLE_TOP: if a system picker or share sheet is open on top of the app, close it
-     * and deliver the tap to the one running MainActivity instead of starting a second one.
-     */
-    fun pendingIntent(
-        context: Context,
-        action: String,
-        docId: String? = null,
-        slot: Int = 0,
-    ): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            this.action = action
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                Intent.FLAG_ACTIVITY_SINGLE_TOP
-            if (docId != null) putExtra(EXTRA_DOC_ID, docId)
-        }
-        return PendingIntent.getActivity(
-            context,
-            slot,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+    fun uri(action: String, docId: String? = null): Uri {
+        val b = Uri.Builder()
+            .scheme("snappaper")
+            .authority("widget")
+            .appendPath(action)
+            .appendQueryParameter("homeWidget", "1")
+        if (docId != null) b.appendQueryParameter("id", docId)
+        return b.build()
     }
+
+    /** A different URI (a different document id) is a different PendingIntent, so rows never mix. */
+    fun pendingIntent(context: Context, action: String, docId: String? = null): PendingIntent =
+        HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, uri(action, docId))
 }

@@ -1,17 +1,18 @@
 package com.snappaper.app.widget
 
 import android.content.Context
+import es.antonborri.home_widget.HomeWidgetPlugin
 import org.json.JSONObject
 
 /**
- * What the widgets show, written by the Dart side whenever the library changes.
+ * What the widgets show. Dart saves it with HomeWidget.saveWidgetData (the plugin keeps it in its own
+ * SharedPreferences file) whenever the library changes; this class only reads and parses it.
  *
  * Titles are kept so the Recent scans widget can show them; no other widget reads them. The file
  * is private to the app and excluded from backup and device transfer (data_extraction_rules.xml).
  */
 class WidgetStore(context: Context) {
-    private val prefs = context.applicationContext
-        .getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private val prefs = HomeWidgetPlugin.getData(context.applicationContext)
 
     data class Recent(val id: String, val title: String, val pages: Int, val updatedAt: Long)
 
@@ -26,33 +27,24 @@ class WidgetStore(context: Context) {
         }
     }
 
-    /** Validates [json] and keeps it. Returns false (and keeps the old data) if it is unusable. */
-    fun write(json: String): Boolean {
-        val parsed = parse(json) ?: return false
-        // Store the sanitised form, not the raw input.
-        prefs.edit().putString(KEY, encode(parsed)).apply()
-        return true
-    }
-
     fun read(): Snapshot = prefs.getString(KEY, null)?.let(::parse) ?: Snapshot.EMPTY
 
+    /** Unknown fields are ignored; unusable input returns null (the widget then shows the empty state). */
     private fun parse(json: String): Snapshot? = try {
         val o = JSONObject(json)
         val list = mutableListOf<Recent>()
-        run {
-            val arr = o.optJSONArray("recent")
-            if (arr != null) {
-                for (i in 0 until minOf(arr.length(), MAX_RECENT)) {
-                    val r = arr.optJSONObject(i) ?: continue
-                    val id = r.optString("id", "")
-                    if (id.isEmpty()) continue
-                    list += Recent(
-                        id = id,
-                        title = r.optString("title", "").take(MAX_TITLE),
-                        pages = r.optInt("pages", 0),
-                        updatedAt = r.optLong("updatedAt", 0L),
-                    )
-                }
+        val arr = o.optJSONArray("recent")
+        if (arr != null) {
+            for (i in 0 until minOf(arr.length(), MAX_RECENT)) {
+                val r = arr.optJSONObject(i) ?: continue
+                val id = r.optString("id", "")
+                if (id.isEmpty()) continue
+                list += Recent(
+                    id = id,
+                    title = r.optString("title", "").take(MAX_TITLE),
+                    pages = r.optInt("pages", 0),
+                    updatedAt = r.optLong("updatedAt", 0L),
+                )
             }
         }
         Snapshot(
@@ -65,26 +57,9 @@ class WidgetStore(context: Context) {
         null
     }
 
-    private fun encode(s: Snapshot): String {
-        val o = JSONObject()
-        o.put("total", s.total)
-        o.put("favorites", s.favorites)
-        if (s.lastScanAt != null) o.put("lastScanAt", s.lastScanAt)
-        val arr = org.json.JSONArray()
-        for (r in s.recent) {
-            arr.put(
-                JSONObject()
-                    .put("id", r.id).put("title", r.title)
-                    .put("pages", r.pages).put("updatedAt", r.updatedAt),
-            )
-        }
-        o.put("recent", arr)
-        return o.toString()
-    }
-
     companion object {
-        private const val FILE = "snappaper_widgets"
-        private const val KEY = "snapshot"
+        /** Same key Dart saves under (HomeWidgetBridge.snapshotKey). */
+        private const val KEY = "snappaper.widget.snapshot"
         private const val MAX_RECENT = 3
         private const val MAX_TITLE = 60
     }

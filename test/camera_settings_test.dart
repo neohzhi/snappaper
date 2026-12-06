@@ -5,7 +5,9 @@ import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
 
-Future<ProviderContainer> _start([Map<String, Object> stored = const {}]) async {
+Future<ProviderContainer> _start([
+  Map<String, Object> stored = const {},
+]) async {
   SharedPreferences.setMockInitialValues(stored);
   final prefs = await SharedPreferences.getInstance();
   final c = ProviderContainer(
@@ -92,7 +94,9 @@ void main() {
     final s = c.read(cameraSettingsProvider);
     expect(s.speedCap, isNull);
     expect(s.effectiveQuality, CameraQuality.hd);
-    expect(c.read(sharedPreferencesProvider).getString('camera_quality_cap'),
-        isNull);
+    expect(
+      c.read(sharedPreferencesProvider).getString('camera_quality_cap'),
+      isNull,
+    );
   });
 }

@@ -8,7 +8,8 @@
         android:shortcutShortLabel="@string/sp_shortcut_scan_short"
         android:shortcutLongLabel="@string/sp_shortcut_scan_long">
         <intent
-            android:action="com.snappaper.app.action.SCAN"
+            android:action="es.antonborri.home_widget.action.LAUNCH"
+            android:data="snappaper://widget/scan?homeWidget=1"
             android:targetPackage="com.snappaper.app"
             android:targetClass="com.snappaper.app.MainActivity" />
     </shortcut>
@@ -19,7 +20,8 @@
         android:shortcutShortLabel="@string/sp_shortcut_import_short"
         android:shortcutLongLabel="@string/sp_shortcut_import_long">
         <intent
-            android:action="com.snappaper.app.action.IMPORT_FILE"
+            android:action="es.antonborri.home_widget.action.LAUNCH"
+            android:data="snappaper://widget/import_file?homeWidget=1"
             android:targetPackage="com.snappaper.app"
             android:targetClass="com.snappaper.app.MainActivity" />
     </shortcut>
@@ -30,7 +32,8 @@
         android:shortcutShortLabel="@string/sp_shortcut_id_short"
         android:shortcutLongLabel="@string/sp_shortcut_id_long">
         <intent
-            android:action="com.snappaper.app.action.ID_CARD"
+            android:action="es.antonborri.home_widget.action.LAUNCH"
+            android:data="snappaper://widget/id_card?homeWidget=1"
             android:targetPackage="com.snappaper.app"
             android:targetClass="com.snappaper.app.MainActivity" />
     </shortcut>

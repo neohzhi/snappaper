@@ -88,7 +88,7 @@ final looks = <String, PageAdjust>{
 /// pixels) as produced by the renderer BEFORE it was sped up. Any change here
 /// means the saved pages and the previews changed; update it only on purpose.
 const golden = <(String, int, int), (int, int, int)>{
-('auto', 2300, 1700): (2000, 1478, 0x2e319af1),
+  ('auto', 2300, 1700): (2000, 1478, 0x2e319af1),
   ('bw', 2300, 1700): (2000, 1478, 0x2c6b81a5),
   ('gray', 2300, 1700): (2000, 1478, 0x316cec1e),
   ('original', 2300, 1700): (2000, 1478, 0x49ea1b2d),

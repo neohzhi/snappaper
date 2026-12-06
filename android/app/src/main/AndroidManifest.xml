@@ -30,6 +30,11 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Widget/shortcut taps carry a snappaper:// URI. Flutter must not push it into the
+                 navigator as a route (deep linking is on by default in recent Flutter). -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
             <!-- Long-press the app icon: Scan / Import file / ID card. -->
             <meta-data
                 android:name="android.app.shortcuts"

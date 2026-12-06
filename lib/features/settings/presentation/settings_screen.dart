@@ -264,7 +264,6 @@ class _CameraQualityRow extends ConsumerWidget {
   }
 }
 
-
 /// Add the widgets from inside the app, and choose what they may show.
 class _HomeWidgetsCard extends ConsumerWidget {
   const _HomeWidgetsCard();

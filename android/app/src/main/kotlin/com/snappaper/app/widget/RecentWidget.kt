@@ -2,7 +2,6 @@ package com.snappaper.app.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -38,13 +37,6 @@ class RecentWidget : AppWidgetProvider() {
         private val rowTitleIds = intArrayOf(R.id.row_1_title, R.id.row_2_title, R.id.row_3_title)
         private val rowMetaIds = intArrayOf(R.id.row_1_meta, R.id.row_2_meta, R.id.row_3_meta)
 
-        fun refreshAll(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            for (id in manager.getAppWidgetIds(ComponentName(context, RecentWidget::class.java))) {
-                render(context, manager, id, manager.getAppWidgetOptions(id))
-            }
-        }
-
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
                 manager.updateAppWidget(id, build(context, options))
@@ -78,7 +70,7 @@ class RecentWidget : AppWidgetProvider() {
                 // One tile: the latest scan, or the prompt that explains what to do.
                 views.setViewVisibility(R.id.row_1, View.VISIBLE)
                 if (snap.recent.isNotEmpty()) {
-                    bindDoc(context, views, 0, snap.recent[0], 1)
+                    bindDoc(context, views, 0, snap.recent[0])
                 } else {
                     bindPrompt(
                         context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
@@ -101,7 +93,7 @@ class RecentWidget : AppWidgetProvider() {
                 views.setViewVisibility(R.id.rows, View.VISIBLE)
                 for ((i, doc) in snap.recent.take(plan.rows).withIndex()) {
                     views.setViewVisibility(rowIds[i], View.VISIBLE)
-                    bindDoc(context, views, i, doc, i + 1)
+                    bindDoc(context, views, i, doc)
                 }
             } else {
                 views.setViewVisibility(R.id.msg_row, View.VISIBLE)
@@ -119,7 +111,6 @@ class RecentWidget : AppWidgetProvider() {
             views: RemoteViews,
             index: Int,
             doc: WidgetStore.Recent,
-            slot: Int,
         ) {
             val meta = context.getString(
                 R.string.sp_widget_row_meta,
@@ -133,7 +124,7 @@ class RecentWidget : AppWidgetProvider() {
             views.setTextViewText(rowMetaIds[index], meta)
             views.setOnClickPendingIntent(
                 rowIds[index],
-                WidgetActions.pendingIntent(context, WidgetActions.OPEN_DOCUMENT, doc.id, slot = slot),
+                WidgetActions.pendingIntent(context, WidgetActions.OPEN_DOCUMENT, doc.id),
             )
         }
 

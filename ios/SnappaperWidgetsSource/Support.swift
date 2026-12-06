@@ -5,8 +5,8 @@ import WidgetKit
 // MARK: - Shared constants
 
 /// The widget extension's bundle id is "<app bundle id>.<extension name>" and the App Group is
-/// "group.<app bundle id>", so the group is derived instead of typed twice. The Runner derives the same
-/// value in AppDelegate.swift. Enable that App Group on BOTH targets in Xcode.
+/// "group.<app bundle id>". Dart passes the same value to HomeWidget.setAppGroupId
+/// (HomeWidgetBridge.appGroupId). Enable that App Group on BOTH targets in Xcode.
 enum AppShared {
     static var appGroupId: String {
         let id = Bundle.main.bundleIdentifier ?? "com.snappaper.app.SnappaperWidgets"
@@ -82,9 +82,10 @@ extension LibrarySnapshot {
     }
 }
 
-// MARK: - Taps: snappaper://widget/<name>
+// MARK: - Taps: snappaper://widget/<name>?homeWidget=1
 
-/// Names match the Android actions and LaunchActionKind in Dart.
+/// Names match the Android actions and LaunchActionKind in Dart. The `homeWidget` query item is what the
+/// home_widget plugin looks for to recognise a widget tap on iOS.
 enum WidgetLink {
     case scan, importFile, gallery, idCard, search, favorites, library
     case openDocument(String)
@@ -103,9 +104,10 @@ enum WidgetLink {
         case .library: c.path = "/library"
         case .openDocument(let id):
             c.path = "/open_document"
-            c.queryItems = [URLQueryItem(name: "id", value: id)]
+            c.queryItems = [URLQueryItem(name: "homeWidget", value: "1"), URLQueryItem(name: "id", value: id)]
         }
-        return c.url ?? URL(string: "\(AppShared.scheme)://widget/library")!
+        if c.queryItems == nil { c.queryItems = [URLQueryItem(name: "homeWidget", value: "1")] }
+        return c.url ?? URL(string: "\(AppShared.scheme)://widget/library?homeWidget=1")!
     }
 }
 

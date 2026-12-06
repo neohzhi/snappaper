@@ -375,7 +375,6 @@ class PageAdjuster {
     return out;
   }
 
-
   /// Reads [inPath], writes the adjusted JPEG to [outPath]. Off the UI thread.
   static Future<void> renderFile(String inPath, String outPath, PageAdjust a) {
     return Isolate.run(() {
