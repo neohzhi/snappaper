@@ -1,10 +1,13 @@
-# Snappaper
-
-An offline-first Flutter document scanner featuring on-device page detection, perspective auto-crop, image filters, OCR, signatures, ID card mode, and PDF export.
+<div align="center">
+  <img src="assets/icons/sp_rounded_1024.png" width="96" height="96" alt="Snappaper app icon" />
+  <h1>Snappaper</h1>
+  <p>An offline-first Flutter document scanner featuring on-device page detection, perspective auto-crop, image filters, OCR, signatures, ID card mode, home-screen widgets, and PDF export.</p>
+</div>
 
 - **Package Name:** `snappaper`
 - **Application ID:** `com.snappaper.app`
-- **Platforms:** Android, iOS, Web
+- **Platforms:** Android, iOS (including `SnappaperWidgets` WidgetKit extension), Web
+- **Dart SDK:** `>=3.14.0 <4.0.0`
 
 ---
 
@@ -16,6 +19,7 @@ An offline-first Flutter document scanner featuring on-device page detection, pe
 - **On-Device OCR & Search:** Extract text offline using Google ML Kit (`google_mlkit_text_recognition`) and search across your document library.
 - **ID Card Mode:** Dedicated workflow for scanning and formatting front/back ID cards.
 - **Digital Signatures:** Draw and place signatures directly onto scanned pages.
+- **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets via `home_widget` and `ios/SnappaperWidgetsSource/`.
 - **Document Library & Export:** Organize multi-page documents with favorites and sorting, preview PDFs, save to gallery, or export and share via the system share sheet.
 - **Detector Benchmarking:** Built-in benchmark suite and developer settings for evaluating page-detection models and pipeline performance.
 
@@ -30,6 +34,7 @@ lib/
 │   ├── geometry/          # Quad math, corner refinement, and perspective helpers
 │   ├── imaging/           # Scan pipeline, filters, TFLite page model, worker pool
 │   ├── perf/              # Performance timing utilities
+│   ├── platform/          # Platform launch actions and home-widget bridge
 │   ├── providers/         # Core Riverpod service providers
 │   ├── utils/             # Formatting, file sharing, search, and error helpers
 │   └── widgets/           # Shared UI components (menus, dialogs, thumbnails)
@@ -44,7 +49,14 @@ lib/
     ├── ocr/               # On-device text recognition
     ├── scan/              # Camera capture and live auto-capture logic
     ├── settings/          # App preferences and developer options
-    └── signature/         # Signature capture and placement
+    ├── signature/         # Signature capture and placement
+    └── widgets/           # Home-screen widget state, snapshot, and bridge providers
+ios/
+└── SnappaperWidgetsSource/# Native iOS WidgetKit extension source (QuickScan, RecentScans, Library)
+assets/
+├── fonts/                 # Bundled Noto Sans SC font subset
+├── icons/                 # App icon assets
+└── models/                # On-device TFLite page detection model (page.tflite)
 ```
 
 ---
@@ -53,8 +65,9 @@ lib/
 
 - **Framework:** Flutter (Dart SDK `>=3.14.0 <4.0.0`)
 - **State Management:** `flutter_riverpod`
-- **On-Device ML & Vision:** `flutter_litert`, `google_mlkit_text_recognition`, `camera`, `image`
+- **On-Device ML & Vision:** `flutter_litert`, `google_mlkit_text_recognition`, `camera`, `image`, `image_picker`
 - **PDF & File Handling:** `pdf`, `pdfrx`, `file_picker`, `path_provider`, `archive`, `gal`, `share_plus`, `open_filex`
+- **Widgets & UI:** `home_widget`, `material_ui`, native Swift `WidgetKit` (`SnappaperWidgetsSource`)
 - **Storage:** `shared_preferences` and local app document storage
 
 ---
@@ -63,7 +76,7 @@ lib/
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (compatible with Dart `>=3.14.0`)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (compatible with Dart `>=3.14.0 <4.0.0`)
 - Xcode (for iOS builds) and/or Android Studio / Android SDK (for Android builds)
 
 ### Setup & Run
