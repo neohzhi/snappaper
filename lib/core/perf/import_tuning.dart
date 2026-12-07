@@ -38,20 +38,4 @@ class ImportTuning {
   /// Needs [nativeCodec]. Developer option; the default is
   /// `DeveloperSettings.defaultNativeWarp`.
   static bool nativeWarp = true;
-
-  /// Seconds left, estimated from the pages finished so far; null until at
-  /// least one page is done. [elapsed] since the start, [done] of [total],
-  /// [parallel] pages are worked on together.
-  static int? secondsLeft({
-    required Duration elapsed,
-    required int done,
-    required int total,
-    int parallel = 1,
-  }) {
-    if (done <= 0 || done >= total) return null;
-    final perPage =
-        elapsed.inMilliseconds / done; // wall time per finished page
-    final left = (total - done) * perPage / 1000;
-    return left.isFinite ? left.ceil() : null;
-  }
 }

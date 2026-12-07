@@ -4,11 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
-import android.text.format.DateUtils
-import android.view.View
 import android.widget.RemoteViews
 import com.snappaper.app.R
-import java.util.Calendar
 
 /**
  * Library widget. What it shows is decided by [LibraryPlan] from the real size:
@@ -66,7 +63,7 @@ class LibraryWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(
                 R.id.btn_scan, WidgetActions.pendingIntent(context, WidgetActions.SCAN),
             )
-            views.setViewVisibility(R.id.btn_search, if (plan.showSearch) View.VISIBLE else View.GONE)
+            views.setVisible(R.id.btn_search, plan.showSearch)
             if (plan.showSearch) {
                 views.setOnClickPendingIntent(
                     R.id.btn_search, WidgetActions.pendingIntent(context, WidgetActions.SEARCH),
@@ -79,23 +76,21 @@ class LibraryWidget : AppWidgetProvider() {
                 return views
             }
 
-            views.setTextViewText(
-                R.id.subtitle,
-                if (snap.total == 0) context.getString(R.string.sp_widget_empty_subtitle)
-                else snap.lastScanAt?.let {
-                    context.getString(R.string.sp_widget_last_scan, dayLabel(context, it))
-                } ?: "",
-            )
+            views.setTextViewText(R.id.subtitle, lastScanLine(context, snap))
+
+            // Every block that depends on the size is set in both directions (see setVisible).
+            views.setVisible(R.id.empty_row, plan.body == LibraryPlan.Body.EMPTY)
+            views.setVisible(R.id.stats, plan.body == LibraryPlan.Body.STATS)
+            views.setVisible(R.id.actions, plan.showActions)
+            views.setVisible(R.id.act_id, plan.showActions && plan.actionCount >= 3)
 
             when (plan.body) {
                 LibraryPlan.Body.EMPTY -> {
-                    views.setViewVisibility(R.id.empty_row, View.VISIBLE)
                     views.setOnClickPendingIntent(
                         R.id.empty_row, WidgetActions.pendingIntent(context, WidgetActions.SCAN),
                     )
                 }
                 LibraryPlan.Body.STATS -> {
-                    views.setViewVisibility(R.id.stats, View.VISIBLE)
                     views.setTextViewText(R.id.stat_docs_value, snap.total.toString())
                     views.setTextViewText(
                         R.id.stat_docs_label,
@@ -116,7 +111,6 @@ class LibraryWidget : AppWidgetProvider() {
             }
 
             if (plan.showActions) {
-                views.setViewVisibility(R.id.actions, View.VISIBLE)
                 views.setOnClickPendingIntent(
                     R.id.act_import, WidgetActions.pendingIntent(context, WidgetActions.IMPORT_FILE),
                 )
@@ -127,8 +121,6 @@ class LibraryWidget : AppWidgetProvider() {
                     views.setOnClickPendingIntent(
                         R.id.act_id, WidgetActions.pendingIntent(context, WidgetActions.ID_CARD),
                     )
-                } else {
-                    views.setViewVisibility(R.id.act_id, View.GONE)
                 }
             }
             return views
@@ -145,22 +137,6 @@ class LibraryWidget : AppWidgetProvider() {
             } else {
                 docs
             }
-        }
-
-        /** "Today", "Yesterday", otherwise a short local date such as "5 Dec". */
-        private fun dayLabel(context: Context, millis: Long): String {
-            val now = Calendar.getInstance()
-            val then = Calendar.getInstance().apply { timeInMillis = millis }
-            fun dayOf(c: Calendar) = c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
-            val today = dayOf(now)
-            val day = dayOf(then)
-            if (day == today) return context.getString(R.string.sp_widget_today)
-            now.add(Calendar.DAY_OF_YEAR, -1)
-            if (day == dayOf(now)) return context.getString(R.string.sp_widget_yesterday)
-            val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or
-                (if (then.get(Calendar.YEAR) != Calendar.getInstance().get(Calendar.YEAR))
-                    DateUtils.FORMAT_SHOW_YEAR else DateUtils.FORMAT_NO_YEAR)
-            return DateUtils.formatDateTime(context, millis, flags)
         }
     }
 }

@@ -68,26 +68,6 @@ class FingerRemover {
     });
   }
 
-  /// The plain fixed-colour skin test on one RGB pixel (normalised chromaticity,
-  /// channel order and a minimum saturation). Detection no longer uses it: it
-  /// judges colours against the local paper colour (see [FingerCore]). Kept
-  /// because it is a simple, fast check that existing tests exercise.
-  static bool isSkinPixel(int r, int g, int b) {
-    final total = r + g + b;
-    if (total == 0) {
-      return false;
-    }
-    final nr = r / total;
-    final ng = g / total;
-    return (r > g) &&
-        (g > b) &&
-        (r - g >= 10) &&
-        (g - b >= 6) &&
-        (r >= 55) &&
-        (nr >= 0.35 && nr <= 0.60) &&
-        (ng >= 0.24 && ng <= 0.38);
-  }
-
   /// Detects and removes fingers in [image] (8-bit RGB) in place and returns how
   /// many were removed. [detectFrom], when given, is a colour picture of the
   /// same page used only for detection.

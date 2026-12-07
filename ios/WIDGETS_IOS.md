@@ -10,7 +10,7 @@ if Xcode reports an error, fix it in `ios/SnappaperWidgetsSource/`.
 |---|---|---|
 | Quick scan | small (whole widget = Scan), medium (4 buttons), large (2x2), lock screen circle (iOS 16+) | never |
 | Library | small, medium, large: counts, search, scan, shortcuts | never |
-| Recent scans | small (latest scan), medium (2), large (3) | yes |
+| Recent scans | small (latest scan), medium and large (as many rows as the height fits) | yes |
 
 Same brand green, light and dark. The widget gallery shows sample content, so no preview images are needed.
 

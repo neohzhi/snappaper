@@ -22,8 +22,7 @@ struct RecentScansView: View {
     var body: some View {
         switch family {
         case .systemSmall: small.spBackground()
-        case .systemLarge: list(rows: 3).spBackground()
-        default: list(rows: 2).spBackground()
+        default: list.spBackground()
         }
     }
 
@@ -49,18 +48,53 @@ struct RecentScansView: View {
         }
     }
 
-    private func list(rows: Int) -> some View {
-        VStack(spacing: 8) {
+    /// Medium and large. The number of rows follows the real height (see `RecentListPlan`), so a
+    /// large widget on a big phone lists more and a medium one on a small phone never clips.
+    private var list: some View {
+        GeometryReader { geo in
+            listContent(in: geo.size)
+        }
+    }
+
+    private func listContent(in size: CGSize) -> some View {
+        let plan = RecentListPlan.plan(height: size.height, count: snapshot.recent.count)
+        return VStack(spacing: RecentListPlan.headerGap) {
             HeaderRow(title: "Recent scans", subtitle: lastScanLabel(snapshot)) {
                 CircleButton(symbol: "doc.viewfinder", primary: true, size: 42, link: .scan)
             }
             if snapshot.recent.isEmpty {
                 EmptyPrompt()
             } else {
-                VStack(spacing: 6) {
-                    ForEach(snapshot.recent.prefix(rows)) { doc in DocRow(doc: doc) }
+                VStack(spacing: RecentListPlan.rowGap) {
+                    ForEach(snapshot.recent.prefix(plan.rows)) { doc in
+                        DocRow(doc: doc).frame(height: plan.rowHeight)
+                    }
+                    // Empty positions keep each row at the height it has in a full list.
+                    Spacer(minLength: 0)
                 }
             }
         }
+        .frame(width: size.width, height: size.height)
+    }
+}
+
+/// How many document rows fit in the widget. The same rules as `RecentPlan.kt` on Android.
+struct RecentListPlan {
+    static let headerGap: CGFloat = 8
+    static let rowGap: CGFloat = 6
+    /// Two text lines (14 pt + 12 pt) plus a little air.
+    static let minRowHeight: CGFloat = 36
+    static let maxRows = LibrarySnapshot.maxRecent
+    private static let headerHeight: CGFloat = 44
+
+    let rows: Int
+    let rowHeight: CGFloat
+
+    static func plan(height: CGFloat, count: Int) -> RecentListPlan {
+        let room = height.isFinite ? height - headerHeight - headerGap : 0
+        let fit = Int(((room + rowGap) / (minRowHeight + rowGap)).rounded(.down))
+        let slots = max(1, min(fit, maxRows))
+        let share = (room - rowGap * CGFloat(slots - 1)) / CGFloat(slots)
+        return RecentListPlan(rows: min(slots, max(0, count)), rowHeight: max(minRowHeight, share))
     }
 }

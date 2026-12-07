@@ -4,11 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
-import android.text.format.DateUtils
-import android.view.View
 import android.widget.RemoteViews
 import com.snappaper.app.R
-import java.util.Calendar
 
 /**
  * Recent scans: the latest documents, tap one to open it. This is the only widget that ever shows
@@ -63,7 +60,7 @@ class RecentWidget : AppWidgetProvider() {
 
             if (!card) {
                 // One tile: the latest scan, or the prompt that explains what to do.
-                views.setViewVisibility(R.id.row_1, View.VISIBLE)
+                views.setVisible(R.id.row_1, true)
                 if (snap.recent.isNotEmpty()) {
                     bindDoc(
                         context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
@@ -80,19 +77,13 @@ class RecentWidget : AppWidgetProvider() {
             }
 
             views.setTextViewText(R.id.title, context.getString(R.string.sp_widget_recent_label))
-            views.setTextViewText(
-                R.id.subtitle,
-                if (snap.total == 0) context.getString(R.string.sp_widget_empty_subtitle)
-                else snap.lastScanAt?.let {
-                    context.getString(R.string.sp_widget_last_scan, dayLabel(context, it))
-                } ?: "",
-            )
-            // The launcher may re-apply this over the widget it already shows, so every block is
-            // set explicitly (visibility) and the list is emptied before it is refilled.
+            views.setTextViewText(R.id.subtitle, lastScanLine(context, snap))
+            // Both blocks are set in both directions (see setVisible), and the list is emptied
+            // before it is refilled because a re-applied update would otherwise add to the old rows.
             views.removeAllViews(R.id.rows)
+            views.setVisible(R.id.rows, plan.rows > 0)
+            views.setVisible(R.id.msg_row, plan.rows == 0)
             if (plan.rows > 0) {
-                views.setViewVisibility(R.id.rows, View.VISIBLE)
-                views.setViewVisibility(R.id.msg_row, View.GONE)
                 for (doc in snap.recent.take(plan.rows)) {
                     val item = RemoteViews(context.packageName, R.layout.widget_recent_item)
                     bindDoc(context, item, R.id.item, R.id.item_title, R.id.item_meta, doc)
@@ -105,8 +96,6 @@ class RecentWidget : AppWidgetProvider() {
                     )
                 }
             } else {
-                views.setViewVisibility(R.id.rows, View.GONE)
-                views.setViewVisibility(R.id.msg_row, View.VISIBLE)
                 bindPrompt(
                     context, views, R.id.msg_row, R.id.msg_title, R.id.msg_meta,
                     R.string.sp_widget_empty_title, R.string.sp_widget_empty_meta,
@@ -153,22 +142,6 @@ class RecentWidget : AppWidgetProvider() {
             views.setTextViewText(titleId, context.getString(titleRes))
             views.setTextViewText(metaId, context.getString(metaRes))
             views.setOnClickPendingIntent(tileId, WidgetActions.pendingIntent(context, action))
-        }
-
-        /** "Today", "Yesterday", otherwise a short local date such as "5 Dec". */
-        private fun dayLabel(context: Context, millis: Long): String {
-            val now = Calendar.getInstance()
-            val then = Calendar.getInstance().apply { timeInMillis = millis }
-            fun dayOf(c: Calendar) = c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
-            val today = dayOf(now)
-            val day = dayOf(then)
-            if (day == today) return context.getString(R.string.sp_widget_today)
-            now.add(Calendar.DAY_OF_YEAR, -1)
-            if (day == dayOf(now)) return context.getString(R.string.sp_widget_yesterday)
-            val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or
-                (if (then.get(Calendar.YEAR) != Calendar.getInstance().get(Calendar.YEAR))
-                    DateUtils.FORMAT_SHOW_YEAR else DateUtils.FORMAT_NO_YEAR)
-            return DateUtils.formatDateTime(context, millis, flags)
         }
     }
 }

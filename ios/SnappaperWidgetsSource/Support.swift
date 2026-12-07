@@ -58,6 +58,9 @@ struct LibrarySnapshot: Equatable {
 }
 
 extension LibrarySnapshot {
+    /// Ceiling on listed documents: the same as `WidgetSnapshot.maxRecent` in the app.
+    static let maxRecent = 10
+
     /// Reads the JSON the app writes. Unknown fields are ignored; bad input returns nil.
     init?(json: String) {
         guard
@@ -69,7 +72,7 @@ extension LibrarySnapshot {
         let last = (obj["lastScanAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
         var recent: [RecentDoc] = []
         if let arr = obj["recent"] as? [[String: Any]] {
-            for r in arr.prefix(3) {
+            for r in arr.prefix(LibrarySnapshot.maxRecent) {
                 guard let id = r["id"] as? String, !id.isEmpty else { continue }
                 let title = String(((r["title"] as? String) ?? "").prefix(60))
                 let pages = (r["pages"] as? NSNumber)?.intValue ?? 0

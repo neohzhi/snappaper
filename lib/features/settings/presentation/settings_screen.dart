@@ -319,7 +319,7 @@ class _HomeWidgetsCard extends ConsumerWidget {
           SettingsNavRow(
             icon: Icons.history,
             title: 'Add Recent scans',
-            subtitle: 'Your latest 3 scans',
+            subtitle: 'Latest scans, as many as fit',
             trailing: const Icon(Icons.add_circle_outline),
             onTap: () => _add(context, ref, HomeWidgetKind.recent),
           ),

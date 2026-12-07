@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snappaper/core/imaging/processing/worker_pool.dart';
-import 'package:snappaper/core/perf/import_tuning.dart';
 
 int _counter = 0;
 int _counterJob() => ++_counter;
@@ -77,36 +76,5 @@ void main() {
       throwsA(anything),
     );
     await bad.close();
-  });
-
-  group('ImportTuning.secondsLeft', () {
-    test('null until a page is done and after the last', () {
-      expect(
-        ImportTuning.secondsLeft(
-          elapsed: const Duration(seconds: 4),
-          done: 0,
-          total: 10,
-        ),
-        isNull,
-      );
-      expect(
-        ImportTuning.secondsLeft(
-          elapsed: const Duration(seconds: 4),
-          done: 10,
-          total: 10,
-        ),
-        isNull,
-      );
-    });
-    test('extrapolates the wall time per finished page', () {
-      expect(
-        ImportTuning.secondsLeft(
-          elapsed: const Duration(seconds: 10),
-          done: 2,
-          total: 10,
-        ),
-        40,
-      );
-    });
   });
 }

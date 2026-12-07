@@ -266,26 +266,6 @@ void main() {
   });
 
   group('FingerRemover & ImageEraser', () {
-    test('FingerRemover correctly classifies skin tones vs non-skin document elements', () {
-      // Skin tones
-      expect(FingerRemover.isSkinPixel(240, 195, 170), isTrue); // Fair skin
-      expect(FingerRemover.isSkinPixel(190, 135, 100), isTrue); // Tan skin
-      expect(FingerRemover.isSkinPixel(110, 72, 50), isTrue); // Deep brown skin
-
-      // Non-skin
-      expect(
-        FingerRemover.isSkinPixel(245, 245, 240),
-        isFalse,
-      ); // White/cream paper
-      expect(FingerRemover.isSkinPixel(20, 20, 25), isFalse); // Black ink
-      expect(FingerRemover.isSkinPixel(30, 45, 180), isFalse); // Blue ink
-      expect(FingerRemover.isSkinPixel(230, 40, 40), isFalse); // Red stamp
-      expect(
-        FingerRemover.isSkinPixel(245, 245, 60),
-        isFalse,
-      ); // Yellow highlighter
-    });
-
     test(
       'FingerRemover detects and inpaints intruding thumb along page border',
       () {
@@ -305,30 +285,17 @@ void main() {
           }
         }
 
-        // Verify thumb pixel is skin before removal
+        // The thumb is there before removal
         final beforePix = page.getPixel(5, 60);
-        expect(
-          FingerRemover.isSkinPixel(
-            beforePix.r.toInt(),
-            beforePix.g.toInt(),
-            beforePix.b.toInt(),
-          ),
-          isTrue,
-        );
+        expect(beforePix.r, closeTo(210, 1));
+        expect(beforePix.g, closeTo(155, 1));
+        expect(beforePix.b, closeTo(120, 1));
 
         final removedCount = FingerRemover.removeFingersInPlace(page);
         expect(removedCount, 1);
 
         // Verify thumb pixel is now inpainted with paper background
         final afterPix = page.getPixel(5, 60);
-        expect(
-          FingerRemover.isSkinPixel(
-            afterPix.r.toInt(),
-            afterPix.g.toInt(),
-            afterPix.b.toInt(),
-          ),
-          isFalse,
-        );
         expect(afterPix.r, closeTo(242, 10));
         expect(afterPix.g, closeTo(238, 10));
         expect(afterPix.b, closeTo(230, 10));
