@@ -197,14 +197,14 @@ class ScanPipeline {
     List<double>? flat = flatIn;
     // A quad that came from the live preview (or the caller, with auto-detection
     // off) counts as found; the ID guide frame is only a fallback and does not
-    // (the "card not found, adjust" prompt never fired for it before).
+    // (so the "card not found, adjust" prompt does not fire for it).
     var detected = flatIn != null && (quadIsLive || !autoDetect);
     if (autoDetect) {
       // Find the page on a small copy, then snap its corners to the real
       // edges at full resolution.
       // The live outline (flatIn, only when it really was a live detection,
       // not the ID guide frame) is also offered to the detector as a
-      // candidate: the photo detection no longer silently overrides what the
+      // candidate, so the photo detection does not silently override what the
       // person saw when it is the less supported of the two.
       // Its parts (dRgb, dFirst, dZoom, dSnap) are timed into [stages] too.
       PerspectiveCrop.profile = stages;

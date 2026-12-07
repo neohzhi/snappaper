@@ -36,21 +36,6 @@ class PageSource {
     for (var i = 0; i < 8; i += 2) (x: quad[i], y: quad[i + 1]),
   ];
 
-  /// The same cut after the finished page was rotated clockwise by
-  /// [quarterTurns]: only the vertex order changes, the frame stays put.
-  PageSource rotated(int quarterTurns) {
-    final k = ((quarterTurns % 4) + 4) % 4;
-    if (k == 0) return this;
-    final out = <double>[];
-    for (var i = 0; i < 4; i++) {
-      final from = (((i - k) % 4) + 4) % 4;
-      out
-        ..add(quad[from * 2])
-        ..add(quad[from * 2 + 1]);
-    }
-    return copyWith(quad: out);
-  }
-
   PageSource copyWith({
     String? path,
     List<double>? quad,

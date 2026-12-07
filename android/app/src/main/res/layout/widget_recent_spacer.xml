@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An empty list position: RecentWidget adds one for each row the widget has room for but no document to
+     fill, so the documents keep the height they would have in a full list instead of stretching.
+     A FrameLayout because RemoteViews cannot inflate a plain View. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1" />

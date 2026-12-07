@@ -333,11 +333,4 @@ class QuadDetectors {
     ), // single-recipe live preview
     LivePlanQuadDetector(), // live preview as shipped
   ];
-
-  static QuadDetector? byId(String id) {
-    for (final d in all) {
-      if (d.id == id) return d;
-    }
-    return null;
-  }
 }

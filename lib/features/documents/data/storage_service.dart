@@ -396,7 +396,7 @@ class StorageService {
     }
   }
 
-  /// Edits no longer rebuild the PDF (slow for long documents, and often never
+  /// Edits do not rebuild the PDF (slow for long documents, and often never
   /// needed). The stale file is dropped and [ensurePdf] makes a fresh one the
   /// first time somebody opens, shares or exports it.
   Future<String?> _dropPdf(Directory folder) async {
@@ -859,70 +859,6 @@ class StorageService {
     return updated;
   }
 
-  /// Rotates one page clockwise. The original is rotated too, so changing the
-  /// filter later keeps the new orientation.
-  Future<ScannedDocument> rotatePage(
-    ScannedDocument doc,
-    int index, {
-    int quarterTurns = 1,
-  }) async {
-    _requireSettled(doc);
-    final folder = await _docFolder(doc.id);
-    final stamp = DateTime.now().microsecondsSinceEpoch;
-    final pages = List<String>.of(doc.imagePaths);
-    final originals = List<String>.of(doc.originalPaths);
-    final sources = _alignedSources(doc);
-    final oldPage = pages[index];
-    final oldOriginal = doc.hasOriginals ? originals[index] : null;
-
-    final newPage = '${folder.path}/page_${stamp}_${index + 1}.jpg';
-    if (oldOriginal == null) {
-      await ImageTransforms.rotate(oldPage, newPage, quarterTurns);
-    } else {
-      final newOriginal = '${folder.path}/orig_${stamp}_${index + 1}.jpg';
-      await ImageTransforms.rotate(oldOriginal, newOriginal, quarterTurns);
-      originals[index] = newOriginal;
-      if (oldPage == oldOriginal) {
-        // Unfiltered page: it *is* the original.
-        pages[index] = newOriginal;
-      } else if (ImageFilters.isRenderable(doc.filter)) {
-        try {
-          await ImageFilters.apply(newOriginal, newPage, doc.filter);
-          pages[index] = newPage;
-        } catch (_) {
-          await ImageTransforms.rotate(oldPage, newPage, quarterTurns);
-          pages[index] = newPage;
-        }
-      } else {
-        await ImageTransforms.rotate(oldPage, newPage, quarterTurns);
-        pages[index] = newPage;
-      }
-    }
-    if (oldOriginal == null) pages[index] = newPage;
-
-    // The untouched photo stays as it is; only the recorded frame turns with
-    // the page, so re-cropping later still starts from the same crop.
-    sources[index] = sources[index]?.rotated(quarterTurns);
-
-    final pdf = await _dropPdf(folder);
-
-    final updated = doc.copyWith(
-      imagePaths: pages,
-      originalPaths: originals,
-      sources: _compact(sources),
-      pdfPath: pdf,
-      edits: _movedEdit(doc.edits, oldPage, pages[index]),
-      updatedAt: DateTime.now(),
-    );
-    await _replaceInIndex(updated);
-    // Old files go only after the index no longer points at them.
-    final keep = {...pages, ...originals, for (final s in sources) ?s?.path};
-    for (final old in {oldPage, ?oldOriginal}) {
-      if (!keep.contains(old)) await _tryDelete(old);
-    }
-    return updated;
-  }
-
   /// Crops one page to a four-corner [quad] (normalised 0..1 coordinates on
   /// the picture the crop editor showed) and flattens it into a rectangle,
   /// like CamScanner.
@@ -1028,26 +964,12 @@ class StorageService {
 
   // ---- Page edits: Enhance and signatures ----
 
-  /// [edits] with the record for page file [from] moved to [to].
-  Map<String, PageEdit> _movedEdit(
-    Map<String, PageEdit> edits,
-    String from,
-    String to,
-  ) {
-    final e = edits[from];
-    if (e == null || from == to) return edits;
-    return {...edits}
-      ..remove(from)
-      ..[to] = e;
-  }
-
   /// Renders each page in [adjusts] again from its unfiltered original with the
   /// given Enhance settings (brightness, contrast, sharpness, shadow, glare,
   /// show-through removal).
   ///
   /// The document becomes a 'custom' (mixed) one: pages no longer share a
-  /// single filter, so later rotations keep the finished look instead of
-  /// re-rendering it from the original.
+  /// single filter.
   Future<ScannedDocument> adjustPages(
     ScannedDocument doc,
     Map<int, PageAdjust> adjusts, {

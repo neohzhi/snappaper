@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:image_picker/image_picker.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 
-/// Fallback capture paths that do NOT depend on Google Play services:
-/// the system camera app and the photo gallery.
+/// Capture path that does NOT depend on Google Play services: the photo gallery.
 class CaptureService {
   final ImagePicker _picker = ImagePicker();
 
@@ -20,14 +19,5 @@ class CaptureService {
     unawaited(ScanPipeline.prewarm());
     final files = await _picker.pickMultiImage();
     return files.map((f) => f.path).toList();
-  }
-
-  /// Opens the system camera for a single photo. Returns null if cancelled.
-  Future<String?> takePhoto() async {
-    final file = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 92,
-    );
-    return file?.path;
   }
 }

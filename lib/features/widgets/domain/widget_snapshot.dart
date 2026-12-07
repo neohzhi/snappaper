@@ -4,6 +4,10 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 ///
 /// Titles are sent so the Recent scans widget can show them. Only that widget
 /// ever draws a title; Library and Quick scan never do.
+///
+/// [maxRecent] is only a ceiling on what is sent. How many rows the Android
+/// widget really draws is decided from its size (RecentPlan.kt); keep the two
+/// ceilings equal.
 class WidgetSnapshot {
   const WidgetSnapshot({
     required this.total,
@@ -12,7 +16,7 @@ class WidgetSnapshot {
     required this.recent,
   });
 
-  static const int maxRecent = 3;
+  static const int maxRecent = 10;
   static const int maxTitleLength = 40;
   static const String untitled = 'Untitled scan';
 

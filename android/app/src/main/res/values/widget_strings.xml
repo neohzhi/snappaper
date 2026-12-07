@@ -16,7 +16,6 @@
     <string name="sp_widget_id_cd">Scan an ID card</string>
     <string name="sp_widget_pdf_cd">Turn images into a PDF</string>
     <string name="sp_widget_search_cd">Search documents</string>
-    <string name="sp_widget_open_cd">Open Snappaper library</string>
 
     <string name="sp_widget_app_name">Snappaper</string>
     <string name="sp_widget_empty_subtitle">Nothing scanned yet</string>

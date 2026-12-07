@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One recent document in the Recent scans list. Added into @id/rows of widget_recent_card.xml at runtime by
+     RecentWidget, once per document. Weight 1 so the rows share the list height equally.
+     The 6dp of top padding is the gap above the row (RemoteViews cannot set margins on API < 31).
+     RecentPlan mirrors these numbers: change one, change the other. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:orientation="vertical"
+    android:paddingTop="6dp">
+
+    <LinearLayout
+        android:id="@+id/item"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_tile_tonal"
+        android:gravity="center_vertical"
+        android:minHeight="44dp"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/item_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/sp_widget_on_tonal"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/item_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/sp_widget_text_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

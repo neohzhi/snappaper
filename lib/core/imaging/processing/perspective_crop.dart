@@ -216,17 +216,6 @@ class PerspectiveCrop {
     );
   }
 
-  /// Detection on an already decoded image (any size, any EXIF orientation).
-  static List<double>? detectInImage(
-    img.Image decoded, {
-    bool isCard = false,
-    double? expectedAspect,
-  }) => detectUpright(
-    img.bakeOrientation(decoded),
-    isCard: isCard,
-    expectedAspect: expectedAspect,
-  );
-
   /// Whether the capture pipeline combines several detector settings (see
   /// [detectUprightFused]); slower than the single 384 px pass. Set it to false to
   /// go back to the single pass: nothing else depends on it.
@@ -685,23 +674,6 @@ class PerspectiveCrop {
     if (a == null) return b;
     if (b == null) return a;
     return math.max(a, b);
-  }
-
-  /// Colour-saturation plane (max - min of R,G,B, doubled): bright where the
-  /// picture is colourful, dark where it is grey, white or black.
-  static Uint8List saturationOf(img.Image im) {
-    final out = Uint8List(im.width * im.height);
-    var i = 0;
-    for (final p in im) {
-      final int r = p.r.round(), g = p.g.round(), b = p.b.round();
-      var hi = r > g ? r : g;
-      if (b > hi) hi = b;
-      var lo = r < g ? r : g;
-      if (b < lo) lo = b;
-      final int v = 2 * (hi - lo);
-      out[i++] = v > 255 ? 255 : v;
-    }
-    return out;
   }
 
   /// Brightness plane for detection. With [chroma] (documents) colour is

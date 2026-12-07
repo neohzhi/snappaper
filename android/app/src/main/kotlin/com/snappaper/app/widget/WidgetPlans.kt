@@ -84,34 +84,46 @@ internal object LibraryPlan {
     }
 }
 
-/** Recent scans widget: the latest documents, or a prompt when nothing is scanned yet. */
+/**
+ * Recent scans widget: as many of the latest documents as the height allows, or a prompt when
+ * nothing is scanned yet.
+ *
+ * The rows are not in the XML: RecentWidget adds one widget_recent_item per document at runtime, so
+ * the count follows the plan instead of a fixed number of views.
+ */
 internal object RecentPlan {
     enum class Mode { ROW, CARD }
 
-    /** [rows] = recent documents to list in CARD mode; 0 means show the "scan your first page" tile. */
-    data class Plan(val mode: Mode, val rows: Int)
+    /**
+     * [rows] = documents to list in CARD mode; 0 means show the "scan your first page" tile.
+     * [slots] = equal-height positions the list is divided into (rows plus empty ones at the
+     * bottom). With few documents in a tall widget the rows keep the height they would have in a
+     * full list instead of stretching into huge tiles.
+     */
+    data class Plan(val mode: Mode, val rows: Int, val slots: Int)
 
-    // ---- Mirrors of widget_recent_card.xml (dp) ----
+    // ---- Mirrors of widget_recent_card.xml and widget_recent_item.xml (dp) ----
     private const val PAD = 12f * 2
     private const val HEADER = 44f
+    // 2dp above the list + 6dp above the first row. Pessimistic by one row gap, which is the
+    // safety margin: a row too few leaves air, a row too many clips.
     private const val BODY_TOP_GAP = 8f
     private const val SAFETY = 6f
     private const val LINE = 1.17f
-    const val MAX_ROWS = 3
 
-    fun plan(
-        widthDp: Float,
-        heightDp: Float,
-        fontScale: Float,
-        recentCount: Int,
-    ): Plan {
+    /** Ceiling on rows. Same value as WidgetSnapshot.maxRecent (Dart) and WidgetStore.MAX_RECENT. */
+    const val MAX_ROWS = 10
+
+    /** Only the height decides: titles are one ellipsized line, so width never adds or removes a row. */
+    fun plan(heightDp: Float, fontScale: Float, recentCount: Int): Plan {
         val h = if (heightDp > 0f) heightDp else LibraryPlan.FALLBACK_HEIGHT_DP
         val fs = max(fontScale, 1f)
         val header = max(HEADER, (16f + 12f) * LINE * fs)
         val remaining = h - (PAD + header + BODY_TOP_GAP + SAFETY)
         val rowH = 6f + max(44f, (14f + 12f) * LINE * fs + 10f)
         val fit = (remaining / rowH).toInt()
-        if (fit < 1) return Plan(Mode.ROW, 0)
-        return Plan(Mode.CARD, minOf(fit, recentCount, MAX_ROWS))
+        if (fit < 1) return Plan(Mode.ROW, 0, 0)
+        val slots = minOf(fit, MAX_ROWS)
+        return Plan(Mode.CARD, minOf(slots, recentCount), slots)
     }
 }

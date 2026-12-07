@@ -60,7 +60,8 @@ class WidgetStore(context: Context) {
     companion object {
         /** Same key Dart saves under (HomeWidgetBridge.snapshotKey). */
         private const val KEY = "snappaper.widget.snapshot"
-        private const val MAX_RECENT = 3
+        /** Same ceiling as WidgetSnapshot.maxRecent (Dart) and RecentPlan.MAX_ROWS. */
+        private const val MAX_RECENT = 10
         private const val MAX_TITLE = 60
     }
 }

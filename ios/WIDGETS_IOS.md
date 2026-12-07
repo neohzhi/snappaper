@@ -2,8 +2,8 @@
 
 Taps and data go through the **home_widget** plugin (`HomeWidget.saveWidgetData`, `updateWidget`,
 `widgetClicked`). The Swift widget source is written; an Xcode **Widget Extension target** can only be created
-in Xcode, so these steps add it. Nothing here was compiled (no Xcode where I worked): if Xcode reports an
-error, send me the message.
+in Xcode, so these steps add it. The Swift sources were written without Xcode available and have not been verified in a build:
+if Xcode reports an error, fix it in `ios/SnappaperWidgetsSource/`.
 
 ## What you get
 | Widget | Sizes | Titles? |
@@ -14,12 +14,12 @@ error, send me the message.
 
 Same brand green, light and dark. The widget gallery shows sample content, so no preview images are needed.
 
-## In this zip
+## Files
 - `ios/SnappaperWidgetsSource/*.swift`: the six widget files (not in any target yet)
 - `ios/Runner/Info.plist`: URL scheme `snappaper`, and `FlutterDeepLinkingEnabled = false`
   (so Flutter does not push widget URLs into your navigator as unknown routes)
-- `ios/Runner/AppDelegate.swift` and `SceneDelegate.swift`: **your originals**, unchanged. The plugin registers
-  its own URL handling, so no code is needed there. (If you tried an earlier version of mine, copy these two back.)
+- `ios/Runner/AppDelegate.swift` and `SceneDelegate.swift`: unchanged. The plugin registers
+  its own URL handling, so no code is needed there.
 
 ## Steps in Xcode
 1. `flutter pub get`, then open `ios/Runner.xcworkspace`.

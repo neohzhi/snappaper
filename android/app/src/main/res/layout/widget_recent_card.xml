@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Recent scans widget, 2+ rows tall. Header, then rows (or one message tile) that fill the remaining height. RecentPlan decides what is shown; every block starts hidden. -->
+<!-- Recent scans widget, 2+ rows tall. Header, then a list of documents (or one message tile) that fills the
+     remaining height. RecentPlan decides what is shown; every block starts hidden. The list is filled at runtime
+     from widget_recent_item.xml, one view per document; its spacing is 2dp here + 6dp inside each item.
+     RecentPlan mirrors these numbers: change one, change the other. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/sp_root"
     android:layout_width="match_parent"
@@ -69,123 +72,25 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="2dp"
             android:orientation="vertical">
 
 
+            <!-- Empty on purpose: RecentWidget adds one widget_recent_item per document at runtime. -->
             <LinearLayout
                 android:id="@+id/rows"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:visibility="gone">
-            <LinearLayout
-                android:id="@+id/row_1"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="0dp"
-                android:background="@drawable/widget_tile_tonal"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/row_1_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/row_1_meta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/row_2"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/widget_tile_tonal"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/row_2_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/row_2_meta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/row_3"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/widget_tile_tonal"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/row_3_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_on_tonal"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/row_3_meta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/sp_widget_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            </LinearLayout>
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/msg_row"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/widget_tile_primary"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"

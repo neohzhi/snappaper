@@ -15,7 +15,7 @@ import java.util.Calendar
  * a document title, so it is a separate widget the person chooses to add.
  *
  *  - short (about 4x1): the latest scan as one tile + a Scan button
- *  - 2+ rows: header with Scan, then up to three rows that fill the height
+ *  - 2+ rows: header with Scan, then as many recent documents as the height fits (see [RecentPlan])
  */
 class RecentWidget : AppWidgetProvider() {
 
@@ -33,10 +33,6 @@ class RecentWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private val rowIds = intArrayOf(R.id.row_1, R.id.row_2, R.id.row_3)
-        private val rowTitleIds = intArrayOf(R.id.row_1_title, R.id.row_2_title, R.id.row_3_title)
-        private val rowMetaIds = intArrayOf(R.id.row_1_meta, R.id.row_2_meta, R.id.row_3_meta)
-
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
                 manager.updateAppWidget(id, build(context, options))
@@ -49,7 +45,6 @@ class RecentWidget : AppWidgetProvider() {
             val snap = WidgetStore(context).read()
             val size = WidgetSizing.read(context, options)
             val plan = RecentPlan.plan(
-                widthDp = size.widthDp,
                 heightDp = size.heightDp,
                 fontScale = context.resources.configuration.fontScale,
                 recentCount = snap.recent.size,
@@ -70,7 +65,10 @@ class RecentWidget : AppWidgetProvider() {
                 // One tile: the latest scan, or the prompt that explains what to do.
                 views.setViewVisibility(R.id.row_1, View.VISIBLE)
                 if (snap.recent.isNotEmpty()) {
-                    bindDoc(context, views, 0, snap.recent[0])
+                    bindDoc(
+                        context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
+                        snap.recent[0],
+                    )
                 } else {
                     bindPrompt(
                         context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
@@ -89,13 +87,25 @@ class RecentWidget : AppWidgetProvider() {
                     context.getString(R.string.sp_widget_last_scan, dayLabel(context, it))
                 } ?: "",
             )
+            // The launcher may re-apply this over the widget it already shows, so every block is
+            // set explicitly (visibility) and the list is emptied before it is refilled.
+            views.removeAllViews(R.id.rows)
             if (plan.rows > 0) {
                 views.setViewVisibility(R.id.rows, View.VISIBLE)
-                for ((i, doc) in snap.recent.take(plan.rows).withIndex()) {
-                    views.setViewVisibility(rowIds[i], View.VISIBLE)
-                    bindDoc(context, views, i, doc)
+                views.setViewVisibility(R.id.msg_row, View.GONE)
+                for (doc in snap.recent.take(plan.rows)) {
+                    val item = RemoteViews(context.packageName, R.layout.widget_recent_item)
+                    bindDoc(context, item, R.id.item, R.id.item_title, R.id.item_meta, doc)
+                    views.addView(R.id.rows, item)
+                }
+                // Empty positions keep every row at the height of a full list.
+                repeat(plan.slots - plan.rows) {
+                    views.addView(
+                        R.id.rows, RemoteViews(context.packageName, R.layout.widget_recent_spacer),
+                    )
                 }
             } else {
+                views.setViewVisibility(R.id.rows, View.GONE)
                 views.setViewVisibility(R.id.msg_row, View.VISIBLE)
                 bindPrompt(
                     context, views, R.id.msg_row, R.id.msg_title, R.id.msg_meta,
@@ -109,7 +119,9 @@ class RecentWidget : AppWidgetProvider() {
         private fun bindDoc(
             context: Context,
             views: RemoteViews,
-            index: Int,
+            tileId: Int,
+            titleId: Int,
+            metaId: Int,
             doc: WidgetStore.Recent,
         ) {
             val meta = context.getString(
@@ -118,12 +130,12 @@ class RecentWidget : AppWidgetProvider() {
                 dayLabel(context, doc.updatedAt),
             )
             views.setTextViewText(
-                rowTitleIds[index],
+                titleId,
                 doc.title.ifBlank { context.getString(R.string.sp_widget_app_name) },
             )
-            views.setTextViewText(rowMetaIds[index], meta)
+            views.setTextViewText(metaId, meta)
             views.setOnClickPendingIntent(
-                rowIds[index],
+                tileId,
                 WidgetActions.pendingIntent(context, WidgetActions.OPEN_DOCUMENT, doc.id),
             )
         }

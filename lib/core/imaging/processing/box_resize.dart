@@ -182,7 +182,8 @@ class BoxResize {
     return out;
   }
 
-  /// Colour-saturation plane, the same recipe as `PerspectiveCrop.saturationOf`.
+  /// Colour-saturation plane (max - min of R,G,B, doubled): bright where the
+  /// picture is colourful, dark where it is grey, white or black.
   static Uint8List saturation(RgbImage im) {
     final n = im.width * im.height;
     final out = Uint8List(n);

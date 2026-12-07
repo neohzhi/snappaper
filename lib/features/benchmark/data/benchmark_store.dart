@@ -610,9 +610,8 @@ class BenchmarkStore {
     Map<String, ({List<double>? flat, int micros, double? conf})> results,
   })
   _runDetectors(img.Image upright, bool isCard) {
-    // One 512 px plane per photo serves the confidence of every detector (it
-    // used to be shrunk again from the full photo for each of them). For cards
-    // the saturation plane counts too, as in the fused detector.
+    // One 512 px plane per photo serves the confidence of every detector. For
+    // cards the saturation plane counts too, as in the fused detector.
     final rgb =
         (upright.format == img.Format.uint8
                 ? upright

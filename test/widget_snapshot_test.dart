@@ -20,13 +20,24 @@ ScannedDocument _doc(
 
 void main() {
   group('WidgetSnapshot recent', () {
-    test('lists at most three, newest edit first', () {
+    test('lists newest edit first', () {
       final docs = [
         for (var i = 0; i < 5; i++)
           _doc('d$i', updated: DateTime(2026, 12, 1, i)),
       ];
       final s = WidgetSnapshot.fromDocuments(docs);
-      expect([for (final r in s.recent) r.id], ['d4', 'd3', 'd2']);
+      expect([for (final r in s.recent) r.id], ['d4', 'd3', 'd2', 'd1', 'd0']);
+    });
+
+    test('stops at the ceiling, keeping the newest', () {
+      final docs = [
+        for (var i = 0; i < WidgetSnapshot.maxRecent + 5; i++)
+          _doc('d$i', updated: DateTime(2026, 12, 1, i)),
+      ];
+      final s = WidgetSnapshot.fromDocuments(docs);
+      expect(s.recent, hasLength(WidgetSnapshot.maxRecent));
+      expect(s.recent.first.id, 'd${WidgetSnapshot.maxRecent + 4}');
+      expect(s.total, WidgetSnapshot.maxRecent + 5);
     });
 
     test('carries a cleaned title, page count and id', () {
