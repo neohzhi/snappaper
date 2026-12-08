@@ -105,4 +105,4 @@ Snappaper is designed to work **offline**: document storage, page detection, ima
 - iOS cannot switch the network off per app: Google ML Kit may send its own diagnostics there (see the policy).
 - App data is excluded from backups on both platforms (`data_extraction_rules.xml`, `AppDelegate.swift`).
 
-Legal texts (also shown in-app under Settings): [Privacy Policy](assets/legal/privacy_policy.md) and [Terms of Service](assets/legal/terms_of_service.md). They are the single source for the app and the store listings; update them whenever behaviour changes.
+Legal texts (also shown in-app under Settings): [Privacy Policy](docs/legal/privacy-policy.md) and [Terms of Service](docs/legal/terms-of-service.md). They are generated from `lib/features/legal/legal_content.dart` with `python3 tool/generate_legal_docs.py`; see [store readiness](docs/store-readiness.md).

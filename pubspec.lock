@@ -173,10 +173,10 @@ packages:
     dependency: transitive
     description:
       name: cupertino_ui
-      sha256: c3eaf7f5bdfee36deb0b14a4cbf7602f1b6b8d8b8576b81f38fc08c25881c94c
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.7"
+    version: "1.1.8"
   dbus:
     dependency: transitive
     description:
@@ -601,10 +601,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.0"
+    version: "1.13.0"
   meta:
     dependency: transitive
     description:
@@ -761,18 +761,18 @@ packages:
     dependency: "direct main"
     description:
       name: pdfrx
-      sha256: "3edf9e4a41e4941a48ad88344e5e13ec4030ccf1ef4031b23e493598bba7d5e8"
+      sha256: "41ecd6d8a8d165bc2ca08ce0ea25191d11db91178f384b28d70ed0dbbb7a8dec"
       url: "https://pub.dev"
     source: hosted
-    version: "3.4.0"
+    version: "3.5.0"
   pdfrx_engine:
     dependency: transitive
     description:
       name: pdfrx_engine
-      sha256: "987bdede2f6c8570dd736e82de71f83741885c89acf7e2ea45055da2f2b60d06"
+      sha256: "990a40ad1df89a565d06a9d5f1dd6e5559edcccb1145283182ff8e76fe9f8c2f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.10.2"
+    version: "0.10.5"
   petitparser:
     dependency: transitive
     description:
@@ -1019,7 +1019,7 @@ packages:
     source: hosted
     version: "1.4.0"
   url_launcher:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: url_launcher
       sha256: e8cc955c97e06df9879140a1fe301f3d493f01b7c62dec7f46834be31d7e9fda

@@ -1,5 +1,6 @@
 import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
+import 'package:snappaper/features/consent/consent_gate.dart';
 import 'package:snappaper/features/home/presentation/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -34,7 +35,7 @@ class SnappaperApp extends ConsumerWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const HomeScreen(),
+      home: const ConsentGate(child: HomeScreen()),
     );
   }
 }

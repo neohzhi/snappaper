@@ -29,6 +29,7 @@ dependencies:
   gal: ^3.0.1
   material_ui: ^1.12.0
   home_widget: ^0.10.0
+  url_launcher: ^6.3.3
   
 dev_dependencies:
   flutter_test:
@@ -56,4 +57,3 @@ flutter:
     - assets/icons/sp_rounded_1024.png
     - assets/fonts/
     - assets/models/
-    - assets/legal/
