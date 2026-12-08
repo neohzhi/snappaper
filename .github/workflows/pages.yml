@@ -1,0 +1,65 @@
+name: Deploy Legal Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/legal/**"
+      - "lib/features/legal/legal_content.dart"
+      - "tool/generate_legal_docs.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify legal docs are up to date
+        run: python3 tool/generate_legal_docs.py --check
+
+      - name: Stage static legal site
+        run: |
+          mkdir -p _site/legal
+          cp -r docs/legal/. _site/legal/
+          touch _site/.nojekyll
+          cat <<'EOF' > _site/index.html
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=legal/">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>SnapPaper — Legal</title>
+          </head>
+          <body>
+            <p>Redirecting to <a href="legal/">legal documents</a>…</p>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
