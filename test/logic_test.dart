@@ -197,10 +197,8 @@ void main() {
         final quad = DocumentDetector.detect(lum, w, h);
         expect(quad, isNotNull);
         expect(quad!.length, 8);
-        // TL should be near (24/128, 24/128) = (0.1875, 0.1875)
         expect(quad[0], closeTo(24 / 128, 0.08));
         expect(quad[1], closeTo(24 / 128, 0.08));
-        // BR should be near (104/128, 104/128) = (0.8125, 0.8125)
         expect(quad[4], closeTo(104 / 128, 0.08));
         expect(quad[5], closeTo(104 / 128, 0.08));
       },
@@ -239,10 +237,8 @@ void main() {
         );
         expect(quad, isNotNull);
         expect(quad!.length, 8);
-        // TL near (26/128, 40/128) = (0.203, 0.3125)
         expect(quad[0], closeTo(26 / 128, 0.08));
         expect(quad[1], closeTo(40 / 128, 0.08));
-        // BR near (102/128, 88/128) = (0.796, 0.6875)
         expect(quad[4], closeTo(102 / 128, 0.08));
         expect(quad[5], closeTo(88 / 128, 0.08));
       },
@@ -256,11 +252,9 @@ void main() {
       imgRgb.setPixelRgb(1, 0, 240, 225, 195);
 
       final luma = PerspectiveCrop.lumaOf(imgRgb);
-      // Paper luma remains bright ~240
       expect(luma[0], closeTo(240, 2));
       // Wood/cream desk luma is suppressed by chroma penalty (~225 - 0.65*45 ~= 196)
       expect(luma[1], lessThan(205));
-      // Gradient contrast across boundary is enlarged significantly
       expect(luma[0] - luma[1], greaterThan(35));
     });
   });
@@ -271,7 +265,6 @@ void main() {
       () {
         const w = 120, h = 120;
         final page = img.Image(width: w, height: h);
-        // Initialize with cream document paper background: RGB(242, 238, 230)
         for (var y = 0; y < h; y++) {
           for (var x = 0; x < w; x++) {
             page.setPixelRgb(x, y, 242, 238, 230);
@@ -285,7 +278,6 @@ void main() {
           }
         }
 
-        // The thumb is there before removal
         final beforePix = page.getPixel(5, 60);
         expect(beforePix.r, closeTo(210, 1));
         expect(beforePix.g, closeTo(155, 1));
@@ -294,7 +286,6 @@ void main() {
         final removedCount = FingerRemover.removeFingersInPlace(page);
         expect(removedCount, 1);
 
-        // Verify thumb pixel is now inpainted with paper background
         final afterPix = page.getPixel(5, 60);
         expect(afterPix.r, closeTo(242, 10));
         expect(afterPix.g, closeTo(238, 10));
@@ -305,27 +296,22 @@ void main() {
     test('ImageEraser applies smart paper match and pure whiteout strokes', () {
       const w = 100, h = 100;
       final page = img.Image(width: w, height: h);
-      // Cream paper: RGB(240, 236, 228)
       for (var y = 0; y < h; y++) {
         for (var x = 0; x < w; x++) {
           page.setPixelRgb(x, y, 240, 236, 228);
         }
       }
 
-      // Add an unwanted ink stain at (30, 30)
       page.setPixelRgb(30, 30, 20, 20, 20);
 
-      // Add an unwanted mark at (70, 70)
       page.setPixelRgb(70, 70, 20, 20, 20);
 
-      // 1. Smart paper match stroke covering (30, 30)
       final smartStroke = EraseStroke(
         points: [(x: 0.30, y: 0.30)],
         strokeWidth: 0.08, // radius ~ 4px
         smartPaperMatch: true,
       );
 
-      // 2. Pure whiteout stroke covering (70, 70)
       final whiteoutStroke = EraseStroke(
         points: [(x: 0.70, y: 0.70)],
         strokeWidth: 0.08,
@@ -334,7 +320,6 @@ void main() {
 
       ImageEraser.applyStrokesInPlace(page, [smartStroke, whiteoutStroke]);
 
-      // Stain at (30, 30) should match paper background
       final p1 = page.getPixel(30, 30);
       expect(p1.r, closeTo(240, 8));
       expect(p1.g, closeTo(236, 8));

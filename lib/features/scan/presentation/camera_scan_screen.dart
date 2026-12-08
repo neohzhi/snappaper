@@ -33,7 +33,7 @@ enum ScanMode { document, idCard }
 /// Other ways out of the camera screen (the caller handles them).
 enum CameraScanExit { gallery }
 
-/// Live camera with a CamScanner-style page outline.
+/// Live camera with a page outline.
 ///
 /// While the camera is open, preview frames are analysed (in the background)
 /// and the page found is drawn over the picture. Every shot is cropped to that
@@ -199,8 +199,6 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     }
   }
 
-  // ---- Camera ----
-
   Future<void> _initCamera() async {
     setState(() {
       _initializing = true;
@@ -361,8 +359,6 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     } catch (_) {}
   }
 
-  // ---- Live page detection ----
-
   void _onFrame(CameraImage image) {
     // Every frame the camera hands over counts, also those dropped below.
     if (_watchSpeed && !_capturing && !_finishing) {
@@ -374,7 +370,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     }
     if (_detectBusy || _capturing || _finishing) return;
     final now = DateTime.now();
-    // 60 ms throttle gives ~15-16 FPS real-time outline tracking
+    // Throttle: at most one detection every 60 ms (about 15 per second).
     if (now.difference(_lastDetect).inMilliseconds < 60) return;
     _lastDetect = now;
     _detectBusy = true;
@@ -390,8 +386,8 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       final rotation = image.width > image.height ? sensor : 0;
       final plane = image.planes.first;
       // The detection plane (averaged 640 px thumbnail) and the sharpness plane
-      // (256 px) are built in the worker isolate (see FrameLuma): the UI isolate
-      // only copies the raw Y plane. Same code and same planes as before.
+      // (256 px) are built in the worker isolate (see FrameLuma): the UI
+      // isolate only copies the raw Y plane.
       final dims = FrameLuma.dims(image.width, image.height, _detectLongSide);
 
       // The work happens in a dedicated worker isolate (see
@@ -457,10 +453,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
 
   /// What the live worker needs to run the page model on [image] (documents
   /// only, when the model file exists and the developer option is on), else
-  /// null: the classical live detector alone, as before the model. Android
-  /// frames are YUV 4:2:0 (U and V are the 2nd and 3rd planes); a BGRA frame
-  /// carries its colours in the first plane; anything else gives the model a
-  /// grey picture.
+  /// null: the classical live detector alone. Android frames are YUV 4:2:0 (U
+  /// and V are the 2nd and 3rd planes); a BGRA frame carries its colours in the
+  /// first plane; anything else gives the model a grey picture.
   LiveModelRequest? _liveModelRequest(CameraImage image, int rotation) {
     final path = PageModelRuntime.modelPath;
     if (_isId || !PageModelRuntime.liveEnabled || path == null) return null;
@@ -530,11 +525,8 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     return _canonicalizeQuad(transformed);
   }
 
-  /// Re-indexes a 4-point polygon into canonical clockwise order starting at Top-Left:
-  /// Index 0: Top-Left (min x + y)
-  /// Index 1: Top-Right
-  /// Index 2: Bottom-Right
-  /// Index 3: Bottom-Left
+  /// Re-indexes a 4-point polygon into clockwise order starting at the top-left
+  /// corner (min x + y).
   static Quad _canonicalizeQuad(Quad q) {
     if (q.length != 4) return q;
     var area = 0.0;
@@ -692,8 +684,6 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     ];
   }
 
-  // ---- Capturing ----
-
   Future<void> _capture() async {
     final c = _controller;
     if (c == null || !c.value.isInitialized || _capturing || _finishing) return;
@@ -841,8 +831,6 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     if (!mounted) return;
     Navigator.of(context).pop(result);
   }
-
-  // ---- UI ----
 
   String get _hint {
     if (_isId && widget.sideLabels.isNotEmpty) {

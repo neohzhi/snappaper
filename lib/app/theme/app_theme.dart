@@ -112,7 +112,6 @@ class AppTheme {
         ),
         textStyle: text.bodyLarge?.copyWith(color: scheme.onSurface),
       ),
-      // Same card for any MenuAnchor / DropdownMenu added later.
       menuTheme: MenuThemeData(
         style: MenuStyle(
           backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),

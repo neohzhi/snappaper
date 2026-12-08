@@ -35,7 +35,6 @@ class LiveDocumentDetector {
   DateTime _retryAt = DateTime.fromMillisecondsSinceEpoch(0);
   bool _disposed = false;
 
-  /// Last error from the worker, for logs and diagnostics.
   String? lastError;
 
   /// Confidence (0..1, see [QuadEvidence.confidence]) of the outline returned

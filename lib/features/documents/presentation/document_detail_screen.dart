@@ -146,8 +146,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     super.dispose();
   }
 
-  // ---- Helpers ----
-
   void _snack(String message) {
     if (!mounted) return;
     AppSnack.show(context, message, above: _bottomBars);
@@ -204,8 +202,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     });
     if (_pageController.hasClients) _pageController.jumpToPage(_currentPage);
   }
-
-  // ---- Actions ----
 
   /// Makes sure the PDF file exists (edits only drop it; it is rebuilt here).
   Future<void> _ensurePdf() async {
@@ -627,10 +623,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       if (!ok || !mounted) return;
     }
     // Always reopen the crop on the UNTOUCHED photo with the previous frame
-    // pre-selected (like CamScanner), never on the already-cropped page, so
-    // nothing that was cut off is lost. Pages without a kept photo (older
-    // scans, Google scanner) fall back to their unfiltered original; cropping
-    // them keeps that picture as the source for next time.
+    // pre-selected, never on the already-cropped page, so nothing that was cut
+    // off is lost. Pages without a kept photo (older scans, Google scanner)
+    // fall back to their unfiltered original; cropping them keeps that picture
+    // as the source for next time.
     var src = _doc.sourceOf(index);
     if (src != null && !await File(src.path).exists()) src = null;
     if (!mounted) return;
@@ -1374,8 +1370,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     );
   }
 
-  // ---- Build ----
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1404,10 +1398,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
     if (_editing) return _buildEditMode(scheme);
 
-    // Same tint the page area always had (the original tint, applied twice:
-    // once on the Scaffold, once on the body). It is now ONE colour used for
-    // both the Scaffold and the body, so no straight seam shows behind the
-    // bars' rounded corners.
+    // One tint used for both the Scaffold and the body, so no straight seam
+    // shows behind the bars' rounded corners.
     final tint = scheme.surfaceContainerHighest.withValues(alpha: 0.4);
     final stageColor = Color.alphaBlend(
       tint,
@@ -1924,11 +1916,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 }
 
-// ---- Widgets ----
-
-/// Owns its [TextEditingController], so the controller is disposed only after
-/// the dialog's closing animation has finished (disposing it right after
-/// `showDialog` returns crashes while the field is still on screen).
 /// Shown over a page that is still being found, cut and enhanced: the photo
 /// underneath is already viewable and zoomable, the pill says what is going on.
 class _EnhancingOverlay extends StatelessWidget {
@@ -1980,6 +1967,9 @@ class _RenameDialog extends StatefulWidget {
   State<_RenameDialog> createState() => _RenameDialogState();
 }
 
+/// Owns its [TextEditingController], so the controller is disposed only after
+/// the dialog's closing animation has finished (disposing it right after
+/// `showDialog` returns crashes while the field is still on screen).
 class _RenameDialogState extends State<_RenameDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initial,

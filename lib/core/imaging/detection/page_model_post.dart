@@ -244,7 +244,6 @@ class PageModelPost {
     return pts;
   }
 
-  /// A line as a point and a unit direction.
   static ({math.Point<double> p, math.Point<double> d})? _fitLine(
     List<math.Point<double>> pts,
   ) {
@@ -614,10 +613,11 @@ class PageModelPost {
     return v;
   }
 
-  /// TL, TR, BR, BL: the four corners sorted clockwise (image coordinates, y down)
-  /// by angle around their centroid, starting at the one nearest the top-left.
-  /// The old rule (extremes of x + y and y - x) picked the same vertex twice
-  /// on a page turned about 45 degrees.
+  /// TL, TR, BR, BL: the four corners sorted clockwise (image coordinates, y
+  /// down) by angle around their centroid, starting at the one nearest the
+  /// top-left. Sorting by angle, rather than taking the extremes of x + y and y
+  /// - x, avoids picking the same vertex twice on a page turned about 45
+  /// degrees.
   static List<math.Point<double>> _order(List<math.Point<double>> v) {
     var cx = 0.0, cy = 0.0;
     for (final p in v) {

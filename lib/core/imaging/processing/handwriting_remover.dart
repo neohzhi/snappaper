@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 import 'package:snappaper/core/imaging/processing/handwriting_core.dart';
 
-/// Result of a handwriting removal.
 class HandwritingRemovalResult {
   const HandwritingRemovalResult({
     required this.detected,

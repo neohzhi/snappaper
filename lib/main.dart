@@ -13,32 +13,30 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installErrorHandlers();
   ErrorWidget.builder = _errorCard;
-  // Draw behind the status and navigation bars; screens pad themselves with
-  // the system insets so nothing is hidden under a gesture bar or 3 buttons.
+  // Draw behind the system bars; screens pad themselves with the insets.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   final prefs = await SharedPreferences.getInstance();
 
-  // Developer options (Settings -> Developer options, unlocked in About):
-  // learned page model on/off, import workers, model threads, timing summary.
-  // They are remembered and applied here before the first scan. The benchmark's
-  // 'photo-fused-model' detector uses the model whatever the page-model switch
-  // says. Without a model file nothing changes.
+  // Developer options (unlocked in About) are applied here, before the first
+  // scan. The benchmark's 'photo-fused-model' detector uses the model
+  // regardless of the page-model switch.
   DeveloperSettingsStore.apply(DeveloperSettingsStore.load(prefs));
   await PageModelSetup.prepare();
 
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      // Riverpod 3 retries failed providers automatically. A failing disk
-      // read won't fix itself, so surface the error and let the user retry.
+      // A failing disk read won't fix itself, so show the error and let the
+      // user retry instead of Riverpod's automatic retry.
       retry: (retryCount, error) => null,
       child: const SnappaperApp(),
     ),
   );
 }
 
-/// Offline app: errors are only logged. An uncaught async error no longer ends the app in release.
+/// Offline app: errors are only logged, and an uncaught async error must not
+/// end the app.
 void _installErrorHandlers() {
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -50,11 +48,10 @@ void _installErrorHandlers() {
   };
 }
 
-/// Show exception details only in debug/profile builds, never in release.
+/// Exception details only in debug/profile builds.
 const bool _showErrorDetails = kDebugMode;
 
-/// Replaces a widget that failed to build, so the cause is visible instead of a plain grey box.
-/// Uses only basic widgets: it can be built above any Theme or MediaQuery.
+/// Uses only basic widgets so it can be built above any Theme or MediaQuery.
 Widget _errorCard(FlutterErrorDetails details) {
   debugPrint('[ErrorWidget] ${details.exceptionAsString()}\n${details.stack}');
   final detail = details.exceptionAsString();

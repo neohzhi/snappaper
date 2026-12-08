@@ -16,7 +16,6 @@ class LumaResize {
     final oh = (h * ow / w).round().clamp(1, h);
     final tmp = Float32List(ow * h);
     final sx = w / ow;
-    // Horizontal pass.
     for (var x = 0; x < ow; x++) {
       final a = x * sx, b = (x + 1) * sx;
       final i0 = a.floor(), i1 = b.ceil() > w ? w : b.ceil();
@@ -30,7 +29,6 @@ class LumaResize {
         tmp[y * ow + x] = sum / sx;
       }
     }
-    // Vertical pass.
     final out = Uint8List(ow * oh);
     final sy = h / oh;
     for (var y = 0; y < oh; y++) {

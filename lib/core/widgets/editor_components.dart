@@ -13,7 +13,6 @@ class EditorColors {
     required this.onPillDisabled,
   });
 
-  /// Background behind the page being edited.
   final Color stage;
 
   /// Floating controls that sit on the stage (undo, compare, reset ...).
@@ -303,8 +302,6 @@ class _BusyOverlay extends StatelessWidget {
     );
   }
 }
-
-// ---- Stage pills ----
 
 /// Rounded capsule that holds one or more [EditorGroupButton]s.
 class EditorPillGroup extends StatelessWidget {
@@ -709,8 +706,6 @@ class _EditorAutoHideTagState extends State<EditorAutoHideTag> {
   }
 }
 
-// ---- Sheet controls ----
-
 /// Row of [EditorToolAction]s. Every action shares the width equally while each
 /// still gets room for its label ([_minSlot]); with more tools than that fits
 /// (five on a phone) the row scrolls sideways instead, every tool at a readable
@@ -898,8 +893,6 @@ class EditorSliderHeader extends StatelessWidget {
     );
   }
 }
-
-// ---- Bottom bar ----
 
 /// ✕  Title  ✓ — kept at the bottom, within thumb reach.
 class EditorBottomBar extends StatelessWidget {

@@ -66,8 +66,6 @@ class DocxBuilder {
     return out;
   }
 
-  // ---- Internals ----
-
   static String _esc(String s) => s
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')

@@ -14,7 +14,6 @@ abstract class LumaField {
   double at(double x, double y);
 }
 
-/// What [CornerRefiner.refine] did.
 class RefineResult {
   const RefineResult({
     required this.quad,
@@ -266,7 +265,6 @@ class CornerRefiner {
     }
     if (points.length < math.max(7, (0.4 * n).ceil())) return null;
 
-    // Robust straight line through the points.
     var keep = List<int>.generate(points.length, (i) => i);
     _Line? line;
     for (var it = 0; it < 4; it++) {
@@ -320,7 +318,6 @@ class _P {
   }
 }
 
-/// A line as a point plus a unit direction.
 class _Line {
   const _Line(this.cx, this.cy, this.dx, this.dy);
 
@@ -355,7 +352,6 @@ class _Line {
     return _Line(mx, my, math.cos(th), math.sin(th));
   }
 
-  /// Signed distance of [p] from the line.
   double distance(_P p) => (p.x - cx) * -dy + (p.y - cy) * dx;
 
   _P? intersect(_Line o) {

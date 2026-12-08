@@ -123,16 +123,13 @@ class ScannedDocument {
 
   int get pageCount => imagePaths.length;
 
-  /// True while some pages are not enhanced yet.
   bool get isProcessing => pendingPages.isNotEmpty;
 
-  /// Whether page [index] is still waiting for its enhanced version.
   bool isPending(int index) =>
       index >= 0 &&
       index < imagePaths.length &&
       pendingPages.contains(imagePaths[index]);
 
-  /// Pages already enhanced.
   int get readyCount => imagePaths.length - pendingPages.length;
 
   bool get hasOriginals =>

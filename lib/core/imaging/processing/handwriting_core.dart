@@ -131,11 +131,9 @@ class HandwritingCore {
     final useColour = coloured || scoped;
 
     // 1. brightness (v) and colour spread (c) against the local paper, 8-bit.
-    final vq = Uint8List(n); // v * 200
-    final cq = useColour ? Uint8List(n) : null; // colour spread * 255
-    final sq = useColour
-        ? Uint8List(n)
-        : null; // colour spread / mean colour * 127.5
+    final vq = Uint8List(n);
+    final cq = useColour ? Uint8List(n) : null;
+    final sq = useColour ? Uint8List(n) : null;
     _compare(rgb, w, h, bg, vq, cq, sq);
 
     // 2. and 3. the thin strokes that are ink

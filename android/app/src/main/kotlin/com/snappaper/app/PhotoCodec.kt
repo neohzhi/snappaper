@@ -126,8 +126,6 @@ object PhotoCodec {
         }
     }
 
-    // ---- Photos kept on this side while Dart looks for the page ----------------
-
     /** A decoded full-size photo waiting for its page to be cut out of it. */
     private class Held(
         val bitmap: Bitmap,

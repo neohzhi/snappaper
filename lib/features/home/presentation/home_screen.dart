@@ -75,8 +75,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   StreamSubscription<LaunchAction>? _launchSub;
 
-  // ---- Shared state (Riverpod) ----
-  //
   // `build()` watches every provider below, so the screen rebuilds when any of
   // them changes. These getters are read-only snapshots for the helper methods
   // that build() calls and for event handlers.
@@ -125,8 +123,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  // ---- Home screen widgets and launcher shortcuts ----
-
   /// Listens first, then asks for the action that started the app, so a tap
   /// that arrives in between is not lost.
   Future<void> _attachLaunchActions() async {
@@ -140,7 +136,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// home are closed first with the normal Back behaviour, one at a time, so a
   /// screen that asks "discard changes?" can still ask (and then the action is
   /// dropped rather than forced). The camera and pickers are then opened from
-  /// home, so scanning from a document page no longer stacks a second document
+  /// home, so scanning from a document page does not stack a second document
   /// under the new one.
   Future<void> _handleLaunch(LaunchAction action) async {
     if (!mounted) return;
@@ -266,8 +262,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (mounted) _library.reload();
   }
 
-  // ---- Scanning ----
-
   /// Our own camera with a live page outline. Every shot is
   /// auto-cropped to the page and given the magic colour filter.
   Future<void> _startScan() async {
@@ -318,8 +312,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  // ---- Gallery import: auto-crop + magic colour ----
-
   Future<void> _importFromGallery() async {
     if (_isScanning) return;
     setState(() => _isScanning = true);
@@ -358,11 +350,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _setStatus(null);
     }
   }
-
-  /// Kept so the "More ways to add" menu entry still works: it now opens the
-  /// same camera as the Scan button.
-
-  // ---- Tools: ID cards and file import ----
 
   Future<void> _openIdCards() async {
     if (_isScanning) return;
@@ -459,8 +446,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-
-  // ---- Selection ----
 
   void _toggleSelect(String id) {
     HapticFeedback.selectionClick();
@@ -620,8 +605,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     HapticFeedback.selectionClick();
     await _library.toggleFavorite(doc);
   }
-
-  // ---- Build ----
 
   @override
   Widget build(BuildContext context) {
@@ -911,8 +894,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
           ],
         ),
-        // The scan and gallery buttons live on the floating buttons, so the
-        // old "more ways to add" menu is gone; this opens the settings.
+        // The scan and gallery buttons live on the floating buttons; this opens
+        // the settings.
         IconButton(
           icon: const Icon(Icons.settings_outlined),
           tooltip: 'Settings',
@@ -1042,7 +1025,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-  // ---- Cards ----
 
   ShapeBorder _cardShape(bool selected) {
     final scheme = Theme.of(context).colorScheme;
@@ -1267,8 +1249,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // ---- Empty states ----
-
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -1420,8 +1400,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 }
-
-// ---- Small shared widgets ----
 
 /// Why a document is in the search results.
 class _MatchInfo {

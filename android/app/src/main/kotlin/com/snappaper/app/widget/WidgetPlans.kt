@@ -44,7 +44,7 @@ internal object LibraryPlan {
         val actionCount: Int,
     )
 
-    // ---- Mirrors of widget_library_card.xml (dp) ----
+    // Mirrors of widget_library_card.xml (dp).
     private const val PAD = 12f * 2
     private const val HEADER = 44f
     private const val BODY_TOP_GAP = 8f
@@ -102,7 +102,7 @@ internal object RecentPlan {
      */
     data class Plan(val mode: Mode, val rows: Int, val slots: Int)
 
-    // ---- Mirrors of widget_recent_card.xml and widget_recent_item.xml (dp) ----
+    // Mirrors of widget_recent_card.xml and widget_recent_item.xml (dp).
     private const val PAD = 12f * 2
     private const val HEADER = 44f
     // 2dp above the list + 6dp above the first row. Pessimistic by one row gap, which is the

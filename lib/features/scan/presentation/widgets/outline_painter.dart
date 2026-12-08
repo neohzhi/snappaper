@@ -127,14 +127,12 @@ class OutlinePainter extends CustomPainter {
         ? const Color(0xFFFFB300)
         : (stable ? const Color(0xFF00E676) : const Color(0xFF00E5FF));
 
-    // 1. Semi-transparent wash
     canvas.drawPath(
       path,
       Paint()
         ..color = mainColor.withValues(alpha: stable && !unsure ? 0.22 : 0.12),
     );
 
-    // 2. Main boundary stroke
     canvas.drawPath(
       path,
       Paint()
@@ -144,7 +142,7 @@ class OutlinePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // 3. Precision corner brackets and circular targets
+    // Corner brackets and circular targets.
     const bracketLen = 28.0;
     final bracketPaint = Paint()
       ..color = Colors.white
@@ -166,7 +164,6 @@ class OutlinePainter extends CustomPainter {
       final len2 = math.sqrt(v2.dx * v2.dx + v2.dy * v2.dy);
       final u2 = len2 > 1e-4 ? Offset(v2.dx / len2, v2.dy / len2) : Offset.zero;
 
-      // Draw L-shaped corner bracket
       final bLen1 = math.min(bracketLen, len1 * 0.35);
       final bLen2 = math.min(bracketLen, len2 * 0.35);
       canvas.drawLine(p, p + u1 * bLen1, bracketPaint);

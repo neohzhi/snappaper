@@ -13,9 +13,9 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Full-screen "crop to paper" editor, CamScanner style:
-/// 4 corner handles + 4 edge handles, magnifier while dragging, auto-detect.
-/// Pops with the chosen [Quad] (normalised coordinates) or null on cancel.
+/// Full-screen "crop to paper" editor: 4 corner handles + 4 edge handles,
+/// magnifier while dragging, auto-detect. Pops with the chosen [Quad]
+/// (normalised coordinates) or null on cancel.
 ///
 /// [imagePath] must be the UNCROPPED photo. When the page was cropped before,
 /// pass the frame that was used as [initialQuad] (in that photo's frame): the

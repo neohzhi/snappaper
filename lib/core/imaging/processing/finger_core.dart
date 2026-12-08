@@ -12,7 +12,6 @@ class FingerDetection {
     this.smallPlain,
   });
 
-  /// Number of finger regions kept.
   final int count;
 
   /// Soft cover (0..1, row by row) of the fingers plus a margin for nails,
@@ -57,8 +56,6 @@ class FingerCore {
 
   /// Longest side of the working copy that detection runs on.
   static const int workLong = 640;
-
-  // ---- Detection ----
 
   /// Looks for fingers along the borders of [rgb] ([w] x [h], 3 bytes a pixel).
   /// Returns null when there are none.
@@ -700,8 +697,6 @@ class FingerCore {
     return a;
   }
 
-  // ---- Cleaning ----
-
   /// Replaces the finger cover in [rgb] ([w] x [h]) by clean paper, in place.
   /// [rgb] may be any look of the page (colour, gray, black and white).
   ///
@@ -920,8 +915,6 @@ class FingerCore {
     return (mad * 1.4826 * 0.6).clamp(0.0, 3.0).toDouble();
   }
 
-  // ---- Helpers ----
-
   /// Square dilation of a 0/1 mask by [r] pixels (separable).
   static Uint8List _dilateBox(Uint8List m, int w, int h, int r) {
     final tmp = Uint8List(w * h);
@@ -960,8 +953,8 @@ class FingerCore {
 
   /// Area-average resize of RGB bytes to [ow] x [oh] floats (0..255): every
   /// output pixel is the mean of the source area it covers, partial pixels
-  /// counted by their share. Two passes with the weights worked out once, and
-  /// memory read row by row (this was the slowest step of the whole removal).
+  /// counted by their share. Two passes with the weights worked out once and
+  /// memory read row by row.
   static Float32List _areaResize(Uint8List src, int w, int h, int ow, int oh) {
     // Horizontal pass: h rows x ow columns.
     final xs = _areaWeights(w, ow);

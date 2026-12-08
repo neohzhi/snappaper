@@ -28,11 +28,9 @@ class LocalContrast {
     assert(src.length >= width * height);
     final tx = tiles < 1 ? 1 : (tiles > width ? width : tiles);
     final ty = tiles < 1 ? 1 : (tiles > height ? height : tiles);
-    // Tile edges (rounded, cover the plane exactly).
     final xEdge = List<int>.generate(tx + 1, (i) => (i * width) ~/ tx);
     final yEdge = List<int>.generate(ty + 1, (i) => (i * height) ~/ ty);
 
-    // One 256-entry look-up table per tile.
     final luts = Uint8List(tx * ty * 256);
     final hist = Int32List(256);
     for (var j = 0; j < ty; j++) {
@@ -82,7 +80,6 @@ class LocalContrast {
       }
     }
 
-    // Bilinear blend of the four nearest tile tables.
     final out = Uint8List(width * height);
     final tw = width / tx, th = height / ty;
     // Per column / row: left and right tile and the weight of the right one.

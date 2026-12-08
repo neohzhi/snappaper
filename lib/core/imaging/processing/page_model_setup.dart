@@ -7,7 +7,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 
-/// What [PageModelSetup.prepare] did.
 class ModelLoadResult {
   const ModelLoadResult({
     required this.source,

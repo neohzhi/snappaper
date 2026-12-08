@@ -17,13 +17,13 @@ class ShareItem {
 ///
 /// share_plus ignores `XFile(name: ...)` for files on Android and iOS: Android
 /// copies the file into `cache/share_plus/<file name on disk>` and the receiver
-/// sees that name. Our PDFs are all stored as `document.pdf`, so every shared
-/// PDF got that name, and several PDFs in one share overwrote each other in
-/// that cache folder. To fix both, each file is copied under its wanted, unique
-/// name into a private temp folder and that copy is shared.
+/// sees that name. Our PDFs are all stored as `document.pdf`, so shared PDFs
+/// would get one name and overwrite each other in that cache folder. So each
+/// file is copied under its wanted, unique name into a private temp folder and
+/// that copy is shared.
 ///
-/// The folders start with `share_` and are removed by [TempCleaner] and by the
-/// next share; they must outlive the call because the target app reads the file
+/// The folders start with `share_`, are removed by [TempCleaner] and by the
+/// next share, and must outlive the call because the target app reads the file
 /// after the sheet closes.
 class FileShare {
   FileShare._();

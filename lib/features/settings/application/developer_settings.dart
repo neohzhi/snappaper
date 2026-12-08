@@ -1,6 +1,6 @@
-/// The developer options: what used to be build-time `--dart-define` switches
-/// (`PAGE_MODEL`, `IMPORT_WORKERS`, `PERF_LOG`) plus the page model's thread
-/// count. Plain Dart (no Flutter), so it is unit tested without a device.
+/// The developer options: switches for the page model, the import workers and
+/// the timing log, plus the page model's thread count. Plain Dart (no Flutter),
+/// so it is unit tested without a device.
 ///
 /// The options only count while [developerMode] is on: [effective] gives the
 /// defaults otherwise.
@@ -17,21 +17,21 @@ class DeveloperSettings {
     this.nativeWarp = defaultNativeWarp,
   });
 
-  // ---- Defaults (what the app does with developer mode off) ----
-  // Change [defaultPerfLog] to false before a public release.
+  // Defaults: what the app does with developer mode off. Set [defaultPerfLog]
+  // to false before a public release.
 
   /// Learned page model on every scan and import. It only decides when the
   /// classical outline is doubtful or disagrees. Without a model file nothing
   /// changes.
   static const bool defaultPageModel = true;
 
-  /// 0 = automatic (was `IMPORT_WORKERS`, unset).
+  /// 0 = automatic.
   static const int defaultImportWorkers = 0;
 
-  /// TFLite threads per worker (was fixed at 2).
+  /// TFLite threads per worker.
   static const int defaultModelThreads = 2;
 
-  /// Timing summary after an import (was `PERF_LOG`, on).
+  /// Timing summary after an import.
   static const bool defaultPerfLog = true;
 
   /// The learned model also finds the page in the live preview, so the preview

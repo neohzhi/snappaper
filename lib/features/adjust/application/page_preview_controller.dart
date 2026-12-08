@@ -21,7 +21,6 @@ class PreviewPaths {
   int get hashCode => Object.hashAll(paths);
 }
 
-/// What the preview stage draws.
 @immutable
 class PagePreviewState {
   const PagePreviewState({
@@ -32,7 +31,6 @@ class PagePreviewState {
     this.error,
   });
 
-  /// The page with the requested look applied.
   final ui.Image? preview;
 
   /// The page to flip back to on "hold to compare": untouched, or rendered

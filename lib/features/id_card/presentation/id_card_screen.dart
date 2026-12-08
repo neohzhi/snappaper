@@ -183,9 +183,9 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
     }
   }
 
-  /// Opens the CamScanner-style crop editor for side [i] (tap on the picture).
-  /// Always starts from the untouched photo, with the previous frame
-  /// pre-selected, so the crop is non-destructive.
+  /// Opens the crop editor for side [i] (tap on the picture). Always starts
+  /// from the untouched photo, with the previous frame pre-selected, so the
+  /// crop is non-destructive.
   Future<void> _editCrop(int i) async {
     final raw = _rawSources[i] ?? _sides[i];
     if (raw == null) return;

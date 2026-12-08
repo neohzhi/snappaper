@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Result of [DeviceSaver.save].
 enum SaveOutcome { saved, cancelled }
 
 /// "Save to device": the user picks where the file goes.

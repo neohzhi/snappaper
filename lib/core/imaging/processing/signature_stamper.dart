@@ -44,7 +44,6 @@ class SignaturePlacement {
   );
 }
 
-/// Burns a signature into a page image.
 class SignatureStamper {
   /// Reads [pagePath], draws every signature in [placements] onto it and
   /// writes a JPEG to [outPath]. Off the UI thread. The page keeps its

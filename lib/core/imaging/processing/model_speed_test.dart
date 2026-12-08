@@ -1,7 +1,6 @@
 import 'package:image/image.dart' as img;
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 
-/// What [ModelSpeedTest.run] measured.
 class ModelSpeedResult {
   const ModelSpeedResult({
     required this.loadMs,

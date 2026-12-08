@@ -10,15 +10,12 @@ class RgbImage {
 }
 
 /// Fast area-average (box) downscaling of a big photo to a few small copies.
-///
-/// `img.copyResize(..., Interpolation.average)` walks every pixel of a 12 MP
-/// photo through generic pixel objects, once per copy; the fused detector needs
-/// three or more copies. Here the photo is read ONCE, with typed lists, and
-/// shrunk by a whole factor (exact integer box averages) to a picture about
-/// twice as wide as the biggest copy wanted; every copy is then an exact
-/// fractional area average (each output pixel is the mean of the source area it
-/// covers, with partial pixels weighted by coverage, like PIL's BOX filter) of
-/// that smaller picture.
+/// img.copyResize(Interpolation.average) walks every pixel of a 12 MP photo
+/// through generic pixel objects once per copy. Here the photo is read once
+/// with typed lists and shrunk by a whole factor (exact integer box averages)
+/// to about twice the widest copy wanted; each copy is then an exact fractional
+/// area average of that picture (PIL's BOX filter: partial pixels weighted by
+/// coverage).
 class BoxResize {
   BoxResize._();
 
@@ -102,7 +99,6 @@ class BoxResize {
     if (ow >= s.width) return s;
     final oh = math.max(1, (s.height * ow / s.width).round());
     final sx = s.width / ow, sy = s.height / oh;
-    // horizontal pass -> Float32 [s.height][ow][3]
     final tmp = Float32List(s.height * ow * 3);
     final hStart = Int32List(ow), hEnd = Int32List(ow);
     final hOff = Int32List(ow + 1);
@@ -137,7 +133,6 @@ class BoxResize {
         tmp[o++] = b;
       }
     }
-    // vertical pass
     final out = Uint8List(ow * oh * 3);
     final acc = Float32List(ow * 3);
     for (var y = 0; y < oh; y++) {

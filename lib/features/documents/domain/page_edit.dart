@@ -11,7 +11,6 @@ class PageEdit {
   /// Settings from the Enhance screen (null = plain filter).
   final PageAdjust? adjust;
 
-  /// How many signatures are burned into the page.
   final int signatures;
 
   /// The page was erased / cleaned of fingers by hand. Re-rendering the page

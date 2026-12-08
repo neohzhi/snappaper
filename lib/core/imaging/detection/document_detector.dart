@@ -12,9 +12,8 @@ import 'dart:typed_data';
 /// sides, or darker on all four). Text and floor tiles give edges of both
 /// polarities, so they do not satisfy that.
 class DocumentDetector {
-  static final Float64List _scratch = Float64List(20); // see _support
-  static final Int32List _cornerLines = Int32List(8),
-      _sideKeys = Int32List(4); // see _bestQuad
+  static final Float64List _scratch = Float64List(20);
+  static final Int32List _cornerLines = Int32List(8), _sideKeys = Int32List(4);
   static const double _edgeMin = 1.3; // weakest gradient (grey levels / px) treated as an edge (lowered to catch faint white-on-white)
   static const double _alignMin =
       1.1; // gradient needed along a quad side to count as support
@@ -40,8 +39,6 @@ class DocumentDetector {
       expectedAspect: expectedAspect,
     );
   }
-
-  // ---- Hough ----
 
   /// Classic Hough transform over thin edge pixels that are not inside busy
   /// (text / logo) areas. Lines are picked with a cap per orientation bucket so
@@ -162,17 +159,16 @@ class DocumentDetector {
     return out;
   }
 
-  // ---- Quad search ----
+  /// Card mode pairing: partners kept per line and the pair budget (see
+  /// _bestQuad).
+  static const int _cardPartners = 4;
+  static const int _cardMaxPairs = 110;
 
   /// The best few DISTINCT outlines, best (by the detector's own score) first;
   /// the first is what [detect] returns. The detector's score is overconfident
   /// when it is wrong, so callers can re-rank these with an independent measure
-  /// (QuadEvidence.confidence): the right outline of two overlapping sheets can sit
-  /// a few ranks below an outer one. Costs one more detection run.
-  /// Card mode pairing: partners kept per line and the pair budget (see _bestQuad).
-  static const int _cardPartners = 4;
-  static const int _cardMaxPairs = 110;
-
+  /// (QuadEvidence.confidence): the right outline of two overlapping sheets can
+  /// sit a few ranks below an outer one. Costs one more detection run.
   static List<List<double>> detectPool(
     Uint8List lum,
     int w,
@@ -321,7 +317,6 @@ class DocumentDetector {
         final minAllowed = s.mean >= 0.38 ? 0.12 : 0.18;
         if (s.mean < 0.28 || s.min < minAllowed) continue;
 
-        // Aspect ratio check:
         final s0x = pts[1].x - pts[0].x, s0y = pts[1].y - pts[0].y;
         final s1x = pts[2].x - pts[1].x, s1y = pts[2].y - pts[1].y;
         final s2x = pts[3].x - pts[2].x, s2y = pts[3].y - pts[2].y;
@@ -358,7 +353,6 @@ class DocumentDetector {
           }
         }
 
-        // Area weighting:
         final double areaFactor;
         if (isCard) {
           // Cards occupy ~12% to 45% of the frame; penalize giant background frames
@@ -379,11 +373,11 @@ class DocumentDetector {
           }
         }
         if (score > bestScore) {
-          // CamScanner-style Content Check:
-          // A text document contains internal text edges, so outside edges shouldn't dominate.
-          // BUT for a black bank card or minimalist ID card, the card has almost no internal edges,
-          // while the outside desk may have wood grain, laptop edges, or shadows.
-          // Therefore, cards MUST NOT be rejected by a strict 0.75 outside threshold!
+          // A text document has internal text edges, so outside edges should
+          // not dominate. A black bank card or minimalist ID has almost no
+          // internal edges while the desk may have wood grain, laptop edges or
+          // shadows, so cards must not be rejected by the strict 0.75 outside
+          // threshold.
           final outsideFrac = _outsideStrongFraction(pts, g, w, h);
           final maxAllowedOutside = isCardCandidate ? 0.96 : 0.76;
           if (outsideFrac > maxAllowedOutside) continue;
@@ -675,7 +669,7 @@ class DocumentDetector {
     final out = <double>[];
     for (var i = 0; i < 4; i++) {
       var c = corners[i];
-      // Subpixel magnetic corner snapping onto physical gradient peak
+      // Sub-pixel snap of the corner onto the gradient peak.
       if (g != null) {
         var bestMag = 0.0;
         var bestX = c.x, bestY = c.y;
@@ -722,14 +716,13 @@ class _Gradients {
       gy = Float32List(w * h),
       mag = Float32List(w * h),
       glare = Uint8List(w * h) {
-    // 1. Identify specular reflection / light glare hotspots (lum >= 246)
-    // Saturated glare spots cause severe false edges and wash out real borders.
+    // Glare hotspots (lum >= 246) cause false edges and wash out real borders.
     for (var i = 0; i < lum.length; i++) {
       if (lum[i] >= 246) glare[i] = 1;
     }
 
-    // 2. Adaptive contrast pre-filter for low-contrast scenes (e.g. white paper on white floor/table):
-    // Check dynamic range in upper quadrant of the histogram.
+    // Low-contrast scenes (white paper on a white floor or table): check the
+    // dynamic range in the upper quadrant of the histogram.
     var minL = 255, maxL = 0;
     var highCount = 0;
     for (var i = 0; i < lum.length; i += 4) {
@@ -746,9 +739,8 @@ class _Gradients {
       return;
     }
 
-    // White-on-white scenes: stretch the dynamic range first (same arithmetic as
-    // before, through a 256-entry table instead of a divide per sample, and with
-    // the border handled without per-pixel clamp calls).
+    // White-on-white scenes: stretch the dynamic range first, through a
+    // 256-entry table instead of a divide per sample.
     final span = math.max(1, maxL - minL);
     final lut = Float64List(256);
     for (var v = 0; v < 256; v++) {

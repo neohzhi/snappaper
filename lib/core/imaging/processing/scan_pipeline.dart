@@ -31,7 +31,6 @@ class ProcessedPage {
   final Quad? quad;
 }
 
-/// What [ScanPipeline.process] found and produced.
 class PipelineResult {
   const PipelineResult({
     required this.quad,
@@ -39,7 +38,6 @@ class PipelineResult {
     this.stageMillis = const {},
   });
 
-  /// The shape that was cut out (the whole image when nothing was found).
   final Quad quad;
 
   /// True when a page outline was found automatically (or supplied).
@@ -50,13 +48,11 @@ class PipelineResult {
   final Map<String, int> stageMillis;
 }
 
-/// One-pass "photo -> finished page": decode ONCE, find the page, crop and
-/// flatten it, save the cropped original, then enhance and save the page.
-///
-/// Doing this in one isolate avoids the repeated decode/encode round trips
-/// (decode of a 12 MP photo is the single most expensive step).
+/// One-pass "photo -> finished page": decode once, find the page, crop and
+/// flatten it, save the cropped original, then enhance and save the page. One
+/// isolate avoids repeated decode/encode round trips (decoding a 12 MP photo is
+/// the most expensive step).
 class ScanPipeline {
-  /// Longest side kept for a cropped original.
   static const int maxOriginalSide = 2600;
 
   /// [rawPath]: the photo (any orientation). [originalOut]: cropped, unfiltered
@@ -110,12 +106,10 @@ class ScanPipeline {
     );
   }
 
-  // ---- Workers ----
-  //
   // Long-lived isolates (see [WorkerPool]): the page model is loaded once per
-  // worker instead of once per photo, and the workers can be started while the
-  // photo picker is still open ([prewarm]). If they cannot be started, every
-  // photo falls back to a fresh isolate, exactly as before.
+  // worker instead of once per photo, and the workers can start while the photo
+  // picker is still open ([prewarm]). If they cannot start, every photo falls
+  // back to a fresh isolate.
 
   static WorkerPool? _pool;
 
@@ -153,8 +147,8 @@ class ScanPipeline {
       try {
         return await pool.run(job);
       } on WorkerJobError catch (e) {
-        // The photo itself could not be processed (the same outcome as an
-        // exception thrown by the old one-isolate-per-photo run).
+        // The photo itself could not be processed (as opposed to the pool
+        // failing).
         throw FormatException(e.message);
       } catch (_) {
         // the pool failed (not the photo): use a plain isolate
@@ -320,9 +314,9 @@ class ScanPipeline {
     File(path).writeAsBytesSync(img.encodeJpg(image, quality: quality));
   }
 
-  /// One photo: with the phone keeping the full photo and cutting the page out
-  /// of it ([_runNative]) when that is switched on, otherwise, or when the phone
-  /// cannot, the way it always worked ([_run]).
+  /// One photo: through [_runNative] (the phone keeps the full photo and cuts
+  /// the page out of it) when that is switched on and possible, otherwise
+  /// through [_run].
   static Future<({List<double> quad, bool detected, Map<String, int> stages})>
   _job(
     String rawPath,

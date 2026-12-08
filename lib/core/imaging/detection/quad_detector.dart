@@ -8,17 +8,16 @@ import 'package:snappaper/core/imaging/detection/page_model_post.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
 
+/// Width / height of a credit-card sized ID (ID-1), the app's card frame.
+const double cardAspect = 1.586;
+
 /// One way of finding the page corners in an upright photo.
 ///
 /// Every detector takes the same input (an upright [img.Image]) and returns
 /// corners in the same form (normalised, TL, TR, BR, BL), so the benchmark can
 /// run any of them on the same photo and score them against the same
-/// hand-corrected corners. New candidates (colour-difference, contour/hull,
-/// OpenCV adapter ...) only need to implement this interface and be added to
-/// [QuadDetectors.all].
-/// Width / height of a credit-card sized ID (ID-1), the app's card frame.
-const double cardAspect = 1.586;
-
+/// hand-corrected corners. A new candidate only needs to implement this
+/// interface and be added to [QuadDetectors.all].
 abstract class QuadDetector {
   const QuadDetector();
 
@@ -60,7 +59,7 @@ class PhotoQuadDetector extends QuadDetector {
 }
 
 /// [PhotoQuadDetector] followed by corner refinement on the full-resolution
-/// photo (what the capture pipeline now does).
+/// photo (what the capture pipeline does).
 class RefinedPhotoQuadDetector extends QuadDetector {
   const RefinedPhotoQuadDetector();
 
@@ -187,11 +186,6 @@ class PageModelQuadDetector extends QuadDetector {
   }
 }
 
-/// The live camera path, reproduced on a still: the photo is reduced to a
-/// [longSide] px luma plane and given to the same fast detector the preview
-/// uses. [average] chooses box averaging (what the preview now does) over
-/// nearest-neighbour subsampling (what it did before), so the two can be
-/// compared on the same photos.
 /// The luma plane of [upright] scaled to [longSide] px, as the live preview
 /// builds it; shared between the live detectors while a [PhotoMemo] is active.
 ({Uint8List lum, int w, int h}) livePlane(
@@ -219,6 +213,11 @@ class PageModelQuadDetector extends QuadDetector {
   return (lum: lum, w: w, h: h);
 });
 
+/// The live camera path, reproduced on a still: the photo is reduced to a
+/// [longSide] px luma plane and given to the same fast detector the preview
+/// uses. [average] chooses box averaging (the preview's current method) over
+/// nearest-neighbour subsampling (its earlier one), so the two can be compared
+/// on the same photos.
 class LiveQuadDetector extends QuadDetector {
   const LiveQuadDetector({required this.longSide, required this.average});
 

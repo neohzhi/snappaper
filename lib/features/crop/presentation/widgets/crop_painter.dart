@@ -19,7 +19,6 @@ class CropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = Path()..addPolygon(corners, true);
 
-    // Dim everything outside the selection.
     final dim = Path()
       ..addRect(rect)
       ..addPath(path, Offset.zero)
@@ -51,7 +50,6 @@ class CropPainter extends CustomPainter {
       );
     }
 
-    // Edge handles (smaller), then corner handles on top.
     for (var i = 0; i < 4; i++) {
       final on = active != null && !active!.corner && active!.index == i;
       _dot(canvas, mids[i], on ? 9 : 7, on);

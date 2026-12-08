@@ -17,12 +17,9 @@ import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 import 'package:snappaper/core/imaging/processing/photo_memo.dart';
 import 'package:image/image.dart' as img;
 
-/// CamScanner-style "crop to paper":
-///  - [detect] finds the real four corners of the paper (works for rotated and
-///    perspective-skewed pages, and for pages that already fill the frame).
-///  - [apply] cuts the quad out and flattens it into a straight rectangle.
+/// Crop to paper: [detect] finds the paper's four corners (rotated, skewed, or
+/// already filling the frame); [apply] cuts the quad out and flattens it.
 class PerspectiveCrop {
-  /// Default quad: the whole image with a small margin.
   static Quad inset([double m = 0.03]) => [
     (x: m, y: m),
     (x: 1 - m, y: m),
@@ -30,19 +27,18 @@ class PerspectiveCrop {
     (x: m, y: 1 - m),
   ];
 
-  /// The whole image.
   static Quad full() => inset(0.0);
 
-  /// True when [q] is a convex four-sided shape of sensible size, i.e. a shape
-  /// that can be flattened into a rectangle without producing garbage.
+  /// True when [q] is a convex four-sided shape of sensible size, so it can be
+  /// flattened without producing garbage.
   static bool isUsable(Quad q) {
     if (q.length != 4) return false;
     double cross(int a, int b, int c) =>
         (q[b].x - q[a].x) * (q[c].y - q[b].y) -
         (q[b].y - q[a].y) * (q[c].x - q[b].x);
     final s = [cross(0, 1, 2), cross(1, 2, 3), cross(2, 3, 0), cross(3, 0, 1)];
-    // Corners must stay in TL, TR, BR, BL (clockwise) order: this rejects both
-    // concave and flipped/twisted shapes.
+    // Corners must stay in TL, TR, BR, BL order: rejects concave and twisted
+    // shapes.
     if (!s.every((v) => v > 1e-9)) return false;
     var area = 0.0;
     for (var i = 0; i < 4; i++) {
@@ -59,8 +55,8 @@ class PerspectiveCrop {
     return true;
   }
 
-  /// Cuts [quad] out of [inPath] and writes the flattened JPEG to [outPath].
-  /// Runs off the UI thread. Throws [FormatException] for an unusable quad.
+  /// Writes the flattened JPEG off the UI thread. Throws [FormatException] for
+  /// an unusable quad.
   static Future<void> apply(String inPath, String outPath, Quad quad) {
     if (!isUsable(quad)) {
       throw const FormatException('The selected area is not a valid shape.');
@@ -71,7 +67,6 @@ class PerspectiveCrop {
     return Isolate.run(() => _applySync(inPath, outPath, flat));
   }
 
-  /// True when [q] is (nearly) the whole image: nothing to crop.
   static bool isFull(Quad q) {
     const e = 0.012;
     return q[0].x < e &&
@@ -84,13 +79,10 @@ class PerspectiveCrop {
         q[3].y > 1 - e;
   }
 
-  /// Best-effort paper detection on a photo. Always returns a usable quad: the
-  /// whole image when nothing convincing is found (which is also the right
-  /// answer for a page that was already cropped).
-  ///
-  /// [isCard] / [expectedAspect] must be set when the picture is an ID or bank
-  /// card (width / height, 1.586 for a credit card): card mode looks for a card
-  /// lying on a sheet of paper instead of outlining the sheet.
+  /// Best-effort paper detection; always returns a usable quad (the whole image
+  /// when nothing convincing is found). Set [isCard] and [expectedAspect]
+  /// (width / height, 1.586 for a credit card) for ID or bank cards: it then
+  /// looks for a card lying on paper instead of outlining the sheet.
   static Future<Quad> detect(
     String inPath, {
     bool isCard = false,
@@ -109,10 +101,9 @@ class PerspectiveCrop {
   }
 
   /// [detect] plus how far the outline can be trusted, for the crop screen's
-  /// "check the outline" hint (see `OutlineReview`). [found] is false when
-  /// nothing usable was found and [quad] is the whole image. [confidence]
-  /// (0..1, as the benchmark's `confidence` column) is measured for documents
-  /// only; it is null for cards and when it cannot be measured.
+  /// "check the outline" hint (`OutlineReview`). [found] is false when [quad]
+  /// is the whole image. [confidence] (0..1) is measured for documents only;
+  /// null for cards or when it cannot be measured.
   static Future<({Quad quad, bool found, double? confidence})> detectChecked(
     String inPath, {
     bool isCard = false,
@@ -141,8 +132,7 @@ class PerspectiveCrop {
     final decoded = img.decodeImage(File(inPath).readAsBytesSync());
     if (decoded == null) return null;
     final upright = img.bakeOrientation(decoded);
-    // The photo's RGB bytes are read once and shared with the confidence below
-    // (the memo only lives inside this call, in this isolate).
+    // The photo's RGB bytes are read once and shared with the confidence below.
     PhotoMemo.begin(upright);
     try {
       final flat = detectUprightRefined(
@@ -158,9 +148,9 @@ class PerspectiveCrop {
     }
   }
 
-  /// Confidence of [flat] for the review hint, measured the way the benchmark
-  /// measures it (one 512 px box-reduced plane, chroma-subtracted brightness),
-  /// so the threshold in `OutlineReview` means what the benchmark data says.
+  /// Confidence of [flat] measured the way the benchmark does (512 px
+  /// box-reduced plane, chroma-subtracted brightness), so the `OutlineReview`
+  /// threshold matches the benchmark data.
   static double? reviewConfidence(img.Image upright, List<double> flat) {
     final rgb = PageModelRuntime.rgbOf(upright);
     final box = BoxResize.toWidths(
@@ -174,9 +164,9 @@ class PerspectiveCrop {
     return QuadEvidence.measure(plane, box.width, box.height, flat)?.confidence;
   }
 
-  /// Detection on a luminance plane (camera preview frame or a thumbnail).
-  /// Returns null when no page is found. When [isLive] is true, avoids heavy
-  /// multi-threshold flood-fill fallbacks to ensure instant ~15 fps preview latency.
+  /// Detection on a luminance plane (preview frame or thumbnail); null when no
+  /// page is found. [isLive] skips the heavy multi-threshold flood-fill
+  /// fallbacks to keep the preview fast.
   static Quad? detectFromLuma(
     Uint8List lum,
     int w,
@@ -216,13 +206,12 @@ class PerspectiveCrop {
     );
   }
 
-  /// Whether the capture pipeline combines several detector settings (see
-  /// [detectUprightFused]); slower than the single 384 px pass. Set it to false to
-  /// go back to the single pass: nothing else depends on it.
+  /// Whether capture combines several detector settings ([detectUprightFused]);
+  /// slower than the single 384 px pass.
   static bool useFusion = true;
 
-  /// [detectUpright] followed by [refineFlat]: the page is found on a small
-  /// copy, then its corners are snapped to the real edges at full resolution.
+  /// [detectUpright] then [refineFlat]: the page is found on a small copy, then
+  /// its corners are snapped to the real edges at full resolution.
   static List<double>? detectUprightRefined(
     img.Image upright, {
     bool isCard = false,
@@ -239,9 +228,8 @@ class PerspectiveCrop {
       if (m != null) return m;
       // No model file, nothing convincing or an implausible shape: the classical pipeline below.
     }
-    // The photo is turned into RGB bytes ONCE and shared by the fused detector
-    // and the model (first pass and the zoom crop): the same bytes as before,
-    // without two more full-photo reads.
+    // The photo is turned into RGB bytes once and shared by the fused detector
+    // and the model.
     final useModel = !isCard && (model ?? PageModelRuntime.enabled);
     final useFused = fused ?? useFusion;
     final rgb = (useFused || useModel) ? PageModelRuntime.rgbOf(upright) : null;
@@ -262,13 +250,12 @@ class PerspectiveCrop {
         ? null
         : refineFlat(upright, flat, isCard: isCard);
     // Documents only (the gate was measured on documents). The learned page
-    // model is run (on a crop around its own first outline, see
-    // [PageModelRuntime.detectZoomed]) and wins when the classical outline is
-    // doubtful or missing (confidence below [PageModelGate.threshold]), or when
-    // it disagrees with a confident one (IoU below
-    // [PageModelGate.arbitrationIou]). [model] null = the app switch
-    // [PageModelRuntime.enabled]. Without a model file this returns exactly
-    // what it did before the model existed.
+    // model runs on a crop around its own first outline
+    // ([PageModelRuntime.detectZoomed]) and wins when the classical outline is
+    // doubtful or missing (confidence below [PageModelGate.threshold]) or
+    // disagrees with a confident one (IoU below
+    // [PageModelGate.arbitrationIou]). [model] null means the app switch
+    // [PageModelRuntime.enabled].
     if (!useModel) return refined;
     final first = PageModelRuntime.detectFlat(upright, rgb: rgb);
     if (first == null) return refined;
@@ -290,24 +277,24 @@ class PerspectiveCrop {
       for (var i = 0; i < 8; i += 2) (x: m[i], y: m[i + 1]),
     ]);
     if (!usable) return refined;
-    // The decision uses the model's own outline (as measured); what is
-    // RETURNED is that outline, snapped to the real page edges only when
-    // [snapModelOutlines] is on (see [finishModelOutline]).
+    // The decision uses the model's own outline; what is returned is that
+    // outline, snapped to the page edges only when [snapModelOutlines] is on
+    // ([finishModelOutline]).
     if (refined == null) return finishModelOutline(upright, m);
     return PageModelGate.modelWins(conf, PageModelPost.quadIou(refined, m))
         ? finishModelOutline(upright, m)
         : refined;
   }
 
-  /// Model first, classical second (documents). The learned model's zoomed
-  /// outline ([finishModelOutline]) is THE answer; the
-  /// classical pipeline only runs when the model is missing, finds nothing or
-  /// returns an implausible shape. It also skips the classical detector, the
-  /// slowest step of a photo. Set false to go back to the gate; the benchmark runs
-  /// both (`photo-model-first`, `photo-fused-model`).
+  /// Model first, classical second (documents): the model's zoomed outline
+  /// ([finishModelOutline]) is the answer, and the classical pipeline, the
+  /// slowest step, only runs when the model is missing, finds nothing or
+  /// returns an implausible shape. False goes back to the gate; the benchmark
+  /// runs both (`photo-model-first`, `photo-fused-model`).
   static bool modelFirst = true;
 
-  /// The model's outline for [upright] (zoomed; see [finishModelOutline]), or null.
+  /// The model's outline for [upright] (zoomed; see [finishModelOutline]), or
+  /// null.
   static List<double>? modelOutline(img.Image upright) {
     final rgb = _lap('dRgb', () => PageModelRuntime.rgbOf(upright));
     final first = _lap(
@@ -328,9 +315,9 @@ class PerspectiveCrop {
     return _lap('dSnap', () => finishModelOutline(upright, m));
   }
 
-  /// Where [_lap] adds up milliseconds (the scan pipeline's stage map) while one
-  /// photo is being measured; null the rest of the time. Safe as a static
-  /// because an isolate runs one scan job at a time.
+  /// Milliseconds per stage of the photo being measured by [_lap]; null
+  /// otherwise. A static is safe because an isolate runs one scan job at a
+  /// time.
   static Map<String, int>? profile;
 
   static T _lap<T>(String name, T Function() work) {
@@ -342,75 +329,67 @@ class PerspectiveCrop {
     return result;
   }
 
-  /// The model finds WHICH page and roughly where its edges are (a 256 px
-  /// mask: one mask pixel is 0.4 % of the photo, and the hull of a blob is not
-  /// a straight edge); the classical [CornerRefiner] finds WHERE the edge is
-  /// (full resolution, sub-pixel). This runs the refiner on the model's
-  /// outline. Each edge with no usable brightness step (white page on a white
-  /// wall, a stack's top sheet) keeps the model's line, so the worst case is the
-  /// model outline unchanged; a result that moved the outline's overlap below
-  /// [snapMinIou] is dropped.
+  /// The model finds which page and roughly where its edges are (a 256 px mask:
+  /// one mask pixel is 0.4 % of the photo); the classical [CornerRefiner] finds
+  /// where the edge is (full resolution, sub-pixel). This runs the refiner on
+  /// the model's outline. An edge with no usable brightness step keeps the
+  /// model's line, and a result whose overlap with the model's outline falls
+  /// below [snapMinIou] is dropped.
   ///
-  /// This is the measurement primitive (the benchmark's `-snap` detectors call
-  /// it directly); the app uses [finishModelOutline], which obeys
-  /// [snapModelOutlines].
+  /// Measurement primitive (the benchmark's `-snap` detectors call it); the app
+  /// uses [finishModelOutline].
   static List<double> snapModelOutline(img.Image upright, List<double> model) {
     final r = refineFlat(upright, model);
     if (identical(r, model)) return model;
     return PageModelPost.quadIou(model, r) >= snapMinIou ? r : model;
   }
 
-  /// Smallest overlap (IoU) between the model's outline and its snapped version.
+  /// Smallest overlap (IoU) between the model's outline and its snapped
+  /// version.
   static const double snapMinIou = 0.9;
 
-  /// Whether the app snaps the model's outline to the photo's edges after the
-  /// model ([snapModelOutline]). OFF by default: the model's outline already
-  /// has its four sides fitted to the mask boundary (`PageModelRuntime.linesDefault`),
-  /// and on 594 labelled photos (benchmark detectors v23) the snap made it worse
-  /// more often than better (273 worse, 120 better, 201 same), lost 29 good
-  /// outlines while rescuing 10, and raised the mean error from 1.29 % to
-  /// 1.37 % of the diagonal. It was no better in any confidence band or error
-  /// band, so no acceptance rule was found that keeps only the wins. The
-  /// benchmark still measures the snap ("Does snapping help?"): switch this on
-  /// only if a newer run says it helps.
+  /// Whether the app snaps the model's outline to the photo's edges
+  /// ([snapModelOutline]). Off: the outline already has its four sides fitted
+  /// to the mask boundary (`PageModelRuntime.linesDefault`), and on 594
+  /// labelled photos (benchmark detectors v23) snapping was worse more often
+  /// than better (273 worse, 120 better, 201 same; mean error 1.29 % to 1.37 %
+  /// of the diagonal). The benchmark still measures it ("Does snapping help?");
+  /// switch on only if a newer run says it helps.
   static bool snapModelOutlines = false;
 
-  /// What the app returns for the model's outline [model]: the outline itself,
-  /// or its snapped version when [snapModelOutlines] is on.
+  /// The model's outline [model], or its snapped version when
+  /// [snapModelOutlines] is on.
   static List<double> finishModelOutline(
     img.Image upright,
     List<double> model,
   ) => snapModelOutlines ? snapModelOutline(upright, model) : model;
 
   /// Finds the outline with several detector settings and keeps the one the
-  /// evidence trusts most (see [QuadFusion]); slower than the single 384 px pass.
+  /// evidence trusts most ([QuadFusion]).
   ///
   /// Settings: the photo recipe (colour pulled out of the brightness, for
   /// documents) at 384 and 512 px, and the live recipe (plain brightness, fewer
-  /// lines) at 640 px. A cascade keeps it fast: the first two (photo 384 and
-  /// live 640) run first and, for documents, if they agree and the outline is
-  /// trusted (confidence >= [QuadFusion.earlyExitConfidence]) that is the
-  /// answer; otherwise the 512 px pass joins and the best of the three is
-  /// chosen. The old single pass is first, so it wins ties. Confidence is
-  /// measured on the 512 px plane for every candidate so they are comparable.
+  /// lines) at 640 px. A cascade keeps it fast: photo 384 and live 640 run
+  /// first and, for documents, if they agree and the outline is trusted
+  /// (confidence >= [QuadFusion.earlyExitConfidence]) that is the answer;
+  /// otherwise the 512 px pass joins and the best of the three wins. Confidence
+  /// is measured on the 512 px plane for every candidate so they are
+  /// comparable. The single-pass detector comes first, so it wins ties.
   ///
-  /// For cards two more candidates are found on a colour-saturation plane
-  /// (a pale blue card on white paper, or a red-printed card on a black table,
-  /// has almost no brightness edge but a strong colour edge), and every card
-  /// candidate is trusted if either plane supports it. They come last so the
-  /// brightness candidates win ties; cards never stop early, and also pool four
-  /// candidates from copies shrunk via the 640 px image. Documents never
-  /// use the saturation plane: it finds nothing useful on them and can be badly
-  /// wrong.
+  /// Cards add two candidates from a colour-saturation plane (a pale blue card
+  /// on white paper, or a red-printed card on a black table, has almost no
+  /// brightness edge but a strong colour edge); a card candidate is trusted if
+  /// either plane supports it. They come last so brightness candidates win
+  /// ties; cards never stop early and also pool four candidates from copies
+  /// shrunk via the 640 px image. Documents never use the saturation plane: it
+  /// finds nothing useful on them and can be badly wrong.
   ///
-  /// [liveHint] is the outline the person saw on the camera preview when they
-  /// took the shot (8 numbers, normalised, upright). It is one more candidate
-  /// in the final choice: it is only consulted when the cascade does not stop
-  /// early, i.e. exactly when the detectors disagree or are unsure, and it must
-  /// earn its place by the same evidence and agreement as the others (it comes
-  /// last, so it loses ties). When the preview was right and the photo
-  /// detection wrong this lets the preview win; when the preview was wrong it
-  /// cannot override better supported outlines.
+  /// [liveHint] is the outline shown on the camera preview when the photo was
+  /// taken (8 normalised numbers, upright). It is one more candidate, consulted
+  /// only when the cascade does not stop early (the detectors disagree or are
+  /// unsure), and it must earn its place by the same evidence as the others. It
+  /// comes last, so it loses ties: a right preview can beat a wrong photo
+  /// detection, but a wrong preview cannot override better supported outlines.
   static List<double>? detectUprightFused(
     img.Image upright, {
     bool isCard = false,
@@ -445,8 +424,8 @@ class PerspectiveCrop {
   }) {
     final chroma = !isCard;
     // The photo is read once, with typed lists, and shrunk to the three sizes
-    // the settings need (BoxResize): img.copyResize would walk the whole 12 MP
-    // photo through pixel objects once per copy and was most of the time.
+    // the settings need ([BoxResize]); img.copyResize would walk the whole 12
+    // MP photo through pixel objects once per copy.
     final bytes = rgb ?? PageModelRuntime.rgbOf(upright);
     final boxes = BoxResize.toWidths(
       bytes,
@@ -468,8 +447,8 @@ class PerspectiveCrop {
           maxLines: lines,
         );
 
-    // Order = tie-break order: photo 384 (the old single pass), photo 512,
-    // live 640, then for cards the saturation passes.
+    // Order is the tie-break order: photo 384 (the original single pass), photo
+    // 512, live 640, then the card saturation passes.
     final quads = <List<double>?>[null, null, null];
     final lum384 = BoxResize.luma(im384, chroma: chroma);
     quads[0] = run(im384, lum384, false);
@@ -497,8 +476,8 @@ class PerspectiveCrop {
     if (!isCard) {
       // Sparse passes: only the strongest few lines. On a busy page (ruled
       // paper, a table, a poster full of print) the usual 28 lines are mostly
-      // texture and no outline is built at all or an inner box wins; with 12
-      // lines the page edges are the lines left.
+      // texture, so no outline is built or an inner box wins; with 12 lines the
+      // page edges are what is left.
       quads.add(run(im384, lum384, false, lines: _sparseLines));
       quads.add(
         run(
@@ -509,10 +488,10 @@ class PerspectiveCrop {
         ),
       );
       // Low-contrast pass: the 512 px plane with local contrast equalised
-      // (CLAHE), sparse lines. Finds white paper against a white wall, where the
-      // edge steps are a few grey levels and the other passes find nothing or
-      // are not trusted. Its confidence is measured on the enhanced plane (below):
-      // on the original the same edges are under the evidence threshold.
+      // (CLAHE), sparse lines. Finds white paper against a white wall, where
+      // the edge steps are a few grey levels. Its confidence is measured on the
+      // enhanced plane: on the original the same edges are under the evidence
+      // threshold.
       contrastPlane = LocalContrast.clahe(plane, im512.width, im512.height);
       contrastIndex = quads.length;
       quads.add(run(im512, contrastPlane, false, lines: _sparseLines));
@@ -522,10 +501,10 @@ class PerspectiveCrop {
       quads.add(run(im384, BoxResize.saturation(im384), false));
       satPlane = BoxResize.saturation(im512);
       quads.add(run(im512, satPlane, false));
-      // The detector is sensitive to how the photo was shrunk: the same card is
-      // found whole after one shrinking and only half after another. Cards are
-      // an explicit, rarer flow, so also look at copies shrunk via the 640 px
-      // picture (photo recipe and saturation at 384 and 512 px).
+      // The detector is sensitive to how the photo was shrunk: the same card
+      // can be found whole after one shrinking and half after another. Cards
+      // are a rarer, explicit flow, so also look at copies shrunk via the 640
+      // px picture (photo recipe and saturation at 384 and 512 px).
       final via = BoxResize.toWidths(
         im640.rgb,
         im640.width,
@@ -597,7 +576,6 @@ class PerspectiveCrop {
 
   static const CornerRefiner _refiner = CornerRefiner();
 
-  /// Line budget of the sparse documents passes in [detectUprightFused].
   static const int _sparseLines = 12;
 
   /// Snaps [flat] corners (TL, TR, BR, BL normalised, 8 numbers) onto the
@@ -626,7 +604,6 @@ class PerspectiveCrop {
     }
   }
 
-  /// Detection on an image that is already upright.
   static List<double>? detectUpright(
     img.Image upright, {
     bool isCard = false,
@@ -643,8 +620,8 @@ class PerspectiveCrop {
     bool isCard = false,
     double? expectedAspect,
   }) {
-    // 384 px preserves the fine seam and drop-shadow between stacked/overlapping papers
-    // while remaining fast (<25 ms).
+    // 384 px keeps the fine seam and drop shadow between stacked or overlapping
+    // papers while staying fast (< 25 ms).
     final targetW = upright.width >= 384 ? 384 : upright.width;
     final im = img.copyResize(
       upright,
@@ -686,11 +663,9 @@ class PerspectiveCrop {
     for (final p in im) {
       final r = p.r.toInt(), g = p.g.toInt(), b = p.b.toInt();
       final y = (0.299 * r + 0.587 * g + 0.114 * b).round();
-      // CamScanner-style Chroma Edge Salience:
-      // White paper has near-zero chroma (r ~= g ~= b).
-      // Light floors, wood tables, marble tiles, and desk mats have chromatic tint.
-      // Subtracting chroma slightly from non-neutral pixels sharpens the step between
-      // white paper and light/wood floors by up to 500% in edge contrast!
+      // White paper has near-zero chroma (r ~= g ~= b); light floors, wood and
+      // marble are tinted. Subtracting chroma from non-neutral pixels sharpens
+      // the step between paper and floor.
       final maxC = math.max(r, math.max(g, b));
       final minC = math.min(r, math.min(g, b));
       final chromaOf = maxC - minC;
@@ -701,8 +676,6 @@ class PerspectiveCrop {
     return lum;
   }
 
-  // ---- Warp ----
-
   static void _applySync(String inPath, String outPath, List<double> q) {
     final decoded = img.decodeImage(File(inPath).readAsBytesSync());
     if (decoded == null) throw const FormatException('Unsupported image');
@@ -710,12 +683,11 @@ class PerspectiveCrop {
     File(outPath).writeAsBytesSync(img.encodeJpg(out, quality: 92));
   }
 
-  /// The size [warpImage] gives the page cut out by [q] (flat TL,TR,BR,BL,
-  /// normalised) of an upright photo of [w] x [h] px: the average of opposite
-  /// edges, at most 2600 px on the long side. Throws as [warpImage] does when
-  /// the area is too small. The photo's size is a parameter because the page
-  /// can be cut by the phone from the full photo while Dart only holds a
-  /// smaller copy of it.
+  /// The size [warpImage] gives the page cut out by [q] (flat TL, TR, BR, BL,
+  /// normalised) from an upright photo of [w] x [h] px: the average of opposite
+  /// edges, at most 2600 px on the long side. Throws like [warpImage] when the
+  /// area is too small. The photo's size is a parameter because the phone may
+  /// cut the page from the full photo while Dart only holds a smaller copy.
   static ({int width, int height}) warpSize(List<double> q, int w, int h) {
     final x0 = q[0] * w, y0 = q[1] * h;
     final x1 = q[2] * w, y1 = q[3] * h;
@@ -733,8 +705,8 @@ class PerspectiveCrop {
     return (width: (outW * k).round(), height: (outH * k).round());
   }
 
-  /// Cuts the quad [q] (flat TL,TR,BR,BL normalised) out of an upright [src]
-  /// and flattens it. Output is at most 2600 px on the long side.
+  /// Cuts the quad [q] (flat TL, TR, BR, BL, normalised) out of an upright
+  /// [src] and flattens it; at most 2600 px on the long side.
   static img.Image warpImage(img.Image src, List<double> q) {
     final w = src.width.toDouble();
     final h = src.height.toDouble();
@@ -848,12 +820,9 @@ class PerspectiveCrop {
     return out;
   }
 
-  // ---- Auto-detect ----
-
-  /// 1) page clearly brighter/darker than its surroundings -> threshold blob;
-  /// 2) otherwise follow the page's straight edges (white paper on a light
-  ///    floor, or dark cards on a desk). Returns null for "nothing found"
-  ///    (including "page fills the whole picture").
+  /// Straight-edge detection first (Hough lines + gradient support), then a
+  /// threshold-blob fallback (photos only). Null for "nothing found", including
+  /// "page fills the whole picture".
   static List<double>? _detectLumaSync(
     Uint8List lum,
     int w,
@@ -873,9 +842,9 @@ class PerspectiveCrop {
       expectedAspect: expectedAspect,
       maxLines: maxLines,
     );
-    // Drop outlines no hand-held page or card can have (skewed triangles made
-    // of stray blob corners): the caller then falls back to the live outline
-    // or the default inset, both better than a wild shape.
+    // Drop outlines no hand-held page or card can have (skewed triangles from
+    // stray blob corners): the caller then falls back to the live outline or
+    // the default inset.
     if (q == null || !QuadValidity.isPlausibleShape(q, w, h)) return null;
     if (isLive) return q; // keep the preview at full frame rate
     // The fused detector passes expand: false: it already weighs several
@@ -895,9 +864,9 @@ class PerspectiveCrop {
     return q;
   }
 
-  /// How far the outline [flat] (TL, TR, BR, BL normalised, 8 numbers) can be
-  /// trusted on [upright], 0..1 (see [QuadEvidence.confidence]); null when it
-  /// cannot be measured. Measured on a 512 px copy, like the benchmark data.
+  /// How far [flat] can be trusted on [upright], 0..1
+  /// ([QuadEvidence.confidence]); null when it cannot be measured. Measured on
+  /// a 512 px copy, like the benchmark data.
   static double? confidenceUpright(
     img.Image upright,
     List<double> flat, {
@@ -917,9 +886,9 @@ class PerspectiveCrop {
     )?.confidence;
   }
 
-  /// Hough line budget of the live preview in card mode. A card on a lined or
-  /// printed sheet needs more than the 18 lines of the document preview (the
-  /// sheet's own lines take the budget).
+  /// Hough line budget of the live preview in card mode: a card on a lined or
+  /// printed sheet needs more than the document preview's 18 lines, because the
+  /// sheet's own lines use up the budget.
   static const int _cardLiveLines = 28;
 
   static List<double>? _detectLumaCore(
@@ -931,9 +900,8 @@ class PerspectiveCrop {
     double? expectedAspect,
     int? maxLines,
   }) {
-    // 1. Try robust straight-edge detector first (Hough lines + gradient support),
-    // which resists uneven lighting, shadows, white-on-white floors, glare reflections,
-    // and non-white/black bank cards.
+    // Straight-edge detector first: it resists uneven lighting, shadows,
+    // white-on-white floors, glare and non-white/black cards.
     final edges = DocumentDetector.detect(
       lum,
       w,
@@ -944,7 +912,8 @@ class PerspectiveCrop {
     );
     if (edges != null || isLive) return edges;
 
-    // 2. Fall back to threshold blob detection if edges were not definitive (photos only).
+    // Fall back to threshold blob detection when the edges were not definitive
+    // (photos only).
     final total = w * h;
     final hist = List<int>.filled(256, 0);
     for (var i = 0; i < total; i++) {
@@ -1165,8 +1134,8 @@ class PerspectiveCrop {
   /// Extreme points of the blob = the four paper corners (TL, TR, BR, BL).
   /// Discards thin shadow tails and underlying stacked paper protrusions.
   static List<double> _extremeCorners(Int32List comp, int w, int h) {
-    // 1. Analyze row widths to detect the true bottom boundary of the page,
-    // ignoring shadow tails or underlying stacked sheets that taper out at the bottom.
+    // The row widths reveal the true bottom boundary of the page, ignoring
+    // shadow tails or sheets underneath that taper out.
     final rowCounts = Int32List(h);
     var maxRow = 0;
     for (final i in comp) {

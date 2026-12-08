@@ -229,8 +229,6 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
     ]);
   }
 
-  // ---- Gestures ----
-
   double _wrap(double a) {
     while (a > math.pi) {
       a -= 2 * math.pi;
@@ -291,8 +289,6 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
       p.rotation = _snap(_startRotation + (v.direction - _handleStartAngle));
     });
   }
-
-  // ---- UI ----
 
   @override
   Widget build(BuildContext context) {

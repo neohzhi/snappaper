@@ -47,7 +47,6 @@ class EnhanceScaffold extends ConsumerStatefulWidget {
   final VoidCallback onSelectAll;
   final VoidCallback onPickPages;
 
-  /// The screen's own controls (filters, sliders).
   final List<Widget> panel;
 
   /// Something was changed: closing asks first, and the tick is enabled.

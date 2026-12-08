@@ -76,7 +76,6 @@ class ImageFilters {
     return image;
   }
 
-  /// Applies [filter] to [image] in place.
   static void filterInPlace(img.Image image, String filter) {
     if (image.numChannels != 3 || image.format != img.Format.uint8) {
       throw StateError('filterInPlace needs an 8-bit RGB image');
@@ -105,7 +104,6 @@ class ImageFilters {
     }
 
     final gw = bg.gw, gh = bg.gh, cell = bg.cell;
-    // Horizontal interpolation tables, shared by every row.
     final x0 = Int32List(w), x1 = Int32List(w);
     final tx = Float32List(w);
     for (var x = 0; x < w; x++) {
@@ -215,7 +213,6 @@ class ImageFilters {
                 .clamp(0.0, 255.0)
                 .toInt();
           } else {
-            // Neutral document text / paper
             px[o] = lutCurve[r >= 599 ? 599 : r.toInt()];
             px[o + 1] = lutCurve[g >= 599 ? 599 : g.toInt()];
             px[o + 2] = lutCurve[bl >= 599 ? 599 : bl.toInt()];
@@ -248,7 +245,8 @@ class PaperBackground {
   final Float32List r, g, b;
 
   static PaperBackground estimate(Uint8List px, int w, int h) {
-    // 60-cell adaptive grid tracks localized phone/hand shadow gradients tightly
+    // Grid of about 60 cells on the long side, fine enough to follow phone and
+    // hand shadow gradients.
     final cell = math.max(3, (math.max(w, h) / 60).round());
     final gw = (w + cell - 1) ~/ cell, gh = (h + cell - 1) ~/ cell;
     final n = gw * gh;
@@ -337,7 +335,6 @@ class PaperBackground {
   }
 }
 
-/// Geometry edits that don't change colours.
 class ImageTransforms {
   static Future<void> rotate(String inPath, String outPath, int quarterTurns) {
     return Isolate.run(() {

@@ -1,11 +1,8 @@
 import 'dart:io' show Platform;
 
-/// Knobs of the import / scan pipeline that are worth measuring on a device.
-///
-/// They are set from Settings -> Developer options (see
-/// `DeveloperSettingsStore.apply`); nothing is read at build time any more.
-/// The values live in the main isolate, which is the only place that reads
-/// them.
+/// Knobs of the import / scan pipeline that are worth measuring on a device,
+/// set from Settings -> Developer options (see `DeveloperSettingsStore.apply`).
+/// The values live in the main isolate, the only place that reads them.
 class ImportTuning {
   ImportTuning._();
 

@@ -83,7 +83,6 @@ class ImportQueue extends Notifier<ImportSummary?> {
     _pump();
   }
 
-  /// Picks up documents whose import was interrupted.
   Future<void> resume() async {
     try {
       for (final d in await _storage.pendingDocuments()) {

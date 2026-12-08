@@ -13,8 +13,6 @@ class WidgetPlansTest {
     private fun rec(h: Float, fs: Float = 1f, recent: Int = RecentPlan.MAX_ROWS) =
         RecentPlan.plan(h, fs, recent)
 
-    // ---- Library ----
-
     @Test fun oneCellTallIsTheSingleRow() {
         for (h in listOf(70f, 90f, 110f, 130f)) {
             assertEquals("h=$h", LibraryPlan.Mode.ROW, lib(h = h).mode)
@@ -57,14 +55,12 @@ class WidgetPlansTest {
         assertEquals(LibraryPlan.Mode.CARD, lib(w = 0f, h = 0f).mode)
     }
 
-    // ---- Recent scans ----
-
     @Test fun recentShortIsOneTile() {
         assertEquals(RecentPlan.Mode.ROW, rec(h = 100f).mode)
     }
 
     @Test fun recentRowsFollowTheHeightWithoutAFixedCap() {
-        // 50dp per row after about 82dp of header and padding: the old limit of three is not special.
+        // About 50dp per row after about 82dp of header and padding.
         assertEquals(1, rec(h = 180f).rows)
         assertEquals(2, rec(h = 230f).rows)
         assertEquals(3, rec(h = 280f).rows)
@@ -113,8 +109,6 @@ class WidgetPlansTest {
         assertEquals(RecentPlan.Mode.CARD, p.mode)
         assertEquals(0, p.rows)
     }
-
-    // ---- Quick scan bar ----
 
     @Test fun quickLayoutsFollowSize() {
         assertEquals(QuickPlan.Layout.ROW4, QuickPlan.layout(320f, 80f))

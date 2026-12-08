@@ -8,7 +8,6 @@ import 'package:snappaper/core/imaging/processing/handwriting_core.dart';
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:image/image.dart' as img;
 
-/// A single continuous erasing brush stroke.
 class EraseStroke {
   const EraseStroke({
     required this.points,
@@ -129,7 +128,6 @@ class ImageEraser {
 
             final o = (row + x) * 3;
             if (stroke.smartPaperMatch && bg != null) {
-              // Interpolate local paper background color
               final gw = bg.gw, gh = bg.gh, cell = bg.cell;
               var fx = (x + 0.5) / cell - 0.5;
               if (fx < 0) fx = 0;
@@ -177,7 +175,6 @@ class ImageEraser {
 
       stampCircle(pts[0].x * w, pts[0].y * h);
 
-      // Interpolate along line segments for continuous smooth stroke
       for (var k = 0; k < pts.length - 1; k++) {
         final p0x = pts[k].x * w, p0y = pts[k].y * h;
         final p1x = pts[k + 1].x * w, p1y = pts[k + 1].y * h;

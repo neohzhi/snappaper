@@ -72,8 +72,6 @@ class QuadEvidence {
   static const double highThreshold = 0.75;
   static const double midThreshold = 0.45;
 
-  // ---- Measuring ----
-
   static double _sample(Uint8List l, int w, int h, double x, double y) {
     x = x.clamp(0.0, w - 1.0);
     y = y.clamp(0.0, h - 1.0);
@@ -205,8 +203,6 @@ class QuadEvidence {
       outside: _median(outs),
     );
   }
-
-  // ---- Expansion ----
 
   /// Corrects every flagged side. First it looks outward for the next real
   /// edge (the outline stopped at a banner inside the page; up to 22 % of the

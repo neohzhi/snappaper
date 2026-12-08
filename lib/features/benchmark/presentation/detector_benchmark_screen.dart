@@ -186,10 +186,6 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
     }
   }
 
-  /// Runs every labelled photo (in [BenchmarkRunner], so it continues when
-  /// this screen is left). Photos whose file, corners, card flag and the
-  /// detector version are unchanged keep their saved results (unless [force]),
-  /// so after fixing one label only that photo is run again.
   /// Asks how many of the oldest photos to remove (the first ones added are
   /// the ones the model was trained on) and removes them with their results.
   Future<void> _removeFirst() async {
@@ -293,6 +289,10 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
     }
   }
 
+  /// Runs every labelled photo (in [BenchmarkRunner], so it continues when
+  /// this screen is left). Photos whose file, corners, card flag and the
+  /// detector version are unchanged keep their saved results (unless [force]),
+  /// so after fixing one label only that photo is run again.
   Future<void> _runAll({bool force = false}) async {
     final store = _store;
     if (store == null || _running) return;

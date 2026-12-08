@@ -278,8 +278,6 @@ class QuadTracker {
     _stable = math.max(0, _stable - 1);
   }
 
-  // ---- Geometry ----
-
   static bool _valid(Quad q) {
     if (q.length != 4) return false;
     for (final p in q) {

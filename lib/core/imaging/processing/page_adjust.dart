@@ -30,8 +30,8 @@ class PageAdjust {
   final double contrast;
   final double sharpness;
 
-  /// How much of the uneven lighting / shadow is divided out (1 = fully, which
-  /// is what the No shadow, B&W and Grayscale filters have always done).
+  /// How much of the uneven lighting / shadow is divided out (1 = fully, as the
+  /// No shadow, B&W and Grayscale filters do).
   final double shadow;
 
   /// Restores text that is washed out by a bright reflection.
@@ -63,7 +63,6 @@ class PageAdjust {
     showThrough: showThrough ?? this.showThrough,
   );
 
-  /// Same look with every slider back at its starting value.
   PageAdjust get reset => PageAdjust.forLook(look);
 
   /// Switches to [newLook] and keeps every slider. The shadow level follows
@@ -134,10 +133,8 @@ class PageAdjust {
   }
 }
 
-/// Renders a [PageAdjust] onto a page. Pure Dart, no plugins.
-///
-/// One pass over the pixels with a look-up table for the tone curve, so a
-/// 2000 px page takes a fraction of a second, and the same code serves the
+/// Renders a [PageAdjust] onto a page. Pure Dart, no plugins. One pass over the
+/// pixels with a look-up table for the tone curve; the same code serves the
 /// live (downscaled) preview and the final full-size render.
 class PageAdjuster {
   /// Applies [a] to the raw 8-bit RGB buffer [px] (w * h * 3 bytes) in place.
@@ -163,7 +160,6 @@ class PageAdjuster {
     final gLo = math.min(glareRef + 4.0, 238.0);
     final gHi = math.max(gLo + 8.0, math.min(glareRef + 36.0, 252.0));
 
-    // Horizontal interpolation tables for the coarse paper map.
     final x0 = Int32List(w), x1 = Int32List(w);
     final tx = Float32List(w);
     final gridW = bg?.gw ?? 1;
@@ -205,9 +201,9 @@ class PageAdjuster {
         var r = px[o].toDouble();
         var g = px[o + 1].toDouble();
         var b = px[o + 2].toDouble();
-        // Coloured ink, stamps and pens. Judged AFTER the paper colour has been
-        // divided out (below), exactly like the original filters did, so a
-        // warm-lit sheet still turns white instead of being read as "ink".
+        // Coloured ink, stamps and pens. Judged after the paper colour has been
+        // divided out (below), so a warm-lit sheet still turns white instead of
+        // being read as "ink".
         var chroma = 0.0;
 
         if (bg != null) {
@@ -447,8 +443,6 @@ class PageAdjuster {
     return image.convert(format: img.Format.uint8, numChannels: 3);
   }
 
-  // ---- Tone curve ----
-
   /// 600-entry table over x = value / paper colour (1.0 = paper), in 1/255
   /// steps, holding the final 8-bit output.
   static Uint8List _toneLut(PageAdjust a) {
@@ -526,8 +520,6 @@ class PageAdjuster {
     l.sort();
     return l[n ~/ 2];
   }
-
-  // ---- Sharpening ----
 
   /// Unsharp mask on brightness only, so colours do not shift. The blur radius
   /// follows the image size so the preview and the final page look alike.

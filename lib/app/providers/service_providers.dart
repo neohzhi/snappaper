@@ -9,10 +9,8 @@ import 'package:snappaper/features/signature/data/signature_store.dart';
 
 export 'package:snappaper/core/providers/shared_preferences_provider.dart';
 
-// ---- Services ----
-//
 // Plain Dart classes, created once and shared. Screens read them with
-// `ref.read(...)`; they hold no UI state. Overriding any of these in a test's
+// `ref.read(...)`; they hold no UI state. Overriding one in a test's
 // ProviderScope swaps the implementation for the whole app.
 
 final storageServiceProvider = Provider<StorageService>(

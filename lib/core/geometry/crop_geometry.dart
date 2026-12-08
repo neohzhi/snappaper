@@ -64,7 +64,6 @@ class CropGeometry {
     return PerspectiveCrop.isUsable(next) ? next : start;
   }
 
-  // ---- Rotation ----
   // The crop editor can show the picture turned in 90 degree steps. The quad is
   // edited in the DISPLAY frame; the cut is made in the SOURCE frame. Because
   // the vertex ORDER decides which way up the flattened result comes out,
@@ -77,7 +76,6 @@ class CropGeometry {
     return [t(q[3]), t(q[0]), t(q[1]), t(q[2])];
   }
 
-  /// Rotates the display 90 degrees counter-clockwise (inverse of [rotateCw]).
   static Quad rotateCcw(Quad q) {
     ({double x, double y}) t(({double x, double y}) p) => (x: p.y, y: 1 - p.x);
     return [t(q[1]), t(q[2]), t(q[3]), t(q[0])];

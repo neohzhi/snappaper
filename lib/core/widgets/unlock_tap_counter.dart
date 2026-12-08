@@ -11,7 +11,6 @@ class UnlockTapCounter {
     this.window = const Duration(seconds: 2),
   }) : assert(steps > 0);
 
-  /// Taps needed to unlock.
   final int steps;
 
   /// From this tap on, the screen tells how many taps are left (a normal tap
@@ -24,7 +23,6 @@ class UnlockTapCounter {
   int _taps = 0;
   DateTime? _last;
 
-  /// Taps counted so far.
   int get taps => _taps;
 
   /// Counts one tap and returns the taps still needed; 0 means unlocked (the

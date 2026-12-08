@@ -12,7 +12,6 @@ class SnappaperApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Keeps the home screen widgets in step with the library.
     ref.watch(widgetSyncProvider);
     return MaterialApp(
       title: 'Snappaper',
@@ -22,7 +21,6 @@ class SnappaperApp extends ConsumerWidget {
       themeMode: ref.watch(themeModeProvider),
       navigatorObservers: [AppSnack.observer],
       builder: (context, child) {
-        // The theme in use (the chosen one, or the phone's when on System).
         final dark = Theme.of(context).brightness == Brightness.dark;
         final icons = dark ? Brightness.light : Brightness.dark;
         return AnnotatedRegion<SystemUiOverlayStyle>(

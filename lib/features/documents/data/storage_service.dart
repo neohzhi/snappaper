@@ -99,8 +99,6 @@ class StorageService {
     }
   }
 
-  // ---- Metadata ----
-
   static bool _backedUp = false;
 
   Future<void> _backupIndex(File file) async {
@@ -232,8 +230,6 @@ class StorageService {
     });
   }
 
-  // ---- Building blocks ----
-
   List<_PageRef> _refs(ScannedDocument d, [Iterable<int>? indices]) {
     final idx = indices ?? List<int>.generate(d.imagePaths.length, (i) => i);
     return [
@@ -285,9 +281,8 @@ class StorageService {
   >
   _materialize(Directory folder, List<_PageRef> refs) async {
     final stamp = DateTime.now().microsecondsSinceEpoch;
-    // Originals are kept when at least one page has one. A page without its
-    // own (an older scan) stands in as its own original, so mixing it into a
-    // merge no longer costs every other page its original.
+    // A page without its own original (an older scan) stands in as its own
+    // original, so mixing it into a merge does not cost the other pages theirs.
     final keepOriginals = refs.any((r) => r.original != null);
     final pages = <String>[];
     final originals = <String>[];
@@ -445,8 +440,6 @@ class StorageService {
     });
     return saved ?? doc;
   }
-
-  // ---- Creating documents ----
 
   /// Copies scanner output into permanent app storage and records it.
   ///
@@ -638,11 +631,11 @@ class StorageService {
   /// Puts the finished version of one pending page in place. [pending] is the
   /// page's path in the document (see [ScannedDocument.pendingPages]).
   /// [processed] is null when processing failed: the untouched photo then stays
-  /// as the page, as it always did. Returns false when the page or document is
-  /// gone (deleted meanwhile); the result files are then discarded.
+  /// as the page. Returns false when the page or document is gone (deleted
+  /// meanwhile); the result files are then discarded.
   ///
-  /// Works on the freshly read document, never on a caller's copy, so it
-  /// cannot overwrite changes made elsewhere.
+  /// Works on the freshly read document, never on a caller's copy, so it cannot
+  /// overwrite changes made elsewhere.
   Future<bool> completePendingPage({
     required String docId,
     required String pending,
@@ -732,9 +725,9 @@ class StorageService {
     await folder.create(recursive: true);
     try {
       final stamp = now.microsecondsSinceEpoch;
-      // Pages whose cropped original is missing are skipped (as before); the
-      // rest are copied side by side instead of one after the other (a 10-page
-      // import copies about 30 files).
+      // Pages whose cropped original is missing are skipped; the rest are
+      // copied side by side instead of one after the other (a 10-page import
+      // copies about 30 files).
       final live = <ProcessedPage>[
         for (final p in pages)
           if (await File(p.original).exists()) p,
@@ -752,8 +745,9 @@ class StorageService {
       final docTitle =
           title ?? 'Scan ${DateFormat('yyyy-MM-dd HH:mm').format(now)}';
       // No PDF here: it is built the first time the document is shared or
-      // exported ([ensurePdf]), like after any edit. Building it now made every
-      // import wait for it (it reads all pages again and writes the whole file).
+      // exported ([ensurePdf]), like after any edit. Building it now would make
+      // every import wait for it (it reads all pages again and writes the whole
+      // file).
       final doc = ScannedDocument(
         id: id,
         title: docTitle,
@@ -803,7 +797,7 @@ class StorageService {
         originalPaths: mat.originals,
         sources: _compact(mat.sources),
         pdfPath: pdf,
-        // Pages that carry edits no longer share one filter.
+        // Pages that carry edits do not share one filter.
         filter: carried.isEmpty ? filter : 'custom',
         edits: carried,
       );
@@ -816,8 +810,6 @@ class StorageService {
       rethrow;
     }
   }
-
-  // ---- Editing documents ----
 
   /// Changes the filter of every page, re-rendering from the originals.
   Future<ScannedDocument> setFilter(
@@ -859,16 +851,15 @@ class StorageService {
     return updated;
   }
 
-  /// Crops one page to a four-corner [quad] (normalised 0..1 coordinates on
-  /// the picture the crop editor showed) and flattens it into a rectangle,
-  /// like CamScanner.
+  /// Crops one page to a four-corner [quad] (normalised 0..1 coordinates on the
+  /// picture the crop editor showed) and flattens it into a rectangle.
   ///
   /// Non-destructive: the cut is always made on the page's untouched source
-  /// photo, which is kept. A page that has none yet (scanned before this
+  /// photo, which is kept. A page without one yet (scanned before sources
   /// existed, or from the Google scanner) promotes its current picture to be
-  /// its source, so the *next* crop starts from what it is now and nothing is
-  /// ever thrown away. The cropped original and the filtered page are only
-  /// derived results and are re-rendered from the source each time.
+  /// its source, so the next crop starts from what it is now and nothing is
+  /// thrown away. The cropped original and the filtered page are derived
+  /// results, re-rendered from the source each time.
   Future<ScannedDocument> cropPage(
     ScannedDocument doc,
     int index,
@@ -918,7 +909,7 @@ class StorageService {
       originals[index] = newOriginal;
       pages[index] = ImageFilters.isRenderable(filter) ? newPage : newOriginal;
     } else if (oldSource == null) {
-      // Legacy page without a kept original: cut the page itself.
+      // Page without a kept original: cut the page itself.
       await PerspectiveCrop.apply(oldPage, newPage, quad);
       pages[index] = newPage;
     } else {
@@ -961,8 +952,6 @@ class StorageService {
     }
     return updated;
   }
-
-  // ---- Page edits: Enhance and signatures ----
 
   /// Renders each page in [adjusts] again from its unfiltered original with the
   /// given Enhance settings (brightness, contrast, sharpness, shadow, glare,
@@ -1356,8 +1345,6 @@ class StorageService {
     await replacePages(doc, remaining);
   }
 
-  // ---- Undo support ----
-
   /// Copies a document's folder aside so a destructive edit (deleting a page)
   /// can be undone. Returns null when there is nothing on disk to protect.
   Future<Directory?> backupDocument(ScannedDocument doc) async {
@@ -1418,8 +1405,6 @@ class StorageService {
       await folder.delete(recursive: true);
     }
   }
-
-  // ---- Small metadata updates ----
 
   Future<ScannedDocument?> updateDocumentTitle(String docId, String newTitle) {
     return _patch(docId, (d) => d.copyWith(title: newTitle));

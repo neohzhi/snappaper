@@ -44,17 +44,14 @@ void main() {
   });
 
   group('DeveloperSettings', () {
-    test('defaults reproduce the old build-time defaults', () {
+    test('developer mode off gives the defaults', () {
       const s = DeveloperSettings();
       expect(s.developerMode, isFalse);
-      expect(
-        s.pageModel,
-        isTrue,
-      ); // on by default since v20 (was PAGE_MODEL, unset)
-      expect(s.importWorkers, 0); // IMPORT_WORKERS unset = auto
-      expect(s.perfLog, isTrue); // PERF_LOG default true
-      expect(s.liveModel, isTrue); // model in the live preview, on since v22
-      expect(s.modelThreads, 2); // was fixed at 2
+      expect(s.pageModel, isTrue); // on by default
+      expect(s.importWorkers, 0); // automatic
+      expect(s.perfLog, isTrue);
+      expect(s.liveModel, isTrue); // model in the live preview
+      expect(s.modelThreads, 2);
     });
 
     test('options only count with developer mode on', () {

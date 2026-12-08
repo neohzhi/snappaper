@@ -107,14 +107,12 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     await _savePending();
   }
 
-  /// The user tapped Undo.
   Future<void> restore(Set<String> ids) async {
     _pendingDelete.removeAll(ids);
     await _savePending();
     await reload();
   }
 
-  /// The Undo window closed: delete for real.
   Future<void> commitDelete(List<ScannedDocument> docs) async {
     final failed = <String>{};
     for (final d in docs) {

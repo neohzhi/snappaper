@@ -4,9 +4,7 @@ import 'dart:typed_data';
 ///
 /// Runs in the live worker isolate (see `LiveDocumentDetector.detectFrame`):
 /// the UI isolate only hands over the raw Y plane (one memcpy) instead of
-/// averaging 640 px and 256 px thumbnails itself every frame. The code is moved
-/// unchanged from the camera screen, so the planes are bit-identical to before
-/// (checked by `test/frame_luma_test.dart`).
+/// averaging 640 px and 256 px thumbnails itself every frame.
 class FrameLuma {
   const FrameLuma._();
 
@@ -109,9 +107,8 @@ class FrameLuma {
     return (sumSq / count) - (mean * mean);
   }
 
-  /// Detection plane + sharpness of one raw frame, the way the camera screen
-  /// used to build them on the UI isolate: the detection plane is the
-  /// averaged [target]-px thumbnail, sharpness comes from a separate 256 px
+  /// Detection plane + sharpness of one raw frame: the detection plane is the
+  /// averaged [target]-px thumbnail, and sharpness comes from a separate 256 px
   /// nearest-neighbour plane (its thresholds were tuned on that).
   static ({Uint8List bytes, int width, int height, double sharpness})? frame(
     Uint8List bytes,

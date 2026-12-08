@@ -17,7 +17,6 @@ class PhotoMemo {
   static Uint8List? _rgb;
   static final Map<String, Object?> _values = {};
 
-  /// Starts sharing results for [photo].
   static void begin(img.Image photo) {
     _photo = photo;
     _rgb = null;

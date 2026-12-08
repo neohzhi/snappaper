@@ -31,7 +31,6 @@ class WorkerPool {
   Timer? _idleTimer;
   bool _closed = false;
 
-  /// True once the workers are up.
   bool get isRunning => _workers.isNotEmpty && _starting == null;
 
   /// Starts the workers (a no-op when they already run for the same
@@ -184,8 +183,8 @@ class _Worker {
       return;
     }
     reply.send(inbox.sendPort);
-    // A job may wait on something (a platform call); the next one still only
-    // starts when it is done, as when jobs were plain functions.
+    // A job may wait on something (a platform call); the next one only starts
+    // when it is done.
     var queue = Future<void>.value();
     inbox.listen((Object? m) {
       if (m == null) {

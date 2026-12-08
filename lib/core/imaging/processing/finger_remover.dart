@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 import 'package:snappaper/core/imaging/processing/finger_core.dart';
 
-/// Result of a finger removal operation.
 class FingerRemovalResult {
   const FingerRemovalResult({
     required this.detected,
@@ -13,10 +12,8 @@ class FingerRemovalResult {
     required this.outPath,
   });
 
-  /// True if at least one intruding finger/thumb was detected and removed.
   final bool detected;
 
-  /// Number of finger regions detected and removed.
   final int fingerCount;
 
   /// Path to the cleaned image file. When nothing was found no file is written

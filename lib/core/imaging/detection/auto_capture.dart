@@ -214,8 +214,6 @@ class AutoCapture {
     _clearHold();
   }
 
-  // ---- Geometry ----
-
   static bool _usable(Quad q) {
     if (q.length != 4) return false;
     double cross(int a, int b, int c) =>

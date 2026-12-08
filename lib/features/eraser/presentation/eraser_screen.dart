@@ -126,8 +126,6 @@ class _EraserScreenState extends State<EraserScreen> {
     stream.addListener(listener);
   }
 
-  // ---- Actions ----
-
   void _undo() {
     if (!_canUndo) return;
     HapticFeedback.selectionClick();
@@ -326,8 +324,6 @@ class _EraserScreenState extends State<EraserScreen> {
     }
   }
 
-  // ---- Drawing ----
-
   double get _zoom => _transformController.value.getMaxScaleOnAxis();
 
   /// A stroke this short is a finger that was about to pinch, not a mark.
@@ -407,8 +403,6 @@ class _EraserScreenState extends State<EraserScreen> {
     x: (p.dx / canvas.width).clamp(0.0, 1.0),
     y: (p.dy / canvas.height).clamp(0.0, 1.0),
   );
-
-  // ---- Build ----
 
   @override
   Widget build(BuildContext context) {

@@ -20,7 +20,6 @@ class OcrLine {
   final Rect box;
 }
 
-/// Everything recognised on one page.
 class OcrPage {
   const OcrPage({
     required this.text,
