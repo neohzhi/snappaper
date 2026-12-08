@@ -1,11 +1,27 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:snappaper/core/utils/swallow.dart';
 import 'package:snappaper/features/widgets/domain/widget_snapshot.dart';
 
 enum HomeWidgetKind { quick, library, recent }
+
+/// Whether this build contains the iOS WidgetKit extension.
+///
+/// The Swift sources in `ios/SnappaperWidgetsSource/` are not part of any Xcode
+/// target yet, so on iOS there is no widget to update and nothing to offer. Set
+/// this to true after adding the target (see `ios/WIDGETS_IOS.md`).
+const bool kIosWidgetExtensionBuilt = false;
+
+/// True where this build has home-screen widgets: Android always, iOS once
+/// [kIosWidgetExtensionBuilt] is true. Settings shows its widget section, and
+/// [HomeWidgetBridge.sync] does any work, only then.
+bool get homeWidgetsAvailable =>
+    defaultTargetPlatform == TargetPlatform.android ||
+    (defaultTargetPlatform == TargetPlatform.iOS && kIosWidgetExtensionBuilt);
 
 /// Sends the library summary to the home screen widgets and asks the launcher
 /// to add them, using the home_widget plugin. Everything is best effort:
@@ -40,6 +56,7 @@ class HomeWidgetBridge {
   /// Saves [snapshot] and redraws the widgets, unless it is identical to the
   /// last one that got through.
   Future<void> sync(WidgetSnapshot snapshot) async {
+    if (!homeWidgetsAvailable) return;
     final json = jsonEncode(snapshot.toJson());
     if (json == _lastSent) return;
     try {

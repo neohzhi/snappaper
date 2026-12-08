@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:snappaper/core/utils/default_share_origin.dart';
 
 /// One file to hand to another app: where it lives, the name the receiver
 /// should see, and its type.
@@ -108,6 +109,7 @@ class FileShare {
           files: files,
           text: _nonEmpty(text),
           subject: _nonEmpty(subject),
+          sharePositionOrigin: defaultShareOrigin(),
         ),
       );
     } finally {
@@ -124,7 +126,11 @@ class FileShare {
     _busy = true;
     try {
       await SharePlus.instance.share(
-        ShareParams(text: t, subject: _nonEmpty(subject)),
+        ShareParams(
+          text: t,
+          subject: _nonEmpty(subject),
+          sharePositionOrigin: defaultShareOrigin(),
+        ),
       );
       return true;
     } finally {

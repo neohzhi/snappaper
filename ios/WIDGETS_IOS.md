@@ -37,7 +37,9 @@ Same brand green, light and dark. The widget gallery shows sample content, so no
    Apple Developer account (Xcode can create it with automatic signing).
 6. If the build says **"Cycle inside Runner"**: Runner > Build Phases, drag **Embed Foundation Extensions** above
    **Thin Binary** / **Run Script**.
-7. Run on a device or simulator: touch and hold the home screen > **+** > Snappaper.
+7. In `lib/features/widgets/data/widget_bridge.dart`, set `kIosWidgetExtensionBuilt = true`. Until then the app does not
+   send widget data on iOS and hides its Home screen settings section, because there is no widget to update.
+8. Run on a device or simulator: touch and hold the home screen > **+** > Snappaper.
 
 ## Test checklist
 1. Add all three widgets; check light and dark. The gallery shows sample data.

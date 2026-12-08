@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.webkit.MimeTypeMap
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -42,6 +43,30 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result -> onCall(call, result) }
         // Photo decode/encode for the scan pipeline (background thread).
         PhotoCodec.register(flutterEngine.dartExecutor.binaryMessenger)
+        // Lets the camera screen send the person to this app's Settings page when the camera
+        // permission was turned off.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "openAppSettings") {
+                    result.success(openAppSettings())
+                } else {
+                    result.notImplemented()
+                }
+            }
+    }
+
+    /// Opens this app's "App info" page. False when no activity can handle it.
+    private fun openAppSettings(): Boolean {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", packageName, null),
+        )
+        return try {
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {
@@ -160,6 +185,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "snappaper/save"
+        private const val SYSTEM_CHANNEL = "snappaper/system"
         private const val SAVE_REQUEST = 0x5A17
         private const val BUFFER = 64 * 1024
     }

@@ -112,8 +112,7 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (defaultTargetPlatform == TargetPlatform.android ||
-              defaultTargetPlatform == TargetPlatform.iOS) ...[
+          if (homeWidgetsAvailable) ...[
             const SettingsSectionHeader('Home screen'),
             const _HomeWidgetsCard(),
           ],

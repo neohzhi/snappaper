@@ -1,3 +1,4 @@
+import 'package:snappaper/core/utils/app_settings.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 
@@ -22,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/features/scan/data/camera_problem.dart';
 import 'package:snappaper/features/scan/data/camera_speed_guard.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
@@ -105,6 +107,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
 
   CameraController? _controller;
   String? _error;
+
+  /// True when [_error] is a turned-off permission the person can fix in Settings.
+  bool _canOpenSettings = false;
   bool _initializing = true;
   FlashMode _flash = FlashMode.off;
   bool _capturing = false;
@@ -203,6 +208,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     setState(() {
       _initializing = true;
       _error = null;
+      _canOpenSettings = false;
       _tracker.reset();
       _lastRaw = null; // never verify an outline from before the reset
       _verifiedRun = 0;
@@ -249,12 +255,11 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       if (mounted) setState(() => _initializing = false);
     } on CameraException catch (e) {
       if (mounted) {
+        final problem = CameraProblem.from(e);
         setState(() {
           _initializing = false;
-          _error = e.code == 'CameraAccessDenied'
-              ? 'Camera permission was denied. Allow camera access for this '
-                    'app in the phone settings, then try again.'
-              : 'Could not open the camera: ${e.description ?? e.code}';
+          _error = problem.message;
+          _canOpenSettings = problem.canOpenSettings;
         });
       }
     } catch (e) {
@@ -1290,6 +1295,17 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     );
   }
 
+  /// Sends the person to this app's page in Settings. Coming back resumes the
+  /// app, and [didChangeAppLifecycleState] opens the camera again by itself.
+  Future<void> _openSettings() async {
+    final opened = await AppSettings.open();
+    if (opened || !mounted) return;
+    AppSnack.show(
+      context,
+      'Could not open Settings. Open it yourself and allow the camera for Snappaper.',
+    );
+  }
+
   Widget _errorView() {
     return SafeArea(
       child: Center(
@@ -1310,10 +1326,20 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
                 style: const TextStyle(color: Colors.white),
               ),
               const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _initCamera,
-                child: const Text('Try again'),
-              ),
+              if (_canOpenSettings) ...[
+                FilledButton(
+                  onPressed: _openSettings,
+                  child: const Text('Open Settings'),
+                ),
+                TextButton(
+                  onPressed: _initCamera,
+                  child: const Text('Try again'),
+                ),
+              ] else
+                FilledButton(
+                  onPressed: _initCamera,
+                  child: const Text('Try again'),
+                ),
               if (widget.allowGallery)
                 TextButton(
                   onPressed: () => _exit(CameraScanExit.gallery),

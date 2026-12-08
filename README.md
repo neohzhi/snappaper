@@ -6,7 +6,7 @@
 
 - **Package Name:** `snappaper`
 - **Application ID:** `com.snappaper.app`
-- **Platforms:** Android, iOS (including `SnappaperWidgets` WidgetKit extension), Web
+- **Platforms:** Android, iOS, Web (iOS widgets: source only, see below)
 - **Dart SDK:** `>=3.14.0 <4.0.0`
 
 ---
@@ -19,7 +19,7 @@
 - **On-Device OCR & Search:** Extract text offline using Google ML Kit (`google_mlkit_text_recognition`) and search across your document library.
 - **ID Card Mode:** Dedicated workflow for scanning and formatting front/back ID cards.
 - **Digital Signatures:** Draw and place signatures directly onto scanned pages.
-- **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets via `home_widget` and `ios/SnappaperWidgetsSource/`.
+- **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets on Android via `home_widget`. The iOS WidgetKit sources in `ios/SnappaperWidgetsSource/` are not part of the Xcode project yet, so iOS builds show no widgets; see `ios/WIDGETS_IOS.md` to add the target.
 - **Document Library & Export:** Organize multi-page documents with favorites and sorting, preview PDFs, save to gallery, or export and share via the system share sheet.
 - **Detector Benchmarking:** Built-in benchmark suite and developer settings for evaluating page-detection models and pipeline performance.
 
