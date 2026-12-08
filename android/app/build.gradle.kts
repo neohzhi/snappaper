@@ -71,10 +71,8 @@ android {
                 "proguard-rules.pro",
             )
 
-            // Upload full native debug symbols for the bundled Mapbox Maps
-            // native libraries so Play Console can symbolicate NDK crashes
-            // in the Play Console vitals dashboard instead of showing raw
-            // addresses.
+            // Upload full native debug symbols so Play Console can symbolicate
+            // NDK crashes in the vitals dashboard instead of raw addresses.
             ndk {
                 debugSymbolLevel = "FULL"
             }

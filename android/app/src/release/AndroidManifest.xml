@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Snappaper works fully offline. Release builds must not be able to use the
+         network at all, even if a library (e.g. ML Kit diagnostics) asks for it.
+         Debug and profile builds keep INTERNET for hot reload. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+</manifest>

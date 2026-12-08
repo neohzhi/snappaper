@@ -8,6 +8,8 @@ import 'package:snappaper/features/settings/application/developer_settings_contr
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
+import 'package:snappaper/features/settings/presentation/legal_screen.dart';
+import 'package:snappaper/features/settings/presentation/licenses_screen.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
@@ -126,6 +128,40 @@ class SettingsScreen extends ConsumerWidget {
                   title: 'About',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AboutScreen()),
+                  ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Privacy policy',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const LegalScreen(
+                        title: 'Privacy policy',
+                        assetPath: LegalScreen.privacyPolicyAsset,
+                      ),
+                    ),
+                  ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.description_outlined,
+                  title: 'Terms of service',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const LegalScreen(
+                        title: 'Terms of service',
+                        assetPath: LegalScreen.termsAsset,
+                      ),
+                    ),
+                  ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.code_rounded,
+                  title: 'Open-source licences',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LicensesScreen()),
                   ),
                 ),
                 // Unlocked by tapping the build number seven times in About.

@@ -99,4 +99,10 @@ flutter run
 
 ## Privacy
 
-Snappaper is designed to work **offline**: document storage, page detection, image processing, and OCR run locally on your device.
+Snappaper is designed to work **offline**: document storage, page detection, image processing, and OCR run locally on your device. There are no accounts, ads, analytics or tracking.
+
+- Android release builds do not request the `INTERNET` permission (`android/app/src/release/AndroidManifest.xml`).
+- iOS cannot switch the network off per app: Google ML Kit may send its own diagnostics there (see the policy).
+- App data is excluded from backups on both platforms (`data_extraction_rules.xml`, `AppDelegate.swift`).
+
+Legal texts (also shown in-app under Settings): [Privacy Policy](assets/legal/privacy_policy.md) and [Terms of Service](assets/legal/terms_of_service.md). They are the single source for the app and the store listings; update them whenever behaviour changes.

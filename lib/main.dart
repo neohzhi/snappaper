@@ -40,10 +40,10 @@ Future<void> main() async {
 void _installErrorHandlers() {
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    debugPrint('[FlutterError] ${details.exceptionAsString()}');
+    if (kDebugMode) debugPrint('[FlutterError] ${details.exceptionAsString()}');
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    debugPrint('[Uncaught] $error\n$stack');
+    if (kDebugMode) debugPrint('[Uncaught] $error\n$stack');
     return true; // handled: keep running
   };
 }
@@ -53,7 +53,11 @@ const bool _showErrorDetails = kDebugMode;
 
 /// Uses only basic widgets so it can be built above any Theme or MediaQuery.
 Widget _errorCard(FlutterErrorDetails details) {
-  debugPrint('[ErrorWidget] ${details.exceptionAsString()}\n${details.stack}');
+  if (kDebugMode) {
+    debugPrint(
+      '[ErrorWidget] ${details.exceptionAsString()}\n${details.stack}',
+    );
+  }
   final detail = details.exceptionAsString();
   return Directionality(
     textDirection: TextDirection.ltr,
