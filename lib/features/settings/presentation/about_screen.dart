@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/core/providers/package_info_provider.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/core/widgets/version_tap_unlock.dart';
+import 'package:snappaper/features/legal/licenses_screen.dart';
+import 'package:snappaper/features/legal/privacy_policy_screen.dart';
+import 'package:snappaper/features/legal/terms_of_service_screen.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
 
@@ -157,6 +160,41 @@ class AboutScreen extends ConsumerWidget {
                   color: Color(0xFF8E63CE),
                   title: 'PDF, sign and share',
                   description: 'Combine pages, sign and share.',
+                ),
+              ],
+            ),
+          ),
+          const SettingsSectionHeader('Legal'),
+          _AboutCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                SettingsNavRow(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Privacy Policy',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const PrivacyPolicyScreen(),
+                    ),
+                  ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.description_outlined,
+                  title: 'Terms of Service',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const TermsOfServiceScreen(),
+                    ),
+                  ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.code_rounded,
+                  title: 'Open-source licences',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LicensesScreen()),
+                  ),
                 ),
               ],
             ),
