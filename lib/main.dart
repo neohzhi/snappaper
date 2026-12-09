@@ -48,7 +48,7 @@ void _installErrorHandlers() {
   };
 }
 
-/// Exception details only in debug/profile builds.
+/// Exception details only in debug builds.
 const bool _showErrorDetails = kDebugMode;
 
 /// Uses only basic widgets so it can be built above any Theme or MediaQuery.

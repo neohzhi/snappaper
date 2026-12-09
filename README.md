@@ -31,21 +31,24 @@
 lib/
 ├── app/                   # App shell, Material theme, and root configuration
 ├── core/
+│   ├── config/            # App-wide constants (app name, support email)
 │   ├── geometry/          # Quad math, corner refinement, and perspective helpers
 │   ├── imaging/           # Scan pipeline, filters, TFLite page model, worker pool
 │   ├── perf/              # Performance timing utilities
-│   ├── platform/          # Platform launch actions and home-widget bridge
+│   ├── platform/          # Platform launch actions
 │   ├── providers/         # Core Riverpod service providers
 │   ├── utils/             # Formatting, file sharing, search, and error helpers
 │   └── widgets/           # Shared UI components (menus, dialogs, thumbnails)
 └── features/
     ├── adjust/            # Image adjustments and filter controls
     ├── benchmark/         # Detector comparison and benchmark runner
+    ├── consent/           # First-launch legal consent gate and state
     ├── crop/              # Manual and automatic quad cropping
     ├── documents/         # Document storage, import queue, and detail views
     ├── eraser/            # Finger/handwriting eraser editor
     ├── home/              # Document library home screen, search, and sorting
     ├── id_card/           # Dedicated ID card scanning flow
+    ├── legal/             # Privacy policy, terms of service, and licenses
     ├── ocr/               # On-device text recognition
     ├── scan/              # Camera capture and live auto-capture logic
     ├── settings/          # App preferences and developer options
@@ -54,7 +57,7 @@ lib/
 ios/
 └── SnappaperWidgetsSource/# Native iOS WidgetKit extension source (QuickScan, RecentScans, Library)
 assets/
-├── fonts/                 # Bundled Noto Sans SC font subset
+├── fonts/                 # Bundled Noto Sans & Noto Sans SC subset fonts (with OFL.txt)
 ├── icons/                 # App icon assets
 └── models/                # On-device TFLite page detection model (page.tflite)
 ```
