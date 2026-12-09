@@ -312,7 +312,7 @@ class QuadDetectors {
   /// Bump whenever any detector's behaviour changes: saved benchmark results
   /// are only reused when this matches, so a stale result can never be shown
   /// for new code.
-  static const String version = 'v24';
+  static const String version = 'v1';
 
   static const List<QuadDetector> all = [
     PhotoQuadDetector(),
