@@ -50,6 +50,26 @@ void main() {
     });
   });
 
+  group('WidgetSnapshot titles withheld', () {
+    test('no titles leave the app without a Recent scans widget', () {
+      final docs = [_doc('secret-id-card', title: 'ID card front')];
+      final s = WidgetSnapshot.fromDocuments(docs, includeRecent: false);
+      expect(s.recent, isEmpty);
+      expect(s.recentShared, isFalse);
+      expect(s.total, 1);
+      final json = s.toJson().toString();
+      expect(json, isNot(contains('ID card front')));
+      expect(s.toJson()['recentShared'], isFalse);
+    });
+
+    test('titles are included while the widget is placed', () {
+      final s = WidgetSnapshot.fromDocuments([_doc('a', title: 'Receipt')]);
+      expect(s.recentShared, isTrue);
+      expect(s.toJson()['recentShared'], isTrue);
+      expect(s.recent.single.title, 'Receipt');
+    });
+  });
+
   group('WidgetSnapshot counts', () {
     test('empty library', () {
       final s = WidgetSnapshot.fromDocuments(const []);

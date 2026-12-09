@@ -29,6 +29,16 @@ class RecentWidget : AppWidgetProvider() {
         render(context, manager, id, newOptions)
     }
 
+    /** The last Recent scans widget is gone: no titles are kept for it. */
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        try {
+            WidgetStore(context).withholdRecent()
+        } catch (_: Exception) {
+            // Best effort; Dart also stops sending titles the next time the app opens.
+        }
+    }
+
     companion object {
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
@@ -47,6 +57,14 @@ class RecentWidget : AppWidgetProvider() {
                 recentCount = snap.recent.size,
             )
             val card = plan.mode == RecentPlan.Mode.CARD
+            // Titles withheld while scans exist: say so and open the app, which sends them. This
+            // is not "nothing scanned yet", so it must not offer the camera.
+            val withheld = !snap.recentShared && snap.total > 0
+            val promptTitle =
+                if (withheld) R.string.sp_widget_withheld_title else R.string.sp_widget_empty_title
+            val promptMeta =
+                if (withheld) R.string.sp_widget_withheld_meta else R.string.sp_widget_empty_meta
+            val promptAction = if (withheld) WidgetActions.LIBRARY else WidgetActions.SCAN
             val views = RemoteViews(
                 context.packageName,
                 if (card) R.layout.widget_recent_card else R.layout.widget_recent_row,
@@ -69,8 +87,7 @@ class RecentWidget : AppWidgetProvider() {
                 } else {
                     bindPrompt(
                         context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
-                        R.string.sp_widget_empty_title, R.string.sp_widget_empty_meta,
-                        WidgetActions.SCAN,
+                        promptTitle, promptMeta, promptAction,
                     )
                 }
                 return views
@@ -98,8 +115,7 @@ class RecentWidget : AppWidgetProvider() {
             } else {
                 bindPrompt(
                     context, views, R.id.msg_row, R.id.msg_title, R.id.msg_meta,
-                    R.string.sp_widget_empty_title, R.string.sp_widget_empty_meta,
-                    WidgetActions.SCAN,
+                    promptTitle, promptMeta, promptAction,
                 )
             }
             return views

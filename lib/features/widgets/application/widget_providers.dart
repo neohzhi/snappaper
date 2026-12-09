@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/core/platform/launch_action.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
@@ -26,19 +27,49 @@ final widgetPinSupportedProvider = FutureProvider<bool>(
 /// Waits a moment after the last change so a burst (an import finishing page by
 /// page) becomes a single update. A deleted document is gone from the widgets
 /// as soon as it leaves the library list, which includes the Undo window.
+///
+/// Titles go out only while the Recent scans widget is on a home screen. The
+/// widget can be added or removed while the app is closed, so the app also
+/// re-checks when it returns to the foreground, once more shortly after
+/// because launchers can report a new widget late.
 final widgetSyncProvider = Provider<void>((ref) {
   final bridge = ref.watch(homeWidgetBridgeProvider);
   Timer? timer;
+  Timer? lateCheck;
 
-  void schedule() {
-    timer?.cancel();
-    timer = Timer(const Duration(milliseconds: 600), () {
-      final docs = ref.read(documentsProvider).value;
-      if (docs == null) return;
-      unawaited(bridge.sync(WidgetSnapshot.fromDocuments(docs)));
-    });
+  Future<void> push({required bool force}) async {
+    final docs = ref.read(documentsProvider).value;
+    if (docs == null) return;
+    final includeRecent = await bridge.recentWidgetPlaced();
+    await bridge.sync(
+      WidgetSnapshot.fromDocuments(docs, includeRecent: includeRecent),
+      force: force,
+    );
   }
 
+  void schedule({bool force = false}) {
+    timer?.cancel();
+    timer = Timer(
+      const Duration(milliseconds: 600),
+      () => unawaited(push(force: force)),
+    );
+  }
+
+  final lifecycle = AppLifecycleListener(
+    onResume: () {
+      schedule(force: true);
+      lateCheck?.cancel();
+      lateCheck = Timer(
+        const Duration(milliseconds: 2500),
+        () => unawaited(push(force: false)),
+      );
+    },
+  );
+
   ref.listen(documentsProvider, (_, _) => schedule(), fireImmediately: true);
-  ref.onDispose(() => timer?.cancel());
+  ref.onDispose(() {
+    timer?.cancel();
+    lateCheck?.cancel();
+    lifecycle.dispose();
+  });
 });

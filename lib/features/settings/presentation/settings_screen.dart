@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
@@ -9,9 +7,8 @@ import 'package:snappaper/features/settings/application/settings_controllers.dar
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
-import 'package:snappaper/features/widgets/application/widget_providers.dart';
+import 'package:snappaper/features/widgets/presentation/home_widgets_screen.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
-import 'package:snappaper/core/widgets/app_snack.dart';
 
 /// App settings: how the app looks and how the camera behaves. Every change
 /// applies at once and is remembered.
@@ -112,14 +109,22 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (homeWidgetsAvailable) ...[
-            const SettingsSectionHeader('Home screen'),
-            const _HomeWidgetsCard(),
-          ],
           const SettingsSectionHeader('More'),
           Card(
             child: Column(
               children: [
+                if (homeWidgetsAvailable) ...[
+                  SettingsNavRow(
+                    icon: Icons.widgets_outlined,
+                    title: 'Home screen widgets',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const HomeWidgetsScreen(),
+                      ),
+                    ),
+                  ),
+                  const SettingsDivider(),
+                ],
                 SettingsNavRow(
                   icon: Icons.info_outline_rounded,
                   title: 'About',
@@ -257,71 +262,6 @@ class _CameraQualityRow extends ConsumerWidget {
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Add the widgets from inside the app, and choose what they may show.
-class _HomeWidgetsCard extends ConsumerWidget {
-  const _HomeWidgetsCard();
-
-  Future<void> _add(
-    BuildContext context,
-    WidgetRef ref,
-    HomeWidgetKind kind,
-  ) async {
-    HapticFeedback.selectionClick();
-    final shown = await ref.read(homeWidgetBridgeProvider).requestPin(kind);
-    if (!shown && context.mounted) {
-      AppSnack.show(
-        context,
-        'Could not open the launcher prompt. Long-press your home screen, '
-        'choose Widgets, then Snappaper.',
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final canPin = ref.watch(widgetPinSupportedProvider).value ?? false;
-    if (!canPin) {
-      // iOS never lets an app add its own widget; older Android launchers may not either.
-      return SettingsNote(
-        defaultTargetPlatform == TargetPlatform.iOS
-            ? 'To add a widget, touch and hold your home screen, tap +, '
-                  'then choose Snappaper.'
-            : 'To add a widget, long-press your home screen, choose Widgets, '
-                  'then Snappaper.',
-      );
-    }
-    return Card(
-      child: Column(
-        children: [
-          SettingsNavRow(
-            icon: Icons.bolt_outlined,
-            title: 'Add Quick scan',
-            subtitle: 'Scan, import, ID card, PDF',
-            trailing: const Icon(Icons.add_circle_outline),
-            onTap: () => _add(context, ref, HomeWidgetKind.quick),
-          ),
-          const SettingsDivider(),
-          SettingsNavRow(
-            icon: Icons.dashboard_outlined,
-            title: 'Add Library',
-            subtitle: 'Document count and shortcuts',
-            trailing: const Icon(Icons.add_circle_outline),
-            onTap: () => _add(context, ref, HomeWidgetKind.library),
-          ),
-          const SettingsDivider(),
-          SettingsNavRow(
-            icon: Icons.history,
-            title: 'Add Recent scans',
-            subtitle: 'Latest scans, as many as fit',
-            trailing: const Icon(Icons.add_circle_outline),
-            onTap: () => _add(context, ref, HomeWidgetKind.recent),
-          ),
         ],
       ),
     );

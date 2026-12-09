@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:snappaper/core/utils/swallow.dart';
@@ -52,13 +52,26 @@ class HomeWidgetBridge {
 
   bool _groupSet = false;
   String? _lastSent;
+  bool _recentPlaced = false;
+
+  /// Whether the Recent scans widget is on a home screen. When the launcher
+  /// cannot say, the last known answer stands (false before the first one), so
+  /// titles are never shared on a guess.
+  Future<bool> recentWidgetPlaced() async {
+    if (!homeWidgetsAvailable) return false;
+    final placed = await placedKinds();
+    if (placed != null) _recentPlaced = placed.contains(HomeWidgetKind.recent);
+    return _recentPlaced;
+  }
 
   /// Saves [snapshot] and redraws the widgets, unless it is identical to the
-  /// last one that got through.
-  Future<void> sync(WidgetSnapshot snapshot) async {
+  /// last one that got through. [force] sends it anyway: the widget side can
+  /// drop titles by itself when its last Recent scans widget is removed, so a
+  /// copy of what was sent before may no longer be what is stored.
+  Future<void> sync(WidgetSnapshot snapshot, {bool force = false}) async {
     if (!homeWidgetsAvailable) return;
     final json = jsonEncode(snapshot.toJson());
-    if (json == _lastSent) return;
+    if (!force && json == _lastSent) return;
     try {
       if (!_groupSet) {
         await HomeWidget.setAppGroupId(appGroupId);
@@ -110,5 +123,40 @@ class HomeWidgetBridge {
       swallow('HomeWidgetBridge.requestPin', e, st);
       return false;
     }
+  }
+
+  /// The kinds with at least one widget on a home screen, or `null` when the
+  /// launcher cannot say. Display only: an unknown answer must never be read
+  /// as "none placed".
+  Future<Set<HomeWidgetKind>?> placedKinds() async {
+    if (!homeWidgetsAvailable) return null;
+    try {
+      final installed = await HomeWidget.getInstalledWidgets();
+      return {
+        for (final kind in HomeWidgetKind.values)
+          if (installed.any(
+            (i) => defaultTargetPlatform == TargetPlatform.iOS
+                ? i.iOSKind == _ios[kind]
+                : sameProviderClass(i.androidClassName, _android[kind]!),
+          ))
+            kind,
+      };
+    } on MissingPluginException {
+      return null;
+    } catch (e, st) {
+      swallow('HomeWidgetBridge.placedKinds', e, st);
+      return null;
+    }
+  }
+
+  /// Android reports a provider as `ComponentName.shortClassName`: relative to
+  /// the app's package and starting with a dot (`.widget.RecentWidget`) when
+  /// the class lives inside it, otherwise the full name.
+  @visibleForTesting
+  static bool sameProviderClass(String? reported, String qualified) {
+    if (reported == null || reported.isEmpty) return false;
+    if (reported == qualified) return true;
+    final suffix = reported.startsWith('.') ? reported : '.$reported';
+    return qualified.endsWith(suffix);
   }
 }

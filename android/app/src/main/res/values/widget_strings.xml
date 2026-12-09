@@ -21,6 +21,8 @@
     <string name="sp_widget_empty_subtitle">Nothing scanned yet</string>
     <string name="sp_widget_empty_title">Scan your first page</string>
     <string name="sp_widget_empty_meta">Tap to open the camera</string>
+    <string name="sp_widget_withheld_title">Open Snappaper to load scans</string>
+    <string name="sp_widget_withheld_meta">Tap to show your recent scans</string>
     <string name="sp_widget_last_scan">Last scan · %1$s</string>
     <string name="sp_widget_today">Today</string>
     <string name="sp_widget_yesterday">Yesterday</string>

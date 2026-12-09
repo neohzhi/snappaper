@@ -2,8 +2,10 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 
 /// The small summary of the library that the home screen widgets draw.
 ///
-/// Titles are sent so the Recent scans widget can show them. Only that widget
-/// ever draws a title; Library and Quick scan never do.
+/// Titles are sent only while the Recent scans widget is on a home screen, and
+/// only that widget ever draws one; Library and Quick scan never do. With no
+/// Recent scans widget, [recent] is empty and [recentShared] is false, so a
+/// widget added later can tell "withheld" from "nothing scanned yet".
 ///
 /// [maxRecent] is only a ceiling on what is sent. How many rows the Android
 /// widget really draws is decided from its size (RecentPlan.kt); keep the two
@@ -14,6 +16,7 @@ class WidgetSnapshot {
     required this.favorites,
     required this.lastScanAt,
     required this.recent,
+    this.recentShared = true,
   });
 
   static const int maxRecent = 10;
@@ -25,7 +28,13 @@ class WidgetSnapshot {
   final DateTime? lastScanAt;
   final List<WidgetRecent> recent;
 
-  factory WidgetSnapshot.fromDocuments(List<ScannedDocument> docs) {
+  /// False when titles were left out on purpose (no Recent scans widget placed).
+  final bool recentShared;
+
+  factory WidgetSnapshot.fromDocuments(
+    List<ScannedDocument> docs, {
+    bool includeRecent = true,
+  }) {
     DateTime? last;
     var favorites = 0;
     for (final d in docs) {
@@ -38,19 +47,21 @@ class WidgetSnapshot {
         return c != 0 ? c : b.createdAt.compareTo(a.createdAt);
       });
     final recent = [
-      for (final d in sorted.take(maxRecent))
-        WidgetRecent(
-          id: d.id,
-          title: cleanTitle(d.title),
-          pages: d.pageCount,
-          updatedAt: d.updatedAt,
-        ),
+      if (includeRecent)
+        for (final d in sorted.take(maxRecent))
+          WidgetRecent(
+            id: d.id,
+            title: cleanTitle(d.title),
+            pages: d.pageCount,
+            updatedAt: d.updatedAt,
+          ),
     ];
     return WidgetSnapshot(
       total: docs.length,
       favorites: favorites,
       lastScanAt: last,
       recent: recent,
+      recentShared: includeRecent,
     );
   }
 
@@ -68,6 +79,7 @@ class WidgetSnapshot {
     'total': total,
     'favorites': favorites,
     if (lastScanAt != null) 'lastScanAt': lastScanAt!.millisecondsSinceEpoch,
+    'recentShared': recentShared,
     'recent': [for (final r in recent) r.toJson()],
   };
 }

@@ -8,7 +8,8 @@ import org.json.JSONObject
  * What the widgets show. Dart saves it with HomeWidget.saveWidgetData (the plugin keeps it in its own
  * SharedPreferences file) whenever the library changes; this class only reads and parses it.
  *
- * Titles are kept so the Recent scans widget can show them; no other widget reads them. The file
+ * Titles are kept only while a Recent scans widget exists (Dart stops sending them, and
+ * [withholdRecent] drops them when the last one is removed); no other widget reads them. The file
  * is private to the app and excluded from backup and device transfer (data_extraction_rules.xml).
  */
 class WidgetStore(context: Context) {
@@ -21,6 +22,8 @@ class WidgetStore(context: Context) {
         val favorites: Int,
         val lastScanAt: Long?,
         val recent: List<Recent>,
+        /** False when Dart left the titles out on purpose (no Recent scans widget was placed). */
+        val recentShared: Boolean = true,
     ) {
         companion object {
             val EMPTY = Snapshot(0, 0, null, emptyList())
@@ -28,6 +31,23 @@ class WidgetStore(context: Context) {
     }
 
     fun read(): Snapshot = prefs.getString(KEY, null)?.let(::parse) ?: Snapshot.EMPTY
+
+    /**
+     * Drops the titles right away. Called when the last Recent scans widget is removed, so they do
+     * not stay on disk while the app is closed. The counts stay: the other widgets use them. A
+     * snapshot that cannot be read is removed whole.
+     */
+    fun withholdRecent() {
+        val json = prefs.getString(KEY, null) ?: return
+        try {
+            val o = JSONObject(json)
+            o.remove("recent")
+            o.put("recentShared", false)
+            prefs.edit().putString(KEY, o.toString()).apply()
+        } catch (_: Exception) {
+            prefs.edit().remove(KEY).apply()
+        }
+    }
 
     /** Unknown fields are ignored; unusable input returns null (the widget then shows the empty state). */
     private fun parse(json: String): Snapshot? = try {
@@ -52,6 +72,7 @@ class WidgetStore(context: Context) {
             favorites = o.optInt("favorites", 0).coerceAtLeast(0),
             lastScanAt = if (o.has("lastScanAt") && !o.isNull("lastScanAt")) o.optLong("lastScanAt") else null,
             recent = list,
+            recentShared = o.optBoolean("recentShared", true),
         )
     } catch (_: Exception) {
         null
