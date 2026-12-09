@@ -1,6 +1,6 @@
 # Terms of Service for Snappaper
 
-Last updated: December 8, 2026 (version 1)
+Last updated: December 9, 2026 (version 1)
 
 Welcome to Snappaper. Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using Snappaper, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
 
@@ -10,7 +10,7 @@ Snappaper is a document scanner. It finds page edges, straightens and enhances p
 
 ## 2. Eligibility
 
-You must be at least 13 years old to use Snappaper. The app does not check your age.
+You must be at least 13 years old to use Snappaper. The app asks you to confirm this when you first accept these Terms. The answer is self-declared and is not verified, and the app keeps only your yes, not your age or birthdate.
 
 ## 3. Your Content
 

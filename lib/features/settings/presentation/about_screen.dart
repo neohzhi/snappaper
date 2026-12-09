@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snappaper/core/providers/package_info_provider.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
+import 'package:snappaper/features/onboarding/onboarding_screen.dart';
 import 'package:snappaper/core/widgets/version_tap_unlock.dart';
 import 'package:snappaper/features/legal/licenses_screen.dart';
 import 'package:snappaper/features/legal/privacy_policy_screen.dart';
@@ -185,6 +186,16 @@ class AboutScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const TermsOfServiceScreen(),
+                    ),
+                  ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.slideshow_rounded,
+                  title: 'Replay intro',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const OnboardingScreen(replay: true),
                     ),
                   ),
                 ),

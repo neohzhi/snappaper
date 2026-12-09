@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:snappaper/core/providers/shared_preferences_provider.dart';
@@ -9,47 +12,127 @@ import 'package:snappaper/features/legal/legal_content.dart' show kLegalVersion;
 /// the consent screen again.
 const int kTermsVersion = kLegalVersion;
 
-/// Device-level record of which version of the legal documents was accepted
-/// (0 = never accepted). It lives only in this device's SharedPreferences: the
-/// app has no backup, export or import path that could carry it elsewhere.
-class ConsentNotifier extends Notifier<int> {
-  static const acceptedVersionKey = 'accepted_terms_version';
+/// What this device remembers about consent and the first-run intro.
+@immutable
+class ConsentState {
+  const ConsentState({
+    this.acceptedVersion = 0,
+    this.acceptedAt,
+    this.ageConfirmed = false,
+    this.onboardingDone = false,
+  });
 
-  /// When the documents were accepted: UTC, ISO 8601. Kept for the record;
-  /// nothing reads it back.
-  static const acceptedAtKey = 'accepted_terms_at';
+  /// Version of the documents accepted (0 = never accepted).
+  final int acceptedVersion;
 
-  @override
-  int build() {
-    try {
-      return ref.read(sharedPreferencesProvider).getInt(acceptedVersionKey) ??
-          0;
-    } catch (_) {
-      // Fail closed: not accepted, so the consent screen is shown.
-      return 0;
-    }
+  /// When they were accepted (UTC).
+  final DateTime? acceptedAt;
+
+  /// The person ticked "I am 13 or older". Self-declared; only this yes is
+  /// stored, never an age or a birthdate.
+  final bool ageConfirmed;
+
+  /// The first-run intro was finished or skipped.
+  final bool onboardingDone;
+
+  ConsentState copyWith({
+    int? acceptedVersion,
+    DateTime? acceptedAt,
+    bool? ageConfirmed,
+    bool? onboardingDone,
+  }) => ConsentState(
+    acceptedVersion: acceptedVersion ?? this.acceptedVersion,
+    acceptedAt: acceptedAt ?? this.acceptedAt,
+    ageConfirmed: ageConfirmed ?? this.ageConfirmed,
+    onboardingDone: onboardingDone ?? this.onboardingDone,
+  );
+
+  Map<String, Object?> toJson() => {
+    'version': acceptedVersion,
+    'at': acceptedAt?.toUtc().toIso8601String(),
+    'age': ageConfirmed,
+    'onboarded': onboardingDone,
+  };
+
+  static ConsentState? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final version = raw['version'];
+    if (version is! int) return null;
+    final at = raw['at'];
+    return ConsentState(
+      acceptedVersion: version,
+      acceptedAt: at is String ? DateTime.tryParse(at) : null,
+      ageConfirmed: raw['age'] == true,
+      onboardingDone: raw['onboarded'] == true,
+    );
   }
 
-  /// Records acceptance of [kTermsVersion]. Returns false, and leaves the state
-  /// unchanged so the screen stays up and the person can try again, if the
-  /// record could not be saved. The version is written last: the gate trusts
-  /// only the version, so an interrupted save can never count as consent.
-  Future<bool> accept({DateTime? at}) async {
+  @override
+  bool operator ==(Object other) =>
+      other is ConsentState &&
+      other.acceptedVersion == acceptedVersion &&
+      other.acceptedAt == acceptedAt &&
+      other.ageConfirmed == ageConfirmed &&
+      other.onboardingDone == onboardingDone;
+
+  @override
+  int get hashCode =>
+      Object.hash(acceptedVersion, acceptedAt, ageConfirmed, onboardingDone);
+}
+
+/// Device-level consent record. It lives only in this device's
+/// SharedPreferences, in ONE key written in ONE call, so the version, the
+/// time, the age answer and the intro flag can never be half saved. The app
+/// has no backup, export or import path that could carry it elsewhere, and no
+/// other setting writes this key (so a default can never overwrite it).
+class ConsentNotifier extends Notifier<ConsentState> {
+  static const recordKey = 'consent_record';
+
+  @override
+  ConsentState build() {
     try {
       final prefs = ref.read(sharedPreferencesProvider);
-      final stamp = (at ?? DateTime.now()).toUtc().toIso8601String();
-      final stampSaved = await prefs.setString(acceptedAtKey, stamp);
-      final versionSaved =
-          stampSaved && await prefs.setInt(acceptedVersionKey, kTermsVersion);
-      if (!versionSaved) return false;
-      state = kTermsVersion;
+      final raw = prefs.getString(recordKey);
+      if (raw != null) {
+        // A record that cannot be read counts as "not accepted" (fail closed).
+        return ConsentState.fromJson(jsonDecode(raw)) ?? const ConsentState();
+      }
+    } catch (_) {
+      // Fail closed: not accepted, so the consent screen is shown.
+    }
+    return const ConsentState();
+  }
+
+  Future<bool> _save(ConsentState next) async {
+    try {
+      final prefs = ref.read(sharedPreferencesProvider);
+      final saved = await prefs.setString(recordKey, jsonEncode(next.toJson()));
+      if (!saved) return false;
+      state = next;
       return true;
     } catch (_) {
       return false;
     }
   }
+
+  /// Records acceptance of [kTermsVersion]. [ageConfirmed] adds the age
+  /// answer; an earlier yes is kept. Returns false, and leaves the state
+  /// unchanged so the screen stays up and the person can try again, if the
+  /// record could not be saved.
+  Future<bool> accept({DateTime? at, bool ageConfirmed = false}) => _save(
+    state.copyWith(
+      acceptedVersion: kTermsVersion,
+      acceptedAt: (at ?? DateTime.now()).toUtc(),
+      ageConfirmed: state.ageConfirmed || ageConfirmed,
+    ),
+  );
+
+  /// Marks the first-run intro as finished (or skipped). Same contract as
+  /// [accept].
+  Future<bool> completeOnboarding() =>
+      _save(state.copyWith(onboardingDone: true));
 }
 
-final consentProvider = NotifierProvider<ConsentNotifier, int>(
+final consentProvider = NotifierProvider<ConsentNotifier, ConsentState>(
   ConsentNotifier.new,
 );

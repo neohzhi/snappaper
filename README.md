@@ -49,6 +49,7 @@ lib/
     ├── home/              # Document library home screen, search, and sorting
     ├── id_card/           # Dedicated ID card scanning flow
     ├── legal/             # Privacy policy, terms of service, and licenses
+    ├── onboarding/        # First-run intro slides and the static sample previews
     ├── ocr/               # On-device text recognition
     ├── scan/              # Camera capture and live auto-capture logic
     ├── settings/          # App preferences and developer options

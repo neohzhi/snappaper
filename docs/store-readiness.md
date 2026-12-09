@@ -30,8 +30,8 @@ The hosted copies are generated from the same source as the in-app text (`lib/fe
 ## 3. Google Play Data safety
 
 - **Does the app collect or share data?** With no `INTERNET` permission in the release build, the app and its SDKs cannot transmit data. Answer "no data collected or shared" only after you confirm the merged release manifest (below).
-- **Deletion:** the app has no account. Data on the device is removed by deleting documents, clearing storage, or uninstalling.
-- **Target audience:** choose an age band that excludes under-13s (for example 13+) so the Families policy does not apply. The Terms state a 13+ rule that the app does not verify.
+- **Deletion:** the app has no account. Data on the device is removed with Settings, "Delete all my data" (documents, signatures and settings, including the consent record), by deleting documents one by one, clearing storage, or uninstalling.
+- **Target audience:** choose an age band that excludes under-13s (for example 13+) so the Families policy does not apply. The Terms state a 13+ rule; the consent screen asks for a self-declared "I am 13 or older" tick and stores only that yes, never an age or birthdate. It is not verified.
 
 Confirm the manifest: `apkanalyzer manifest print app-release.apk | grep -i internet` should print nothing, then run scan and OCR in airplane mode.
 
@@ -52,4 +52,6 @@ Confirm the manifest: `apkanalyzer manifest print app-release.apk | grep -i inte
 
 - Run `flutter pub get && flutter analyze && flutter test`.
 - Open the Xcode project and confirm `PrivacyInfo.xcprivacy` is in the Runner target.
-- First launch shows the consent screen once; check that a widget tap on a fresh install still reaches the right screen after you accept.
+- First launch shows the consent screen (Terms and Privacy Policy tick plus the 13+ tick), then the three-slide intro, once; check that a widget tap on a fresh install still reaches the right screen after you accept and finish or skip the intro.
+- After "Delete all my data" the app returns to the consent screen. Try it with a document, a signature and the Recent scans widget on a home screen, and confirm the widget empties.
+- Settings, About, "Replay intro" must not change or re-ask consent.

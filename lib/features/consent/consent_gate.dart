@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/config/app_constants.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
+import 'package:snappaper/features/consent/start_destination.dart';
 import 'package:snappaper/features/legal/privacy_policy_screen.dart';
 import 'package:snappaper/features/legal/terms_of_service_screen.dart';
+import 'package:snappaper/features/onboarding/onboarding_screen.dart';
 
-/// Shows [child] once the current Terms and Privacy Policy are accepted, and
-/// the consent screen until then. Nothing behind the gate is built before
-/// that, so no scan is touched before acceptance.
+/// Shows [child] once the current Terms and Privacy Policy are accepted and
+/// the first-run intro is done, and the consent screen (then the intro) until
+/// then. Nothing behind the gate is built before that, so no scan is touched
+/// before acceptance. [resolveStart] makes the decision.
 class ConsentGate extends ConsumerWidget {
   const ConsentGate({super.key, required this.child});
 
@@ -18,20 +21,37 @@ class ConsentGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accepted = ref.watch(consentProvider);
-    if (accepted >= kTermsVersion) return child;
-    return ConsentScreen(reconsent: accepted > 0);
+    final consent = ref.watch(consentProvider);
+    return switch (resolveStart(consent, currentVersion: kTermsVersion)) {
+      StartDestination.consent => ConsentScreen(
+        showAgeCheck: !consent.ageConfirmed,
+      ),
+      StartDestination.reconsent => ConsentScreen(
+        reconsent: true,
+        showAgeCheck: !consent.ageConfirmed,
+      ),
+      StartDestination.onboarding => const OnboardingScreen(),
+      StartDestination.app => child,
+    };
   }
 }
 
 /// First-run (or "we updated the documents") screen: what the app does with
 /// your data in three lines, the two documents, a checkbox and one button. The
-/// button stays disabled until the box is ticked; if the choice cannot be
-/// saved, the person stays here with a notice and can try again.
+/// button stays disabled until the box is ticked (and, if asked, the separate
+/// age box); if the choice cannot be saved, the person stays here with a
+/// notice and can try again.
 class ConsentScreen extends ConsumerStatefulWidget {
-  const ConsentScreen({super.key, this.reconsent = false});
+  const ConsentScreen({
+    super.key,
+    this.reconsent = false,
+    this.showAgeCheck = true,
+  });
 
   final bool reconsent;
+
+  /// Ask for the self-declared "13 or older" answer. Off once it was given.
+  final bool showAgeCheck;
 
   @override
   ConsumerState<ConsentScreen> createState() => _ConsentScreenState();
@@ -39,7 +59,10 @@ class ConsentScreen extends ConsumerStatefulWidget {
 
 class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _agreed = false;
+  bool _ageOk = false;
   bool _busy = false;
+
+  bool get _canContinue => _agreed && (!widget.showAgeCheck || _ageOk);
   late final TapGestureRecognizer _termsTap;
   late final TapGestureRecognizer _privacyTap;
 
@@ -67,7 +90,9 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
 
   Future<void> _agree() async {
     setState(() => _busy = true);
-    final saved = await ref.read(consentProvider.notifier).accept();
+    final saved = await ref
+        .read(consentProvider.notifier)
+        .accept(ageConfirmed: widget.showAgeCheck && _ageOk);
     if (saved) return; // the gate swaps this screen for the app
     if (!mounted) return;
     AppSnack.show(context, 'Could not save your choice. Please try again.');
@@ -199,6 +224,31 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                         ),
                       ),
                     ),
+                    if (widget.showAgeCheck)
+                      MergeSemantics(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => setState(() => _ageOk = !_ageOk),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 56),
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  value: _ageOk,
+                                  onChanged: (v) =>
+                                      setState(() => _ageOk = v ?? false),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    'I am 13 or older.',
+                                    style: text.bodyMedium,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -211,7 +261,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                     width: double.infinity,
                     height: 52,
                     child: FilledButton(
-                      onPressed: _agreed && !_busy ? _agree : null,
+                      onPressed: _canContinue && !_busy ? _agree : null,
                       child: _busy
                           ? const SizedBox(
                               width: 20,

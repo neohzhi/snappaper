@@ -1,6 +1,6 @@
 # Privacy Policy for Snappaper
 
-Last updated: December 8, 2026 (version 1)
+Last updated: December 9, 2026 (version 1)
 
 Snappaper ("we", "our", or "the app") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia. This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.
 
@@ -12,7 +12,7 @@ Snappaper keeps the following in its private app storage on your phone:
 - Text recognised from your pages (OCR) and the search index built from it.
 - Signatures you draw.
 - Document titles, favourites and your settings, such as theme, camera options and sort order.
-- A record of which version of these documents you accepted, and when.
+- A record of which version of these documents you accepted, and when; that you confirmed you are 13 or older (only that yes, never your age or birthdate); and whether you finished the intro.
 
 The developer cannot see, receive or recover any of this.
 
@@ -53,6 +53,7 @@ Tapping the email button in the app opens your email app with a new message to t
 - Documents are kept until you delete them or uninstall the app. Deleting a document removes its files from the app. A recoverable copy may stay in temporary storage for a few hours so that Undo works, and is then cleaned up automatically.
 - Uninstalling the app deletes everything it stored.
 - The app's data is excluded from cloud and device backups on both Android and iOS. If you lose, reset or replace your phone, or uninstall the app, your scans cannot be restored. Export or share copies of anything you need to keep.
+- Settings, then "Delete all my data" removes all documents, signatures and settings from the app at once. That includes the record of your acceptance, so the app asks you to accept these documents again. It cannot be undone.
 - Because the developer holds no data about you on any server, there is nothing for the developer to access, correct or delete on your behalf. You can do all of that yourself in the app.
 
 ## 8. Security
@@ -63,7 +64,7 @@ Documents such as IDs are sensitive: use a screen lock and be careful where you 
 
 ## 9. Children
 
-Snappaper is not directed at children under 13, and it does not knowingly collect personal information from anyone.
+Snappaper is not directed at children under 13, and it does not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.
 
 ## 10. Changes to This Policy
 

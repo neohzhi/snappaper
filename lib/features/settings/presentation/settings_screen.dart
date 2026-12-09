@@ -1,7 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/core/providers/shared_preferences_provider.dart';
+import 'package:snappaper/core/widgets/app_dialogs.dart';
+import 'package:snappaper/core/widgets/app_snack.dart';
+import 'package:snappaper/features/consent/consent_provider.dart';
+import 'package:snappaper/features/documents/application/documents_controller.dart';
+import 'package:snappaper/features/home/application/library_view_controller.dart';
+import 'package:snappaper/features/ocr/application/ocr_language_controller.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
+import 'package:snappaper/features/settings/application/data_eraser.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
@@ -10,8 +18,9 @@ import 'package:snappaper/features/settings/presentation/widgets/settings_rows.d
 import 'package:snappaper/features/widgets/presentation/home_widgets_screen.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
 
-/// App settings: how the app looks and how the camera behaves. Every change
-/// applies at once and is remembered.
+/// App settings: how the app looks, how the camera behaves, and a way to
+/// delete everything the app keeps. Every change applies at once and is
+/// remembered.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -148,9 +157,56 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SettingsSectionHeader('Your data'),
+          Card(
+            child: SettingsNavRow(
+              icon: Icons.delete_forever_outlined,
+              title: 'Delete all my data',
+              onTap: () => _deleteAllData(context, ref),
+            ),
+          ),
         ],
       ),
     );
+  }
+}
+
+/// Asks first, then removes every document, signature and setting from this
+/// device. The consent record goes with them, so the app returns to the
+/// consent screen.
+Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
+  final ok = await showConfirmDeleteDialog(
+    context,
+    title: 'Delete all my data?',
+    message:
+        'This removes every document, signature and setting from this '
+        'device, including your acceptance of the Terms and Privacy Policy. '
+        'It cannot be undone, and there is no backup.',
+    confirmLabel: 'Delete everything',
+  );
+  if (!ok || !context.mounted) return;
+
+  final prefs = ref.read(sharedPreferencesProvider);
+  final navigator = Navigator.of(context);
+  final done = await DataEraser(prefs: prefs).eraseAll();
+
+  // Providers hold copies of what was just removed: rebuild them from the
+  // (now empty) store. The consent one is last, so the app swaps to the
+  // consent screen only after everything else is fresh.
+  DeveloperSettingsStore.apply(DeveloperSettingsStore.load(prefs));
+  ref
+    ..invalidate(documentsProvider)
+    ..invalidate(themeModeProvider)
+    ..invalidate(cameraSettingsProvider)
+    ..invalidate(developerSettingsProvider)
+    ..invalidate(ocrLanguageProvider)
+    ..invalidate(libraryViewProvider)
+    ..invalidate(consentProvider);
+
+  if (done) {
+    navigator.popUntil((route) => route.isFirst);
+  } else if (context.mounted) {
+    AppSnack.show(context, 'Some data could not be removed. Please try again.');
   }
 }
 
