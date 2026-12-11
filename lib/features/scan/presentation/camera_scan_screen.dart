@@ -1,3 +1,4 @@
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/core/utils/app_settings.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
@@ -875,9 +876,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       canPop: _shots.isEmpty,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop || !mounted) return;
-        final discard = await showDialog<bool>(
+        final discard = await showAdaptiveDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
+          builder: (ctx) => AlertDialog.adaptive(
             title: const Text('Discard captured pages?'),
             content: Text(
               _shots.length == 1
@@ -1149,9 +1150,14 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     if (_shots.isEmpty) return const SizedBox(width: 56, height: 56);
     final last = _shots.last;
     final path = last.result?.page ?? last.raw;
-    return GestureDetector(
-      onTap: _showReview,
-      child: Stack(
+    final count = _shots.length;
+    return Semantics(
+      button: true,
+      label: 'Review $count captured ${count == 1 ? 'page' : 'pages'}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _showReview,
+        child: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
@@ -1198,96 +1204,152 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
           ),
         ],
       ),
+      ),
     );
   }
 
   Future<void> _showReview() async {
+    (_Shot, int)? lastDeleted;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
+          final maxH = MediaQuery.of(ctx).size.height * 0.72;
           return SafeArea(
-            child: SizedBox(
-              height: MediaQuery.of(ctx).size.height * 0.5,
-              child: _shots.isEmpty
-                  ? const Center(child: Text('No pages yet'))
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _shots.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (ctx, i) {
-                        final s = _shots[i];
-                        final path = s.result?.page ?? s.raw;
-                        return SizedBox(
-                          width: 190,
-                          child: Column(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: 280,
+                maxHeight: maxH < 320 ? 320 : maxH,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (lastDeleted != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Material(
+                        color: Theme.of(ctx).colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          child: Row(
                             children: [
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      Image.file(
-                                        File(path),
-                                        fit: BoxFit.contain,
-                                        cacheWidth: 600,
-                                      ),
-                                      if (s.processing)
-                                        const Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      if (!s.processing && !s.detected)
-                                        Positioned(
-                                          left: 6,
-                                          top: 6,
-                                          child: Chip(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            label: const Text('Not cropped'),
-                                            avatar: const Icon(
-                                              Icons.crop,
-                                              size: 16,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text('Page ${i + 1}'),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  TextButton.icon(
-                                    onPressed: s.processing
-                                        ? null
-                                        : () async {
-                                            Navigator.pop(ctx);
-                                            await _adjust(s);
-                                          },
-                                    icon: const Icon(Icons.crop),
-                                    label: const Text('Crop'),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete',
-                                    onPressed: () {
-                                      _delete(s);
-                                      setSheet(() {});
-                                    },
-                                    icon: const Icon(Icons.delete_outline),
-                                  ),
-                                ],
+                              const Expanded(child: Text('Page removed')),
+                              TextButton(
+                                onPressed: () {
+                                  final (shot, idx) = lastDeleted!;
+                                  setState(() {
+                                    _shots.insert(
+                                      idx.clamp(0, _shots.length),
+                                      shot,
+                                    );
+                                  });
+                                  setSheet(() => lastDeleted = null);
+                                },
+                                child: const Text('Undo'),
                               ),
                             ],
                           ),
-                        );
-                      },
+                        ),
+                      ),
                     ),
+                  Expanded(
+                    child: _shots.isEmpty
+                        ? const Center(child: Text('No pages yet'))
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(16),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _shots.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (ctx, i) {
+                              final s = _shots[i];
+                              final path = s.result?.page ?? s.raw;
+                              return SizedBox(
+                                width: 196,
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            Image.file(
+                                              File(path),
+                                              fit: BoxFit.contain,
+                                              cacheWidth: 600,
+                                            ),
+                                            if (s.processing)
+                                              const Center(
+                                                child:
+                                                    CircularProgressIndicator(),
+                                              ),
+                                            if (!s.processing && !s.detected)
+                                              Positioned(
+                                                left: 6,
+                                                top: 6,
+                                                child: Chip(
+                                                  visualDensity:
+                                                      VisualDensity.compact,
+                                                  label: const Text(
+                                                    'Not cropped',
+                                                  ),
+                                                  avatar: const Icon(
+                                                    Icons.crop,
+                                                    size: 16,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text('Page ${i + 1}'),
+                                    Wrap(
+                                      alignment: WrapAlignment.center,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: s.processing
+                                              ? null
+                                              : () async {
+                                                  Navigator.pop(ctx);
+                                                  await _adjust(s);
+                                                },
+                                          icon: const Icon(Icons.crop),
+                                          label: const Text('Crop'),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Delete page ${i + 1}',
+                                          onPressed: () {
+                                            final idx = _shots.indexOf(s);
+                                            _delete(s);
+                                            setSheet(
+                                              () => lastDeleted = (s, idx),
+                                            );
+                                          },
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -1307,7 +1369,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   }
 
   Widget _errorView() {
-    return SafeArea(
+    return Theme(
+      data: AppTheme.dark(),
+      child: SafeArea(
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -1353,6 +1417,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
           ),
         ),
       ),
+    ),
     );
   }
 }

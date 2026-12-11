@@ -86,7 +86,7 @@ class WatermarkCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Switch(
+                      Switch.adaptive(
                         value: enabled,
                         onChanged: disabled ? null : onChanged,
                         thumbIcon: WidgetStateProperty.resolveWith(

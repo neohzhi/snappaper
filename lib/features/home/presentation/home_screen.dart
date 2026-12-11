@@ -526,9 +526,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final docs = _selectedDocs();
     if (docs.length < 2 || _stillEnhancing(docs)) return;
 
-    final choice = await showDialog<String>(
+    final choice = await showAdaptiveDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog.adaptive(
         icon: const Icon(Icons.merge_type),
         title: Text('Merge ${docs.length} documents?'),
         content: const Text(
@@ -665,13 +665,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       sliver: SliverGrid(
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 220,
-                              mainAxisSpacing: 12,
-                              crossAxisSpacing: 12,
-                              childAspectRatio: 0.74,
-                            ),
+                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 220,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent:
+                              240 +
+                              (MediaQuery.textScalerOf(context).scale(1) - 1)
+                                      .clamp(0.0, 1.5) *
+                                  72,
+                        ),
                         delegate: SliverChildBuilderDelegate(
                           (context, i) => _gridCard(visible[i]),
                           childCount: visible.length,
@@ -693,7 +696,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     SliverToBoxAdapter(
                       child: SizedBox(
                         height:
-                            (_showFabs ? 150 : 24) +
+                            (_showFabs ? 96 : 24) +
                             MediaQuery.viewPaddingOf(context).bottom,
                       ),
                     ),
@@ -743,30 +746,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildFabs() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        FloatingActionButton.small(
-          heroTag: 'import',
-          tooltip: 'Import from gallery',
-          onPressed: _isScanning ? null : _importFromGallery,
-          child: const Icon(Icons.photo_library_outlined),
-        ),
-        const SizedBox(height: 12),
-        FloatingActionButton.extended(
-          heroTag: 'scan',
-          onPressed: _isScanning ? null : _startScan,
-          icon: _isScanning
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                )
-              : const Icon(Icons.document_scanner_outlined),
-          label: Text(_isScanning ? 'Working…' : 'Scan'),
-        ),
-      ],
+    return FloatingActionButton.extended(
+      heroTag: 'scan',
+      onPressed: _isScanning ? null : _startScan,
+      icon: _isScanning
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            )
+          : const Icon(Icons.document_scanner_outlined),
+      label: Text(_isScanning ? 'Working…' : 'Scan'),
     );
   }
 

@@ -239,7 +239,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       );
     }
     if (_error != null) {
-      return _message(Icons.error_outline, 'Something went wrong', _error!);
+      return _message(Icons.error_outline, 'Could not read text', _error!);
     }
     if (!hasText && !_dirty) {
       return _message(

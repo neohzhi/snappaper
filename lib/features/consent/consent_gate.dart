@@ -257,9 +257,11 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: Column(
                 children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: double.infinity,
+                      minHeight: 52,
+                    ),
                     child: FilledButton(
                       onPressed: _canContinue && !_busy ? _agree : null,
                       child: _busy

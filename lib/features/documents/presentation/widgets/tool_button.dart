@@ -22,7 +22,13 @@ class ToolButton extends StatelessWidget {
     final enabled = onTap != null;
     final fg = highlight ? scheme.onPrimary : scheme.onSurface;
     return Expanded(
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        selected: highlight || dot,
+        label: dot ? '$label, active' : label,
+        excludeSemantics: true,
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
@@ -74,6 +80,7 @@ class ToolButton extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

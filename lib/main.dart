@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:snappaper/app/app.dart';
 import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
@@ -22,7 +24,6 @@ Future<void> main() async {
   // scan. The benchmark's 'photo-fused-model' detector uses the model
   // regardless of the page-model switch.
   DeveloperSettingsStore.apply(DeveloperSettingsStore.load(prefs));
-  await PageModelSetup.prepare();
 
   runApp(
     ProviderScope(
@@ -33,6 +34,7 @@ Future<void> main() async {
       child: const SnappaperApp(),
     ),
   );
+  unawaited(PageModelSetup.prepare());
 }
 
 /// Offline app: errors are only logged, and an uncaught async error must not

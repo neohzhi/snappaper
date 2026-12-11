@@ -16,7 +16,6 @@ class FavoriteButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final icon = IconButton(
       tooltip: favorite ? 'Remove from favorites' : 'Add to favorites',
-      visualDensity: VisualDensity.compact,
       onPressed: onPressed,
       icon: Icon(
         favorite ? Icons.star_rounded : Icons.star_outline_rounded,
