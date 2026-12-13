@@ -3,12 +3,7 @@ name: Build Dev Release APK
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - '.github/**'
-      - '.gitignore'
-      - 'LICENSE'
+    paths: [pubspec.yaml]
   workflow_dispatch:
 
 permissions:
