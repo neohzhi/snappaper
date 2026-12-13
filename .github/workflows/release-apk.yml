@@ -1,4 +1,4 @@
-name: Build Dev Release APK
+name: Release APK
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   actions: write
 
 jobs:
-  build:
+  release:
     uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-android-apk.yml@main
     with:
       app-name: snappaper
