@@ -1158,52 +1158,52 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       child: GestureDetector(
         onTap: _showReview,
         child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white, width: 2),
-              color: Colors.black,
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white, width: 2),
+                color: Colors.black,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Image.file(
+                File(path),
+                fit: BoxFit.cover,
+                cacheWidth: 160,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.image, color: Colors.white54),
+              ),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: Image.file(
-              File(path),
-              fit: BoxFit.cover,
-              cacheWidth: 160,
-              errorBuilder: (_, _, _) =>
-                  const Icon(Icons.image, color: Colors.white54),
-            ),
-          ),
-          if (last.processing)
-            const Positioned.fill(
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
+            if (last.processing)
+              const Positioned.fill(
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                ),
+              ),
+            Positioned(
+              right: -6,
+              top: -6,
+              child: CircleAvatar(
+                radius: 11,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                child: Text(
+                  '${_shots.length}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
                 ),
               ),
             ),
-          Positioned(
-            right: -6,
-            top: -6,
-            child: CircleAvatar(
-              radius: 11,
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              child: Text(
-                '${_shots.length}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -1230,7 +1230,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: Material(
-                        color: Theme.of(ctx).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(ctx)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -1372,52 +1374,52 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     return Theme(
       data: AppTheme.dark(),
       child: SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.no_photography_outlined,
-                color: Colors.white70,
-                size: 48,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white),
-              ),
-              const SizedBox(height: 20),
-              if (_canOpenSettings) ...[
-                FilledButton(
-                  onPressed: _openSettings,
-                  child: const Text('Open Settings'),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.no_photography_outlined,
+                  color: Colors.white70,
+                  size: 48,
                 ),
+                const SizedBox(height: 16),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                const SizedBox(height: 20),
+                if (_canOpenSettings) ...[
+                  FilledButton(
+                    onPressed: _openSettings,
+                    child: const Text('Open Settings'),
+                  ),
+                  TextButton(
+                    onPressed: _initCamera,
+                    child: const Text('Try again'),
+                  ),
+                ] else
+                  FilledButton(
+                    onPressed: _initCamera,
+                    child: const Text('Try again'),
+                  ),
+                if (widget.allowGallery)
+                  TextButton(
+                    onPressed: () => _exit(CameraScanExit.gallery),
+                    child: const Text('Import from gallery'),
+                  ),
                 TextButton(
-                  onPressed: _initCamera,
-                  child: const Text('Try again'),
+                  onPressed: () => _exit(null),
+                  child: const Text('Close'),
                 ),
-              ] else
-                FilledButton(
-                  onPressed: _initCamera,
-                  child: const Text('Try again'),
-                ),
-              if (widget.allowGallery)
-                TextButton(
-                  onPressed: () => _exit(CameraScanExit.gallery),
-                  child: const Text('Import from gallery'),
-                ),
-              TextButton(
-                onPressed: () => _exit(null),
-                child: const Text('Close'),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }

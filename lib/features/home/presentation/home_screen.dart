@@ -40,6 +40,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:snappaper/core/platform/keyboard_focus.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
 
@@ -154,10 +155,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case LaunchActionKind.idCard:
         return _runOnce(action.kind, _openIdCards);
       case LaunchActionKind.search:
-        // After the frame, once the library is on screen again.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _searchFocus.requestFocus();
-        });
+        // Focus alone is not enough: the keyboard has to be asked for again
+        // once the window is ready (see focusWithKeyboard).
+        unawaited(focusWithKeyboard(_searchFocus, isActive: () => mounted));
       case LaunchActionKind.favorites:
         ref.read(libraryViewProvider.notifier).setFavoritesOnly(true);
       case LaunchActionKind.openDocument:
