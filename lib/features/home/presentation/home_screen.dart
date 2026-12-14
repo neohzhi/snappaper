@@ -621,92 +621,95 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.watch(selectionProvider);
     final visible = ref.watch(visibleDocumentsProvider);
 
-    return PopScope(
-      canPop: !_selecting,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _clearSelection();
-      },
-      child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            RefreshIndicator(
-              onRefresh: _library.reload,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                // Scrolling the list also hides the keyboard.
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  _buildAppBar(),
-                  if (!_selecting)
-                    SliverToBoxAdapter(child: _buildToolsStrip()),
-                  if (!_selecting && _documents.isNotEmpty)
-                    SliverToBoxAdapter(child: _buildSearchArea()),
-                  if (_isLoading)
-                    SliverToBoxAdapter(child: LibrarySkeleton(grid: _grid))
-                  else if (ref.read(documentsProvider).hasError &&
-                      !ref.read(documentsProvider).hasValue)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _buildLoadError(),
-                    )
-                  else if (_documents.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _buildEmptyState(),
-                    )
-                  else if (visible.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _buildNoResults(),
-                    )
-                  else if (_grid)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      sliver: SliverGrid(
-                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 220,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          mainAxisExtent:
-                              240 +
-                              (MediaQuery.textScalerOf(context).scale(1) - 1)
-                                      .clamp(0.0, 1.5) *
-                                  72,
+    return FocusBackScope(
+      focusNode: _searchFocus,
+      child: PopScope(
+        canPop: !_selecting,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _clearSelection();
+        },
+        child: Scaffold(
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              RefreshIndicator(
+                onRefresh: _library.reload,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  // Scrolling the list also hides the keyboard.
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    _buildAppBar(),
+                    if (!_selecting)
+                      SliverToBoxAdapter(child: _buildToolsStrip()),
+                    if (!_selecting && _documents.isNotEmpty)
+                      SliverToBoxAdapter(child: _buildSearchArea()),
+                    if (_isLoading)
+                      SliverToBoxAdapter(child: LibrarySkeleton(grid: _grid))
+                    else if (ref.read(documentsProvider).hasError &&
+                        !ref.read(documentsProvider).hasValue)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildLoadError(),
+                      )
+                    else if (_documents.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildEmptyState(),
+                      )
+                    else if (visible.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildNoResults(),
+                      )
+                    else if (_grid)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        sliver: SliverGrid(
+                          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 220,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            mainAxisExtent:
+                                240 +
+                                (MediaQuery.textScalerOf(context).scale(1) - 1)
+                                        .clamp(0.0, 1.5) *
+                                    72,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, i) => _gridCard(visible[i]),
+                            childCount: visible.length,
+                          ),
                         ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) => _gridCard(visible[i]),
-                          childCount: visible.length,
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        sliver: SliverList.separated(
+                          itemCount: visible.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          itemBuilder: (context, i) => _listCard(visible[i]),
                         ),
                       ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      sliver: SliverList.separated(
-                        itemCount: visible.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, i) => _listCard(visible[i]),
+                    // Room for the floating buttons (when shown) plus whatever the
+                    // system draws at the bottom: gesture bar or 3-button bar.
+                    if (!_isLoading && visible.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height:
+                              (_showFabs ? 96 : 24) +
+                              MediaQuery.viewPaddingOf(context).bottom,
+                        ),
                       ),
-                    ),
-                  // Room for the floating buttons (when shown) plus whatever the
-                  // system draws at the bottom: gesture bar or 3-button bar.
-                  if (!_isLoading && visible.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: SizedBox(
-                        height:
-                            (_showFabs ? 96 : 24) +
-                            MediaQuery.viewPaddingOf(context).bottom,
-                      ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            _buildStatusOverlay(),
-          ],
+              _buildStatusOverlay(),
+            ],
+          ),
+          floatingActionButton: _showFabs ? _buildFabs() : null,
         ),
-        floatingActionButton: _showFabs ? _buildFabs() : null,
       ),
     );
   }
