@@ -230,9 +230,10 @@ abstract final class PptxReader {
     return SlideText(title: title, lines: lines);
   }
 
-  static String _paragraphsText(XmlElement cell) => [
-    for (final p in _byLocal(cell, 'p')) _runText(p).trim(),
-  ].where((t) => t.isNotEmpty).join(' ');
+  static String _paragraphsText(XmlElement cell) =>
+      [for (final p in _byLocal(cell, 'p')) _runText(p).trim()]
+          .where((t) => t.isNotEmpty)
+          .join(' ');
 
   static String _runText(XmlElement p) {
     final b = StringBuffer();
@@ -267,9 +268,11 @@ abstract final class XlsxReader {
       throw StateError('This is not a valid Excel file.');
     }
     final rels = _relationships(archive, 'xl/_rels/workbook.xml.rels');
-    final date1904 = _byLocal(wb.rootElement, 'workbookPr')
-        .any((e) => e.getAttribute('date1904') == '1' ||
-            e.getAttribute('date1904') == 'true');
+    final date1904 = _byLocal(wb.rootElement, 'workbookPr').any(
+      (e) =>
+          e.getAttribute('date1904') == '1' ||
+          e.getAttribute('date1904') == 'true',
+    );
     final shared = _sharedStrings(archive);
     final dateStyles = _dateStyles(archive);
 
@@ -402,9 +405,7 @@ abstract final class XlsxReader {
       previous = k;
     }
     if (truncated) {
-      rows.add([
-        '… rows after ${OfficeLimits.maxRowsPerSheet} are not shown',
-      ]);
+      rows.add(['… rows after ${OfficeLimits.maxRowsPerSheet} are not shown']);
     }
     return rows;
   }
@@ -450,8 +451,7 @@ abstract final class XlsxReader {
         final d = double.tryParse(v);
         if (d == null) return v;
         final style = int.tryParse(c.getAttribute('s') ?? '');
-        final isDate =
-            style != null && style >= 0 && style < dateStyles.length
+        final isDate = style != null && style >= 0 && style < dateStyles.length
             ? dateStyles[style]
             : false;
         return (isDate ? serialToDate(d, date1904: date1904) : null) ??
@@ -479,7 +479,8 @@ abstract final class XlsxReader {
     if (days == 0) return time; // time of day only
     final base = date1904 ? DateTime.utc(1904) : DateTime.utc(1899, 12, 30);
     final date = base.add(Duration(days: days));
-    final text = '${date.year.toString().padLeft(4, '0')}-'
+    final text =
+        '${date.year.toString().padLeft(4, '0')}-'
         '${two(date.month)}-${two(date.day)}';
     return minutes == 0 ? text : '$text $time';
   }

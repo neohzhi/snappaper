@@ -17,7 +17,8 @@ Uint8List _zip(Map<String, String> parts) {
 }
 
 const _a = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
-const _p = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const _p =
+    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
 const _r =
     'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 
@@ -43,9 +44,7 @@ Uint8List _pptx() => _zip({
   'ppt/slides/slide1.xml': _slideXml(
     '${_shape('title', [(0, 'Intro &amp; goals')])}${_shape(null, [(0, 'First point'), (1, 'Sub point')])}${_shape('sldNum', [(0, '7')])}<p:graphicFrame><a:tbl><a:tr><a:tc><a:txBody><a:p><a:r><a:t>A</a:t></a:r></a:p></a:txBody></a:tc><a:tc><a:txBody><a:p><a:r><a:t>B</a:t></a:r></a:p></a:txBody></a:tc></a:tr></a:tbl></p:graphicFrame>',
   ),
-  'ppt/slides/slide2.xml': _slideXml(
-    _shape('title', [(0, 'Second')]),
-  ),
+  'ppt/slides/slide2.xml': _slideXml(_shape('title', [(0, 'Second')])),
 });
 
 const _ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
@@ -79,25 +78,30 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('PptxReader', () {
-    test('keeps display order, titles, bullets, tables; skips slide numbers', () {
-      final slides = PptxReader.parse(_pptx());
-      expect(slides.length, 2);
-      expect(slides[0].title, 'Second');
-      expect(slides[1].title, 'Intro & goals');
-      final lines = slides[1].lines;
-      expect(lines.map((l) => l.text), ['First point', 'Sub point', 'A | B']);
-      expect(lines[1].level, 1);
-      expect(lines.any((l) => l.text == '7'), isFalse);
-    });
+    test(
+      'keeps display order, titles, bullets, tables; skips slide numbers',
+      () {
+        final slides = PptxReader.parse(_pptx());
+        expect(slides.length, 2);
+        expect(slides[0].title, 'Second');
+        expect(slides[1].title, 'Intro & goals');
+        final lines = slides[1].lines;
+        expect(lines.map((l) => l.text), ['First point', 'Sub point', 'A | B']);
+        expect(lines[1].level, 1);
+        expect(lines.any((l) => l.text == '7'), isFalse);
+      },
+    );
 
     test('a deck with no text says so', () {
-      final empty = _zip({
-        'ppt/slides/slide1.xml': _slideXml(''),
-      });
+      final empty = _zip({'ppt/slides/slide1.xml': _slideXml('')});
       expect(
         () => PptxReader.parse(empty),
         throwsA(
-          isA<StateError>().having((e) => e.message, 'message', contains('No text')),
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('No text'),
+          ),
         ),
       );
     });
@@ -169,7 +173,9 @@ void main() {
 
   group('CsvReader', () {
     test('quotes, embedded commas/newlines, doubled quotes, CRLF', () {
-      final rows = CsvReader.parse('a,b\r\n"x, y","say ""hi"""\r\n"l1\nl2",z\n');
+      final rows = CsvReader.parse(
+        'a,b\r\n"x, y","say ""hi"""\r\n"l1\nl2",z\n',
+      );
       expect(rows, [
         ['a', 'b'],
         ['x, y', 'say "hi"'],
@@ -194,8 +200,14 @@ void main() {
     });
 
     test('decode strips the BOM and falls back to Latin-1', () {
-      expect(CsvReader.decode(Uint8List.fromList([0xEF, 0xBB, 0xBF, 0x61])), 'a');
-      expect(CsvReader.decode(Uint8List.fromList([0x63, 0x61, 0x66, 0xE9])), 'café');
+      expect(
+        CsvReader.decode(Uint8List.fromList([0xEF, 0xBB, 0xBF, 0x61])),
+        'a',
+      );
+      expect(
+        CsvReader.decode(Uint8List.fromList([0x63, 0x61, 0x66, 0xE9])),
+        'café',
+      );
     });
   });
 
@@ -213,7 +225,10 @@ void main() {
     test('one page per short slide, including an empty one', () async {
       final out = '${dir.path}/s.pdf';
       await OfficePdfBuilder.buildSlides(const [
-        SlideText(title: 'A', lines: [SlideLine('x'), SlideLine('y', level: 2)]),
+        SlideText(
+          title: 'A',
+          lines: [SlideLine('x'), SlideLine('y', level: 2)],
+        ),
         SlideText(),
         SlideText(title: 'C'),
       ], out);
@@ -227,15 +242,18 @@ void main() {
       expect(OfficePdfBuilder.columnBlocks(20).length, 3);
     });
 
-    test('a 12-column, 800-row table builds (past the 20-page default)', () async {
-      final rows = [
-        for (var r = 0; r < 800; r++)
-          [for (var c = 0; c < 12; c++) 'r$r c$c'],
-      ];
-      final out = '${dir.path}/t.pdf';
-      await OfficePdfBuilder.buildTables([TableData('Big', rows)], out);
-      expect(pages(out), greaterThan(20));
-    });
+    test(
+      'a 12-column, 800-row table builds (past the 20-page default)',
+      () async {
+        final rows = [
+          for (var r = 0; r < 800; r++)
+            [for (var c = 0; c < 12; c++) 'r$r c$c'],
+        ];
+        final out = '${dir.path}/t.pdf';
+        await OfficePdfBuilder.buildTables([TableData('Big', rows)], out);
+        expect(pages(out), greaterThan(20));
+      },
+    );
 
     test('huge and odd cells do not break layout', () async {
       final out = '${dir.path}/c.pdf';
