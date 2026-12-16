@@ -1,0 +1,599 @@
+import 'dart:convert';
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:xml/xml.dart';
+
+/// Safety limits for files opened on the device.
+abstract final class OfficeLimits {
+  /// Largest file accepted before anything is read (bytes).
+  static const maxFileBytes = 100 * 1024 * 1024;
+
+  /// Largest single XML part once unzipped. Guards against "zip bombs".
+  static const maxPartBytes = 60 * 1024 * 1024;
+
+  static const maxSlides = 150;
+  static const maxRowsPerSheet = 3000;
+  static const maxColumns = 60;
+}
+
+/// One line on a slide; [level] is the bullet depth (0 = top).
+class SlideLine {
+  const SlideLine(this.text, {this.level = 0});
+  final String text;
+  final int level;
+}
+
+class SlideText {
+  const SlideText({this.title, this.lines = const []});
+  final String? title;
+  final List<SlideLine> lines;
+  bool get isEmpty => (title == null || title!.trim().isEmpty) && lines.isEmpty;
+}
+
+/// A sheet of plain cell text (also used for CSV files).
+class TableData {
+  const TableData(this.name, this.rows);
+  final String name;
+  final List<List<String>> rows;
+}
+
+// -- Shared helpers ---------------------------------------------------------
+
+/// Opens an Office Open XML file (a zip). Gives plain messages for the
+/// cases people actually hit: password-protected, old binary format, not an
+/// Office file, damaged.
+Archive openOfficePackage(Uint8List bytes, {required String kind}) {
+  if (bytes.length < 4) {
+    throw StateError('This $kind file is empty or damaged.');
+  }
+  final ole =
+      bytes[0] == 0xD0 &&
+      bytes[1] == 0xCF &&
+      bytes[2] == 0x11 &&
+      bytes[3] == 0xE0;
+  if (ole) {
+    throw StateError(
+      'This $kind file is password-protected or in an old format. Remove '
+      'the password, or save it in the newer format, then try again.',
+    );
+  }
+  if (bytes[0] != 0x50 || bytes[1] != 0x4B) {
+    throw StateError('This is not a valid $kind file.');
+  }
+  try {
+    return ZipDecoder().decodeBytes(bytes);
+  } catch (_) {
+    throw StateError('This $kind file is damaged and cannot be read.');
+  }
+}
+
+XmlDocument? _part(Archive archive, String name) {
+  final file = archive.findFile(name);
+  if (file == null) return null;
+  if (file.size > OfficeLimits.maxPartBytes) {
+    throw StateError('This file is too large to convert on the device.');
+  }
+  try {
+    return XmlDocument.parse(
+      utf8.decode(file.content as List<int>, allowMalformed: true),
+    );
+  } on XmlException {
+    throw StateError('Part of this file is damaged and cannot be read.');
+  }
+}
+
+/// id -> target for a relationships (.rels) file; empty when it is missing.
+Map<String, String> _relationships(Archive archive, String relsPath) {
+  final doc = _part(archive, relsPath);
+  if (doc == null) return const {};
+  final map = <String, String>{};
+  for (final e in doc.rootElement.childElements) {
+    if (e.name.local != 'Relationship') continue;
+    final id = e.getAttribute('Id');
+    final target = e.getAttribute('Target');
+    if (id != null && target != null) map[id] = target;
+  }
+  return map;
+}
+
+/// Turns a relationship target into a path inside the zip.
+String _resolve(String baseDir, String target) {
+  if (target.startsWith('/')) return target.substring(1);
+  final parts = baseDir.split('/').where((p) => p.isNotEmpty).toList();
+  for (final seg in target.split('/')) {
+    if (seg == '..') {
+      if (parts.isNotEmpty) parts.removeLast();
+    } else if (seg.isNotEmpty && seg != '.') {
+      parts.add(seg);
+    }
+  }
+  return parts.join('/');
+}
+
+Iterable<XmlElement> _byLocal(XmlElement e, String local) =>
+    e.descendantElements.where((x) => x.name.local == local);
+
+Iterable<XmlElement> _childrenByLocal(XmlElement e, String local) =>
+    e.childElements.where((x) => x.name.local == local);
+
+// -- PowerPoint ---------------------------------------------------------
+
+/// Reads the text of a .pptx: titles, bullet text (with depth) and table
+/// rows, in the order the slides are shown. Pictures, charts and animations
+/// are not reproduced.
+abstract final class PptxReader {
+  static const _skipPlaceholders = {'sldNum', 'ftr', 'dt', 'hdr'};
+
+  /// Parsing can take a moment on a big deck, so it runs off the UI isolate.
+  static Future<List<SlideText>> read(Uint8List bytes) {
+    final copy = Uint8List.fromList(bytes);
+    return Isolate.run(() => parse(copy));
+  }
+
+  static List<SlideText> parse(Uint8List bytes) {
+    final archive = openOfficePackage(bytes, kind: 'PowerPoint');
+    final paths = _slidePaths(archive);
+    if (paths.isEmpty) {
+      throw StateError('No slides were found in this presentation.');
+    }
+    if (paths.length > OfficeLimits.maxSlides) {
+      throw StateError(
+        'This presentation has ${paths.length} slides; the limit is '
+        '${OfficeLimits.maxSlides}.',
+      );
+    }
+    final slides = <SlideText>[];
+    for (final path in paths) {
+      final doc = _part(archive, path);
+      slides.add(doc == null ? const SlideText() : slide(doc));
+    }
+    if (slides.every((s) => s.isEmpty)) {
+      throw StateError(
+        'No text was found on these slides. They may contain only pictures.',
+      );
+    }
+    return slides;
+  }
+
+  /// Slide files in display order: the order in presentation.xml, not the
+  /// file numbers (reordered slides keep their old file names).
+  static List<String> _slidePaths(Archive archive) {
+    final pres = _part(archive, 'ppt/presentation.xml');
+    final rels = _relationships(archive, 'ppt/_rels/presentation.xml.rels');
+    final ordered = <String>[];
+    if (pres != null) {
+      for (final id in _byLocal(pres.rootElement, 'sldId')) {
+        for (final a in id.attributes) {
+          final target = rels[a.value];
+          if (target != null) {
+            ordered.add(_resolve('ppt', target));
+            break;
+          }
+        }
+      }
+    }
+    final existing = ordered.where((p) => archive.findFile(p) != null).toList();
+    if (existing.isNotEmpty) return existing;
+
+    // No usable order: fall back to the numbers in the file names.
+    final re = RegExp(r'^ppt/slides/slide(\d+)\.xml$');
+    final found = <(int, String)>[];
+    for (final f in archive.files) {
+      final m = re.firstMatch(f.name);
+      if (m != null) found.add((int.parse(m.group(1)!), f.name));
+    }
+    found.sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final f in found) f.$2];
+  }
+
+  static SlideText slide(XmlDocument doc) {
+    String? title;
+    final lines = <SlideLine>[];
+    for (final e in doc.rootElement.descendantElements) {
+      final n = e.name.local;
+      if (n != 'sp' && n != 'graphicFrame') continue;
+      // Slides with "alternate content" repeat each shape in a fallback copy.
+      if (e.ancestorElements.any((a) => a.name.local == 'Fallback')) continue;
+
+      if (n == 'graphicFrame') {
+        for (final tr in _byLocal(e, 'tr')) {
+          final cells = [
+            for (final tc in _childrenByLocal(tr, 'tc')) _paragraphsText(tc),
+          ];
+          if (cells.any((c) => c.isNotEmpty)) {
+            lines.add(SlideLine(cells.join(' | ')));
+          }
+        }
+        continue;
+      }
+
+      final phType = _byLocal(e, 'ph').firstOrNull?.getAttribute('type');
+      if (_skipPlaceholders.contains(phType)) continue;
+      final paragraphs = <SlideLine>[];
+      for (final p in _byLocal(e, 'p')) {
+        final text = _runText(p).trim();
+        if (text.isEmpty) continue;
+        final lvl = int.tryParse(
+          _childrenByLocal(p, 'pPr').firstOrNull?.getAttribute('lvl') ?? '',
+        );
+        paragraphs.add(SlideLine(text, level: (lvl ?? 0).clamp(0, 5).toInt()));
+      }
+      if (paragraphs.isEmpty) continue;
+      if ((phType == 'title' || phType == 'ctrTitle') && title == null) {
+        title = paragraphs.map((l) => l.text).join(' ');
+      } else {
+        lines.addAll(paragraphs);
+      }
+    }
+    return SlideText(title: title, lines: lines);
+  }
+
+  static String _paragraphsText(XmlElement cell) => [
+    for (final p in _byLocal(cell, 'p')) _runText(p).trim(),
+  ].where((t) => t.isNotEmpty).join(' ');
+
+  static String _runText(XmlElement p) {
+    final b = StringBuffer();
+    for (final e in p.descendantElements) {
+      switch (e.name.local) {
+        case 't':
+          b.write(e.innerText);
+        case 'br':
+        case 'tab':
+          b.write(' ');
+      }
+    }
+    return b.toString();
+  }
+}
+
+// -- Excel --------------------------------------------------------------
+
+/// Reads the visible sheets of an .xlsx as plain text cells. Formulas show
+/// their last saved result; dates are written as yyyy-MM-dd. Number formats
+/// (currency, percent), colours and merged cells are not reproduced.
+abstract final class XlsxReader {
+  static Future<List<TableData>> read(Uint8List bytes) {
+    final copy = Uint8List.fromList(bytes);
+    return Isolate.run(() => parse(copy));
+  }
+
+  static List<TableData> parse(Uint8List bytes) {
+    final archive = openOfficePackage(bytes, kind: 'Excel');
+    final wb = _part(archive, 'xl/workbook.xml');
+    if (wb == null) {
+      throw StateError('This is not a valid Excel file.');
+    }
+    final rels = _relationships(archive, 'xl/_rels/workbook.xml.rels');
+    final date1904 = _byLocal(wb.rootElement, 'workbookPr')
+        .any((e) => e.getAttribute('date1904') == '1' ||
+            e.getAttribute('date1904') == 'true');
+    final shared = _sharedStrings(archive);
+    final dateStyles = _dateStyles(archive);
+
+    final out = <TableData>[];
+    var index = 0;
+    for (final s in _byLocal(wb.rootElement, 'sheet')) {
+      index++;
+      final state = s.getAttribute('state');
+      if (state == 'hidden' || state == 'veryHidden') continue;
+      String? target;
+      for (final a in s.attributes) {
+        final t = rels[a.value];
+        if (t != null) {
+          target = t;
+          break;
+        }
+      }
+      if (target == null) continue;
+      final doc = _part(archive, _resolve('xl', target));
+      if (doc == null) continue;
+      final name = (s.getAttribute('name') ?? '').trim();
+      final rows = _sheetRows(doc, shared, dateStyles, date1904);
+      if (rows.isEmpty) continue;
+      out.add(TableData(name.isEmpty ? 'Sheet $index' : name, rows));
+    }
+    if (out.isEmpty) {
+      throw StateError('No data was found in this workbook.');
+    }
+    return out;
+  }
+
+  static List<String> _sharedStrings(Archive archive) {
+    final doc = _part(archive, 'xl/sharedStrings.xml');
+    if (doc == null) return const [];
+    return [
+      for (final si in _childrenByLocal(doc.rootElement, 'si')) _siText(si),
+    ];
+  }
+
+  /// Text of a string item, skipping phonetic (furigana) runs.
+  static String _siText(XmlElement si) {
+    final b = StringBuffer();
+    for (final c in si.childElements) {
+      switch (c.name.local) {
+        case 't':
+          b.write(c.innerText);
+        case 'r':
+          for (final t in _childrenByLocal(c, 't')) {
+            b.write(t.innerText);
+          }
+      }
+    }
+    return b.toString();
+  }
+
+  /// For each cell style number: does it show a date or time?
+  static List<bool> _dateStyles(Archive archive) {
+    final doc = _part(archive, 'xl/styles.xml');
+    if (doc == null) return const [];
+    final custom = <int, String>{};
+    for (final f in _byLocal(doc.rootElement, 'numFmt')) {
+      final id = int.tryParse(f.getAttribute('numFmtId') ?? '');
+      final code = f.getAttribute('formatCode');
+      if (id != null && code != null) custom[id] = code;
+    }
+    final xfs = _byLocal(doc.rootElement, 'cellXfs').firstOrNull;
+    if (xfs == null) return const [];
+    return [
+      for (final xf in _childrenByLocal(xfs, 'xf'))
+        isDateFormat(
+          int.tryParse(xf.getAttribute('numFmtId') ?? '') ?? 0,
+          custom[int.tryParse(xf.getAttribute('numFmtId') ?? '') ?? 0],
+        ),
+    ];
+  }
+
+  static bool isDateFormat(int id, String? code) {
+    if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
+    if (code == null) return false;
+    final stripped = code
+        .replaceAll(RegExp(r'"[^"]*"'), '')
+        .replaceAll(RegExp(r'\[[^\]]*\]'), '')
+        .replaceAll(RegExp(r'\\.'), '')
+        .replaceAll(RegExp(r'[_*].'), '');
+    return RegExp(r'[ymdhs]', caseSensitive: false).hasMatch(stripped);
+  }
+
+  static List<List<String>> _sheetRows(
+    XmlDocument doc,
+    List<String> shared,
+    List<bool> dateStyles,
+    bool date1904,
+  ) {
+    final data = _byLocal(doc.rootElement, 'sheetData').firstOrNull;
+    if (data == null) return const [];
+    final byRow = <int, List<String>>{};
+    var nextRow = 0;
+    var truncated = false;
+    for (final row in _childrenByLocal(data, 'row')) {
+      final r = int.tryParse(row.getAttribute('r') ?? '');
+      final rowIndex = (r != null && r > 0) ? r - 1 : nextRow;
+      nextRow = rowIndex + 1;
+      if (rowIndex >= OfficeLimits.maxRowsPerSheet) {
+        truncated = true;
+        break;
+      }
+      final cells = <String>[];
+      var nextCol = 0;
+      for (final c in _childrenByLocal(row, 'c')) {
+        var col = columnIndex(c.getAttribute('r') ?? '');
+        if (col < 0) col = nextCol;
+        nextCol = col + 1;
+        if (col >= OfficeLimits.maxColumns) continue;
+        final value = _cell(c, shared, dateStyles, date1904);
+        if (value.isEmpty) continue;
+        while (cells.length <= col) {
+          cells.add('');
+        }
+        cells[col] = value;
+      }
+      if (cells.any((v) => v.isNotEmpty)) byRow[rowIndex] = cells;
+    }
+    if (byRow.isEmpty) return const [];
+    final keys = byRow.keys.toList()..sort();
+    final rows = <List<String>>[];
+    var previous = keys.first;
+    for (final k in keys) {
+      if (k - previous > 1) rows.add(const []); // keep one blank row
+      rows.add(byRow[k]!);
+      previous = k;
+    }
+    if (truncated) {
+      rows.add([
+        '… rows after ${OfficeLimits.maxRowsPerSheet} are not shown',
+      ]);
+    }
+    return rows;
+  }
+
+  /// "B3" -> 1, "AA1" -> 26. -1 when there are no letters.
+  static int columnIndex(String ref) {
+    var n = 0;
+    for (final c in ref.codeUnits) {
+      if (c >= 65 && c <= 90) {
+        n = n * 26 + (c - 64);
+      } else if (c >= 97 && c <= 122) {
+        n = n * 26 + (c - 96);
+      } else {
+        break;
+      }
+    }
+    return n - 1;
+  }
+
+  static String _cell(
+    XmlElement c,
+    List<String> shared,
+    List<bool> dateStyles,
+    bool date1904,
+  ) {
+    final type = c.getAttribute('t');
+    final v = _childrenByLocal(c, 'v').firstOrNull?.innerText;
+    switch (type) {
+      case 's':
+        final i = int.tryParse(v ?? '');
+        return (i != null && i >= 0 && i < shared.length) ? shared[i] : '';
+      case 'inlineStr':
+        final is_ = _childrenByLocal(c, 'is').firstOrNull;
+        return is_ != null ? _siText(is_) : (v ?? '');
+      case 'str':
+      case 'e':
+      case 'd':
+        return v ?? '';
+      case 'b':
+        return v == '1' ? 'TRUE' : 'FALSE';
+      default:
+        if (v == null || v.trim().isEmpty) return '';
+        final d = double.tryParse(v);
+        if (d == null) return v;
+        final style = int.tryParse(c.getAttribute('s') ?? '');
+        final isDate =
+            style != null && style >= 0 && style < dateStyles.length
+            ? dateStyles[style]
+            : false;
+        return (isDate ? serialToDate(d, date1904: date1904) : null) ??
+            formatNumber(d);
+    }
+  }
+
+  /// 3.0 -> "3", 0.30000000000000004 -> "0.3".
+  static String formatNumber(double d) {
+    if (d.isNaN || d.isInfinite) return d.toString();
+    if (d == d.truncateToDouble() && d.abs() < 1e15) {
+      return d.toInt().toString();
+    }
+    return double.parse(d.toStringAsPrecision(12)).toString();
+  }
+
+  /// Excel day number -> "yyyy-MM-dd" (plus " HH:mm" when it has a time).
+  /// Null when the number is not a plausible date.
+  static String? serialToDate(double serial, {bool date1904 = false}) {
+    if (serial.isNaN || serial < 0 || serial > 2958465) return null;
+    final days = serial.floor();
+    final minutes = ((serial - days) * 24 * 60).round();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final time = '${two(minutes ~/ 60 % 24)}:${two(minutes % 60)}';
+    if (days == 0) return time; // time of day only
+    final base = date1904 ? DateTime.utc(1904) : DateTime.utc(1899, 12, 30);
+    final date = base.add(Duration(days: days));
+    final text = '${date.year.toString().padLeft(4, '0')}-'
+        '${two(date.month)}-${two(date.day)}';
+    return minutes == 0 ? text : '$text $time';
+  }
+}
+
+// -- CSV ------------------------------------------------------------------
+
+abstract final class CsvReader {
+  /// Decodes bytes as UTF-8 and falls back to Latin-1 (common for files
+  /// saved by older spreadsheet programs).
+  static String decode(Uint8List bytes) {
+    String text;
+    try {
+      text = utf8.decode(bytes);
+    } on FormatException {
+      text = latin1.decode(bytes);
+    }
+    return text.startsWith('\uFEFF') ? text.substring(1) : text;
+  }
+
+  static List<List<String>> parse(String text) {
+    final delimiter = _delimiter(text);
+    final rows = <List<String>>[];
+    var row = <String>[];
+    final field = StringBuffer();
+    var inQuotes = false;
+    var fieldStarted = false;
+
+    void endField() {
+      row.add(field.toString());
+      field.clear();
+      fieldStarted = false;
+    }
+
+    void endRow() {
+      endField();
+      if (row.any((c) => c.isNotEmpty)) rows.add(row);
+      row = <String>[];
+    }
+
+    final n = text.length;
+    for (var i = 0; i < n; i++) {
+      final ch = text[i];
+      if (inQuotes) {
+        if (ch == '"') {
+          if (i + 1 < n && text[i + 1] == '"') {
+            field.write('"');
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field.write(ch);
+        }
+      } else if (ch == '"' && !fieldStarted) {
+        inQuotes = true;
+        fieldStarted = true;
+      } else if (ch == delimiter) {
+        endField();
+      } else if (ch == '\n' || ch == '\r') {
+        if (ch == '\r' && i + 1 < n && text[i + 1] == '\n') i++;
+        endRow();
+      } else {
+        field.write(ch);
+        fieldStarted = true;
+      }
+      if (rows.length > OfficeLimits.maxRowsPerSheet + 1) break;
+    }
+    if (field.isNotEmpty || row.isNotEmpty) endRow();
+
+    var truncated = false;
+    if (rows.length > OfficeLimits.maxRowsPerSheet) {
+      rows.removeRange(OfficeLimits.maxRowsPerSheet, rows.length);
+      truncated = true;
+    }
+    final trimmed = [
+      for (final r in rows) r.take(OfficeLimits.maxColumns).toList(),
+    ];
+    if (truncated) {
+      trimmed.add([
+        '… rows after ${OfficeLimits.maxRowsPerSheet} are not shown',
+      ]);
+    }
+    return trimmed;
+  }
+
+  /// The separator used most on the first filled line (outside quotes).
+  static String _delimiter(String text) {
+    const candidates = [',', ';', '\t', '|'];
+    final counts = {for (final c in candidates) c: 0};
+    var inQuotes = false;
+    var seenContent = false;
+    for (var i = 0; i < text.length; i++) {
+      final ch = text[i];
+      if (ch == '"') {
+        inQuotes = !inQuotes;
+        seenContent = true;
+      } else if (!inQuotes && (ch == '\n' || ch == '\r')) {
+        if (seenContent) break;
+      } else if (!inQuotes && counts.containsKey(ch)) {
+        counts[ch] = counts[ch]! + 1;
+        seenContent = true;
+      } else if (ch.trim().isNotEmpty) {
+        seenContent = true;
+      }
+    }
+    var best = ',';
+    var bestCount = 0;
+    for (final c in candidates) {
+      if (counts[c]! > bestCount) {
+        best = c;
+        bestCount = counts[c]!;
+      }
+    }
+    return best;
+  }
+}

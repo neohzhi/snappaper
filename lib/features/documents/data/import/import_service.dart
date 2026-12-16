@@ -1,9 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:snappaper/features/documents/data/export/docx_builder.dart';
+import 'package:snappaper/features/documents/data/import/office_reader.dart';
+import 'package:snappaper/features/documents/data/office_pdf_builder.dart';
 import 'package:snappaper/features/documents/data/pdf_builder.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
@@ -15,10 +16,32 @@ import 'package:pdfrx/pdfrx.dart';
 /// (filters, OCR, Word/Excel export, split, merge) works on them.
 ///
 ///  - PDF  -> pages are rendered to images; the original PDF is kept as is
-///  - DOCX / TXT -> typeset into a PDF first (text only), then as a PDF
+///  - DOCX / TXT / PPTX / XLSX / CSV -> typeset into a PDF first (text and
+///    tables, no original layout), then as a PDF
 ///  - JPG / PNG -> enhanced and wrapped into a PDF
 class ImportService {
-  static const supported = ['pdf', 'docx', 'txt', 'jpg', 'jpeg', 'png'];
+  static const supported = [
+    'pdf',
+    'docx',
+    'pptx',
+    'xlsx',
+    'csv',
+    'txt',
+    'jpg',
+    'jpeg',
+    'png',
+  ];
+
+  /// Older binary Office formats cannot be read on the device. Named here so
+  /// the message can say what to do instead of a vague "not supported".
+  static const legacyOffice = {'doc', 'ppt', 'xls'};
+
+  /// Lower-case extension of [name] without the dot, or null when it has none.
+  static String? extensionOf(String name) {
+    final dot = name.lastIndexOf('.');
+    if (dot <= 0 || dot == name.length - 1) return null;
+    return name.substring(dot + 1).toLowerCase();
+  }
 
   /// Every page is rendered to an image, so very long PDFs would exhaust
   /// memory and storage. Refuse them clearly instead of importing half.
@@ -39,28 +62,40 @@ class ImportService {
     final ext = dot == -1 ? '' : name.substring(dot + 1).toLowerCase();
     final title = dot == -1 ? name : name.substring(0, dot);
 
+    // Office and text files are read in full, so check them before opening.
+    const readInFull = {'docx', 'pptx', 'xlsx', 'csv', 'txt'};
+    if (readInFull.contains(ext)) await _checkSize(path);
+
     switch (ext) {
       case 'pdf':
         return _importPdf(path, title, onStatus);
       case 'docx':
       case 'txt':
-        onStatus?.call('Converting to PDF…');
-        final paragraphs = ext == 'txt'
-            ? utf8
-                  .decode(await File(path).readAsBytes(), allowMalformed: true)
-                  .split('\n')
-            : DocxBuilder.readParagraphs(await File(path).readAsBytes());
-        final tmp = await getTemporaryDirectory();
-        final pdf =
-            '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}.pdf';
-        try {
+        return _viaPdf(title, onStatus, (pdf) async {
+          final paragraphs = ext == 'txt'
+              ? CsvReader.decode(await File(path).readAsBytes()).split('\n')
+              : DocxBuilder.readParagraphs(await File(path).readAsBytes());
           await PdfTextBuilder.buildFromText(paragraphs, pdf, title: title);
-          return await _importPdf(pdf, title, onStatus);
-        } finally {
-          try {
-            await File(pdf).delete();
-          } catch (_) {}
-        }
+        });
+      case 'pptx':
+        return _viaPdf(title, onStatus, (pdf) async {
+          final slides = await PptxReader.read(await File(path).readAsBytes());
+          await OfficePdfBuilder.buildSlides(slides, pdf, title: title);
+        });
+      case 'xlsx':
+        return _viaPdf(title, onStatus, (pdf) async {
+          final sheets = await XlsxReader.read(await File(path).readAsBytes());
+          await OfficePdfBuilder.buildTables(sheets, pdf, title: title);
+        });
+      case 'csv':
+        return _viaPdf(title, onStatus, (pdf) async {
+          final text = CsvReader.decode(await File(path).readAsBytes());
+          final rows = CsvReader.parse(text);
+          if (rows.isEmpty) throw StateError('This file has no data.');
+          await OfficePdfBuilder.buildTables([
+            TableData(title, rows),
+          ], pdf, title: title);
+        });
       case 'jpg':
       case 'jpeg':
       case 'png':
@@ -72,7 +107,43 @@ class ImportService {
           onProgress: (p, t) => onStatus?.call('Enhancing image…'),
         );
       default:
-        throw UnsupportedError('.$ext files are not supported yet.');
+        if (legacyOffice.contains(ext)) {
+          throw StateError(
+            'Old .$ext files cannot be opened here. Open it in its app and '
+            'save it as .${ext}x first.',
+          );
+        }
+        throw StateError('.$ext files are not supported yet.');
+    }
+  }
+
+  /// Refuses empty files and files too big to read into memory.
+  Future<void> _checkSize(String path) async {
+    final length = await File(path).length();
+    if (length == 0) throw StateError('This file is empty.');
+    if (length > OfficeLimits.maxFileBytes) {
+      throw StateError('This file is larger than 100 MB.');
+    }
+  }
+
+  /// Typesets the file into a temporary PDF with [build], then imports that
+  /// PDF like any other (pages become images, the PDF itself is kept).
+  Future<ScannedDocument> _viaPdf(
+    String title,
+    void Function(String status)? onStatus,
+    Future<void> Function(String pdfPath) build,
+  ) async {
+    onStatus?.call('Converting to PDF…');
+    final tmp = await getTemporaryDirectory();
+    final pdf =
+        '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}.pdf';
+    try {
+      await build(pdf);
+      return await _importPdf(pdf, title, onStatus);
+    } finally {
+      try {
+        await File(pdf).delete();
+      } catch (_) {}
     }
   }
 

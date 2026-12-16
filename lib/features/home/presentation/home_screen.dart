@@ -5,9 +5,13 @@ import 'dart:io';
 
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/utils/format.dart';
+import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/more_tools_screen.dart';
+import 'package:snappaper/features/tools/presentation/tools_grid.dart';
 import 'package:snappaper/core/utils/temp_cleaner.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:snappaper/core/utils/text_search.dart';
 import 'package:snappaper/core/widgets/highlighted_text.dart';
@@ -28,7 +32,6 @@ import 'package:snappaper/features/home/presentation/widgets/favorite_button.dar
 import 'package:snappaper/features/home/presentation/widgets/info_badge.dart';
 import 'package:snappaper/features/home/presentation/widgets/selection_mark.dart';
 import 'package:snappaper/features/home/presentation/widgets/sheet_shape.dart';
-import 'package:snappaper/features/home/presentation/widgets/tool_tile.dart';
 import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/features/id_card/presentation/id_card_screen.dart';
 import 'package:snappaper/features/scan/data/capture_service.dart';
@@ -38,6 +41,7 @@ import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:snappaper/core/platform/keyboard_focus.dart';
@@ -51,13 +55,34 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
 
   /// Owned here so the search field can be let go of on purpose. Flutter keeps
   /// a focused field focused (and brings the keyboard back after a page or a
   /// dialog closes) until something unfocuses it.
   final FocusNode _searchFocus = FocusNode();
+
+  final ScrollController _scroll = ScrollController();
+
+  /// Marks the search area so it can be scrolled up under the app bar.
+  final GlobalKey _searchKey = GlobalKey();
+
+  /// Waits for the keyboard to finish opening before the search is aligned.
+  Timer? _alignTimer;
+
+  /// Blank room added under the list so a short library can still be scrolled
+  /// far enough to move the tools grid out of view. Kept (not removed) when
+  /// the field loses focus: removing it would move the list under a finger
+  /// that is just tapping a document.
+  double _alignSpacer = 0;
+
+  /// Tools that are running (a second tap on the same tool is ignored).
+  final Set<ToolId> _toolsRunning = <ToolId>{};
+
+  /// The More tools screen is open (a second tap must not open another).
+  bool _moreOpen = false;
 
   /// Waits a moment after the last keystroke before filtering the library.
   Timer? _searchDebounce;
@@ -113,6 +138,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _searchFocus.addListener(_onSearchFocusChanged);
     TempCleaner.run();
     // Finish pages left over from an import that was cut short.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -212,11 +239,129 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _searchFocus.removeListener(_onSearchFocusChanged);
+    _alignTimer?.cancel();
+    _scroll.dispose();
     _launchSub?.cancel();
     _searchDebounce?.cancel();
     _searchController.dispose();
     _searchFocus.dispose();
     super.dispose();
+  }
+
+  // -- Search: move to the top ------------------------------------------------
+
+  void _onSearchFocusChanged() {
+    if (_searchFocus.hasFocus) _scheduleAlign();
+  }
+
+  /// The keyboard opening changes the visible height (and with it how far the
+  /// list can scroll), so the search is aligned again while it keeps focus.
+  @override
+  void didChangeMetrics() {
+    if (_searchFocus.hasFocus) _scheduleAlign();
+  }
+
+  void _scheduleAlign() {
+    _alignTimer?.cancel();
+    _alignTimer = Timer(const Duration(milliseconds: 120), () {
+      if (mounted && _searchFocus.hasFocus) _alignSearch();
+    });
+  }
+
+  /// Scrolls so the search field sits just under the app bar and the tools
+  /// grid is out of view. Does nothing when the search is not on screen
+  /// (empty library, selection mode) or the list is not attached yet.
+  void _alignSearch() {
+    final box = _searchKey.currentContext?.findRenderObject();
+    if (box is! RenderBox ||
+        !box.attached ||
+        !box.hasSize ||
+        !_scroll.hasClients) {
+      return;
+    }
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return;
+    final pinnedBar = MediaQuery.paddingOf(context).top + kToolbarHeight;
+    final target = math.max(
+      0.0,
+      viewport.getOffsetToReveal(box, 0.0).offset - pinnedBar,
+    );
+    final position = _scroll.position;
+
+    // A short list cannot scroll as far as the target: add room for it.
+    final baseMax = position.maxScrollExtent - _alignSpacer;
+    final needed = (target - baseMax)
+        .clamp(0.0, position.viewportDimension)
+        .toDouble();
+    if ((needed - _alignSpacer).abs() > 0.5) {
+      setState(() => _alignSpacer = needed);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _searchFocus.hasFocus) _scrollTo(target);
+      });
+    } else {
+      _scrollTo(target);
+    }
+  }
+
+  void _scrollTo(double target) {
+    if (!_scroll.hasClients) return;
+    final position = _scroll.position;
+    final to = target.clamp(0.0, position.maxScrollExtent).toDouble();
+    if ((position.pixels - to).abs() < 1) return;
+    // Reduce-motion / "remove animations" setting: move at once.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(to);
+    } else {
+      _scroll.animateTo(
+        to,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  // -- Tools --------------------------------------------------------------
+
+  /// Runs a tool picked on the grid or on the More tools screen.
+  Future<void> _runTool(ToolId id) async {
+    if (!mounted || _isScanning || !_toolsRunning.add(id)) return;
+    try {
+      switch (id) {
+        case ToolId.scan:
+          await _startScan();
+        case ToolId.idCard:
+          await _openIdCards();
+        case ToolId.imagesToPdf:
+          await _importFromGallery();
+        case ToolId.importFile:
+          await _importFile();
+        case ToolId.wordToPdf:
+          await _importFile(extensions: const ['docx']);
+        case ToolId.powerpointToPdf:
+          await _importFile(extensions: const ['pptx']);
+        case ToolId.excelToPdf:
+          await _importFile(extensions: const ['xlsx', 'csv']);
+        case ToolId.textToPdf:
+          await _importFile(extensions: const ['txt']);
+      }
+    } finally {
+      _toolsRunning.remove(id);
+    }
+  }
+
+  Future<void> _openMoreTools() async {
+    if (_moreOpen) return;
+    _moreOpen = true;
+    final ToolId? picked;
+    try {
+      picked = await MoreToolsScreen.open(context);
+    } finally {
+      _moreOpen = false;
+    }
+    if (picked == null || !mounted) return;
+    await _runTool(picked);
   }
 
   void _showMessage(String message) {
@@ -320,7 +465,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (paths.isEmpty) return;
       await _processAndSave(paths);
     } catch (e) {
-      _showMessage('Import failed: $e');
+      _showMessage('Import failed: ${friendlyError(e)}');
     } finally {
       if (mounted) setState(() => _isScanning = false);
     }
@@ -363,19 +508,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// Pick a PDF / Word / text / image file and turn it into a document, so
   /// it can be filtered, read with OCR, and converted like any scan.
-  Future<void> _importFile() async {
+  ///
+  /// [extensions] narrows what the picker offers (Word to PDF, Text to PDF);
+  /// a file that still gets through with another type is refused.
+  Future<void> _importFile({List<String>? extensions}) async {
     if (_isScanning) return;
+    final allowed = extensions ?? ImportService.supported;
     PlatformFile? file;
     try {
       file = await FilePicker.pickFile(
         type: FileType.custom,
-        allowedExtensions: ImportService.supported,
+        allowedExtensions: allowed,
       );
     } catch (e) {
-      _showMessage('Could not open the file picker: $e');
+      _showMessage('Could not open the file picker: ${friendlyError(e)}');
       return;
     }
-    if (file == null) return;
+    if (file == null || !mounted) return;
+    final ext = ImportService.extensionOf(file.name);
+    if (ext == null || !allowed.contains(ext)) {
+      _showMessage(
+        extensions == null
+            ? 'That file type is not supported.'
+            : 'Please choose a .${allowed.join(' or .')} file.',
+      );
+      return;
+    }
+    if (file.size == 0) {
+      _showMessage('“${file.name}” is empty.');
+      return;
+    }
 
     // Normally a real file path. If the picker only gave a content URI, copy
     // the bytes into a temp file so the import code can read it.
@@ -389,7 +551,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         await copy.writeAsBytes(await file.readAsBytes());
         path = copy.path;
       } catch (e) {
-        _showMessage('Could not read that file: $e');
+        _showMessage('Could not read that file: ${friendlyError(e)}');
         return;
       }
     }
@@ -407,7 +569,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _setStatus(null);
       if (mounted) _open(doc);
     } catch (e) {
-      _showMessage('Import failed: $e');
+      _showMessage('Import failed: ${friendlyError(e)}');
     } finally {
       _setStatus(null);
       if (mounted) setState(() => _isScanning = false);
@@ -415,35 +577,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildToolsStrip() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: ToolTile(
-              icon: Icons.badge_outlined,
-              label: 'ID card',
-              onTap: _openIdCards,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: ToolTile(
-              icon: Icons.upload_file_outlined,
-              label: 'Import file',
-              onTap: _importFile,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: ToolTile(
-              icon: Icons.photo_library_outlined,
-              label: 'Images to PDF',
-              onTap: _importFromGallery,
-            ),
-          ),
-        ],
-      ),
+    return ToolsGrid(
+      tools: AppTools.gridTools,
+      enabled: !_isScanning,
+      onTool: _runTool,
+      onMore: _openMoreTools,
     );
   }
 
@@ -635,6 +773,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               RefreshIndicator(
                 onRefresh: _library.reload,
                 child: CustomScrollView(
+                  controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   // Scrolling the list also hides the keyboard.
                   keyboardDismissBehavior:
@@ -702,6 +841,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               MediaQuery.viewPaddingOf(context).bottom,
                         ),
                       ),
+                    if (_alignSpacer > 0)
+                      SliverToBoxAdapter(child: SizedBox(height: _alignSpacer)),
                   ],
                 ),
               ),
@@ -912,6 +1053,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     return Padding(
+      key: _searchKey,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: Column(
         children: [

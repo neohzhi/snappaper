@@ -208,6 +208,9 @@ extension PdfTextBuilder on PdfBuilder {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(48),
+        // The package stops at 20 pages by default; a long Word file or text
+        // file would fail with "too many pages".
+        maxPages: 1000,
         build: (_) => [
           for (final p in paragraphs)
             if (p.trim().isEmpty)

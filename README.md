@@ -21,6 +21,8 @@
 - **Digital Signatures:** Draw and place signatures directly onto scanned pages.
 - **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets on Android and iOS via `home_widget` (the iOS WidgetKit extension is in `ios/SnappaperWidgets/`; see its README for signing).
 - **Document Library & Export:** Organize multi-page documents with favorites and sorting, preview PDFs, save to gallery, or export and share via the system share sheet.
+- **Tools Grid & More Tools:** A 3×2 shortcut grid on the library screen (Import file, Images to PDF, ID card, Word to PDF, PowerPoint to PDF) with a More tools screen that groups every tool by purpose. Focusing the search bar scrolls it to the top.
+- **Office to PDF (offline):** Word, PowerPoint, Excel, CSV and text files are typeset into PDF on the device (text, bullet levels and tables; the original layout, pictures and charts are not reproduced). Password-protected and old `.doc/.ppt/.xls` files get a clear message.
 - **Detector Benchmarking:** Built-in benchmark suite and developer settings for evaluating page-detection models and pipeline performance.
 
 ---
@@ -52,6 +54,7 @@ lib/
     ├── onboarding/        # First-run intro slides and the static sample previews
     ├── ocr/               # On-device text recognition
     ├── scan/              # Camera capture and live auto-capture logic
+    ├── tools/             # Tool registry, home shortcut grid and the More tools screen
     ├── settings/          # App preferences and developer options
     ├── signature/         # Signature capture and placement
     └── widgets/           # Home-screen widget state, snapshot, and bridge providers
