@@ -1,0 +1,147 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/more_tools_screen.dart';
+import 'package:snappaper/features/tools/presentation/tools_grid.dart';
+
+Widget _host(Widget child, {double textScale = 1, Brightness? dark}) {
+  return MaterialApp(
+    theme: dark == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
+    builder: (context, c) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: c!,
+    ),
+    home: Scaffold(body: SingleChildScrollView(child: child)),
+  );
+}
+
+void main() {
+  testWidgets('shows the pinned tools plus More, at most 3 x 2', (t) async {
+    await t.pumpWidget(
+      _host(
+        ToolsGrid(
+          tools: AppTools.gridTools,
+          onTool: (_) {},
+          onMore: () {},
+        ),
+      ),
+    );
+    final tiles = find.byType(InkWell);
+    expect(tiles, findsNWidgets(AppTools.gridTools.length + 1));
+    expect(find.text('More tools'), findsOneWidget);
+    // Two rows at most.
+    final tops = {
+      for (final e in tiles.evaluate())
+        (t.getTopLeft(find.byWidget(e.widget)).dy).round(),
+    };
+    expect(tops.length, lessThanOrEqualTo(AppTools.gridMaxRows));
+  });
+
+  testWidgets('extra tools never push More out or add a third row', (t) async {
+    await t.pumpWidget(
+      _host(
+        ToolsGrid(
+          tools: AppTools.all + AppTools.all,
+          onTool: (_) {},
+          onMore: () {},
+        ),
+      ),
+    );
+    expect(find.text('More tools'), findsOneWidget);
+    expect(find.byType(InkWell), findsNWidgets(6));
+  });
+
+  testWidgets('does not overflow at 2x text size, in dark mode', (t) async {
+    await t.pumpWidget(
+      _host(
+        ToolsGrid(
+          tools: AppTools.gridTools,
+          onTool: (_) {},
+          onMore: () {},
+        ),
+        textScale: 2,
+        dark: Brightness.dark,
+      ),
+    );
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('tapping a tile reports its id; disabled tiles ignore taps', (
+    t,
+  ) async {
+    final tapped = <ToolId>[];
+    var more = 0;
+    Widget grid({required bool enabled}) => _host(
+      ToolsGrid(
+        tools: AppTools.gridTools,
+        enabled: enabled,
+        onTool: tapped.add,
+        onMore: () => more++,
+      ),
+    );
+    await t.pumpWidget(grid(enabled: true));
+    await t.tap(find.text('Import file'));
+    expect(tapped, [ToolId.importFile]);
+
+    await t.pumpWidget(grid(enabled: false));
+    await t.tap(find.text('Import file'));
+    expect(tapped, [ToolId.importFile], reason: 'disabled tile still fired');
+    // More stays usable while a job runs.
+    await t.tap(find.text('More tools'));
+    expect(more, 1);
+  });
+
+  testWidgets('tiles are announced as buttons with their label', (t) async {
+    final handle = t.ensureSemantics();
+    await t.pumpWidget(
+      _host(
+        ToolsGrid(tools: AppTools.gridTools, onTool: (_) {}, onMore: () {}),
+      ),
+    );
+    expect(
+      t.getSemantics(find.byKey(const ValueKey('tool-importFile'))),
+      isSemantics(
+        label: 'Import file',
+        isButton: true,
+        isEnabled: true,
+        hasEnabledState: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('More tools lists every tool under a heading and returns it', (
+    t,
+  ) async {
+    ToolId? result;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => result = await MoreToolsScreen.open(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+
+    for (final s in ToolSection.values) {
+      expect(find.text(s.label), findsOneWidget);
+    }
+    for (final tool in AppTools.all) {
+      expect(find.text(tool.label), findsOneWidget, reason: tool.label);
+    }
+    await t.tap(find.text('Word to PDF'));
+    await t.pumpAndSettle();
+    expect(result, ToolId.wordToPdf);
+  });
+}
