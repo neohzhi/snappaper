@@ -9,10 +9,8 @@ import 'package:snappaper/features/tools/domain/app_tool.dart';
 class MoreToolsScreen extends StatelessWidget {
   const MoreToolsScreen({super.key});
 
-  static Future<ToolId?> open(BuildContext context) =>
-      Navigator.of(context).push<ToolId>(
-        MaterialPageRoute(builder: (_) => const MoreToolsScreen()),
-      );
+  static Future<ToolId?> open(BuildContext context) => Navigator.of(context)
+      .push<ToolId>(MaterialPageRoute(builder: (_) => const MoreToolsScreen()));
 
   @override
   Widget build(BuildContext context) {

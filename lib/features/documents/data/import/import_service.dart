@@ -92,9 +92,11 @@ class ImportService {
           final text = CsvReader.decode(await File(path).readAsBytes());
           final rows = CsvReader.parse(text);
           if (rows.isEmpty) throw StateError('This file has no data.');
-          await OfficePdfBuilder.buildTables([
-            TableData(title, rows),
-          ], pdf, title: title);
+          await OfficePdfBuilder.buildTables(
+            [TableData(title, rows)],
+            pdf,
+            title: title,
+          );
         });
       case 'jpg':
       case 'jpeg':

@@ -11,14 +11,14 @@ void main() {
   const appId = 'com.snappaper.app';
   const extensionId = '$appId.SnappaperWidgets';
 
-  final project = File(
-    'ios/Runner.xcodeproj/project.pbxproj',
-  ).readAsStringSync();
+  final project = File('ios/Runner.xcodeproj/project.pbxproj')
+      .readAsStringSync();
 
   test('the extension bundle id is the app id plus the extension name', () {
-    final ids = RegExp(
-      r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);',
-    ).allMatches(project).map((m) => m.group(1)!).toSet();
+    final ids = RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);')
+        .allMatches(project)
+        .map((m) => m.group(1)!)
+        .toSet();
     expect(ids, containsAll([appId, extensionId]));
   });
 
@@ -38,12 +38,10 @@ void main() {
   });
 
   test('Dart updates the widget kinds the Swift widgets declare', () {
-    final dart = File(
-      'lib/features/widgets/data/widget_bridge.dart',
-    ).readAsStringSync();
-    final dartKinds = RegExp(
-      r"HomeWidgetKind\.\w+:\s*'(\w+)'",
-    ).allMatches(RegExp(r'_ios = \{([^}]*)\}').firstMatch(dart)!.group(1)!)
+    final dart = File('lib/features/widgets/data/widget_bridge.dart')
+        .readAsStringSync();
+    final dartKinds = RegExp(r"HomeWidgetKind\.\w+:\s*'(\w+)'")
+        .allMatches(RegExp(r'_ios = \{([^}]*)\}').firstMatch(dart)!.group(1)!)
         .map((m) => m.group(1)!)
         .toSet();
 
@@ -51,9 +49,9 @@ void main() {
     for (final f in Directory('ios/SnappaperWidgets').listSync()) {
       if (f is File && f.path.endsWith('.swift')) {
         swiftKinds.addAll(
-          RegExp(
-            r'let kind = "(\w+)"',
-          ).allMatches(f.readAsStringSync()).map((m) => m.group(1)!),
+          RegExp(r'let kind = "(\w+)"')
+              .allMatches(f.readAsStringSync())
+              .map((m) => m.group(1)!),
         );
       }
     }

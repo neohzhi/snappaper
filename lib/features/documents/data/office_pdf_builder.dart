@@ -155,10 +155,7 @@ abstract final class OfficePdfBuilder {
               if (slide.isEmpty)
                 pw.Text(
                   '(no text on this slide)',
-                  style: style.copyWith(
-                    fontSize: 12,
-                    color: PdfColors.grey600,
-                  ),
+                  style: style.copyWith(fontSize: 12, color: PdfColors.grey600),
                 ),
             ],
           ),
@@ -220,7 +217,8 @@ abstract final class OfficePdfBuilder {
                     color: PdfColors.grey500,
                   ),
                   columnWidths: {
-                    for (var i = 0; i < width; i++) i: const pw.FlexColumnWidth(),
+                    for (var i = 0; i < width; i++)
+                      i: const pw.FlexColumnWidth(),
                   },
                   children: [
                     for (var r = 0; r < sheet.rows.length; r++)

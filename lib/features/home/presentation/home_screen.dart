@@ -806,16 +806,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         sliver: SliverGrid(
-                          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 220,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            mainAxisExtent:
-                                240 +
-                                (MediaQuery.textScalerOf(context).scale(1) - 1)
-                                        .clamp(0.0, 1.5) *
-                                    72,
-                          ),
+                          gridDelegate:
+                              SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 220,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                mainAxisExtent:
+                                    240 +
+                                    (MediaQuery.textScalerOf(context).scale(1) -
+                                                1)
+                                            .clamp(0.0, 1.5) *
+                                        72,
+                              ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) => _gridCard(visible[i]),
                             childCount: visible.length,
@@ -827,7 +829,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         sliver: SliverList.separated(
                           itemCount: visible.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
                           itemBuilder: (context, i) => _listCard(visible[i]),
                         ),
                       ),

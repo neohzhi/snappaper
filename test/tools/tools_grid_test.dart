@@ -9,9 +9,8 @@ Widget _host(Widget child, {double textScale = 1, Brightness? dark}) {
   return MaterialApp(
     theme: dark == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
     builder: (context, c) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(textScale),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
       child: c!,
     ),
     home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -22,11 +21,7 @@ void main() {
   testWidgets('shows the pinned tools plus More, at most 3 x 2', (t) async {
     await t.pumpWidget(
       _host(
-        ToolsGrid(
-          tools: AppTools.gridTools,
-          onTool: (_) {},
-          onMore: () {},
-        ),
+        ToolsGrid(tools: AppTools.gridTools, onTool: (_) {}, onMore: () {}),
       ),
     );
     final tiles = find.byType(InkWell);
@@ -57,11 +52,7 @@ void main() {
   testWidgets('does not overflow at 2x text size, in dark mode', (t) async {
     await t.pumpWidget(
       _host(
-        ToolsGrid(
-          tools: AppTools.gridTools,
-          onTool: (_) {},
-          onMore: () {},
-        ),
+        ToolsGrid(tools: AppTools.gridTools, onTool: (_) {}, onMore: () {}),
         textScale: 2,
         dark: Brightness.dark,
       ),
@@ -124,7 +115,8 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () async => result = await MoreToolsScreen.open(context),
+              onPressed: () async =>
+                  result = await MoreToolsScreen.open(context),
               child: const Text('open'),
             ),
           ),
