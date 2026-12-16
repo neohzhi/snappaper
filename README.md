@@ -19,7 +19,7 @@
 - **On-Device OCR & Search:** Extract text offline using Google ML Kit (`google_mlkit_text_recognition`) and search across your document library.
 - **ID Card Mode:** Dedicated workflow for scanning and formatting front/back ID cards.
 - **Digital Signatures:** Draw and place signatures directly onto scanned pages.
-- **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets on Android via `home_widget`. The iOS WidgetKit sources in `ios/SnappaperWidgetsSource/` are not part of the Xcode project yet, so iOS builds show no widgets; see `ios/WIDGETS_IOS.md` to add the target.
+- **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets on Android and iOS via `home_widget` (the iOS WidgetKit extension is in `ios/SnappaperWidgets/`; see its README for signing).
 - **Document Library & Export:** Organize multi-page documents with favorites and sorting, preview PDFs, save to gallery, or export and share via the system share sheet.
 - **Detector Benchmarking:** Built-in benchmark suite and developer settings for evaluating page-detection models and pipeline performance.
 
@@ -56,7 +56,7 @@ lib/
     ├── signature/         # Signature capture and placement
     └── widgets/           # Home-screen widget state, snapshot, and bridge providers
 ios/
-└── SnappaperWidgetsSource/# Native iOS WidgetKit extension source (QuickScan, RecentScans, Library)
+└── SnappaperWidgets/      # Native iOS WidgetKit extension (QuickScan, RecentScans, Library)
 assets/
 ├── fonts/                 # Bundled Noto Sans & Noto Sans SC subset fonts (with OFL.txt)
 ├── icons/                 # App icon assets
@@ -71,7 +71,7 @@ assets/
 - **State Management:** `flutter_riverpod`
 - **On-Device ML & Vision:** `flutter_litert`, `google_mlkit_text_recognition`, `camera`, `image`, `image_picker`
 - **PDF & File Handling:** `pdf`, `pdfrx`, `file_picker`, `path_provider`, `archive`, `gal`, `share_plus`, `open_filex`
-- **Widgets & UI:** `home_widget`, `material_ui`, native Swift `WidgetKit` (`SnappaperWidgetsSource`)
+- **Widgets & UI:** `home_widget`, `material_ui`, native Swift `WidgetKit` (`SnappaperWidgets`)
 - **Storage:** `shared_preferences` and local app document storage
 
 ---

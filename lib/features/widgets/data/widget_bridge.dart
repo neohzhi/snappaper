@@ -11,10 +11,10 @@ enum HomeWidgetKind { quick, library, recent }
 
 /// Whether this build contains the iOS WidgetKit extension.
 ///
-/// The Swift sources in `ios/SnappaperWidgetsSource/` are not part of any Xcode
-/// target yet, so on iOS there is no widget to update and nothing to offer. Set
-/// this to true after adding the target (see `ios/WIDGETS_IOS.md`).
-const bool kIosWidgetExtensionBuilt = false;
+/// The `SnappaperWidgets` target (sources in `ios/SnappaperWidgets/`) is part of the
+/// Xcode project, so iOS has widgets to update and to offer in Settings. Set this
+/// back to false only if the extension is removed from the project.
+const bool kIosWidgetExtensionBuilt = true;
 
 /// True where this build has home-screen widgets: Android always, iOS once
 /// [kIosWidgetExtensionBuilt] is true. Settings shows its widget section, and

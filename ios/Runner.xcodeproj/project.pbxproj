@@ -17,6 +17,13 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		5C0DE1A02F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */; };
+		A50ACED363A0A59425545AC0 /* SnappaperWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */; };
+		A38E39D1C9DC777B98E0C30F /* QuickScanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 598DFD3530BD4920111E7659 /* QuickScanWidget.swift */; };
+		017279B0694B2B2CCDA5E8E7 /* LibraryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6213F484676B1E4283B6F46 /* LibraryWidget.swift */; };
+		DCEE3F99E4968102924B8ADB /* RecentScansWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E5D035E0CFB44C86EEAC61 /* RecentScansWidget.swift */; };
+		FC9F89A36002B0AD16A4C798 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F7186CBBA40C06118FDA6C /* Components.swift */; };
+		D80637D837CF73FA7D013B45 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 850D1645DF56DC1285313505 /* Support.swift */; };
+		9902AFEB6BF17BE66261A1A5 /* SnappaperWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0CB118E284867B6A9D187587 /* SnappaperWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,6 +33,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
+		};
+		A76E6479E4CAEA74945FC19D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2E6FF5811E9DA1DD4B44EF6D;
+			remoteInfo = SnappaperWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -38,6 +52,17 @@
 			files = (
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E800C9019C1535D6C8BE0FC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9902AFEB6BF17BE66261A1A5 /* SnappaperWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -61,6 +86,16 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnappaperWidgetsBundle.swift; sourceTree = "<group>"; };
+		598DFD3530BD4920111E7659 /* QuickScanWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickScanWidget.swift; sourceTree = "<group>"; };
+		B6213F484676B1E4283B6F46 /* LibraryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWidget.swift; sourceTree = "<group>"; };
+		21E5D035E0CFB44C86EEAC61 /* RecentScansWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentScansWidget.swift; sourceTree = "<group>"; };
+		93F7186CBBA40C06118FDA6C /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		850D1645DF56DC1285313505 /* Support.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
+		5A746ABD509501083A18E91E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		16290270869708E62222F6B7 /* SnappaperWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SnappaperWidgets.entitlements; sourceTree = "<group>"; };
+		0CB118E284867B6A9D187587 /* SnappaperWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SnappaperWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		71184A2400EB8B4D48FBBB6B /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,6 +104,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		32A010A44AD8FC6855CE5A07 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,6 +142,7 @@
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				0FF88D4262E03DB8F0A95D1D /* SnappaperWidgets */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 			);
@@ -110,6 +153,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				0CB118E284867B6A9D187587 /* SnappaperWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -121,6 +165,7 @@
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
+				71184A2400EB8B4D48FBBB6B /* Runner.entitlements */,
 				5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
@@ -129,6 +174,21 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		0FF88D4262E03DB8F0A95D1D /* SnappaperWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */,
+				598DFD3530BD4920111E7659 /* QuickScanWidget.swift */,
+				B6213F484676B1E4283B6F46 /* LibraryWidget.swift */,
+				21E5D035E0CFB44C86EEAC61 /* RecentScansWidget.swift */,
+				93F7186CBBA40C06118FDA6C /* Components.swift */,
+				850D1645DF56DC1285313505 /* Support.swift */,
+				5A746ABD509501083A18E91E /* Info.plist */,
+				16290270869708E62222F6B7 /* SnappaperWidgets.entitlements */,
+			);
+			path = SnappaperWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -160,11 +220,13 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				7E800C9019C1535D6C8BE0FC /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				6EA6D2DB9713B175B83C043D /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -173,6 +235,23 @@
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		2E6FF5811E9DA1DD4B44EF6D /* SnappaperWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 133E76C3B111E59B40B54DE5 /* Build configuration list for PBXNativeTarget "SnappaperWidgets" */;
+			buildPhases = (
+				90B8F696A55DF4CEA99F431C /* Sources */,
+				32A010A44AD8FC6855CE5A07 /* Frameworks */,
+				D0A41628AD1CD9CE28F23F15 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SnappaperWidgets;
+			productName = SnappaperWidgets;
+			productReference = 0CB118E284867B6A9D187587 /* SnappaperWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -191,6 +270,9 @@
 					97C146ED1CF9000F007C117D = {
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
+					};
+					2E6FF5811E9DA1DD4B44EF6D = {
+						CreatedOnToolsVersion = 15.0;
 					};
 				};
 			};
@@ -212,6 +294,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				2E6FF5811E9DA1DD4B44EF6D /* SnappaperWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -233,6 +316,13 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				5C0DE1A02F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D0A41628AD1CD9CE28F23F15 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -291,6 +381,19 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		90B8F696A55DF4CEA99F431C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A50ACED363A0A59425545AC0 /* SnappaperWidgetsBundle.swift in Sources */,
+				A38E39D1C9DC777B98E0C30F /* QuickScanWidget.swift in Sources */,
+				017279B0694B2B2CCDA5E8E7 /* LibraryWidget.swift in Sources */,
+				DCEE3F99E4968102924B8ADB /* RecentScansWidget.swift in Sources */,
+				FC9F89A36002B0AD16A4C798 /* Components.swift in Sources */,
+				D80637D837CF73FA7D013B45 /* Support.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -298,6 +401,11 @@
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		6EA6D2DB9713B175B83C043D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2E6FF5811E9DA1DD4B44EF6D /* SnappaperWidgets */;
+			targetProxy = A76E6479E4CAEA74945FC19D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -380,6 +488,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -561,6 +670,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -583,6 +693,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -597,6 +708,80 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
+		};
+		EFEC602C5579E4B6C8035509 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SnappaperWidgets/SnappaperWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SnappaperWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.snappaper.app.SnappaperWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7FF2846EFE30733584E6DC22 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SnappaperWidgets/SnappaperWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SnappaperWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.snappaper.app.SnappaperWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D75F66F6B528954E568ED1BF /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SnappaperWidgets/SnappaperWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SnappaperWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.snappaper.app.SnappaperWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
 		};
 /* End XCBuildConfiguration section */
 
@@ -627,6 +812,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		133E76C3B111E59B40B54DE5 /* Build configuration list for PBXNativeTarget "SnappaperWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EFEC602C5579E4B6C8035509 /* Debug */,
+				7FF2846EFE30733584E6DC22 /* Release */,
+				D75F66F6B528954E568ED1BF /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

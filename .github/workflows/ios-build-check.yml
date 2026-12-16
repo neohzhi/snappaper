@@ -1,0 +1,53 @@
+name: iOS build check
+
+# Compiles Runner and the widget extension without signing, so Swift or Xcode project
+# errors show up here instead of on a Mac. It does not check App Group provisioning.
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - ".github/workflows/ios-build-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - ".github/workflows/ios-build-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          if grep -Eq '^[[:space:]]+build_runner:' pubspec.yaml; then
+            dart run build_runner build --delete-conflicting-outputs
+          fi
+
+      - name: Build iOS without signing
+        run: flutter build ios --release --no-codesign
+
+      - name: Confirm the widget extension is in the app
+        run: |
+          test -d build/ios/iphoneos/Runner.app/PlugIns/SnappaperWidgets.appex
