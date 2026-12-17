@@ -4,8 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snappaper/features/documents/data/export/pdf_text_layer.dart';
 import 'package:snappaper/features/documents/data/export/table_export.dart';
 
-TextRun _run(String text, double left, double top, {double w = 60, double h = 10}) =>
-    TextRun(text, Rect.fromLTWH(left, top, w, h));
+TextRun _run(
+  String text,
+  double left,
+  double top, {
+  double w = 60,
+  double h = 10,
+}) => TextRun(text, Rect.fromLTWH(left, top, w, h));
 
 void main() {
   group('visualLines', () {

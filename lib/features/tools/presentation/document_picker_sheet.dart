@@ -118,10 +118,8 @@ class _Thumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget fallback() => Icon(
-      Icons.description_outlined,
-      color: scheme.onSurfaceVariant,
-    );
+    Widget fallback() =>
+        Icon(Icons.description_outlined, color: scheme.onSurfaceVariant);
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: SizedBox(

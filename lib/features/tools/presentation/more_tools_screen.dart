@@ -10,10 +10,8 @@ import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
 class MoreToolsScreen extends StatelessWidget {
   const MoreToolsScreen({super.key});
 
-  static Future<ToolId?> open(BuildContext context) =>
-      Navigator.of(context).push<ToolId>(
-        MaterialPageRoute(builder: (_) => const MoreToolsScreen()),
-      );
+  static Future<ToolId?> open(BuildContext context) => Navigator.of(context)
+      .push<ToolId>(MaterialPageRoute(builder: (_) => const MoreToolsScreen()));
 
   /// Icons per row: fewer when the text is enlarged or the screen is narrow,
   /// so labels keep their full words.
@@ -56,8 +54,7 @@ class MoreToolsScreen extends StatelessWidget {
                                 key: ValueKey('more-${tool.id.name}'),
                                 icon: tool.icon,
                                 label: tool.label,
-                                onTap: () =>
-                                    Navigator.of(context).pop(tool.id),
+                                onTap: () => Navigator.of(context).pop(tool.id),
                               ),
                             ),
                         ],

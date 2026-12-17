@@ -23,8 +23,11 @@ Future<ScannedDocument?> _open(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
-            onPressed: () async => result =
-                await DocumentPickerSheet.show(context, docs, title: 'Crop'),
+            onPressed: () async => result = await DocumentPickerSheet.show(
+              context,
+              docs,
+              title: 'Crop',
+            ),
             child: const Text('open'),
           ),
         ),
