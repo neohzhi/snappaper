@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:snappaper/features/home/presentation/widgets/tool_tile.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
 
-/// The shortcut grid at the top of the library: [AppTools.gridColumns] wide,
-/// at most [AppTools.gridMaxRows] rows, and a More tools tile in the last
-/// used slot. Tiles in a row share one height, so a label that wraps at a
-/// large text size makes its neighbours grow instead of overflowing.
+/// The shortcuts at the top of the library: a single row of round icons
+/// ([AppTools.gridColumns] slots, the last one always More tools). Same look
+/// as the More tools screen. Labels may wrap at large text sizes; the row
+/// grows in height instead of overflowing.
 class ToolsGrid extends StatelessWidget {
   const ToolsGrid({
     super.key,
@@ -20,61 +20,35 @@ class ToolsGrid extends StatelessWidget {
   final VoidCallback onMore;
   final bool enabled;
 
-  static const _gap = 10.0;
-
   @override
   Widget build(BuildContext context) {
-    // The More tile always fits: tools beyond the free slots are left out of
-    // the grid (they are still on the More tools screen).
+    // More tools always fits: tools beyond the free slots are left out of the
+    // row (they are all on the More tools screen).
     final shown = tools.take(AppTools.maxPinned).toList();
     final tiles = <Widget>[
       for (final t in shown)
-        ToolTile(
+        ToolIconTile(
           key: ValueKey('tool-${t.id.name}'),
           icon: t.icon,
           label: t.label,
           enabled: enabled,
           onTap: () => onTool(t.id),
         ),
-      ToolTile(
+      // Browsing stays possible while a job runs.
+      ToolIconTile(
         key: const ValueKey('tool-more'),
         icon: Icons.apps_rounded,
         label: 'More tools',
-        // Browsing is harmless while a job runs, and it is the way out if a
-        // pinned tool is greyed out.
         onTap: onMore,
       ),
     ];
-
-    final cols = AppTools.gridColumns;
-    final rows = <Widget>[];
-    for (var start = 0; start < tiles.length; start += cols) {
-      final slice = tiles.skip(start).take(cols).toList();
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < cols; i++) ...[
-                if (i > 0) const SizedBox(width: _gap),
-                Expanded(
-                  child: i < slice.length ? slice[i] : const SizedBox.shrink(),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const SizedBox(height: _gap),
-            rows[i],
-          ],
+          for (var i = 0; i < AppTools.gridColumns; i++)
+            Expanded(child: i < tiles.length ? tiles[i] : const SizedBox()),
         ],
       ),
     );

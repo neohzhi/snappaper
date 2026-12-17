@@ -18,7 +18,7 @@ Widget _host(Widget child, {double textScale = 1, Brightness? dark}) {
 }
 
 void main() {
-  testWidgets('shows the pinned tools plus More, at most 3 x 2', (t) async {
+  testWidgets('shows the pinned tools plus More in one row', (t) async {
     await t.pumpWidget(
       _host(
         ToolsGrid(tools: AppTools.gridTools, onTool: (_) {}, onMore: () {}),
@@ -27,7 +27,7 @@ void main() {
     final tiles = find.byType(InkWell);
     expect(tiles, findsNWidgets(AppTools.gridTools.length + 1));
     expect(find.text('More tools'), findsOneWidget);
-    // Two rows at most.
+    // One row.
     final tops = {
       for (final e in tiles.evaluate())
         (t.getTopLeft(find.byWidget(e.widget)).dy).round(),
@@ -35,7 +35,7 @@ void main() {
     expect(tops.length, lessThanOrEqualTo(AppTools.gridMaxRows));
   });
 
-  testWidgets('extra tools never push More out or add a third row', (t) async {
+  testWidgets('extra tools never push More out or add a second row', (t) async {
     await t.pumpWidget(
       _host(
         ToolsGrid(
@@ -46,7 +46,10 @@ void main() {
       ),
     );
     expect(find.text('More tools'), findsOneWidget);
-    expect(find.byType(InkWell), findsNWidgets(6));
+    expect(
+      find.byType(InkWell),
+      findsNWidgets(AppTools.gridColumns * AppTools.gridMaxRows),
+    );
   });
 
   testWidgets('does not overflow at 2x text size, in dark mode', (t) async {
@@ -131,7 +134,11 @@ void main() {
     await t.pumpAndSettle();
 
     for (final s in ToolSection.values) {
-      expect(find.text(s.label), findsOneWidget);
+      // A section without tools (Edit, for now) is not drawn.
+      expect(
+        find.text(s.label),
+        AppTools.inSection(s).isEmpty ? findsNothing : findsOneWidget,
+      );
     }
     for (final tool in AppTools.all) {
       expect(find.text(tool.label), findsOneWidget, reason: tool.label);

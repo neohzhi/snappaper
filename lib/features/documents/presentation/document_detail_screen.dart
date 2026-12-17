@@ -149,14 +149,20 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   Future<void> _runInitialAction() async {
     final action = widget.initialAction;
     if (!mounted || action == null) return;
-    if (_doc.imagePaths.isEmpty) {
-      _snack('This document has no pages.');
+    if (_doc.pageCount < action.minPages) {
+      _snack(
+        action.minPages > 1
+            ? 'This document needs at least ${action.minPages} pages.'
+            : 'This document has no pages.',
+      );
       return;
     }
-    if (_working) {
+    // Renaming stays available while pages are being enhanced.
+    if (_working && action != DocumentAction.rename) {
       _snack('Pages are still being prepared. Try again in a moment.');
       return;
     }
+    if (action.opensEditor) setState(() => _editing = true);
     switch (action) {
       case DocumentAction.exportWord:
         await _export(_Export.wordText);
@@ -166,6 +172,28 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         await _export(_Export.text);
       case DocumentAction.exportImages:
         await _shareImages();
+      case DocumentAction.crop:
+        await _crop();
+      case DocumentAction.filter:
+        await _openFilter();
+      case DocumentAction.adjust:
+        await _openAdjust();
+      case DocumentAction.editText:
+        await _openOcr();
+      case DocumentAction.sign:
+        await _signPage();
+      case DocumentAction.eraser:
+        await _openEraser();
+      case DocumentAction.removeFingers:
+        await _removeFingers();
+      case DocumentAction.removeInk:
+        await _removeHandwriting();
+      case DocumentAction.reorderPages:
+        await _reorderPages();
+      case DocumentAction.managePages:
+        await _managePages();
+      case DocumentAction.rename:
+        await _renameDocument();
     }
   }
 

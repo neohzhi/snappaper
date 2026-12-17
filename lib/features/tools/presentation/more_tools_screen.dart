@@ -1,16 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/section_header.dart';
-import 'package:snappaper/core/widgets/sheet_tile.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
 
-/// Every tool in the app, grouped by what it is for. Picking one closes the
-/// screen and hands the choice back, so the library screen runs it (it owns
-/// the progress overlay and the "busy" state).
+/// Every tool in the app, grouped by what it is for (Scan, Import, Convert,
+/// Edit, Utilities) as rows of round icons. Picking one closes the screen and
+/// hands the choice back, so the library screen runs it (it owns the progress
+/// overlay and the "busy" state).
 class MoreToolsScreen extends StatelessWidget {
   const MoreToolsScreen({super.key});
 
-  static Future<ToolId?> open(BuildContext context) => Navigator.of(context)
-      .push<ToolId>(MaterialPageRoute(builder: (_) => const MoreToolsScreen()));
+  static Future<ToolId?> open(BuildContext context) =>
+      Navigator.of(context).push<ToolId>(
+        MaterialPageRoute(builder: (_) => const MoreToolsScreen()),
+      );
+
+  /// Icons per row: fewer when the text is enlarged or the screen is narrow,
+  /// so labels keep their full words.
+  static int columnsFor(double width, double textScale) {
+    if (textScale > 1.9) return 2;
+    if (textScale > 1.3 || width < 340) return 3;
+    return 4;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +29,7 @@ class MoreToolsScreen extends StatelessWidget {
       for (final s in ToolSection.values)
         if (AppTools.inSection(s).isNotEmpty) s,
     ];
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return Scaffold(
       appBar: AppBar(title: const Text('More tools')),
       body: SafeArea(
@@ -31,13 +43,27 @@ class MoreToolsScreen extends StatelessWidget {
               children: [
                 for (final section in sections) ...[
                   SectionHeader(section.label),
-                  for (final tool in AppTools.inSection(section))
-                    SheetTile(
-                      key: ValueKey('more-${tool.id.name}'),
-                      icon: tool.icon,
-                      title: tool.label,
-                      onTap: () => Navigator.of(context).pop(tool.id),
-                    ),
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final cols = columnsFor(c.maxWidth, textScale);
+                      final tileWidth = c.maxWidth / cols;
+                      return Wrap(
+                        children: [
+                          for (final tool in AppTools.inSection(section))
+                            SizedBox(
+                              width: tileWidth,
+                              child: ToolIconTile(
+                                key: ValueKey('more-${tool.id.name}'),
+                                icon: tool.icon,
+                                label: tool.label,
+                                onTap: () =>
+                                    Navigator.of(context).pop(tool.id),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ],
               ],
             ),
