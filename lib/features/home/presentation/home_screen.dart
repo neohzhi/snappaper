@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/utils/format.dart';
+import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/more_tools_screen.dart';
 import 'package:snappaper/features/tools/presentation/tools_grid.dart';
@@ -345,6 +346,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           await _importFile(extensions: const ['xlsx', 'csv']);
         case ToolId.textToPdf:
           await _importFile(extensions: const ['txt']);
+        case ToolId.pdfToWord:
+          await _importFile(
+            extensions: const ['pdf'],
+            thenAction: DocumentAction.exportWord,
+          );
+        case ToolId.pdfToExcel:
+          await _importFile(
+            extensions: const ['pdf'],
+            thenAction: DocumentAction.exportExcel,
+          );
+        case ToolId.pdfToText:
+          await _importFile(
+            extensions: const ['pdf'],
+            thenAction: DocumentAction.exportText,
+          );
+        case ToolId.pdfToImages:
+          await _importFile(
+            extensions: const ['pdf'],
+            thenAction: DocumentAction.exportImages,
+          );
       }
     } finally {
       _toolsRunning.remove(id);
@@ -400,9 +421,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return _MatchInfo(inText: true, snippet: snippet);
   }
 
-  Future<void> _open(ScannedDocument doc) async {
+  Future<void> _open(ScannedDocument doc, {DocumentAction? action}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => DocumentDetailScreen(document: doc)),
+      MaterialPageRoute(
+        builder: (_) =>
+            DocumentDetailScreen(document: doc, initialAction: action),
+      ),
     );
     if (mounted) _library.reload();
   }
@@ -511,7 +535,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   ///
   /// [extensions] narrows what the picker offers (Word to PDF, Text to PDF);
   /// a file that still gets through with another type is refused.
-  Future<void> _importFile({List<String>? extensions}) async {
+  Future<void> _importFile({
+    List<String>? extensions,
+    DocumentAction? thenAction,
+  }) async {
     if (_isScanning) return;
     final allowed = extensions ?? ImportService.supported;
     PlatformFile? file;
@@ -534,10 +561,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       );
       return;
     }
-    if (file.size == 0) {
-      _showMessage('“${file.name}” is empty.');
-      return;
-    }
 
     // Normally a real file path. If the picker only gave a content URI, copy
     // the bytes into a temp file so the import code can read it.
@@ -556,6 +579,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       }
     }
 
+    // Not every picker version reports a size, so measure the file itself.
+    try {
+      if (await File(path).length() == 0) {
+        _showMessage('“${file.name}” is empty.');
+        return;
+      }
+    } catch (e) {
+      _showMessage('Could not read that file: ${friendlyError(e)}');
+      return;
+    }
+    if (!mounted) return;
+
     setState(() => _isScanning = true);
     _setStatus('Importing ${file.name}…');
     try {
@@ -567,7 +602,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       HapticFeedback.mediumImpact();
       await _library.reload();
       _setStatus(null);
-      if (mounted) _open(doc);
+      if (mounted) _open(doc, action: thenAction);
     } catch (e) {
       _showMessage('Import failed: ${friendlyError(e)}');
     } finally {

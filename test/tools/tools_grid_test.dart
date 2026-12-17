@@ -108,6 +108,10 @@ void main() {
   testWidgets('More tools lists every tool under a heading and returns it', (
     t,
   ) async {
+    // Tall enough that the lazy list builds every row.
+    t.view.physicalSize = const Size(800, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     ToolId? result;
     await t.pumpWidget(
       MaterialApp(

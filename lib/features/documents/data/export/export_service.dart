@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/features/documents/data/export/docx_builder.dart';
+import 'package:snappaper/features/documents/data/export/pdf_text_layer.dart';
 import 'package:snappaper/features/documents/data/export/table_export.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/ocr/data/ocr_service.dart';
@@ -39,6 +40,25 @@ class ExportService {
     return File('${dir.path}/$name.$ext');
   }
 
+  /// The text of every page: read straight from the PDF when it is a digital
+  /// PDF that still matches the pages (exact, instant), otherwise recognised
+  /// from the page pictures.
+  Future<List<OcrPage>> _pages(
+    ScannedDocument doc, {
+    OcrProgress? onProgress,
+  }) async {
+    final pdf = doc.pdfPath;
+    if (pdf != null) {
+      final fromPdf = await PdfTextLayer.read(
+        pdf,
+        expectedPages: doc.imagePaths.length,
+        onProgress: onProgress,
+      );
+      if (fromPdf != null) return fromPdf;
+    }
+    return _ocr.recognizeStructured(doc.imagePaths, onProgress: onProgress);
+  }
+
   String? _newText(ScannedDocument doc, List<OcrPage> pages) =>
       doc.hasText ? null : OcrService.joinPages(pages);
 
@@ -58,10 +78,7 @@ class ExportService {
       );
       return ExportResult(file, _docxMime);
     }
-    final pages = await _ocr.recognizeStructured(
-      doc.imagePaths,
-      onProgress: onProgress,
-    );
+    final pages = await _pages(doc, onProgress: onProgress);
     if (pages.every((p) => p.paragraphs.isEmpty)) {
       throw StateError(
         'No text was found. Try the Black & white filter, or use '
@@ -80,10 +97,7 @@ class ExportService {
     ScannedDocument doc, {
     OcrProgress? onProgress,
   }) async {
-    final pages = await _ocr.recognizeStructured(
-      doc.imagePaths,
-      onProgress: onProgress,
-    );
+    final pages = await _pages(doc, onProgress: onProgress);
     final sheets = <SheetData>[];
     for (var i = 0; i < pages.length; i++) {
       final rows = TableExtractor.rows(pages[i].lines);
@@ -107,10 +121,7 @@ class ExportService {
     if (doc.hasText) {
       text = doc.ocrText!;
     } else {
-      final pages = await _ocr.recognizeStructured(
-        doc.imagePaths,
-        onProgress: onProgress,
-      );
+      final pages = await _pages(doc, onProgress: onProgress);
       text = OcrService.joinPages(pages);
       fresh = text;
     }
