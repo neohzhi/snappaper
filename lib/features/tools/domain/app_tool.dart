@@ -10,12 +10,17 @@ enum ToolId {
   powerpointToPdf,
   excelToPdf,
   textToPdf,
+  pdfToWord,
+  pdfToExcel,
+  pdfToText,
+  pdfToImages,
 }
 
 /// The groups on the More tools screen, in the order they are shown.
 enum ToolSection {
   scanCapture('Scan & capture'),
-  importConvert('Import & convert to PDF');
+  importConvert('Import & convert to PDF'),
+  convertFromPdf('Convert from PDF');
 
   const ToolSection(this.label);
   final String label;
@@ -94,6 +99,30 @@ abstract final class AppTools {
       label: 'Text to PDF',
       section: ToolSection.importConvert,
     ),
+    AppTool(
+      id: ToolId.pdfToWord,
+      icon: Icons.article_outlined,
+      label: 'PDF to Word',
+      section: ToolSection.convertFromPdf,
+    ),
+    AppTool(
+      id: ToolId.pdfToExcel,
+      icon: Icons.grid_on_outlined,
+      label: 'PDF to Excel',
+      section: ToolSection.convertFromPdf,
+    ),
+    AppTool(
+      id: ToolId.pdfToText,
+      icon: Icons.notes_outlined,
+      label: 'PDF to text',
+      section: ToolSection.convertFromPdf,
+    ),
+    AppTool(
+      id: ToolId.pdfToImages,
+      icon: Icons.photo_outlined,
+      label: 'PDF to images',
+      section: ToolSection.convertFromPdf,
+    ),
   ];
 
   /// Shown on the grid, in this order (More tools is added after them).
@@ -102,7 +131,7 @@ abstract final class AppTools {
     ToolId.imagesToPdf,
     ToolId.idCard,
     ToolId.wordToPdf,
-    ToolId.powerpointToPdf,
+    ToolId.pdfToWord,
   ];
 
   static AppTool byId(ToolId id) => all.firstWhere((t) => t.id == id);

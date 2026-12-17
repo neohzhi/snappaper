@@ -23,6 +23,7 @@
 - **Document Library & Export:** Organize multi-page documents with favorites and sorting, preview PDFs, save to gallery, or export and share via the system share sheet.
 - **Tools Grid & More Tools:** A 3×2 shortcut grid on the library screen (Import file, Images to PDF, ID card, Word to PDF, PowerPoint to PDF) with a More tools screen that groups every tool by purpose. Focusing the search bar scrolls it to the top.
 - **Office to PDF (offline):** Word, PowerPoint, Excel, CSV and text files are typeset into PDF on the device (text, bullet levels and tables; the original layout, pictures and charts are not reproduced). Password-protected and old `.doc/.ppt/.xls` files get a clear message.
+- **PDF to Word / Excel / text / images:** Pick a PDF on the home grid or in More tools; it opens with the export started. Digital PDFs are converted from their own text (exact, no OCR); scanned PDFs fall back to on-device OCR.
 - **Detector Benchmarking:** Built-in benchmark suite and developer settings for evaluating page-detection models and pipeline performance.
 
 ---

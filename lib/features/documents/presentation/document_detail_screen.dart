@@ -28,6 +28,7 @@ import 'package:snappaper/features/adjust/presentation/adjust_screen.dart';
 import 'package:snappaper/features/adjust/presentation/filter_screen.dart';
 import 'package:snappaper/features/documents/data/export/export_service.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
+import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/documents/presentation/ocr_screen.dart';
 import 'package:snappaper/features/documents/presentation/page_manager_screen.dart';
@@ -60,7 +61,14 @@ enum _Export { wordText, wordPictures, excel, text }
 class DocumentDetailScreen extends ConsumerStatefulWidget {
   final ScannedDocument document;
 
-  const DocumentDetailScreen({super.key, required this.document});
+  const DocumentDetailScreen({
+    super.key,
+    required this.document,
+    this.initialAction,
+  });
+
+  /// Started once, right after the screen first appears.
+  final DocumentAction? initialAction;
 
   @override
   ConsumerState<DocumentDetailScreen> createState() =>
@@ -131,6 +139,33 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     // queued. Nothing happens for pages that already are.
     if (_doc.isProcessing) {
       ref.read(importQueueProvider.notifier).enqueue(_doc);
+    }
+    if (widget.initialAction != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _runInitialAction());
+    }
+  }
+
+  /// Runs the action the screen was opened for (see [DocumentAction]).
+  Future<void> _runInitialAction() async {
+    final action = widget.initialAction;
+    if (!mounted || action == null) return;
+    if (_doc.imagePaths.isEmpty) {
+      _snack('This document has no pages.');
+      return;
+    }
+    if (_working) {
+      _snack('Pages are still being prepared. Try again in a moment.');
+      return;
+    }
+    switch (action) {
+      case DocumentAction.exportWord:
+        await _export(_Export.wordText);
+      case DocumentAction.exportExcel:
+        await _export(_Export.excel);
+      case DocumentAction.exportText:
+        await _export(_Export.text);
+      case DocumentAction.exportImages:
+        await _shareImages();
     }
   }
 
