@@ -38,15 +38,18 @@ void main() {
     ]);
   });
 
-  test('every tool belongs to exactly one section; shown sections are real', () {
-    final total = ToolSection.values
-        .map((s) => AppTools.inSection(s).length)
-        .fold<int>(0, (a, b) => a + b);
-    expect(total, AppTools.all.length);
-    for (final s in ToolSection.values) {
-      expect(AppTools.inSection(s), isNotEmpty, reason: s.name);
-    }
-  });
+  test(
+    'every tool belongs to exactly one section; shown sections are real',
+    () {
+      final total = ToolSection.values
+          .map((s) => AppTools.inSection(s).length)
+          .fold<int>(0, (a, b) => a + b);
+      expect(total, AppTools.all.length);
+      for (final s in ToolSection.values) {
+        expect(AppTools.inSection(s), isNotEmpty, reason: s.name);
+      }
+    },
+  );
 
   test('document tools each start a different action', () {
     final actions = [

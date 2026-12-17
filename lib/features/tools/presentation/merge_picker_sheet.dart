@@ -46,7 +46,10 @@ class _MergePickerSheetState extends State<MergePickerSheet> {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Semantics(
                 header: true,
-                child: Text('Merge documents', style: theme.textTheme.titleLarge),
+                child: Text(
+                  'Merge documents',
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
             ),
             Flexible(
@@ -89,9 +92,12 @@ class _MergePickerSheetState extends State<MergePickerSheet> {
                 width: double.infinity,
                 child: FilledButton.icon(
                   icon: const Icon(Icons.merge_type),
-                  label: Text(canMerge ? 'Merge ${_picked.length}' : 'Pick two or more'),
+                  label: Text(
+                    canMerge ? 'Merge ${_picked.length}' : 'Pick two or more',
+                  ),
                   onPressed: canMerge
-                      ? () => Navigator.of(context).pop(List<String>.of(_picked))
+                      ? () =>
+                            Navigator.of(context).pop(List<String>.of(_picked))
                       : null,
                 ),
               ),
