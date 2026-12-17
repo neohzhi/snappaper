@@ -7,6 +7,8 @@ import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/document_picker_sheet.dart';
+import 'package:snappaper/features/tools/presentation/merge_picker_sheet.dart';
 import 'package:snappaper/features/tools/presentation/more_tools_screen.dart';
 import 'package:snappaper/features/tools/presentation/tools_grid.dart';
 import 'package:snappaper/core/utils/temp_cleaner.dart';
@@ -346,6 +348,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           await _importFile(extensions: const ['xlsx', 'csv']);
         case ToolId.textToPdf:
           await _importFile(extensions: const ['txt']);
+        case ToolId.sign:
+        case ToolId.eraser:
+        case ToolId.removeInk:
+        case ToolId.removeFingers:
+        case ToolId.crop:
+        case ToolId.filter:
+        case ToolId.adjust:
+        case ToolId.editText:
+        case ToolId.reorderPages:
+        case ToolId.managePages:
+        case ToolId.rename:
+          await _editTool(id);
+        case ToolId.searchDocuments:
+          await _focusSearchTool();
+        case ToolId.mergeDocuments:
+          await _mergeFromTools();
         case ToolId.pdfToWord:
           await _importFile(
             extensions: const ['pdf'],
@@ -370,6 +388,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } finally {
       _toolsRunning.remove(id);
     }
+  }
+
+  /// A tool that works on one document: ask which, then open it on its first
+  /// page with the tool started. Documents that cannot use the tool (too few
+  /// pages) are not offered.
+  Future<void> _editTool(ToolId id) async {
+    final tool = AppTools.byId(id);
+    final action = tool.documentAction;
+    if (action == null) return;
+    if (_documents.isEmpty) {
+      _showMessage('There are no documents yet. Scan or import one first.');
+      return;
+    }
+    final eligible = [
+      for (final d in _documents)
+        if (d.pageCount >= action.minPages) d,
+    ];
+    if (eligible.isEmpty) {
+      _showMessage('No document has ${action.minPages} or more pages yet.');
+      return;
+    }
+    final doc = await DocumentPickerSheet.show(
+      context,
+      eligible,
+      title: tool.label,
+    );
+    if (doc == null || !mounted) return;
+    await _open(doc, action: action);
+  }
+
+  /// "Search documents": the field only exists once there is something to
+  /// search, and not while documents are being selected.
+  Future<void> _focusSearchTool() async {
+    if (_documents.isEmpty) {
+      _showMessage('There are no documents to search yet.');
+      return;
+    }
+    if (_selecting) _selection.clear();
+    await focusWithKeyboard(_searchFocus, isActive: () => mounted);
+  }
+
+  /// "Merge documents": pick them in a sheet, then the same confirmation and
+  /// merge as the selection-mode button.
+  Future<void> _mergeFromTools() async {
+    if (_documents.length < 2) {
+      _showMessage('You need at least two documents to merge.');
+      return;
+    }
+    final picked = await MergePickerSheet.show(context, _documents);
+    if (picked == null || picked.length < 2 || !mounted) return;
+    _selection.selectAll(picked);
+    await _mergeSelected();
   }
 
   Future<void> _openMoreTools() async {
