@@ -1,0 +1,176 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
+import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/manage_shortcuts_screen.dart';
+
+Future<SharedPreferences> _prefs([Map<String, Object> initial = const {}]) {
+  SharedPreferences.setMockInitialValues(initial);
+  return SharedPreferences.getInstance();
+}
+
+ProviderContainer _container(SharedPreferences prefs) {
+  final c = ProviderContainer(
+    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+  );
+  addTearDown(c.dispose);
+  return c;
+}
+
+void main() {
+  group('ToolPinsController.sanitize', () {
+    test('nothing saved gives the default row', () {
+      expect(ToolPinsController.sanitize(null), AppTools.defaultPinned);
+    });
+
+    test('a saved empty row stays empty', () {
+      expect(ToolPinsController.sanitize(const []), isEmpty);
+    });
+
+    test('drops unknown tools and repeats, keeps order', () {
+      expect(
+        ToolPinsController.sanitize(['crop', 'gone', 'crop', 'sign']),
+        [ToolId.crop, ToolId.sign],
+      );
+    });
+
+    test('never more than the row holds', () {
+      final all = [for (final t in AppTools.all) t.id.name];
+      expect(
+        ToolPinsController.sanitize(all).length,
+        AppTools.maxPinned,
+      );
+    });
+  });
+
+  group('ToolPinsController', () {
+    test('starts with the default row', () async {
+      final c = _container(await _prefs());
+      expect(c.read(toolPinsProvider), AppTools.defaultPinned);
+      expect(c.read(toolPinsProvider.notifier).isDefault, isTrue);
+    });
+
+    test('add / remove respect the limit and repeats', () async {
+      final c = _container(await _prefs());
+      final pins = c.read(toolPinsProvider.notifier);
+      expect(pins.add(ToolId.crop), isFalse, reason: 'row is full');
+      pins.remove(ToolId.idCard);
+      expect(c.read(toolPinsProvider), [ToolId.importFile, ToolId.imagesToPdf]);
+      expect(pins.add(ToolId.crop), isTrue);
+      expect(pins.add(ToolId.crop), isFalse, reason: 'already there');
+      expect(c.read(toolPinsProvider).last, ToolId.crop);
+      expect(pins.isDefault, isFalse);
+    });
+
+    test('reorder follows ReorderableListView (move down adjusts index)', () async {
+      final c = _container(await _prefs());
+      final pins = c.read(toolPinsProvider.notifier);
+      // [importFile, imagesToPdf, idCard]: drag the first below the second.
+      pins.reorder(0, 2);
+      expect(c.read(toolPinsProvider), [
+        ToolId.imagesToPdf,
+        ToolId.importFile,
+        ToolId.idCard,
+      ]);
+      // Drag the last to the start.
+      pins.reorder(2, 0);
+      expect(c.read(toolPinsProvider).first, ToolId.idCard);
+      // Out-of-range indexes are ignored.
+      pins.reorder(9, 0);
+      expect(c.read(toolPinsProvider).length, 3);
+    });
+
+    test('is remembered, and reset restores the default', () async {
+      final prefs = await _prefs();
+      final first = _container(prefs);
+      first.read(toolPinsProvider.notifier)
+        ..remove(ToolId.idCard)
+        ..add(ToolId.sign);
+
+      final second = _container(prefs);
+      expect(second.read(toolPinsProvider), [
+        ToolId.importFile,
+        ToolId.imagesToPdf,
+        ToolId.sign,
+      ]);
+      second.read(toolPinsProvider.notifier).reset();
+      expect(second.read(toolPinsProvider), AppTools.defaultPinned);
+      expect(_container(prefs).read(toolPinsProvider), AppTools.defaultPinned);
+    });
+  });
+
+  group('ManageShortcutsScreen', () {
+    Future<ProviderContainer> pump(WidgetTester t) async {
+      t.view.physicalSize = const Size(800, 3000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final prefs = await _prefs();
+      final container = _container(prefs);
+      await t.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const ManageShortcutsScreen(),
+          ),
+        ),
+      );
+      return container;
+    }
+
+    testWidgets('full row: adding says so; removing frees a slot', (t) async {
+      final c = await pump(t);
+      expect(find.text('On the home screen (3 of 3)'), findsOneWidget);
+      expect(
+        find.text('The home screen is full. Remove a shortcut to add another.'),
+        findsOneWidget,
+      );
+
+      await t.tap(find.byTooltip('Add Crop to the home screen'));
+      await t.pump();
+      expect(c.read(toolPinsProvider).length, 3);
+      expect(
+        find.text('The home screen is full. Remove a shortcut first.'),
+        findsOneWidget,
+      );
+
+      await t.tap(find.byTooltip('Remove Import file from the home screen'));
+      await t.pumpAndSettle();
+      expect(find.text('On the home screen (2 of 3)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-importFile')), findsOneWidget);
+
+      await t.tap(find.byTooltip('Add Crop to the home screen'));
+      await t.pumpAndSettle();
+      expect(c.read(toolPinsProvider), contains(ToolId.crop));
+    });
+
+    testWidgets('Reset is off until something changed, then restores', (t) async {
+      final c = await pump(t);
+      TextButton reset() =>
+          t.widget<TextButton>(find.widgetWithText(TextButton, 'Reset'));
+      expect(reset().onPressed, isNull);
+
+      await t.tap(find.byTooltip('Remove ID card from the home screen'));
+      await t.pumpAndSettle();
+      expect(reset().onPressed, isNotNull);
+
+      await t.tap(find.widgetWithText(TextButton, 'Reset'));
+      await t.pumpAndSettle();
+      expect(c.read(toolPinsProvider), AppTools.defaultPinned);
+      expect(reset().onPressed, isNull);
+    });
+
+    testWidgets('an empty row says only More tools is shown', (t) async {
+      final c = await pump(t);
+      for (final id in [...c.read(toolPinsProvider)]) {
+        c.read(toolPinsProvider.notifier).remove(id);
+      }
+      await t.pumpAndSettle();
+      expect(find.text('Only More tools is shown.'), findsOneWidget);
+    });
+  });
+}

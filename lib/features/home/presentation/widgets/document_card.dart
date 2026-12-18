@@ -1,0 +1,148 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/core/utils/format.dart';
+import 'package:snappaper/core/widgets/doc_thumbnail.dart';
+import 'package:snappaper/core/widgets/highlighted_text.dart';
+import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:snappaper/features/home/domain/document_match.dart';
+import 'package:snappaper/features/home/presentation/widgets/info_badge.dart';
+
+/// "6 pages", or "Enhancing 2/6" while the pages are still being finished.
+String pagesLabelFor(ScannedDocument d) => d.isProcessing
+    ? 'Enhancing ${d.readyCount}/${d.pageCount}'
+    : pluralPages(d.pageCount);
+
+/// The outline of a document card; a selected card gets a thick accent edge.
+ShapeBorder documentCardShape(BuildContext context, bool selected) {
+  final scheme = Theme.of(context).colorScheme;
+  return RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(20),
+    side: BorderSide(
+      color: selected
+          ? scheme.primary
+          : scheme.outlineVariant.withValues(alpha: 0.5),
+      width: selected ? 2.5 : 1,
+    ),
+  );
+}
+
+/// Under the title: the date, or, when the match is inside the scanned text,
+/// an excerpt with the match emphasised.
+class DocumentSubtitle extends StatelessWidget {
+  const DocumentSubtitle({
+    super.key,
+    required this.doc,
+    this.match = const DocumentMatch(),
+    this.maxLines = 1,
+  });
+
+  final ScannedDocument doc;
+  final DocumentMatch match;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    if (!match.inText) {
+      return Text(formatDocDate(doc.createdAt), maxLines: 1, style: muted);
+    }
+    final snippet = match.snippet;
+    if (snippet == null) {
+      return Text(
+        'Found in scanned text',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: muted?.copyWith(color: theme.colorScheme.primary),
+      );
+    }
+    return HighlightedText(
+      snippet.text,
+      ranges: snippet.ranges,
+      maxLines: maxLines,
+      style: muted,
+    );
+  }
+}
+
+/// One document as a row: thumbnail, title, date or match excerpt, badges,
+/// and a [trailing] widget (favourite star, selection mark, chevron...).
+/// Used by the library list and by the document pickers.
+class DocumentListCard extends StatelessWidget {
+  const DocumentListCard({
+    super.key,
+    required this.doc,
+    required this.onTap,
+    required this.trailing,
+    this.match = const DocumentMatch(),
+    this.onLongPress,
+    this.selected = false,
+  });
+
+  final ScannedDocument doc;
+  final DocumentMatch match;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+  final bool selected;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      shape: documentCardShape(context, selected),
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 62,
+                  height: 82,
+                  child: DocThumbnail(
+                    path: doc.imagePaths.isNotEmpty
+                        ? doc.imagePaths.first
+                        : null,
+                    cacheWidth: 200,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HighlightedText(
+                      doc.title,
+                      ranges: match.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    DocumentSubtitle(doc: doc, match: match, maxLines: 2),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        InfoBadge(label: pagesLabelFor(doc), tonal: true),
+                        if (doc.hasText)
+                          const InfoBadge(label: 'Text', tonal: true),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

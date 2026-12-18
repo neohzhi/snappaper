@@ -1,5 +1,8 @@
 import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
+import 'package:snappaper/core/widgets/library_search_field.dart';
+import 'package:snappaper/features/home/domain/document_match.dart';
+import 'package:snappaper/features/home/presentation/widgets/document_card.dart';
 
 import 'dart:io';
 
@@ -7,8 +10,9 @@ import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
-import 'package:snappaper/features/tools/presentation/document_picker_sheet.dart';
-import 'package:snappaper/features/tools/presentation/merge_picker_sheet.dart';
+import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
+import 'package:snappaper/features/tools/domain/document_choice.dart';
+import 'package:snappaper/features/tools/presentation/choose_document_screen.dart';
 import 'package:snappaper/features/tools/presentation/more_tools_screen.dart';
 import 'package:snappaper/features/tools/presentation/tools_grid.dart';
 import 'package:snappaper/core/utils/temp_cleaner.dart';
@@ -397,25 +401,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final tool = AppTools.byId(id);
     final action = tool.documentAction;
     if (action == null) return;
-    if (_documents.isEmpty) {
-      _showMessage('There are no documents yet. Scan or import one first.');
-      return;
-    }
-    final eligible = [
-      for (final d in _documents)
-        if (d.pageCount >= action.minPages) d,
-    ];
-    if (eligible.isEmpty) {
-      _showMessage('No document has ${action.minPages} or more pages yet.');
-      return;
-    }
-    final doc = await DocumentPickerSheet.show(
+    final choice = await ChooseDocumentScreen.open(
       context,
-      eligible,
       title: tool.label,
+      minPages: action.minPages,
     );
-    if (doc == null || !mounted) return;
-    await _open(doc, action: action);
+    if (!mounted) return;
+    if (choice is LibraryDocument) {
+      await _open(choice.document, action: action);
+    } else if (choice is DeviceFile) {
+      // Imported like any file, then opened with the tool started.
+      await _importFile(thenAction: action);
+    }
   }
 
   /// "Search documents": the field only exists once there is something to
@@ -436,9 +433,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _showMessage('You need at least two documents to merge.');
       return;
     }
-    final picked = await MergePickerSheet.show(context, _documents);
-    if (picked == null || picked.length < 2 || !mounted) return;
-    _selection.selectAll(picked);
+    final choice = await ChooseDocumentScreen.open(
+      context,
+      title: 'Merge documents',
+      mode: ChooseMode.merge,
+    );
+    if (!mounted || choice is! MergeDocuments || choice.ids.length < 2) return;
+    _selection.selectAll(choice.ids);
     await _mergeSelected();
   }
 
@@ -481,15 +482,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// Why [doc] is in the results: the title ranges to emphasise, or, when the
   /// title does not match, an excerpt of its scanned text.
-  _MatchInfo _matchInfo(ScannedDocument doc) {
-    final q = _query;
-    if (normalizeSearchText(q).isEmpty) return const _MatchInfo();
-    final title = searchHighlightRanges(doc.title, q);
-    if (title.isNotEmpty) return _MatchInfo(title: title);
-    final text = doc.ocrText;
-    final snippet = text == null ? null : searchSnippet(text, q);
-    return _MatchInfo(inText: true, snippet: snippet);
-  }
+  DocumentMatch _matchInfo(ScannedDocument doc) =>
+      matchDocument(doc, _query);
 
   Future<void> _open(ScannedDocument doc, {DocumentAction? action}) async {
     await Navigator.of(context).push(
@@ -566,9 +560,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   /// "6 pages", or "Enhancing 2/6" while the pages are still being finished.
-  String _pagesLabel(ScannedDocument d) => d.isProcessing
-      ? 'Enhancing ${d.readyCount}/${d.pageCount}'
-      : pluralPages(d.pageCount);
+  String _pagesLabel(ScannedDocument d) => pagesLabelFor(d);
 
   /// Creates the document at once from the untouched photos and opens it. The
   /// pages are found, cut flat and enhanced in the background
@@ -683,7 +675,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Widget _buildToolsStrip() {
     return ToolsGrid(
-      tools: AppTools.gridTools,
+      tools: AppTools.toolsFor(ref.watch(toolPinsProvider)),
       enabled: !_isScanning,
       onTool: _runTool,
       onMore: _openMoreTools,
@@ -1155,72 +1147,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final searching = normalizeSearchText(_query).isNotEmpty;
     final found = ref.read(visibleDocumentsProvider).length;
 
-    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(28),
-      borderSide: BorderSide(color: color, width: width),
-    );
-
     return Padding(
       key: _searchKey,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: Column(
         children: [
-          // Rebuilds on typing and on focus changes only (not the screen).
-          ListenableBuilder(
-            listenable: Listenable.merge([_searchController, _searchFocus]),
-            builder: (context, _) {
-              final focused = _searchFocus.hasFocus;
-              final hasText = _searchController.text.isNotEmpty;
-              return TextField(
-                controller: _searchController,
-                focusNode: _searchFocus,
-                onChanged: _onSearchChanged,
-                textInputAction: TextInputAction.search,
-                // Titles are names and codes, so no auto-correct or
-                // auto-capitalise getting in the way of what was typed.
-                autocorrect: false,
-                enableSuggestions: false,
-                textCapitalization: TextCapitalization.none,
-                onSubmitted: (value) {
-                  _applySearchNow(value);
-                  _searchFocus.unfocus();
-                },
-                // Tapping anything else (a card, a chip, a button, empty
-                // space) lets the field go and hides the keyboard. Because
-                // focus is already gone, it is not given back when a page or
-                // dialog opened by that tap closes again.
-                onTapOutside: (_) => _searchFocus.unfocus(),
-                style: text.bodyLarge,
-                decoration: InputDecoration(
-                  hintText: 'Search titles and scanned text',
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: focused ? scheme.primary : scheme.onSurfaceVariant,
-                  ),
-                  suffixIcon: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 150),
-                    transitionBuilder: (child, anim) =>
-                        FadeTransition(opacity: anim, child: child),
-                    child: hasText
-                        ? IconButton(
-                            key: const ValueKey('clear'),
-                            icon: const Icon(Icons.close_rounded),
-                            tooltip: 'Clear search',
-                            onPressed: _clearSearch,
-                          )
-                        : const SizedBox.shrink(key: ValueKey('empty')),
-                  ),
-                  filled: true,
-                  fillColor: focused
-                      ? scheme.surfaceContainerHighest
-                      : scheme.surfaceContainerHigh,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                  border: border(Colors.transparent, 0),
-                  enabledBorder: border(Colors.transparent, 0),
-                  focusedBorder: border(scheme.primary, 1.5),
-                ),
-              );
+          LibrarySearchField(
+            controller: _searchController,
+            focusNode: _searchFocus,
+            onChanged: _onSearchChanged,
+            onSubmitted: (value) {
+              _applySearchNow(value);
+              _searchFocus.unfocus();
             },
+            onClear: _clearSearch,
           ),
           const SizedBox(height: 10),
           Row(
@@ -1269,18 +1209,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-  ShapeBorder _cardShape(bool selected) {
-    final scheme = Theme.of(context).colorScheme;
-    return RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(
-        color: selected
-            ? scheme.primary
-            : scheme.outlineVariant.withValues(alpha: 0.5),
-        width: selected ? 2.5 : 1,
-      ),
-    );
-  }
+  ShapeBorder _cardShape(bool selected) =>
+      documentCardShape(context, selected);
 
   void _onTap(ScannedDocument doc) {
     if (_selecting) {
@@ -1294,32 +1224,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// text, an excerpt with the match emphasised.
   Widget _subtitle(
     ScannedDocument doc,
-    _MatchInfo match,
+    DocumentMatch match,
     ThemeData theme, {
     int maxLines = 1,
-  }) {
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    if (!match.inText) {
-      return Text(formatDocDate(doc.createdAt), maxLines: 1, style: muted);
-    }
-    final snippet = match.snippet;
-    if (snippet == null) {
-      return Text(
-        'Found in scanned text',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: muted?.copyWith(color: theme.colorScheme.primary),
-      );
-    }
-    return HighlightedText(
-      snippet.text,
-      ranges: snippet.ranges,
-      maxLines: maxLines,
-      style: muted,
-    );
-  }
+  }) => DocumentSubtitle(doc: doc, match: match, maxLines: maxLines);
 
   Widget _gridCard(ScannedDocument doc) {
     final theme = Theme.of(context);
@@ -1393,65 +1301,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final selected = _selectedIds.contains(doc.id);
     final match = _matchInfo(doc);
 
-    final card = Card(
-      shape: _cardShape(selected),
-      child: InkWell(
-        onTap: () => _onTap(doc),
-        onLongPress: () => _toggleSelect(doc.id),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  width: 62,
-                  height: 82,
-                  child: DocThumbnail(
-                    path: doc.imagePaths.isNotEmpty
-                        ? doc.imagePaths.first
-                        : null,
-                    cacheWidth: 200,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HighlightedText(
-                      doc.title,
-                      ranges: match.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    _subtitle(doc, match, theme, maxLines: 2),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        InfoBadge(label: _pagesLabel(doc), tonal: true),
-                        if (doc.hasText)
-                          const InfoBadge(label: 'Text', tonal: true),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              _selecting
-                  ? SelectionMark(selected: selected)
-                  : FavoriteButton(
-                      favorite: doc.favorite,
-                      onPressed: () => _toggleFavorite(doc),
-                      onSurface: true,
-                    ),
-            ],
-          ),
-        ),
-      ),
+    final card = DocumentListCard(
+      doc: doc,
+      match: match,
+      selected: selected,
+      onTap: () => _onTap(doc),
+      onLongPress: () => _toggleSelect(doc.id),
+      trailing: _selecting
+          ? SelectionMark(selected: selected)
+          : FavoriteButton(
+              favorite: doc.favorite,
+              onPressed: () => _toggleFavorite(doc),
+              onSurface: true,
+            ),
     );
 
     if (_selecting) return card;
@@ -1642,18 +1504,4 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
     );
   }
-}
-
-/// Why a document is in the search results.
-class _MatchInfo {
-  const _MatchInfo({this.title = const [], this.inText = false, this.snippet});
-
-  /// Parts of the title to emphasise.
-  final List<TextMatchRange> title;
-
-  /// The title does not match; the scanned text does.
-  final bool inText;
-
-  /// An excerpt of the scanned text around the match, when one can be shown.
-  final ({String text, List<TextMatchRange> ranges})? snippet;
 }

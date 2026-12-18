@@ -6,7 +6,7 @@ class SheetTile extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
-    required this.onTap,
+    this.onTap,
     this.trailing,
     this.selected = false,
   });
@@ -14,7 +14,8 @@ class SheetTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
-  final VoidCallback onTap;
+  /// Null makes the row inert (its own buttons still work).
+  final VoidCallback? onTap;
   final Widget? trailing;
   final bool selected;
 
