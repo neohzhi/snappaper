@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/section_header.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
+import 'package:snappaper/features/tools/presentation/manage_shortcuts_screen.dart';
 import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
 
 /// Every tool in the app, grouped by what it is for (Scan, Import, Convert,
@@ -29,7 +30,16 @@ class MoreToolsScreen extends StatelessWidget {
     ];
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     return Scaffold(
-      appBar: AppBar(title: const Text('More tools')),
+      appBar: AppBar(
+        title: const Text('More tools'),
+        actions: [
+          IconButton(
+            tooltip: 'Edit home shortcuts',
+            icon: const Icon(Icons.tune_rounded),
+            onPressed: () => ManageShortcutsScreen.open(context),
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: Align(

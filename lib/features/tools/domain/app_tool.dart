@@ -236,8 +236,9 @@ abstract final class AppTools {
     ),
   ];
 
-  /// Shown on the grid, in this order (More tools is added after them).
-  static const pinned = <ToolId>[
+  /// The shortcut row until the person changes it (More tools is added after
+  /// these).
+  static const defaultPinned = <ToolId>[
     ToolId.importFile,
     ToolId.imagesToPdf,
     ToolId.idCard,
@@ -245,9 +246,13 @@ abstract final class AppTools {
 
   static AppTool byId(ToolId id) => all.firstWhere((t) => t.id == id);
 
-  static List<AppTool> get gridTools => [
-    for (final id in pinned.take(maxPinned)) byId(id),
+  /// The tools for a saved shortcut row (never more than [maxPinned]).
+  static List<AppTool> toolsFor(Iterable<ToolId> ids) => [
+    for (final id in ids.take(maxPinned)) byId(id),
   ];
+
+  /// The default row as tools.
+  static List<AppTool> get gridTools => toolsFor(defaultPinned);
 
   static List<AppTool> inSection(ToolSection section) => [
     for (final t in all)
