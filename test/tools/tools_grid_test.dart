@@ -27,15 +27,35 @@ void main() {
     final tiles = find.byType(InkWell);
     expect(tiles, findsNWidgets(AppTools.gridTools.length + 1));
     expect(find.text('More tools'), findsOneWidget);
-    // One row.
+    // The default row is a single line.
     final tops = {
       for (final e in tiles.evaluate())
         (t.getTopLeft(find.byWidget(e.widget)).dy).round(),
     };
-    expect(tops.length, lessThanOrEqualTo(AppTools.gridMaxRows));
+    expect(tops.length, 1);
   });
 
-  testWidgets('extra tools never push More out or add a second row', (t) async {
+  testWidgets('seven shortcuts plus More fill two rows of four', (t) async {
+    await t.pumpWidget(
+      _host(
+        ToolsGrid(
+          tools: AppTools.all.take(AppTools.maxPinned).toList(),
+          onTool: (_) {},
+          onMore: () {},
+        ),
+      ),
+    );
+    final tiles = find.byType(InkWell);
+    expect(tiles, findsNWidgets(8));
+    final tops = {
+      for (final e in tiles.evaluate())
+        t.getTopLeft(find.byWidget(e.widget)).dy.round(),
+    };
+    expect(tops.length, 2);
+    expect(find.text('More tools'), findsOneWidget);
+  });
+
+  testWidgets('extra tools never push More out or add a third row', (t) async {
     await t.pumpWidget(
       _host(
         ToolsGrid(
@@ -50,6 +70,7 @@ void main() {
       find.byType(InkWell),
       findsNWidgets(AppTools.gridColumns * AppTools.gridMaxRows),
     );
+    expect(AppTools.maxPinned, 7);
   });
 
   testWidgets('does not overflow at 2x text size, in dark mode', (t) async {

@@ -482,8 +482,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// Why [doc] is in the results: the title ranges to emphasise, or, when the
   /// title does not match, an excerpt of its scanned text.
-  DocumentMatch _matchInfo(ScannedDocument doc) =>
-      matchDocument(doc, _query);
+  DocumentMatch _matchInfo(ScannedDocument doc) => matchDocument(doc, _query);
 
   Future<void> _open(ScannedDocument doc, {DocumentAction? action}) async {
     await Navigator.of(context).push(
@@ -1209,8 +1208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-  ShapeBorder _cardShape(bool selected) =>
-      documentCardShape(context, selected);
+  ShapeBorder _cardShape(bool selected) => documentCardShape(context, selected);
 
   void _onTap(ScannedDocument doc) {
     if (_selecting) {

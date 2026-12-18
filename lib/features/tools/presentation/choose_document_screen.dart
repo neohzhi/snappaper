@@ -257,9 +257,9 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
                               : 'Pick two or more',
                         ),
                         onPressed: _picked.length >= 2
-                            ? () => Navigator.of(
-                                context,
-                              ).pop(MergeDocuments(List.of(_picked)))
+                            ? () =>
+                                  Navigator.of(context)
+                                      .pop(MergeDocuments(List.of(_picked)))
                             : null,
                       )
                     : FilledButton.tonalIcon(

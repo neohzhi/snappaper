@@ -14,9 +14,10 @@ import 'package:snappaper/features/tools/presentation/tools_grid.dart';
 class ManageShortcutsScreen extends ConsumerWidget {
   const ManageShortcutsScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(
-    context,
-  ).push<void>(MaterialPageRoute(builder: (_) => const ManageShortcutsScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context)
+      .push<void>(
+        MaterialPageRoute(builder: (_) => const ManageShortcutsScreen()),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

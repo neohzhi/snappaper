@@ -65,11 +65,13 @@ class AppTool {
 /// The one list of tools. The home grid and the More tools screen both read
 /// it, so a tool added here shows up in both and cannot drift apart.
 abstract final class AppTools {
-  /// The shortcuts on the library screen are one row of [gridColumns] round
-  /// icons (a row of [gridMaxRows]); the last slot is always More tools. One
-  /// row keeps the documents list high on the screen.
+  /// The shortcuts on the library screen are round icons, [gridColumns] to a
+  /// row and at most [gridMaxRows] rows (8 in all: up to [maxPinned] tools
+  /// and More tools, which is always last). The default row is one line of
+  /// four, so the documents list stays high on the screen; extra rows only
+  /// appear when the person adds more shortcuts.
   static const gridColumns = 4;
-  static const gridMaxRows = 1;
+  static const gridMaxRows = 2;
   static const maxPinned = gridColumns * gridMaxRows - 1;
 
   static const all = <AppTool>[

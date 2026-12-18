@@ -32,18 +32,15 @@ void main() {
     });
 
     test('drops unknown tools and repeats, keeps order', () {
-      expect(
-        ToolPinsController.sanitize(['crop', 'gone', 'crop', 'sign']),
-        [ToolId.crop, ToolId.sign],
-      );
+      expect(ToolPinsController.sanitize(['crop', 'gone', 'crop', 'sign']), [
+        ToolId.crop,
+        ToolId.sign,
+      ]);
     });
 
     test('never more than the row holds', () {
       final all = [for (final t in AppTools.all) t.id.name];
-      expect(
-        ToolPinsController.sanitize(all).length,
-        AppTools.maxPinned,
-      );
+      expect(ToolPinsController.sanitize(all).length, AppTools.maxPinned);
     });
   });
 
@@ -57,32 +54,48 @@ void main() {
     test('add / remove respect the limit and repeats', () async {
       final c = _container(await _prefs());
       final pins = c.read(toolPinsProvider.notifier);
-      expect(pins.add(ToolId.crop), isFalse, reason: 'row is full');
-      pins.remove(ToolId.idCard);
-      expect(c.read(toolPinsProvider), [ToolId.importFile, ToolId.imagesToPdf]);
-      expect(pins.add(ToolId.crop), isTrue);
+      expect(c.read(toolPinsProvider).length, 3, reason: 'default is 3 + More');
+      // Fill the row: 7 shortcuts, then More tools makes 8.
+      for (final id in [
+        ToolId.sign,
+        ToolId.eraser,
+        ToolId.crop,
+        ToolId.filter,
+      ]) {
+        expect(pins.add(id), isTrue);
+      }
+      expect(c.read(toolPinsProvider).length, AppTools.maxPinned);
+      expect(pins.isFull, isTrue);
+      expect(pins.add(ToolId.adjust), isFalse, reason: 'row is full');
       expect(pins.add(ToolId.crop), isFalse, reason: 'already there');
-      expect(c.read(toolPinsProvider).last, ToolId.crop);
+
+      pins.remove(ToolId.idCard);
+      expect(pins.isFull, isFalse);
+      expect(pins.add(ToolId.adjust), isTrue);
+      expect(c.read(toolPinsProvider).last, ToolId.adjust);
       expect(pins.isDefault, isFalse);
     });
 
-    test('reorder follows ReorderableListView (move down adjusts index)', () async {
-      final c = _container(await _prefs());
-      final pins = c.read(toolPinsProvider.notifier);
-      // [importFile, imagesToPdf, idCard]: drag the first below the second.
-      pins.reorder(0, 2);
-      expect(c.read(toolPinsProvider), [
-        ToolId.imagesToPdf,
-        ToolId.importFile,
-        ToolId.idCard,
-      ]);
-      // Drag the last to the start.
-      pins.reorder(2, 0);
-      expect(c.read(toolPinsProvider).first, ToolId.idCard);
-      // Out-of-range indexes are ignored.
-      pins.reorder(9, 0);
-      expect(c.read(toolPinsProvider).length, 3);
-    });
+    test(
+      'reorder follows ReorderableListView (move down adjusts index)',
+      () async {
+        final c = _container(await _prefs());
+        final pins = c.read(toolPinsProvider.notifier);
+        // [importFile, imagesToPdf, idCard]: drag the first below the second.
+        pins.reorder(0, 2);
+        expect(c.read(toolPinsProvider), [
+          ToolId.imagesToPdf,
+          ToolId.importFile,
+          ToolId.idCard,
+        ]);
+        // Drag the last to the start.
+        pins.reorder(2, 0);
+        expect(c.read(toolPinsProvider).first, ToolId.idCard);
+        // Out-of-range indexes are ignored.
+        pins.reorder(9, 0);
+        expect(c.read(toolPinsProvider).length, 3);
+      },
+    );
 
     test('is remembered, and reset restores the default', () async {
       final prefs = await _prefs();
@@ -124,15 +137,26 @@ void main() {
 
     testWidgets('full row: adding says so; removing frees a slot', (t) async {
       final c = await pump(t);
-      expect(find.text('On the home screen (3 of 3)'), findsOneWidget);
+      expect(find.text('On the home screen (3 of 7)'), findsOneWidget);
+      final pins = c.read(toolPinsProvider.notifier);
+      for (final id in [
+        ToolId.sign,
+        ToolId.eraser,
+        ToolId.crop,
+        ToolId.filter,
+      ]) {
+        pins.add(id);
+      }
+      await t.pumpAndSettle();
+      expect(find.text('On the home screen (7 of 7)'), findsOneWidget);
       expect(
         find.text('The home screen is full. Remove a shortcut to add another.'),
         findsOneWidget,
       );
 
-      await t.tap(find.byTooltip('Add Crop to the home screen'));
+      await t.tap(find.byTooltip('Add Adjust to the home screen'));
       await t.pump();
-      expect(c.read(toolPinsProvider).length, 3);
+      expect(c.read(toolPinsProvider).length, 7);
       expect(
         find.text('The home screen is full. Remove a shortcut first.'),
         findsOneWidget,
@@ -140,15 +164,17 @@ void main() {
 
       await t.tap(find.byTooltip('Remove Import file from the home screen'));
       await t.pumpAndSettle();
-      expect(find.text('On the home screen (2 of 3)'), findsOneWidget);
+      expect(find.text('On the home screen (6 of 7)'), findsOneWidget);
       expect(find.byKey(const ValueKey('add-importFile')), findsOneWidget);
 
-      await t.tap(find.byTooltip('Add Crop to the home screen'));
+      await t.tap(find.byTooltip('Add Adjust to the home screen'));
       await t.pumpAndSettle();
-      expect(c.read(toolPinsProvider), contains(ToolId.crop));
+      expect(c.read(toolPinsProvider), contains(ToolId.adjust));
     });
 
-    testWidgets('Reset is off until something changed, then restores', (t) async {
+    testWidgets('Reset is off until something changed, then restores', (
+      t,
+    ) async {
       final c = await pump(t);
       TextButton reset() =>
           t.widget<TextButton>(find.widgetWithText(TextButton, 'Reset'));
