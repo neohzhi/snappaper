@@ -59,9 +59,16 @@ class ToolsGrid extends StatelessWidget {
           ],
         ),
     ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      child: Column(children: rows),
+    // The row is named for screen readers, so its buttons are heard as part
+    // of "Quick tools" rather than as loose items above the documents.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Quick tools',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        child: Column(children: rows),
+      ),
     );
   }
 }

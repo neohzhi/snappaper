@@ -116,6 +116,7 @@ void main() {
         ToolsGrid(tools: AppTools.gridTools, onTool: (_) {}, onMore: () {}),
       ),
     );
+    expect(find.bySemanticsLabel('Quick tools'), findsOneWidget);
     expect(
       t.getSemantics(find.byKey(const ValueKey('tool-importFile'))),
       isSemantics(

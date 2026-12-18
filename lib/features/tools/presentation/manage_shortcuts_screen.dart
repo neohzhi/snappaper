@@ -31,13 +31,13 @@ class ManageShortcutsScreen extends ConsumerWidget {
       if (controller.add(tool.id)) {
         AppSnack.show(
           context,
-          '${tool.label} added to the home screen',
+          '${tool.label} added to Quick tools',
           duration: const Duration(seconds: 2),
         );
       } else {
         AppSnack.show(
           context,
-          'The home screen is full. Remove a shortcut first.',
+          'Quick tools is full. Remove one first.',
           duration: const Duration(seconds: 3),
         );
       }
@@ -47,7 +47,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
       controller.remove(tool.id);
       AppSnack.show(
         context,
-        '${tool.label} removed from the home screen',
+        '${tool.label} removed from Quick tools',
         duration: const Duration(seconds: 2),
       );
     }
@@ -55,7 +55,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
     final pinnedTools = AppTools.toolsFor(pins);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home shortcuts'),
+        title: const Text('Quick tools'),
         actions: [
           TextButton(
             onPressed: isDefault ? null : controller.reset,
@@ -85,7 +85,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
                   ),
                 ),
                 SectionHeader(
-                  'On the home screen (${pins.length} of ${AppTools.maxPinned})',
+                  'In Quick tools (${pins.length} of ${AppTools.maxPinned})',
                 ),
                 if (pinnedTools.isEmpty)
                   Padding(
@@ -114,7 +114,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
                             children: [
                               IconButton(
                                 tooltip:
-                                    'Remove ${pinnedTools[i].label} from the home screen',
+                                    'Remove ${pinnedTools[i].label} from Quick tools',
                                 icon: const Icon(Icons.remove_circle_outline),
                                 onPressed: () => remove(pinnedTools[i]),
                               ),
@@ -133,14 +133,14 @@ class ManageShortcutsScreen extends ConsumerWidget {
                         ),
                     ],
                   ),
-                SectionHeader('Add to the home screen'),
+                SectionHeader('Add to Quick tools'),
                 if (full)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        'The home screen is full. Remove a shortcut to add another.',
+                        'Quick tools is full. Remove one to add another.',
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
@@ -188,7 +188,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
           title: tool.label,
           onTap: () => add(tool),
           trailing: IconButton(
-            tooltip: 'Add ${tool.label} to the home screen',
+            tooltip: 'Add ${tool.label} to Quick tools',
             icon: Icon(
               Icons.add_circle_outline,
               color: full ? theme.colorScheme.outline : null,

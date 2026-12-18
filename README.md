@@ -21,7 +21,7 @@
 - **Digital Signatures:** Draw and place signatures directly onto scanned pages.
 - **Home-Screen Widgets & Quick Actions:** Quick Scan, Recent Scans, and Library widgets on Android and iOS via `home_widget` (the iOS WidgetKit extension is in `ios/SnappaperWidgets/`; see its README for signing).
 - **Document Library & Export:** Organize multi-page documents with favorites and sorting, preview PDFs, save to gallery, or export and share via the system share sheet.
-- **Tools Grid & More Tools:** Round shortcut icons on the library screen: one row by default (Import file, Import images, ID card, More tools), up to 8 in two rows (7 shortcuts plus More tools) when you add more with a More tools screen that groups every tool by purpose (Scan, Import, Convert, Edit, Utilities) as rows of round icons; Edit tools open a page that lists your documents (with search) and a button to pick a file from the device, then open the document on its first page with the tool started. The home row can be customised from More tools (Edit home shortcuts). Focusing the search bar scrolls it to the top.
+- **Tools Grid & More Tools:** **Quick tools** on the Documents screen: round icons, one row by default (Import file, Import images, ID card, More tools), up to 8 in two rows (7 tools plus More tools) when you add more with a More tools screen that groups every tool by purpose (Scan, Import, Convert, Edit, Utilities) as rows of round icons; Edit tools open a page that lists your documents (with search) and a button to pick a file from the device, then open the document on its first page with the tool started. Quick tools can be customised from More tools (Edit Quick tools). Focusing the search bar scrolls it to the top.
 - **Office to PDF (offline):** Word, PowerPoint, Excel, CSV and text files are typeset into PDF on the device (text, bullet levels and tables; the original layout, pictures and charts are not reproduced). Password-protected and old `.doc/.ppt/.xls` files get a clear message.
 - **PDF to Word / Excel / text / images:** Pick a PDF on the home grid or in More tools; it opens with the export started. Digital PDFs are converted from their own text (exact, no OCR); scanned PDFs fall back to on-device OCR.
 - **Detector Benchmarking:** Built-in benchmark suite and developer settings for evaluating page-detection models and pipeline performance.
@@ -49,13 +49,13 @@ lib/
     ├── crop/              # Manual and automatic quad cropping
     ├── documents/         # Document storage, import queue, and detail views
     ├── eraser/            # Finger/handwriting eraser editor
-    ├── home/              # Document library home screen, search, and sorting
+    ├── home/              # Documents screen (the library), search, and sorting
     ├── id_card/           # Dedicated ID card scanning flow
     ├── legal/             # Privacy policy, terms of service, and licenses
     ├── onboarding/        # First-run intro slides and the static sample previews
     ├── ocr/               # On-device text recognition
     ├── scan/              # Camera capture and live auto-capture logic
-    ├── tools/             # Tool registry, home shortcut grid and the More tools screen
+    ├── tools/             # Tool registry, Quick tools row and the More tools screen
     ├── settings/          # App preferences and developer options
     ├── signature/         # Signature capture and placement
     └── widgets/           # Home-screen widget state, snapshot, and bridge providers
