@@ -29,7 +29,7 @@ void main() {
     t.update(card, t0);
     // 0.09 right: inside jumpGate 0.10, but IoU of this small card is only ~0.54.
     final moved = rect(0.39, 0.40, 0.69, 0.60);
-    expect(QuadIou.iou(card, moved) < 0.6, isTrue);
+    expect(QuadIou.iou(card, moved), lessThan(0.6));
     t.update(moved, t0.add(const Duration(milliseconds: 100)));
     expect(t.quad![0].x, closeTo(0.30, 1e-9)); // outline did not follow
   });
@@ -42,6 +42,6 @@ void main() {
       rect(0.12, 0.11, 0.91, 0.9),
       t0.add(const Duration(milliseconds: 100)),
     );
-    expect(t.quad![0].x > 0.1, isTrue);
+    expect(t.quad![0].x, greaterThan(0.1));
   });
 }

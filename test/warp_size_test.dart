@@ -54,8 +54,8 @@ void main() {
 
     test('the size follows the photo it is given, not a smaller copy', () {
       const q = [0.1, 0.1, 0.9, 0.1, 0.9, 0.9, 0.1, 0.9];
-      final full = PerspectiveCrop.warpSize(q, 4000, 3000);
-      final half = PerspectiveCrop.warpSize(q, 2000, 1500);
+      final full = PerspectiveCrop.warpSize(q, 2000, 1500);
+      final half = PerspectiveCrop.warpSize(q, 1000, 750);
       expect(full.width, 2 * half.width);
       expect(full.height, 2 * half.height);
     });

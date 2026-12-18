@@ -99,5 +99,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    // Let the AppSnack auto-dismiss and watchdog timers finish before teardown.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
   });
 }

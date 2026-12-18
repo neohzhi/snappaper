@@ -4,6 +4,23 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snappaper/core/imaging/detection/page_model_post.dart';
 
+/// Fills a rotated rectangle into a [PageModelPost.size] x [PageModelPost.size] map.
+Float32List _rect(double cx, double cy, double w, double h, double deg) {
+  final s = PageModelPost.size;
+  final p = Float32List(s * s);
+  final a = deg * math.pi / 180, c = math.cos(a), sn = math.sin(a);
+  for (var y = 0; y < s; y++) {
+    for (var x = 0; x < s; x++) {
+      final dx = x - cx, dy = y - cy;
+      if ((dx * c + dy * sn).abs() <= w / 2 &&
+          (-dx * sn + dy * c).abs() <= h / 2) {
+        p[y * s + x] = 1;
+      }
+    }
+  }
+  return p;
+}
+
 /// Fills the polygon (canvas pixel coordinates) into a 256 x 256 map.
 Float32List poly(List<math.Point<double>> p) {
   final m = Float32List(256 * 256);
@@ -113,11 +130,160 @@ void main() {
     expect(PageModelPost.maskToFlat(Float32List(10), 256, 256), isNull);
   });
 
-  test('gate: missing or doubtful outline hands over to the model', () {
-    expect(PageModelGate.shouldUseModel(null), isTrue);
-    expect(PageModelGate.shouldUseModel(0.0), isTrue);
-    expect(PageModelGate.shouldUseModel(0.44), isTrue);
-    expect(PageModelGate.shouldUseModel(0.45), isFalse);
-    expect(PageModelGate.shouldUseModel(0.9), isFalse);
+  test('four distinct corners, clockwise, at every page rotation (including 45 degrees)', () {
+    for (var deg = 0; deg < 180; deg += 3) {
+      for (final d in [
+        [150.0, 200.0],
+        [170.0, 170.0],
+        [100.0, 200.0],
+      ]) {
+        final f = PageModelPost.maskToFlat(
+          _rect(128, 128, d[0], d[1], deg.toDouble()),
+          256,
+          256,
+        )!;
+        final pts = [for (var i = 0; i < 8; i += 2) math.Point(f[i], f[i + 1])];
+        final distinct = {
+          for (final p in pts)
+            '${(p.x * 1000).round()},${(p.y * 1000).round()}',
+        };
+        expect(distinct.length, 4, reason: 'rotation $deg, ${d[0]}x${d[1]}');
+        var area = 0.0;
+        for (var i = 0; i < 4; i++) {
+          final p = pts[i], q = pts[(i + 1) % 4];
+          area += p.x * q.y - q.x * p.y;
+        }
+        expect(area, greaterThan(0), reason: 'clockwise at rotation $deg');
+      }
+    }
+  });
+
+  group('PageModelPost.quadIou', () {
+    const sq = [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0];
+
+    test('identical quads overlap fully', () {
+      expect(PageModelPost.quadIou(sq, sq), closeTo(1.0, 1e-9));
+    });
+
+    test('half of the square gives 0.5', () {
+      expect(
+        PageModelPost.quadIou(sq, const [
+          0.0,
+          0.0,
+          0.5,
+          0.0,
+          0.5,
+          1.0,
+          0.0,
+          1.0,
+        ]),
+        closeTo(0.5, 0.01),
+      );
+    });
+
+    test('disjoint quads and bad input give 0', () {
+      expect(
+        PageModelPost.quadIou(sq, const [
+          2.0,
+          2.0,
+          3.0,
+          2.0,
+          3.0,
+          3.0,
+          2.0,
+          3.0,
+        ]),
+        0,
+      );
+      expect(PageModelPost.quadIou(sq, const [0.0, 0.0, 1.0]), 0);
+    });
+
+    test('the starting corner does not matter', () {
+      expect(
+        PageModelPost.quadIou(sq, const [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+        ]),
+        closeTo(1.0, 1e-9),
+      );
+    });
+  });
+
+  group('zoom window', () {
+    const sq = [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0];
+
+    test('widens the bounding box by the margin on each side', () {
+      final w = PageModelPost.zoomWindow(const [
+        0.2,
+        0.2,
+        0.6,
+        0.2,
+        0.6,
+        0.8,
+        0.2,
+        0.8,
+      ]);
+      expect(w.x0, closeTo(0.168, 1e-9));
+      expect(w.x1, closeTo(0.632, 1e-9));
+      expect(w.y0, closeTo(0.152, 1e-9));
+      expect(w.y1, closeTo(0.848, 1e-9));
+    });
+
+    test('is clamped to the photo', () {
+      final w = PageModelPost.zoomWindow(sq);
+      expect([w.x0, w.y0, w.x1, w.y1], [0.0, 0.0, 1.0, 1.0]);
+    });
+
+    test('fromCrop maps crop coordinates back to the photo', () {
+      final b = PageModelPost.fromCrop(
+        const [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0],
+        100,
+        50,
+        200,
+        100,
+        1000,
+        500,
+      );
+      expect(b[0], closeTo(0.1, 1e-9));
+      expect(b[2], closeTo(0.3, 1e-9));
+      expect(b[5], closeTo(0.3, 1e-9));
+    });
+  });
+
+  group('PageModelGate', () {
+    test('missing or doubtful outline hands over to the model', () {
+      expect(PageModelGate.shouldUseModel(null), isTrue);
+      expect(PageModelGate.shouldUseModel(0.0), isTrue);
+      expect(PageModelGate.shouldUseModel(0.44), isTrue);
+      expect(PageModelGate.shouldUseModel(0.45), isFalse);
+      expect(PageModelGate.shouldUseModel(0.9), isFalse);
+    });
+
+    test('doubtful or missing fused outline: the model wins', () {
+      expect(PageModelGate.modelWins(0.2, 0.99), isTrue);
+      expect(PageModelGate.modelWins(null, null), isTrue);
+    });
+
+    test('confident fused outline: only a clear disagreement overrules it', () {
+      expect(PageModelGate.modelWins(0.9, 0.85), isFalse);
+      expect(PageModelGate.modelWins(0.9, 0.79), isTrue);
+    });
+
+    test('the zoom pass is skipped only for a confident fused outline the model agrees with', () {
+      bool skips(double? conf, double iou) =>
+          !PageModelGate.shouldUseModel(conf) &&
+          iou >= PageModelGate.zoomSkipIou;
+      expect(skips(0.9, 0.95), isTrue);
+      expect(skips(0.9, 0.85), isFalse);
+      expect(skips(0.3, 0.99), isFalse);
+      expect(skips(null, 0.99), isFalse);
+      expect(PageModelGate.modelWins(0.9, PageModelGate.zoomSkipIou), isFalse);
+    });
   });
 }

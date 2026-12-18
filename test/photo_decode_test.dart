@@ -71,10 +71,7 @@ void main() {
       final p = PhotoDecode.decode(png)!;
       expect(p.scale, 1);
       expect(p.image.width, 50);
-      expect(
-        PhotoDecode.decode(Uint8List.fromList([1, 2, 3, 4, 5])) == null,
-        isTrue,
-      );
+      expect(PhotoDecode.decode(Uint8List.fromList([1, 2, 3, 4, 5])), isNull);
     });
   });
 

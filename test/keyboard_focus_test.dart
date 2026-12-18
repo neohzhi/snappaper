@@ -130,6 +130,7 @@ void main() {
       await pumpScreen(tester, node);
       node.requestFocus();
       await tester.pump();
+      await tester.pump();
       expect(node.hasFocus, isTrue);
 
       await tester.binding.handlePopRoute();

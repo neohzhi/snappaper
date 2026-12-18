@@ -170,6 +170,9 @@ void main() {
       await t.tap(find.byTooltip('Add Adjust to Quick tools'));
       await t.pumpAndSettle();
       expect(c.read(toolPinsProvider), contains(ToolId.adjust));
+      // Let the AppSnack auto-dismiss and watchdog timers finish before teardown.
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
     });
 
     testWidgets('Reset is off until something changed, then restores', (
@@ -188,6 +191,9 @@ void main() {
       await t.pumpAndSettle();
       expect(c.read(toolPinsProvider), AppTools.defaultPinned);
       expect(reset().onPressed, isNull);
+      // Let the AppSnack auto-dismiss and watchdog timers finish before teardown.
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
     });
 
     testWidgets('an empty row says only More tools is shown', (t) async {

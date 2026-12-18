@@ -24,7 +24,7 @@ void main() {
       expect(strong[row + w - 1] - strong[row], greaterThan(35));
       // Bilinear blending of neighbouring tile tables: no visible seams.
       for (var x = 1; x < w; x++) {
-        expect((out[row + x] - out[row + x - 1]).abs() <= 6, isTrue);
+        expect((out[row + x] - out[row + x - 1]).abs(), lessThanOrEqualTo(6));
       }
     });
 

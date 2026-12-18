@@ -188,4 +188,107 @@ void main() {
       expect(_hold(a, 2000, 6000), isNotNull);
     });
   });
+
+  group('AutoCapture confidence gate', () {
+    bool fires(double confidence) {
+      final auto = AutoCapture();
+      for (var i = 0; i <= 60; i++) {
+        final fired = auto.update(
+          quad: _page(),
+          holding: false,
+          stable: 6,
+          now: _at(50 * i),
+          confidence: confidence,
+        );
+        if (fired) return true;
+      }
+      return false;
+    }
+
+    test(
+      'fires for a confident, steady page',
+      () => expect(fires(0.9), isTrue),
+    );
+
+    test(
+      'does not fire while the outline is unclear',
+      () => expect(fires(0.2), isFalse),
+    );
+
+    test('omitting confidence keeps the old behaviour', () {
+      final auto = AutoCapture();
+      var fired = false;
+      for (var i = 0; i <= 60 && !fired; i++) {
+        fired = auto.update(
+          quad: _page(),
+          holding: false,
+          stable: 6,
+          now: _at(50 * i),
+        );
+      }
+      expect(fired, isTrue);
+    });
+  });
+
+  group('AutoCapture adaptive grace', () {
+    int? run(AutoCapture auto, int gapMs, {int totalMs = 8000}) {
+      for (var t = 0; t <= totalMs; t += gapMs) {
+        final fired = auto.update(
+          quad: _page(),
+          holding: false,
+          stable: 5,
+          now: _at(t),
+          confidence: 0.9,
+        );
+        if (fired) return t;
+      }
+      return null;
+    }
+
+    test('fires on a slow detector (330 ms between frames)', () {
+      final shot = run(AutoCapture(), 330);
+      expect(shot, isNotNull);
+      expect(shot, lessThan(3500));
+    });
+
+    test('fires on a fast detector as before', () {
+      final shot = run(AutoCapture(), 66);
+      expect(shot, isNotNull);
+      expect(shot, lessThan(1500));
+    });
+
+    test('the grace window follows the frame spacing, within limits', () {
+      final auto = AutoCapture();
+      expect(auto.effectiveGrace, const Duration(milliseconds: 300));
+      run(auto, 330, totalMs: 1500);
+      expect(auto.effectiveGrace.inMilliseconds, inInclusiveRange(701, 1000));
+
+      final fast = AutoCapture();
+      run(fast, 50, totalMs: 600);
+      expect(fast.effectiveGrace, const Duration(milliseconds: 300));
+    });
+
+    test('a real gap still restarts the hold', () {
+      final auto = AutoCapture();
+      for (var t = 0; t <= 600; t += 66) {
+        auto.update(
+          quad: _page(),
+          holding: false,
+          stable: 5,
+          now: _at(t),
+          confidence: 0.9,
+        );
+      }
+      expect(auto.progress, greaterThan(0));
+      // 1.5 s of nothing, then a frame: the hold starts again from zero.
+      auto.update(
+        quad: _page(),
+        holding: false,
+        stable: 5,
+        now: _at(2200),
+        confidence: 0.9,
+      );
+      expect(auto.progress, 0.0);
+    });
+  });
 }

@@ -48,10 +48,12 @@ void main() {
     expect(find.text('HOME'), findsNothing);
     expect(_continue(tester).onPressed, isNull);
 
+    await tester.ensureVisible(find.byType(Checkbox).first);
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
     expect(_continue(tester).onPressed, isNull, reason: 'age box still open');
 
+    await tester.ensureVisible(find.byType(Checkbox).last);
     await tester.tap(find.byType(Checkbox).last);
     await tester.pump();
     expect(_continue(tester).onPressed, isNotNull);
@@ -68,6 +70,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, {});
+    await tester.ensureVisible(find.byType(Checkbox).first);
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
 
@@ -106,9 +109,12 @@ void main() {
 
   testWidgets('accepting shows the intro, not the app', (tester) async {
     final prefs = await _pump(tester, {});
+    await tester.ensureVisible(find.byType(Checkbox).first);
     await tester.tap(find.byType(Checkbox).first);
+    await tester.ensureVisible(find.byType(Checkbox).last);
     await tester.tap(find.byType(Checkbox).last);
     await tester.pump();
+    await tester.ensureVisible(find.byType(FilledButton));
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 

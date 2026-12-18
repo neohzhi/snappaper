@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snappaper/core/providers/shared_preferences_provider.dart';
 import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
@@ -15,9 +17,14 @@ class _Bridge extends HomeWidgetBridge {
 
 void main() {
   testWidgets('Settings opens the widgets screen from one row', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [homeWidgetBridgeProvider.overrideWithValue(_Bridge())],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          homeWidgetBridgeProvider.overrideWithValue(_Bridge()),
+        ],
         child: const MaterialApp(home: SettingsScreen()),
       ),
     );

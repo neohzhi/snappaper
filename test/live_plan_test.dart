@@ -34,7 +34,7 @@ void main() {
     final plan = LivePlan();
     final r = plan.step(_page(640, 480), 640, 480);
     expect(r.flat, isNotNull);
-    expect(r.confidence! >= LivePlan.trusted, isTrue);
+    expect(r.confidence, greaterThanOrEqualTo(LivePlan.trusted));
     expect(plan.nextRecipe, 0);
   });
 
