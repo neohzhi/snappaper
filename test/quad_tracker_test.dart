@@ -86,4 +86,81 @@ void main() {
     tr.update(box(.2008, .2008, .8, .8), at(200));
     expect(tr.quad![0].x, before.x);
   });
+
+  group('QuadTracker confidence', () {
+    QuadTracker locked(double conf) {
+      final tr = QuadTracker();
+      for (var i = 0; i < 4; i++) {
+        tr.update(box(0.1, 0.1, 0.9, 0.9), at(i * 60), confidence: conf);
+      }
+      expect(tr.quad, isNotNull);
+      return tr;
+    }
+
+    test(
+      'without a confidence nothing changes: never unsure, confidence 1',
+      () {
+        final tr = QuadTracker();
+        for (var i = 0; i < 6; i++) {
+          tr.update(box(0.1, 0.1, 0.9, 0.9), at(i * 60));
+        }
+        expect(tr.unsure, isFalse);
+        expect(tr.confidence, closeTo(1.0, 1e-9));
+      },
+    );
+
+    test('a confident lock is not unsure; a doubtful one is', () {
+      expect(locked(0.9).unsure, isFalse);
+      expect(locked(0.2).unsure, isTrue);
+    });
+
+    test(
+      'unsure has hysteresis: dips need to recover to 0.55, not just 0.45',
+      () {
+        final tr = locked(0.9);
+        var i = 10;
+        while (!tr.unsure && i < 60) {
+          tr.update(box(0.1, 0.1, 0.9, 0.9), at(60 * i++), confidence: 0.1);
+        }
+        expect(tr.unsure, isTrue);
+        // A few mediocre frames (0.5) pull the average above 0.45 but not 0.55.
+        for (var k = 0; k < 3; k++) {
+          tr.update(box(0.1, 0.1, 0.9, 0.9), at(60 * i++), confidence: 0.5);
+        }
+        expect(tr.unsure, isTrue);
+        for (var k = 0; k < 12; k++) {
+          tr.update(box(0.1, 0.1, 0.9, 0.9), at(60 * i++), confidence: 0.95);
+        }
+        expect(tr.unsure, isFalse);
+      },
+    );
+
+    test(
+      'a far jump needs 2 more agreeing frames when the frame is doubtful',
+      () {
+        Quad far() => box(0.35, 0.3, 0.97, 0.95);
+        final sure = locked(0.9);
+        for (var i = 0; i < 3; i++) {
+          sure.update(far(), at(60 * (4 + i)), confidence: 0.9);
+        }
+        expect(sure.quad![0].x, closeTo(0.35, 0.02));
+
+        final doubtful = locked(0.9);
+        for (var i = 0; i < 3; i++) {
+          doubtful.update(far(), at(60 * (4 + i)), confidence: 0.2);
+        }
+        expect(doubtful.quad![0].x, closeTo(0.1, 0.02));
+        for (var i = 3; i < 5; i++) {
+          doubtful.update(far(), at(60 * (4 + i)), confidence: 0.2);
+        }
+        expect(doubtful.quad![0].x, closeTo(0.35, 0.02));
+      },
+    );
+
+    test('reset clears the doubt', () {
+      final tr = locked(0.2)..reset();
+      expect(tr.unsure, isFalse);
+      expect(tr.confidence, closeTo(1.0, 1e-9));
+    });
+  });
 }

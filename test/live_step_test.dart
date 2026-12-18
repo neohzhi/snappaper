@@ -20,12 +20,9 @@ void main() {
   group('LiveStep', () {
     test('detects the page from scratch', () {
       final r = LiveStep.run(_scene(w, h), w, h);
-      expect(r.flat != null && r.flat!.length == 8, isTrue);
+      expect(r.flat, hasLength(8));
       expect(r.verified, isFalse);
-      expect(
-        r.confidence != null && r.confidence! >= LiveStep.verifyMin,
-        isTrue,
-      );
+      expect(r.confidence, greaterThanOrEqualTo(LiveStep.verifyMin));
     });
 
     test('verifies the previous outline on an unchanged frame', () {
@@ -44,17 +41,17 @@ void main() {
         previous: first.flat,
       );
       expect(moved.verified, isFalse);
-      expect(moved.flat != null, isTrue);
+      expect(moved.flat, isNotNull);
       expect(
-        (moved.flat![0] - first.flat![0]).abs() > 0.03,
-        isTrue,
+        (moved.flat![0] - first.flat![0]).abs(),
+        greaterThan(0.03),
       ); // follows the page
     });
 
     test('ignores a malformed previous outline', () {
       final r = LiveStep.run(_scene(w, h), w, h, previous: const [0.1, 0.2]);
       expect(r.verified, isFalse);
-      expect(r.flat != null, isTrue);
+      expect(r.flat, isNotNull);
     });
 
     test('an empty scene gives nothing and verifies nothing', () {

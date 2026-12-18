@@ -28,5 +28,7 @@ void main() {
     await second.up();
     expect(multi, [true, false]);
     await first.up();
+    // Let the skeleton delay timer settle before teardown.
+    await tester.pump(const Duration(milliseconds: 300));
   });
 }

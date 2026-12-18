@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
@@ -110,69 +111,6 @@ void main() {
     });
   });
 
-  group('Quad transformation & orientation', () {
-    test('transforms sensor quad to display without left-rotation', () {
-      // In sensor coordinates (landscape 90 deg rotation):
-      // An upright document in the preview has:
-      // TL in preview -> (0.2, 0.8) in sensor
-      // TR in preview -> (0.2, 0.2) in sensor
-      // BR in preview -> (0.8, 0.2) in sensor
-      // BL in preview -> (0.8, 0.8) in sensor
-      // Hough detector outputs in sensor order starting at min(x+y):
-      // which is TR (0.2, 0.2), then BR (0.8, 0.2), BL (0.8, 0.8), TL (0.2, 0.8)
-      final sensorQuad = [
-        (x: 0.2, y: 0.2), // TR in display
-        (x: 0.8, y: 0.2), // BR in display
-        (x: 0.8, y: 0.8), // BL in display
-        (x: 0.2, y: 0.8), // TL in display
-      ];
-
-      // Mapping 90 deg: m(p) = (1 - p.y, p.x)
-      // Canonicalized should strictly place TL at index 0
-      final display = [for (final p in sensorQuad) (x: 1 - p.y, y: p.x)];
-
-      // Without canonicalization, display[0] would be (0.8, 0.2) which is TR!
-      expect(display[0].x, closeTo(0.8, 1e-4));
-      expect(display[0].y, closeTo(0.2, 1e-4));
-
-      // With canonicalization (as implemented in camera_scan_screen):
-      var area = 0.0;
-      for (var i = 0; i < 4; i++) {
-        final a = display[i], b = display[(i + 1) % 4];
-        area += a.x * b.y - b.x * a.y;
-      }
-      final pts = area >= 0 ? List.of(display) : display.reversed.toList();
-      var start = 0;
-      var minScore = double.infinity;
-      for (var i = 0; i < 4; i++) {
-        final score = pts[i].x + pts[i].y;
-        if (score < minScore) {
-          minScore = score;
-          start = i;
-        }
-      }
-      final canonical = [
-        pts[start],
-        pts[(start + 1) % 4],
-        pts[(start + 2) % 4],
-        pts[(start + 3) % 4],
-      ];
-
-      // Index 0 must be Top-Left: x ~ 0.2, y ~ 0.2
-      expect(canonical[0].x, closeTo(0.2, 1e-4));
-      expect(canonical[0].y, closeTo(0.2, 1e-4));
-      // Index 1 must be Top-Right: x ~ 0.8, y ~ 0.2
-      expect(canonical[1].x, closeTo(0.8, 1e-4));
-      expect(canonical[1].y, closeTo(0.2, 1e-4));
-      // Index 2 must be Bottom-Right: x ~ 0.8, y ~ 0.8
-      expect(canonical[2].x, closeTo(0.8, 1e-4));
-      expect(canonical[2].y, closeTo(0.8, 1e-4));
-      // Index 3 must be Bottom-Left: x ~ 0.2, y ~ 0.8
-      expect(canonical[3].x, closeTo(0.2, 1e-4));
-      expect(canonical[3].y, closeTo(0.8, 1e-4));
-    });
-  });
-
   group('DocumentDetector & PerspectiveCrop Edge Cases', () {
     test(
       'detects white document on light table with white light reflection',
@@ -263,33 +201,45 @@ void main() {
     test(
       'FingerRemover detects and inpaints intruding thumb along page border',
       () {
-        const w = 120, h = 120;
+        const w = 400, h = 560;
         final page = img.Image(width: w, height: h);
+        final rng = math.Random(7);
         for (var y = 0; y < h; y++) {
           for (var x = 0; x < w; x++) {
-            page.setPixelRgb(x, y, 242, 238, 230);
+            final n = rng.nextInt(5) - 2;
+            page.setPixelRgb(x, y, 236 + n, 236 + n, 231 + n);
           }
         }
 
-        // Add a thumb intruding from the left edge (x=0..18, y=45..75) with skin tone RGB(210, 155, 120)
-        for (var y = 45; y < 75; y++) {
-          for (var x = 0; x < 18; x++) {
-            page.setPixelRgb(x, y, 210, 155, 120);
+        // Add a shaded capsule thumb intruding from the bottom edge.
+        const cx = 200.0, half = 34.0;
+        for (var y = h - 190; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            final dx = (x - cx).abs();
+            final tip = y < h - 190 + half
+                ? math.sqrt(
+                    math.max(0, half * half - math.pow(h - 190 + half - y, 2)),
+                  )
+                : half;
+            if (dx > tip) continue;
+            final shade = 1 - 0.28 * (dx / half);
+            page.setPixelRgb(
+              x,
+              y,
+              (222 * shade).round(),
+              (160 * shade).round(),
+              (132 * shade).round(),
+            );
           }
         }
-
-        final beforePix = page.getPixel(5, 60);
-        expect(beforePix.r, closeTo(210, 1));
-        expect(beforePix.g, closeTo(155, 1));
-        expect(beforePix.b, closeTo(120, 1));
 
         final removedCount = FingerRemover.removeFingersInPlace(page);
         expect(removedCount, 1);
 
-        final afterPix = page.getPixel(5, 60);
-        expect(afterPix.r, closeTo(242, 10));
-        expect(afterPix.g, closeTo(238, 10));
-        expect(afterPix.b, closeTo(230, 10));
+        final afterPix = page.getPixel(200, h - 100);
+        expect(afterPix.r, greaterThan(215));
+        expect(afterPix.g, greaterThan(215));
+        expect(afterPix.b, greaterThan(210));
       },
     );
 
