@@ -34,7 +34,7 @@ class MoreToolsScreen extends StatelessWidget {
         title: const Text('More tools'),
         actions: [
           IconButton(
-            tooltip: 'Edit home shortcuts',
+            tooltip: 'Edit Quick tools',
             icon: const Icon(Icons.tune_rounded),
             onPressed: () => ManageShortcutsScreen.open(context),
           ),

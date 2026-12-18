@@ -137,7 +137,7 @@ void main() {
 
     testWidgets('full row: adding says so; removing frees a slot', (t) async {
       final c = await pump(t);
-      expect(find.text('On the home screen (3 of 7)'), findsOneWidget);
+      expect(find.text('In Quick tools (3 of 7)'), findsOneWidget);
       final pins = c.read(toolPinsProvider.notifier);
       for (final id in [
         ToolId.sign,
@@ -148,26 +148,26 @@ void main() {
         pins.add(id);
       }
       await t.pumpAndSettle();
-      expect(find.text('On the home screen (7 of 7)'), findsOneWidget);
+      expect(find.text('In Quick tools (7 of 7)'), findsOneWidget);
       expect(
-        find.text('The home screen is full. Remove a shortcut to add another.'),
+        find.text('Quick tools is full. Remove one to add another.'),
         findsOneWidget,
       );
 
-      await t.tap(find.byTooltip('Add Adjust to the home screen'));
+      await t.tap(find.byTooltip('Add Adjust to Quick tools'));
       await t.pump();
       expect(c.read(toolPinsProvider).length, 7);
       expect(
-        find.text('The home screen is full. Remove a shortcut first.'),
+        find.text('Quick tools is full. Remove one first.'),
         findsOneWidget,
       );
 
-      await t.tap(find.byTooltip('Remove Import file from the home screen'));
+      await t.tap(find.byTooltip('Remove Import file from Quick tools'));
       await t.pumpAndSettle();
-      expect(find.text('On the home screen (6 of 7)'), findsOneWidget);
+      expect(find.text('In Quick tools (6 of 7)'), findsOneWidget);
       expect(find.byKey(const ValueKey('add-importFile')), findsOneWidget);
 
-      await t.tap(find.byTooltip('Add Adjust to the home screen'));
+      await t.tap(find.byTooltip('Add Adjust to Quick tools'));
       await t.pumpAndSettle();
       expect(c.read(toolPinsProvider), contains(ToolId.adjust));
     });
@@ -180,7 +180,7 @@ void main() {
           t.widget<TextButton>(find.widgetWithText(TextButton, 'Reset'));
       expect(reset().onPressed, isNull);
 
-      await t.tap(find.byTooltip('Remove ID card from the home screen'));
+      await t.tap(find.byTooltip('Remove ID card from Quick tools'));
       await t.pumpAndSettle();
       expect(reset().onPressed, isNotNull);
 
