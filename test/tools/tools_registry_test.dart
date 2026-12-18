@@ -17,8 +17,14 @@ void main() {
   });
 
   test('pinned tools exist, are unique and leave a slot for More', () {
-    expect(AppTools.defaultPinned.toSet().length, AppTools.defaultPinned.length);
-    expect(AppTools.defaultPinned.length, lessThanOrEqualTo(AppTools.maxPinned));
+    expect(
+      AppTools.defaultPinned.toSet().length,
+      AppTools.defaultPinned.length,
+    );
+    expect(
+      AppTools.defaultPinned.length,
+      lessThanOrEqualTo(AppTools.maxPinned),
+    );
     expect(
       AppTools.gridTools.length + 1,
       lessThanOrEqualTo(AppTools.gridColumns * AppTools.gridMaxRows),

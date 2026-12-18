@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
 
-/// The shortcuts at the top of the library: a single row of round icons
-/// ([AppTools.gridColumns] slots, the last one always More tools). Same look
-/// as the More tools screen. Labels may wrap at large text sizes; the row
-/// grows in height instead of overflowing.
+/// The shortcuts at the top of the library: round icons in rows of
+/// [AppTools.gridColumns], the last one always More tools. With the default
+/// shortcuts it is a single row; it only grows to a second row (at most
+/// [AppTools.gridMaxRows]) when more shortcuts are added. Same look as the
+/// More tools screen. Labels may wrap at large text sizes; rows grow in
+/// height instead of overflowing.
 class ToolsGrid extends StatelessWidget {
   const ToolsGrid({
     super.key,
@@ -42,15 +44,24 @@ class ToolsGrid extends StatelessWidget {
         onTap: onMore,
       ),
     ];
+    final cols = AppTools.gridColumns;
+    final rows = <Widget>[
+      for (var start = 0; start < tiles.length; start += cols)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < cols; i++)
+              Expanded(
+                child: start + i < tiles.length
+                    ? tiles[start + i]
+                    : const SizedBox(),
+              ),
+          ],
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < AppTools.gridColumns; i++)
-            Expanded(child: i < tiles.length ? tiles[i] : const SizedBox()),
-        ],
-      ),
+      child: Column(children: rows),
     );
   }
 }
