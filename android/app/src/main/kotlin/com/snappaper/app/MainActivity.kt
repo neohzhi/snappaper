@@ -35,12 +35,23 @@ class MainActivity : FlutterActivity() {
             intent.action = Intent.ACTION_MAIN
         }
         super.onCreate(savedInstanceState)
+        // "Open with" / "Share to": only a fresh launch carries a new file. A restored activity
+        // gets its old intent back and must not import it again.
+        if (savedInstanceState == null) IncomingFiles.handle(this, intent)
+    }
+
+    // singleTop: a file opened while the app is already running arrives here.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        IncomingFiles.handle(this, intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result -> onCall(call, result) }
+        // Files opened or shared from other apps.
+        IncomingFiles.register(flutterEngine.dartExecutor.binaryMessenger)
         // Photo decode/encode for the scan pipeline (background thread).
         PhotoCodec.register(flutterEngine.dartExecutor.binaryMessenger)
         // Lets the camera screen send the person to this app's Settings page when the camera

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/features/documents/data/export/export_service.dart';
 import 'package:snappaper/features/documents/data/import/import_service.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
@@ -16,6 +17,13 @@ export 'package:snappaper/core/providers/shared_preferences_provider.dart';
 final storageServiceProvider = Provider<StorageService>(
   (ref) => StorageService(),
 );
+
+/// Files opened or shared from other apps ("Open with" / "Share to").
+final incomingFilesServiceProvider = Provider<IncomingFilesService>((ref) {
+  final service = IncomingFilesService();
+  ref.onDispose(service.dispose);
+  return service;
+});
 
 final captureServiceProvider = Provider<CaptureService>(
   (ref) => CaptureService(),
