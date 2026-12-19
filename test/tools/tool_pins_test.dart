@@ -77,12 +77,12 @@ void main() {
     });
 
     test(
-      'reorder follows ReorderableListView (move down adjusts index)',
+      'reorder follows onReorderItem (newIndex is the final position)',
       () async {
         final c = _container(await _prefs());
         final pins = c.read(toolPinsProvider.notifier);
-        // [importFile, imagesToPdf, idCard]: drag the first below the second.
-        pins.reorder(0, 2);
+        // [importFile, imagesToPdf, idCard]: move the first to second place.
+        pins.reorder(0, 1);
         expect(c.read(toolPinsProvider), [
           ToolId.imagesToPdf,
           ToolId.importFile,
@@ -91,9 +91,11 @@ void main() {
         // Drag the last to the start.
         pins.reorder(2, 0);
         expect(c.read(toolPinsProvider).first, ToolId.idCard);
-        // Out-of-range indexes are ignored.
+        // Out-of-range source is ignored; an oversized target goes to the end.
         pins.reorder(9, 0);
         expect(c.read(toolPinsProvider).length, 3);
+        pins.reorder(0, 99);
+        expect(c.read(toolPinsProvider).last, ToolId.idCard);
       },
     );
 

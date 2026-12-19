@@ -51,10 +51,11 @@ class ToolPinsController extends Notifier<List<ToolId>> {
     ]);
   }
 
-  /// Follows the convention of `ReorderableListView.onReorder`.
+  /// Moves the shortcut at [oldIndex] so it ends up at [newIndex]. Follows
+  /// `ReorderableListView.onReorderItem`: [newIndex] is already the final
+  /// position (the removed item has been accounted for).
   void reorder(int oldIndex, int newIndex) {
     if (oldIndex < 0 || oldIndex >= state.length) return;
-    if (newIndex > oldIndex) newIndex -= 1;
     newIndex = newIndex.clamp(0, state.length - 1).toInt();
     if (newIndex == oldIndex) return;
     final next = [...state];
