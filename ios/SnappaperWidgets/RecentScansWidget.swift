@@ -11,7 +11,7 @@ struct RecentScansWidget: Widget {
         }
         .configurationDisplayName("Recent scans")
         .description("Your latest scans, one tap to open.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -48,8 +48,8 @@ struct RecentScansView: View {
         }
     }
 
-    /// Medium and large. The number of rows follows the real height (see `RecentListPlan`), so a
-    /// large widget on a big phone lists more and a medium one on a small phone never clips.
+    /// Medium. The number of rows follows the real height (see `RecentListPlan`), so a medium
+    /// widget on a small phone never clips.
     private var list: some View {
         GeometryReader { geo in
             listContent(in: geo.size)

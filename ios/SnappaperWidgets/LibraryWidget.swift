@@ -11,7 +11,7 @@ struct LibraryWidget: Widget {
         }
         .configurationDisplayName("Library")
         .description("Document count and shortcuts.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -22,7 +22,6 @@ struct LibraryView: View {
     var body: some View {
         switch family {
         case .systemSmall: small.spBackground()
-        case .systemLarge: large.spBackground()
         default: medium.spBackground()
         }
     }
@@ -60,19 +59,6 @@ struct LibraryView: View {
         VStack(spacing: 8) {
             header
             if snapshot.total == 0 { EmptyPrompt() } else { stats }
-        }
-    }
-
-    private var large: some View {
-        VStack(spacing: 8) {
-            header
-            if snapshot.total == 0 { EmptyPrompt() } else { stats }
-            HStack(spacing: 6) {
-                Tile(symbol: "square.and.arrow.down", label: "Import", iconSize: 24, labelSize: 12, link: .importFile)
-                Tile(symbol: "person.text.rectangle", label: "ID card", iconSize: 24, labelSize: 12, link: .idCard)
-                Tile(symbol: "photo.on.rectangle", label: "To PDF", iconSize: 24, labelSize: 12, link: .gallery)
-            }
-            .frame(height: 68)
         }
     }
 }

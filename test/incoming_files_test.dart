@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/features/documents/data/import/incoming_plan.dart';
 
-IncomingFile _f(String name) => IncomingFile(path: '/cache/incoming_1/$name', name: name);
+IncomingFile _f(String name) =>
+    IncomingFile(path: '/cache/incoming_1/$name', name: name);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,7 +56,9 @@ void main() {
     });
 
     test('old Office files explain what to do', () {
-      final plan = planIncoming(IncomingBatch(files: [_f('old.doc'), _f('x.ppt')]));
+      final plan = planIncoming(
+        IncomingBatch(files: [_f('old.doc'), _f('x.ppt')]),
+      );
       expect(plan.jobCount, 0);
       expect(plan.problems.length, 2);
       expect(plan.problems.first, contains('.docx'));
@@ -72,7 +75,10 @@ void main() {
 
     test('notices from the Android side are kept, good files still run', () {
       final plan = planIncoming(
-        IncomingBatch(files: [_f('ok.txt')], notices: ['“big.pdf” is larger than 100 MB.']),
+        IncomingBatch(
+          files: [_f('ok.txt')],
+          notices: ['“big.pdf” is larger than 100 MB.'],
+        ),
       );
       expect(plan.jobCount, 1);
       expect(plan.problems, ['“big.pdf” is larger than 100 MB.']);
