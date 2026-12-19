@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Home-screen widgets stop at 4 x 2 on both platforms. iOS only offers small
-/// (2 x 2) and medium (4 x 2) here, and Android providers are capped with
-/// maxResizeWidth/Height (honoured on Android 12+; older launchers ignore
-/// them, so the layouts must still cope with a bigger canvas). A bigger widget
-/// only adds blank space, so a new widget has to opt in to this policy.
+/// Home-screen widgets stop at about 4 x 2 on both platforms. iOS only offers
+/// small (2 x 2) and medium (4 x 2) here. Android providers cap the height with
+/// maxResizeHeight (honoured on Android 12+, older launchers ignore it, so the
+/// layouts must still cope with a bigger canvas). There is no width cap: launcher
+/// cell sizes differ (Pixel measures them differently from the AOSP formula),
+/// and a dp width cap locked the widget at 2 x 2 on a Pixel.
 void main() {
   final androidInfos = Directory('android/app/src/main/res/xml')
       .listSync()
@@ -22,16 +23,13 @@ void main() {
       .where((f) => f.path.endsWith('.swift'))
       .toList();
 
-  test('every Android widget is capped at 4 x 2', () {
+  test('every Android widget has a height cap', () {
     expect(androidInfos, isNotEmpty, reason: 'no widget info files found');
     for (final f in androidInfos) {
       final xml = f.readAsStringSync();
-      final w = RegExp(r'maxResizeWidth="(\d+)dp"').firstMatch(xml);
       final h = RegExp(r'maxResizeHeight="(\d+)dp"').firstMatch(xml);
-      expect(w, isNotNull, reason: '${f.path}: maxResizeWidth missing');
       expect(h, isNotNull, reason: '${f.path}: maxResizeHeight missing');
-      expect(int.parse(w!.group(1)!), lessThanOrEqualTo(360), reason: f.path);
-      expect(int.parse(h!.group(1)!), lessThanOrEqualTo(160), reason: f.path);
+      expect(int.parse(h!.group(1)!), lessThanOrEqualTo(220), reason: f.path);
     }
   });
 

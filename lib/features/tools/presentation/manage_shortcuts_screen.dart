@@ -100,7 +100,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     buildDefaultDragHandles: false,
-                    onReorder: controller.reorder,
+                    onReorderItem: controller.reorder,
                     children: [
                       for (var i = 0; i < pinnedTools.length; i++)
                         SheetTile(
