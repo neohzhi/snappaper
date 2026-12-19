@@ -22,6 +22,7 @@ class TempCleaner {
     'save_',
     'share_',
     'gallery_',
+    'incoming_',
   ];
 
   static Future<void> run({

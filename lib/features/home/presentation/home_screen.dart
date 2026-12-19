@@ -43,7 +43,9 @@ import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/features/id_card/presentation/id_card_screen.dart';
 import 'package:snappaper/features/scan/data/capture_service.dart';
 import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
+import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/core/platform/launch_action.dart';
+import 'package:snappaper/features/documents/data/import/incoming_plan.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,6 +109,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   final Set<LaunchActionKind> _launchRunning = <LaunchActionKind>{};
 
   StreamSubscription<LaunchAction>? _launchSub;
+  StreamSubscription<IncomingBatch>? _incomingSub;
+
+  /// Files opened from other apps wait here while one is being imported.
+  final List<IncomingBatch> _incomingQueue = [];
+  bool _incomingRunning = false;
 
   // `build()` watches every provider below, so the screen rebuilds when any of
   // them changes. These getters are read-only snapshots for the helper methods
@@ -155,6 +162,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // Widget and launcher-shortcut taps.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_attachLaunchActions());
+      if (mounted) unawaited(_attachIncomingFiles());
     });
   }
 
@@ -165,6 +173,103 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _launchSub = service.actions.listen((a) => unawaited(_handleLaunch(a)));
     final initial = await service.attach();
     if (initial != null && mounted) unawaited(_handleLaunch(initial));
+  }
+
+  /// Files opened with, or shared to, this app. Listens first, then asks for
+  /// the ones that arrived before the app was ready.
+  Future<void> _attachIncomingFiles() async {
+    final service = ref.read(incomingFilesServiceProvider);
+    _incomingSub = service.batches.listen((b) => unawaited(_handleIncoming(b)));
+    for (final batch in await service.attach()) {
+      if (!mounted) return;
+      unawaited(_handleIncoming(batch));
+    }
+  }
+
+  /// One batch at a time, in the order they arrived.
+  Future<void> _handleIncoming(IncomingBatch batch) async {
+    if (!mounted) return;
+    _incomingQueue.add(batch);
+    if (_incomingRunning) return;
+    _incomingRunning = true;
+    try {
+      while (_incomingQueue.isNotEmpty && mounted) {
+        await _processIncoming(_incomingQueue.removeAt(0));
+      }
+    } finally {
+      _incomingRunning = false;
+    }
+  }
+
+  Future<void> _processIncoming(IncomingBatch batch) async {
+    final plan = planIncoming(batch);
+    if (plan.problems.isNotEmpty) _showMessage(plan.problems.join('\n'));
+    if (plan.jobCount == 0) return;
+
+    // Another import or scan is running: wait for it rather than overlap.
+    while (_isScanning && mounted) {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+    if (!mounted) return;
+
+    // Same as a widget tap: close screens above the library first (one that
+    // asks about unsaved changes can still ask). If one stays, the file is
+    // still imported, just not opened on top of it.
+    final atLibrary = await _returnToLibrary();
+    if (!mounted) return;
+
+    final open = atLibrary && plan.jobCount == 1;
+    var imported = 0;
+    for (final file in plan.documents) {
+      if (!mounted) return;
+      if (await _importFromPath(file.path, file.name, open: open)) imported++;
+      await _dropIncoming(file.path);
+    }
+    if (plan.pictures.isNotEmpty && mounted) {
+      final ok = await _importIncomingPictures([
+        for (final f in plan.pictures) f.path,
+      ], open: open);
+      if (ok) imported++;
+    }
+    if (mounted && imported > 0 && !open) {
+      _showMessage(
+        imported == 1
+            ? 'Imported 1 file.'
+            : 'Imported $imported files. Find them in the library.',
+      );
+    }
+  }
+
+  /// Several pictures shared together become one document (like the gallery
+  /// import). The copies are left for the temp cleaner: the pending scan reads
+  /// them while it is enhanced.
+  Future<bool> _importIncomingPictures(
+    List<String> paths, {
+    required bool open,
+  }) async {
+    if (!mounted) return false;
+    setState(() => _isScanning = true);
+    try {
+      await _processAndSave(paths, open: open);
+      return true;
+    } catch (e) {
+      _showMessage('Import failed: ${friendlyError(e)}');
+      return false;
+    } finally {
+      if (mounted) setState(() => _isScanning = false);
+    }
+  }
+
+  /// Removes the private copy of a shared file once it has been imported.
+  /// Only ever deletes inside a folder this feature created.
+  Future<void> _dropIncoming(String path) async {
+    try {
+      final dir = File(path).parent;
+      if (dir.uri.pathSegments.where((s) => s.isNotEmpty).last
+          .startsWith('incoming_')) {
+        await dir.delete(recursive: true);
+      }
+    } catch (_) {}
   }
 
   /// A widget or shortcut means "start this from the library". Screens above
@@ -251,6 +356,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _alignTimer?.cancel();
     _scroll.dispose();
     _launchSub?.cancel();
+    _incomingSub?.cancel();
     _searchDebounce?.cancel();
     _searchController.dispose();
     _searchFocus.dispose();
@@ -565,7 +671,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// pages are found, cut flat and enhanced in the background
   /// ([ImportQueue]) and replace the photos one by one as they finish, so
   /// nothing waits for the whole batch.
-  Future<void> _processAndSave(List<String> rawPaths) async {
+  Future<void> _processAndSave(List<String> rawPaths, {bool open = true}) async {
     final total = rawPaths.length;
     _setStatus('Opening $total ${total == 1 ? 'photo' : 'photos'}…');
     try {
@@ -575,7 +681,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       await _library.reload();
       if (!mounted) return;
       _setStatus(null);
-      _open(doc); // not awaited: unlock the buttons right away
+      if (open) _open(doc); // not awaited: unlock the buttons right away
     } finally {
       _setStatus(null);
     }
@@ -640,32 +746,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       }
     }
 
+    await _importFromPath(path, file.name, thenAction: thenAction);
+  }
+
+  /// Imports a file that is already on disk (picked, or opened from another
+  /// app) and, unless [open] is false, opens the new document. False when it
+  /// could not be imported (the reason has been shown).
+  Future<bool> _importFromPath(
+    String path,
+    String name, {
+    DocumentAction? thenAction,
+    bool open = true,
+  }) async {
     // Not every picker version reports a size, so measure the file itself.
     try {
       if (await File(path).length() == 0) {
-        _showMessage('“${file.name}” is empty.');
-        return;
+        _showMessage('“$name” is empty.');
+        return false;
       }
     } catch (e) {
       _showMessage('Could not read that file: ${friendlyError(e)}');
-      return;
+      return false;
     }
-    if (!mounted) return;
+    if (!mounted) return false;
 
     setState(() => _isScanning = true);
-    _setStatus('Importing ${file.name}…');
+    _setStatus('Importing $name…');
     try {
       final doc = await _importService.importFile(
         path,
-        displayName: file.name,
+        displayName: name,
         onStatus: _setStatus,
       );
       HapticFeedback.mediumImpact();
       await _library.reload();
       _setStatus(null);
-      if (mounted) _open(doc, action: thenAction);
+      if (open && mounted) _open(doc, action: thenAction);
+      return true;
     } catch (e) {
       _showMessage('Import failed: ${friendlyError(e)}');
+      return false;
     } finally {
       _setStatus(null);
       if (mounted) setState(() => _isScanning = false);
