@@ -265,7 +265,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Future<void> _dropIncoming(String path) async {
     try {
       final dir = File(path).parent;
-      if (dir.uri.pathSegments.where((s) => s.isNotEmpty).last
+      if (dir.uri.pathSegments
+          .where((s) => s.isNotEmpty)
+          .last
           .startsWith('incoming_')) {
         await dir.delete(recursive: true);
       }
@@ -671,7 +673,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// pages are found, cut flat and enhanced in the background
   /// ([ImportQueue]) and replace the photos one by one as they finish, so
   /// nothing waits for the whole batch.
-  Future<void> _processAndSave(List<String> rawPaths, {bool open = true}) async {
+  Future<void> _processAndSave(
+    List<String> rawPaths, {
+    bool open = true,
+  }) async {
     final total = rawPaths.length;
     _setStatus('Opening $total ${total == 1 ? 'photo' : 'photos'}…');
     try {
