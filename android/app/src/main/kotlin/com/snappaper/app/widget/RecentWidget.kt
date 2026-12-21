@@ -42,15 +42,17 @@ class RecentWidget : AppWidgetProvider() {
     companion object {
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
-                manager.updateAppWidget(id, build(context, options))
+                val snap = WidgetStore(context).read()
+                val views = WidgetSizing.buildResponsive(context, options) { size ->
+                    build(context, snap, size)
+                }
+                manager.updateAppWidget(id, views)
             } catch (_: Exception) {
                 // Never let a drawing problem crash the app process.
             }
         }
 
-        private fun build(context: Context, options: Bundle?): RemoteViews {
-            val snap = WidgetStore(context).read()
-            val size = WidgetSizing.read(context, options)
+        private fun build(context: Context, snap: WidgetStore.Snapshot, size: WidgetSizing.Size): RemoteViews {
             val plan = RecentPlan.plan(
                 heightDp = size.heightDp,
                 fontScale = context.resources.configuration.fontScale,

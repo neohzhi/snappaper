@@ -32,34 +32,40 @@ class QuickActionsWidget : AppWidgetProvider() {
     companion object {
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
-                val size = WidgetSizing.read(context, options)
-                val layout = QuickPlan.layout(size.widthDp, size.heightDp)
-                val views = RemoteViews(
-                    context.packageName,
-                    when (layout) {
-                        QuickPlan.Layout.ROW4 -> R.layout.widget_quick_full
-                        QuickPlan.Layout.GRID -> R.layout.widget_quick_grid
-                        QuickPlan.Layout.COMPACT -> R.layout.widget_quick_compact
-                    },
-                )
-                views.setOnClickPendingIntent(
-                    R.id.tile_scan, WidgetActions.pendingIntent(context, WidgetActions.SCAN),
-                )
-                views.setOnClickPendingIntent(
-                    R.id.tile_import, WidgetActions.pendingIntent(context, WidgetActions.IMPORT_FILE),
-                )
-                if (layout != QuickPlan.Layout.COMPACT) {
-                    views.setOnClickPendingIntent(
-                        R.id.tile_id, WidgetActions.pendingIntent(context, WidgetActions.ID_CARD),
-                    )
-                    views.setOnClickPendingIntent(
-                        R.id.tile_pdf, WidgetActions.pendingIntent(context, WidgetActions.GALLERY),
-                    )
+                val views = WidgetSizing.buildResponsive(context, options) { size ->
+                    build(context, size)
                 }
                 manager.updateAppWidget(id, views)
             } catch (_: Exception) {
                 // A widget that fails to draw must never take the app process down with it.
             }
+        }
+
+        private fun build(context: Context, size: WidgetSizing.Size): RemoteViews {
+            val layout = QuickPlan.layout(size.widthDp, size.heightDp)
+            val views = RemoteViews(
+                context.packageName,
+                when (layout) {
+                    QuickPlan.Layout.ROW4 -> R.layout.widget_quick_full
+                    QuickPlan.Layout.GRID -> R.layout.widget_quick_grid
+                    QuickPlan.Layout.COMPACT -> R.layout.widget_quick_compact
+                },
+            )
+            views.setOnClickPendingIntent(
+                R.id.tile_scan, WidgetActions.pendingIntent(context, WidgetActions.SCAN),
+            )
+            views.setOnClickPendingIntent(
+                R.id.tile_import, WidgetActions.pendingIntent(context, WidgetActions.IMPORT_FILE),
+            )
+            if (layout != QuickPlan.Layout.COMPACT) {
+                views.setOnClickPendingIntent(
+                    R.id.tile_id, WidgetActions.pendingIntent(context, WidgetActions.ID_CARD),
+                )
+                views.setOnClickPendingIntent(
+                    R.id.tile_pdf, WidgetActions.pendingIntent(context, WidgetActions.GALLERY),
+                )
+            }
+            return views
         }
     }
 }
