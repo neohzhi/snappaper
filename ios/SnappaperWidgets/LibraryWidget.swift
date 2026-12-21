@@ -18,6 +18,10 @@ struct LibraryWidget: Widget {
 struct LibraryView: View {
     let snapshot: LibrarySnapshot
     @Environment(\.widgetFamily) private var family
+    @ScaledMetric(relativeTo: .subheadline) private var brandSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .footnote) private var labelSize: CGFloat = 13
+    @ScaledMetric(relativeTo: .caption2) private var metaSize: CGFloat = 11
 
     var body: some View {
         switch family {
@@ -45,12 +49,16 @@ struct LibraryView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Snappaper").font(.system(size: 14, weight: .bold)).foregroundColor(SPTheme.dim)
+            Text("Snappaper").font(.system(size: min(brandSize, 18), weight: .bold)).foregroundColor(SPTheme.dim)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
-            Text("\(snapshot.total)").font(.system(size: 40, weight: .bold)).foregroundColor(SPTheme.onTonal)
+            Text("\(snapshot.total)").font(.system(size: min(countSize, 48), weight: .bold)).foregroundColor(SPTheme.onTonal)
+                .lineLimit(1).minimumScaleFactor(0.6)
             Text(snapshot.total == 1 ? "document" : "documents")
-                .font(.system(size: 13)).foregroundColor(SPTheme.dim)
-            Text(lastScanLabel(snapshot)).font(.system(size: 11)).foregroundColor(SPTheme.dim).lineLimit(1)
+                .font(.system(size: min(labelSize, 16))).foregroundColor(SPTheme.dim)
+                .lineLimit(1).minimumScaleFactor(0.8)
+            Text(lastScanLabel(snapshot)).font(.system(size: min(metaSize, 14))).foregroundColor(SPTheme.dim)
+                .lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(WidgetLink.library.url)

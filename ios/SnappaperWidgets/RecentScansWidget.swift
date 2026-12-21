@@ -18,6 +18,8 @@ struct RecentScansWidget: Widget {
 struct RecentScansView: View {
     let snapshot: LibrarySnapshot
     @Environment(\.widgetFamily) private var family
+    @ScaledMetric(relativeTo: .caption) private var captionSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .headline) private var smallTitleSize: CGFloat = 16
 
     var body: some View {
         switch family {
@@ -31,12 +33,15 @@ struct RecentScansView: View {
         Group {
             if let doc = snapshot.recent.first {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Latest scan").font(.system(size: 12)).foregroundColor(SPTheme.dim)
+                    Text("Latest scan").font(.system(size: min(captionSize, 15))).foregroundColor(SPTheme.dim)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     Text(doc.title.isEmpty ? "Untitled scan" : doc.title)
-                        .font(.system(size: 16, weight: .bold)).foregroundColor(SPTheme.onTonal).lineLimit(3)
+                        .font(.system(size: min(smallTitleSize, 20), weight: .bold)).foregroundColor(SPTheme.onTonal)
+                        .lineLimit(3).minimumScaleFactor(0.8)
                     Text("\(pagesLabel(doc.pages)) · \(dayLabel(doc.updatedAt))")
-                        .font(.system(size: 12)).foregroundColor(SPTheme.dim).lineLimit(1)
+                        .font(.system(size: min(captionSize, 15))).foregroundColor(SPTheme.dim)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .widgetURL(WidgetLink.openDocument(doc.id).url)
