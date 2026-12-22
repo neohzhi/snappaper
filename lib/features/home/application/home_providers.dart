@@ -83,6 +83,11 @@ class SelectionController extends Notifier<List<String>> {
   void clear() => state = const [];
 }
 
+/// Prepared search text, kept while the library changes around it.
+final searchCacheProvider = Provider<TextSearchCache>(
+  (ref) => TextSearchCache(),
+);
+
 /// Search index over the library: a document's title is its main text, its
 /// extracted (OCR) text only matches when the title does not. Rebuilt only
 /// when the library changes, so typing stays cheap.
@@ -99,6 +104,7 @@ final _documentSearchIndexProvider = Provider<TextSearchIndex<ScannedDocument>>(
       docs,
       names: (d) => [d.title],
       secondaryNames: (d) => d.hasText ? [d.ocrText!] : const [],
+      cache: ref.watch(searchCacheProvider),
     );
   },
 );

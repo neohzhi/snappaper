@@ -204,6 +204,7 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
     ..invalidate(ocrLanguageProvider)
     ..invalidate(libraryViewProvider)
     ..invalidate(toolPinsProvider)
+    ..invalidate(searchCacheProvider)
     ..invalidate(selectionProvider)
     ..invalidate(consentProvider);
 
