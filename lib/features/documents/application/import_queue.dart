@@ -9,7 +9,6 @@ import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/perf/import_tuning.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
-import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 
@@ -54,9 +53,6 @@ class ImportQueue extends Notifier<ImportSummary?> {
   final Map<String, _Batch> _batches = {};
   int _active = 0;
   int _seq = 0;
-
-  bool _reloading = false;
-  bool _reloadAgain = false;
 
   StorageService get _storage => ref.read(storageServiceProvider);
 
@@ -167,7 +163,6 @@ class ImportQueue extends Notifier<ImportSummary?> {
       job.docId,
       result != null ? {...stages, 'proc': procMs, 'save': saveMs} : null,
     );
-    unawaited(_refreshLibrary());
   }
 
   void _finishOne(String docId, Map<String, int>? stages) {
@@ -189,23 +184,6 @@ class ImportQueue extends Notifier<ImportSummary?> {
         '${ImportTuning.workers} workers, first page started after '
         '${b.firstStartMs ?? 0} ms. Per page (ms): $avg',
       );
-    }
-  }
-
-  /// Reloads the library, merging bursts of finished pages into one reload.
-  Future<void> _refreshLibrary() async {
-    if (_reloading) {
-      _reloadAgain = true;
-      return;
-    }
-    _reloading = true;
-    try {
-      do {
-        _reloadAgain = false;
-        await ref.read(documentsProvider.notifier).reload();
-      } while (_reloadAgain);
-    } finally {
-      _reloading = false;
     }
   }
 }

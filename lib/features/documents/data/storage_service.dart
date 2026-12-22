@@ -34,8 +34,20 @@ class _PageRef {
   final PageSource? source;
 }
 
+/// Told the whole library after each successful save of the index.
+typedef IndexListener = void Function(List<ScannedDocument> docs);
+
 class StorageService {
   static const String _metadataFileName = 'scanned_documents.json';
+
+  final Set<IndexListener> _listeners = {};
+
+  /// Every change to the library ends in [saveDocuments], so listening here
+  /// sees them all. Returns the call that stops listening.
+  void Function() addIndexListener(IndexListener listener) {
+    _listeners.add(listener);
+    return () => _listeners.remove(listener);
+  }
 
   /// All index writes in the app go through this queue, so two screens saving
   /// at once can never overwrite each other's changes (read-modify-write race).
@@ -199,6 +211,15 @@ class StorageService {
       flush: true,
     );
     await tmp.rename(file.path);
+    for (final listener in List.of(_listeners)) {
+      try {
+        listener(List.unmodifiable(docs));
+      } catch (e, st) {
+        // The save already succeeded: a listener must not turn it into a
+        // failure.
+        swallow('StorageService.listener', e, st);
+      }
+    }
   }
 
   Future<ScannedDocument?> getDocument(String id) async {

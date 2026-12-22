@@ -30,7 +30,6 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
 
   bool _running = false;
   bool _dirty = false;
-  bool _saved = false;
   String? _error;
   int _page = 0;
   int _total = 0;
@@ -77,7 +76,6 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
         },
       );
       await _storage.saveOcrText(widget.document.id, text);
-      _saved = true;
       if (!mounted) return;
       setState(() {
         _controller.text = text;
@@ -104,7 +102,6 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       }
       return false;
     }
-    _saved = true;
     _dirty = false;
     return true;
   }
@@ -142,7 +139,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (_dirty && !await _save()) return;
-        if (context.mounted) Navigator.pop(context, _saved);
+        if (context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
         appBar: AppBar(
@@ -150,7 +147,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
           leading: BackButton(
             onPressed: () async {
               if (_dirty && !await _save()) return;
-              if (context.mounted) Navigator.pop(context, _saved);
+              if (context.mounted) Navigator.pop(context);
             },
           ),
           actions: [

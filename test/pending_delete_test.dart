@@ -6,10 +6,23 @@ import 'package:snappaper/features/documents/application/documents_controller.da
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 
-/// Only the two calls the controller makes; everything else is unused here.
+/// Only the calls the controller makes; everything else is unused here.
 class _FakeStorage implements StorageService {
   _FakeStorage(this.docs);
   final List<ScannedDocument> docs;
+  IndexListener? listener;
+
+  /// What a save by a screen or the import queue looks like to the library.
+  void save(ScannedDocument doc) {
+    docs.add(doc);
+    listener?.call(List.of(docs));
+  }
+
+  @override
+  void Function() addIndexListener(IndexListener l) {
+    listener = l;
+    return () => listener = null;
+  }
 
   @override
   Future<List<ScannedDocument>> loadDocuments({bool strict = false}) async =>
@@ -81,5 +94,20 @@ void main() {
     await lib.commitDelete([_doc('a')]);
     expect(prefs.getStringList('pending_delete_ids'), isNull);
     expect(storage.docs.map((d) => d.id), ['b']);
+  });
+
+  test('a save shows in the library and in documentProvider at once', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final storage = _FakeStorage([_doc('a'), _doc('b')]);
+    final c = await _start(prefs, storage);
+    await c.read(documentsProvider.notifier).hide({'a'});
+
+    storage.save(_doc('c'));
+
+    // The hidden document stays hidden.
+    expect(c.read(documentsProvider).value!.map((d) => d.id), ['b', 'c']);
+    expect(c.read(documentProvider('c'))?.title, 'c');
+    expect(c.read(documentProvider('a')), isNull);
   });
 }
