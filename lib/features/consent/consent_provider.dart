@@ -91,7 +91,7 @@ class ConsentNotifier extends Notifier<ConsentState> {
   @override
   ConsentState build() {
     try {
-      final prefs = ref.read(sharedPreferencesProvider);
+      final prefs = ref.watch(sharedPreferencesProvider);
       final raw = prefs.getString(recordKey);
       if (raw != null) {
         // A record that cannot be read counts as "not accepted" (fail closed).

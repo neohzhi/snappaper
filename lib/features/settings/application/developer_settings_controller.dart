@@ -71,7 +71,7 @@ final developerSettingsProvider =
 class DeveloperSettingsController extends Notifier<DeveloperSettings> {
   @override
   DeveloperSettings build() {
-    final s = DeveloperSettingsStore.load(ref.read(sharedPreferencesProvider));
+    final s = DeveloperSettingsStore.load(ref.watch(sharedPreferencesProvider));
     DeveloperSettingsStore.apply(s);
     return s;
   }

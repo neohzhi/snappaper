@@ -14,7 +14,7 @@ class ThemeModeController extends Notifier<ThemeMode> {
 
   @override
   ThemeMode build() {
-    final name = ref.read(sharedPreferencesProvider).getString(_key);
+    final name = ref.watch(sharedPreferencesProvider).getString(_key);
     return ThemeMode.values.firstWhere(
       (m) => m.name == name,
       orElse: () => ThemeMode.system,
@@ -100,7 +100,7 @@ class CameraSettingsController extends Notifier<CameraSettings> {
 
   @override
   CameraSettings build() {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final prefs = ref.watch(sharedPreferencesProvider);
     return CameraSettings(
       autoCapture: prefs.getBool(_autoKey) ?? true,
       quality: CameraQuality.initial(

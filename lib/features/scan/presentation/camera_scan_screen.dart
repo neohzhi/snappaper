@@ -312,7 +312,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     };
     try {
       await c.setFlashMode(next);
-      setState(() => _flash = next);
+      if (mounted) setState(() => _flash = next);
     } catch (_) {}
   }
 

@@ -14,7 +14,7 @@ class OcrLanguageController extends Notifier<OcrLanguage> {
 
   @override
   OcrLanguage build() {
-    final name = ref.read(sharedPreferencesProvider).getString(_key);
+    final name = ref.watch(sharedPreferencesProvider).getString(_key);
     return OcrLanguage.values.firstWhere(
       (l) => l.name == name,
       orElse: () => OcrLanguage.latin,

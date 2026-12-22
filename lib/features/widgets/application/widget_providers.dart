@@ -19,7 +19,7 @@ final homeWidgetBridgeProvider = Provider<HomeWidgetBridge>(
 
 /// Whether this launcher can add a widget from inside the app.
 final widgetPinSupportedProvider = FutureProvider<bool>(
-  (ref) => ref.read(homeWidgetBridgeProvider).canPin(),
+  (ref) => ref.watch(homeWidgetBridgeProvider).canPin(),
 );
 
 /// Keeps the widgets in step with the library. Watched once from the app root.
