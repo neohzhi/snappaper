@@ -7,7 +7,7 @@ import 'package:snappaper/features/documents/application/documents_controller.da
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dart:io';
-import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:path_provider/path_provider.dart';
 
@@ -30,6 +30,9 @@ import 'package:snappaper/features/documents/data/export/export_service.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:snappaper/features/documents/data/export/zip_images.dart';
+import 'package:snappaper/features/documents/presentation/widgets/enhancing_overlay.dart';
+import 'package:snappaper/features/documents/presentation/widgets/rename_dialog.dart';
 import 'package:snappaper/features/documents/presentation/ocr_screen.dart';
 import 'package:snappaper/features/documents/presentation/page_manager_screen.dart';
 import 'package:snappaper/features/documents/presentation/page_reorder_screen.dart';
@@ -40,7 +43,6 @@ import 'package:snappaper/features/eraser/presentation/eraser_screen.dart';
 import 'package:snappaper/features/scan/data/capture_service.dart';
 import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
 import 'package:snappaper/features/signature/presentation/sign_page_screen.dart';
-import 'package:archive/archive.dart';
 import 'package:gal/gal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -77,14 +79,24 @@ class DocumentDetailScreen extends ConsumerStatefulWidget {
 
 class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   // Resolved in initState and kept: they stay valid after this screen is
-  // popped, so an operation that finishes late can still refresh the library
+  // popped, so an operation that finishes late can still save its result
   // (`ref` itself must not be used once the screen is disposed).
   late final StorageService _storage;
   late final CaptureService _capture;
   late final ExportService _exporter;
   late final DocumentsController _library;
 
-  late ScannedDocument _doc;
+  /// The last version seen, used once the document has left the library.
+  late ScannedDocument _lastSeen;
+
+  /// The document as the library has it now; the screen keeps no copy to fall
+  /// out of step.
+  ScannedDocument get _doc {
+    if (mounted) {
+      _lastSeen = ref.read(documentProvider(widget.document.id)) ?? _lastSeen;
+    }
+    return _lastSeen;
+  }
 
   // Notices float above the thumbnail strip and the toolbar.
   // Keeps the page viewer (and its zoom / scroll state) alive when the screen
@@ -133,7 +145,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     _capture = ref.read(captureServiceProvider);
     _exporter = ref.read(exportServiceProvider);
     _library = ref.read(documentsProvider.notifier);
-    _doc = widget.document;
+    _lastSeen = widget.document;
     _pageController = PageController();
     // Pages still being enhanced (also after a restart): make sure they are
     // queued. Nothing happens for pages that already are.
@@ -233,10 +245,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       _busyLabel = label;
     });
     try {
-      final updated = await op();
-      _library.reload();
-      if (!mounted) return true;
-      setState(() => _doc = updated);
+      await op();
       return true;
     } catch (e) {
       _snack('$errorPrefix: ${friendlyError(e)}');
@@ -251,18 +260,18 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     }
   }
 
-  Future<void> _reload({int? page}) async {
-    final fresh = await _storage.getDocument(_doc.id);
-    _library.reload();
+  /// Shows [page] after pages were moved or removed; leaves the screen if the
+  /// document is gone.
+  void _showPage(int page) {
     if (!mounted) return;
-    if (fresh == null) {
+    final id = widget.document.id;
+    final docs = ref.read(documentsProvider).value;
+    if (docs != null && !docs.any((d) => d.id == id)) {
       Navigator.pop(context);
       return;
     }
-    setState(() {
-      _doc = fresh;
-      _currentPage = (page ?? _currentPage).clamp(0, fresh.pageCount - 1);
-    });
+    final last = math.max(0, _doc.pageCount - 1);
+    setState(() => _currentPage = page.clamp(0, last));
     if (_pageController.hasClients) _pageController.jumpToPage(_currentPage);
   }
 
@@ -518,7 +527,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     try {
       // Reading and zipping many pages is heavy: keep it off the UI thread.
       final names = List<String>.of(paths);
-      zip = await _zipInBackground(names, base);
+      zip = await zipImagesInBackground(names, base);
     } catch (e) {
       _snack('Could not prepare the images: ${friendlyError(e)}');
       return;
@@ -562,9 +571,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       };
 
       if (result.newOcrText != null) {
-        final updated = await _storage.saveOcrText(_doc.id, result.newOcrText!);
-        _library.reload();
-        if (mounted && updated != null) setState(() => _doc = updated);
+        await _storage.saveOcrText(_doc.id, result.newOcrText!);
       }
       if (!mounted) return;
       await _deliverFile(
@@ -990,7 +997,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               before.editOf(index),
               ocrText: before.ocrText,
             );
-            await _reload(page: index);
+            _showPage(index);
             _snack('Edit undone');
           } catch (e) {
             _snack('Could not undo: ${friendlyError(e)}');
@@ -1189,10 +1196,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 
   Future<void> _openOcr() async {
-    final changed = await Navigator.of(
+    await Navigator.of(
       context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => OcrScreen(document: _doc)));
-    if (changed == true) await _reload();
+    ).push<void>(MaterialPageRoute(builder: (_) => OcrScreen(document: _doc)));
   }
 
   /// Reorder pages: its own screen, straight from the Page tab.
@@ -1204,7 +1210,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => PageReorderScreen(document: _doc)),
     );
-    if (changed == true) await _reload(page: 0);
+    if (changed == true) _showPage(0);
   }
 
   /// Manage pages: select several, then split them out or delete them.
@@ -1216,7 +1222,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => PageManagerScreen(document: _doc)),
     );
-    if (changed == true) await _reload(page: 0);
+    if (changed == true) _showPage(0);
   }
 
   Future<void> _addPages() async {
@@ -1310,7 +1316,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final index = _currentPage;
     final before = _doc;
     final storage = _storage;
-    final library = _library;
     setState(() {
       _busy = true;
       _busyLabel = 'Deleting page…';
@@ -1320,7 +1325,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       // Keep a copy aside so the Undo below can bring the page back.
       backup = await storage.backupDocument(before);
       await storage.deletePages(before, {index});
-      await _reload(page: index);
+      _showPage(index);
     } catch (e) {
       await storage.discardBackup(backup);
       backup = null;
@@ -1349,8 +1354,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     ).closed.then((reason) async {
       if (reason == SnackBarClosedReason.action) {
         await storage.restoreDocument(before, kept);
-        library.reload();
-        if (mounted) await _reload(page: index);
+        _showPage(index);
       } else {
         await storage.discardBackup(kept);
       }
@@ -1359,26 +1363,19 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   Future<void> _toggleFavorite() async {
     HapticFeedback.selectionClick();
-    final before = _doc;
-    setState(() => _doc = before.copyWith(favorite: !before.favorite));
-    final saved = await _library.toggleFavorite(before);
-    if (saved || !mounted) return;
-    setState(() => _doc = _doc.copyWith(favorite: before.favorite));
-    _snack('Could not update favorites');
+    final saved = await _library.toggleFavorite(_doc);
+    if (!saved && mounted) _snack('Could not update favorites');
   }
 
   Future<void> _renameDocument() async {
     final newTitle = await showDialog<String>(
       context: context,
-      builder: (context) => _RenameDialog(initial: _doc.title),
+      builder: (context) => RenameDialog(initial: _doc.title),
     );
 
     if (newTitle != null && newTitle.isNotEmpty && newTitle != _doc.title) {
       try {
-        final updated = await _storage.updateDocumentTitle(_doc.id, newTitle);
-        _library.reload();
-        if (!mounted) return;
-        setState(() => _doc = updated ?? _doc.copyWith(title: newTitle));
+        await _storage.updateDocumentTitle(_doc.id, newTitle);
       } catch (e) {
         _snack('Could not rename: ${friendlyError(e)}');
       }
@@ -1444,21 +1441,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    // A page finished in the background: show it. Only while pages are
-    // pending, because then every edit is blocked and nothing local can be
-    // overwritten.
-    ref.listen(documentsProvider, (_, next) {
-      if (!_doc.isProcessing) return;
-      final list = next.value;
-      if (list == null) return;
-      for (final d in list) {
-        if (d.id != _doc.id) continue;
-        if (d.pendingPages.length != _doc.pendingPages.length && mounted) {
-          setState(() => _doc = d);
-        }
-        return;
-      }
-    });
+    // Rebuild on any change to this document, then keep the page in range.
+    ref.watch(documentProvider(widget.document.id));
+    _currentPage = _currentPage.clamp(0, math.max(0, _doc.pageCount - 1));
     ref.listen(importQueueProvider, (_, summary) {
       if (summary != null && (ModalRoute.of(context)?.isCurrent ?? false)) {
         _snack(summary.text);
@@ -1672,7 +1657,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                     if (!_doc.pendingPages.contains(path)) return page;
                     return Stack(
                       fit: StackFit.expand,
-                      children: [page, const _EnhancingOverlay()],
+                      children: [page, const EnhancingOverlay()],
                     );
                   },
                 ),
@@ -1983,116 +1968,4 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       ],
     );
   }
-}
-
-/// Shown over a page that is still being found, cut and enhanced: the photo
-/// underneath is already viewable and zoomable, the pill says what is going on.
-class _EnhancingOverlay extends StatelessWidget {
-  const _EnhancingOverlay();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return IgnorePointer(
-      child: ColoredBox(
-        color: Colors.black.withValues(alpha: 0.16),
-        child: Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2.4),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Enhancing…',
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RenameDialog extends StatefulWidget {
-  const _RenameDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_RenameDialog> createState() => _RenameDialogState();
-}
-
-/// Owns its [TextEditingController], so the controller is disposed only after
-/// the dialog's closing animation has finished (disposing it right after
-/// `showDialog` returns crashes while the field is still on screen).
-class _RenameDialogState extends State<_RenameDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initial,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Rename document'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(
-          border: OutlineInputBorder(),
-          labelText: 'Document name',
-        ),
-        onSubmitted: (v) => Navigator.pop(context, v.trim()),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          child: const Text('Save'),
-        ),
-      ],
-    );
-  }
-}
-
-/// Top level on purpose: a closure made inside a State method could drag the
-/// whole State object into the isolate message.
-Future<Uint8List> _zipInBackground(List<String> paths, String base) =>
-    Isolate.run(() => _zipImages(paths, base));
-
-/// Zips page images (runs in a background isolate).
-Uint8List _zipImages(List<String> paths, String base) {
-  final archive = Archive();
-  for (var i = 0; i < paths.length; i++) {
-    archive.addFile(
-      ArchiveFile.bytes(
-        FileShare.pageName(base, i, paths.length, 'jpg'),
-        File(paths[i]).readAsBytesSync(),
-      ),
-    );
-  }
-  return Uint8List.fromList(ZipEncoder().encodeBytes(archive));
 }

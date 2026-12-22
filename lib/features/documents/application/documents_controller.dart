@@ -5,10 +5,10 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The document library: single source of truth for the home screen.
+/// The document library: the single source of truth for every screen.
 ///
-/// Any screen that changes a document calls [reload] afterwards; there is no
-/// callback to thread through the navigation stack any more.
+/// It follows [StorageService]'s saves, so whoever changes a document (a
+/// screen, the import queue) has nothing to refresh afterwards.
 final documentsProvider =
     AsyncNotifierProvider<DocumentsController, List<ScannedDocument>>(
       DocumentsController.new,
@@ -25,14 +25,31 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
 
   static const _pendingKey = 'pending_delete_ids';
 
+  /// Counts the saves seen, so a read that started before one is not used.
+  int _revision = 0;
+
   StorageService get _storage => ref.read(storageServiceProvider);
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
   @override
   Future<List<ScannedDocument>> build() async {
+    final storage = ref.watch(storageServiceProvider);
     await _finishInterruptedDeletes();
+    // Listening starts after the cleanup, so documents that are about to be
+    // deleted never flash up.
+    if (ref.mounted) ref.onDispose(storage.addIndexListener(_onSaved));
     return _load();
   }
+
+  void _onSaved(List<ScannedDocument> docs) {
+    _revision++;
+    state = AsyncData(_visible(docs));
+  }
+
+  List<ScannedDocument> _visible(List<ScannedDocument> docs) => [
+    for (final d in docs)
+      if (!_pendingDelete.contains(d.id)) d,
+  ];
 
   Future<void> _savePending([Set<String> extra = const {}]) async {
     final all = {..._pendingDelete, ...extra};
@@ -72,24 +89,18 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
   }
 
   Future<List<ScannedDocument>> _load() async {
+    final revision = _revision;
     final docs = await _storage.loadDocuments();
-    return [
-      for (final d in docs)
-        if (!_pendingDelete.contains(d.id)) d,
-    ];
+    // Something was saved while reading: that list is the newer one.
+    if (revision != _revision && state.hasValue) return state.requireValue;
+    return _visible(docs);
   }
 
-  Future<void> _reloads = Future<void>.value();
-
-  /// Re-reads the index without flashing a spinner: the list on screen stays
-  /// until the new one is ready, and stays for good if reading fails.
-  ///
-  /// Reloads run one after another, so a slow earlier read can never replace
-  /// the result of a later one.
-  Future<void> reload() => _reloads = _reloads.then((_) => _reloadNow());
-
-  Future<void> _reloadNow() async {
-    if (!ref.mounted) return;
+  /// Reads the index again without flashing a spinner: the list on screen
+  /// stays until the new one is ready, and stays for good if reading fails.
+  /// Saves arrive by themselves; this is for pull-to-refresh and for bringing
+  /// back documents that were hidden.
+  Future<void> reload() async {
     final next = await AsyncValue.guard(_load);
     if (!ref.mounted) return;
     if (next.hasError && state.hasValue) return;
@@ -149,7 +160,6 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
       saved = false;
       if (ref.mounted) _showFavorite(doc.id, !next);
     }
-    await reload();
     return saved;
   }
 
@@ -162,3 +172,17 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     ]);
   }
 }
+
+/// One document as it is now; null once it is deleted or hidden. Screens that
+/// show a single document watch this instead of keeping their own copy.
+final documentProvider = Provider.autoDispose.family<ScannedDocument?, String>((
+  ref,
+  id,
+) {
+  final docs = ref.watch(documentsProvider).value;
+  if (docs == null) return null;
+  for (final d in docs) {
+    if (d.id == id) return d;
+  }
+  return null;
+});

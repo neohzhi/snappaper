@@ -98,7 +98,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// A scan / import / merge is running (disables the buttons). Purely local
   /// to this screen, so it stays plain widget state.
-  bool _isScanning = false;
 
   /// The camera screen is open (started from the Scan button, a widget or a
   /// launcher shortcut). A second tap on a widget must not open a second one.
@@ -141,12 +140,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   List<String> get _selectedIds => ref.read(selectionProvider);
   bool get _selecting => _selectedIds.isNotEmpty;
 
+  LibraryJobController get _job => ref.read(libraryJobProvider.notifier);
+  bool get _isScanning => ref.read(libraryJobProvider).running;
+
   void _setStatus(String? message, {double? progress}) {
     if (!mounted) return;
-    ref.read(busyMessageProvider.notifier).show(message);
-    ref
-        .read(busyProgressProvider.notifier)
-        .set(message == null ? null : progress);
+    _job.report(message, progress: progress);
   }
 
   @override
@@ -248,7 +247,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     required bool open,
   }) async {
     if (!mounted) return false;
-    setState(() => _isScanning = true);
+    _job.start();
     try {
       await _processAndSave(paths, open: open);
       return true;
@@ -256,7 +255,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _showMessage('Import failed: ${friendlyError(e)}');
       return false;
     } finally {
-      if (mounted) setState(() => _isScanning = false);
+      if (mounted) _job.finish();
     }
   }
 
@@ -599,7 +598,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             DocumentDetailScreen(document: doc, initialAction: action),
       ),
     );
-    if (mounted) _library.reload();
   }
 
   /// Our own camera with a live page outline. Every shot is
@@ -623,13 +621,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     if (!mounted || result == null) return;
     if (result is List<ProcessedPage>) {
-      setState(() => _isScanning = true);
+      _job.start();
       try {
         await _saveProcessed(result);
       } catch (e) {
         _showMessage('Could not save the scan: $e');
       } finally {
-        if (mounted) setState(() => _isScanning = false);
+        if (mounted) _job.finish();
       }
     } else if (result == CameraScanExit.gallery) {
       await _importFromGallery();
@@ -643,7 +641,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     try {
       final doc = await _storageService.persistProcessedScan(pages: pages);
       HapticFeedback.mediumImpact();
-      await _library.reload();
       if (!mounted) return;
       _setStatus(null);
       _open(doc); // not awaited: unlock the Scan button right away
@@ -654,7 +651,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Future<void> _importFromGallery() async {
     if (_isScanning) return;
-    setState(() => _isScanning = true);
+    _job.start();
     try {
       final paths = await _captureService.pickFromGallery();
       if (paths.isEmpty) return;
@@ -662,7 +659,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } catch (e) {
       _showMessage('Import failed: ${friendlyError(e)}');
     } finally {
-      if (mounted) setState(() => _isScanning = false);
+      if (mounted) _job.finish();
     }
   }
 
@@ -683,7 +680,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       final doc = await _storageService.createPendingScan(rawPaths: rawPaths);
       HapticFeedback.mediumImpact();
       ref.read(importQueueProvider.notifier).enqueue(doc);
-      await _library.reload();
       if (!mounted) return;
       _setStatus(null);
       if (open) _open(doc); // not awaited: unlock the buttons right away
@@ -698,7 +694,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       MaterialPageRoute(builder: (_) => const IdCardScreen()),
     );
     if (doc == null) return;
-    await _library.reload();
     if (mounted) _open(doc);
   }
 
@@ -775,7 +770,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     if (!mounted) return false;
 
-    setState(() => _isScanning = true);
+    _job.start();
     _setStatus('Importing $name…');
     try {
       final doc = await _importService.importFile(
@@ -784,7 +779,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         onStatus: _setStatus,
       );
       HapticFeedback.mediumImpact();
-      await _library.reload();
       _setStatus(null);
       if (open && mounted) _open(doc, action: thenAction);
       return true;
@@ -793,7 +787,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       return false;
     } finally {
       _setStatus(null);
-      if (mounted) setState(() => _isScanning = false);
+      if (mounted) _job.finish();
     }
   }
 
@@ -869,7 +863,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       }
     }
     if (!mounted) return;
-    _library.reload();
     if (files.isEmpty) {
       _showMessage('The selected documents have no PDF to share.');
       return;
@@ -912,7 +905,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
     if (choice == null || !mounted) return;
 
-    setState(() => _isScanning = true);
+    _job.start();
     _setStatus('Merging documents…');
     try {
       final merged = await _storageService.mergeDocuments(
@@ -920,7 +913,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         deleteOriginals: choice == 'delete',
       );
       if (mounted) _clearSelection();
-      await _library.reload();
       _setStatus(null);
       if (!mounted) return;
       _open(merged);
@@ -928,7 +920,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _showMessage('Merge failed: $e');
     } finally {
       _setStatus(null);
-      if (mounted) setState(() => _isScanning = false);
+      if (mounted) _job.finish();
     }
   }
 
@@ -979,6 +971,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     ref.watch(documentsProvider);
     ref.watch(libraryViewProvider);
     ref.watch(selectionProvider);
+    ref.watch(libraryJobProvider.select((j) => j.running));
     final visible = ref.watch(visibleDocumentsProvider);
 
     return FocusBackScope(
@@ -1132,8 +1125,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget _buildStatusOverlay() {
     return Consumer(
       builder: (context, ref, _) {
-        final message = ref.watch(busyMessageProvider);
-        final progress = ref.watch(busyProgressProvider);
+        final message = ref.watch(libraryJobProvider.select((j) => j.message));
+        final progress = ref.watch(
+          libraryJobProvider.select((j) => j.progress),
+        );
         if (message == null) return const SizedBox.shrink();
         final theme = Theme.of(context);
         return AbsorbPointer(

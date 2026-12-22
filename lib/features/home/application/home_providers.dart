@@ -1,34 +1,59 @@
+import 'package:flutter/foundation.dart';
 import 'package:snappaper/core/utils/text_search.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/home/application/library_view_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Busy message drawn over the library ("Enhancing page 2 of 5…"); null hides
-/// the overlay.
-final busyMessageProvider = NotifierProvider<BusyMessageController, String?>(
-  BusyMessageController.new,
-);
+/// The one long job the library screen runs at a time (import, scan, merge).
+@immutable
+class LibraryJob {
+  const LibraryJob({this.running = false, this.message, this.progress});
 
-class BusyMessageController extends Notifier<String?> {
+  /// Blocks starting another job.
+  final bool running;
+
+  /// Drawn over the library ("Enhancing page 2 of 5…"); null hides it.
+  final String? message;
+
+  /// How far the job has got, 0..1; null = no measurable progress.
+  final double? progress;
+
   @override
-  String? build() => null;
+  bool operator ==(Object other) =>
+      other is LibraryJob &&
+      other.running == running &&
+      other.message == message &&
+      other.progress == progress;
 
-  void show(String? message) => state = message;
-  void clear() => state = null;
+  @override
+  int get hashCode => Object.hash(running, message, progress);
 }
 
-/// How far a long job (a gallery import of many photos) has got, 0..1, drawn as
-/// a bar under the busy message; null = no measurable progress (spinner only).
-final busyProgressProvider = NotifierProvider<BusyProgressController, double?>(
-  BusyProgressController.new,
-);
+/// Auto-disposed with the library screen, so a job cannot stay "running" after
+/// the screen that owns it is gone.
+final libraryJobProvider =
+    NotifierProvider.autoDispose<LibraryJobController, LibraryJob>(
+      LibraryJobController.new,
+    );
 
-class BusyProgressController extends Notifier<double?> {
+class LibraryJobController extends Notifier<LibraryJob> {
   @override
-  double? build() => null;
+  LibraryJob build() => const LibraryJob();
 
-  void set(double? value) => state = value;
+  void start() => state = LibraryJob(
+    running: true,
+    message: state.message,
+    progress: state.progress,
+  );
+
+  void report(String? message, {double? progress}) => state = LibraryJob(
+    running: state.running,
+    message: message,
+    progress: message == null ? null : progress,
+  );
+
+  void finish() => state = const LibraryJob();
 }
 
 /// Ids of the selected documents, in the order they were selected (merge uses
