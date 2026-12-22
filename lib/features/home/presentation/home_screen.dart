@@ -3,10 +3,10 @@ import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/core/widgets/library_search_field.dart';
 import 'package:snappaper/features/home/domain/document_match.dart';
 import 'package:snappaper/features/home/presentation/widgets/document_card.dart';
+import 'package:snappaper/features/home/presentation/library_importer.dart';
+import 'package:snappaper/features/home/presentation/library_selection_actions.dart';
+import 'package:snappaper/features/home/presentation/widgets/library_empty_states.dart';
 
-import 'dart:io';
-
-import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
@@ -29,8 +29,6 @@ import 'package:snappaper/features/documents/application/documents_controller.da
 import 'package:snappaper/features/documents/application/import_queue.dart';
 import 'package:snappaper/features/home/application/home_providers.dart';
 import 'package:snappaper/features/home/application/library_view_controller.dart';
-import 'package:snappaper/features/documents/data/import/import_service.dart';
-import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/documents/presentation/document_detail_screen.dart';
 import 'package:snappaper/features/home/domain/library_sort.dart';
@@ -38,24 +36,15 @@ import 'package:snappaper/features/home/presentation/widgets/library_skeleton.da
 import 'package:snappaper/features/home/presentation/widgets/favorite_button.dart';
 import 'package:snappaper/features/home/presentation/widgets/info_badge.dart';
 import 'package:snappaper/features/home/presentation/widgets/selection_mark.dart';
-import 'package:snappaper/features/home/presentation/widgets/sheet_shape.dart';
 import 'package:snappaper/features/settings/presentation/settings_screen.dart';
-import 'package:snappaper/features/id_card/presentation/id_card_screen.dart';
-import 'package:snappaper/features/scan/data/capture_service.dart';
-import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
 import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/core/platform/launch_action.dart';
-import 'package:snappaper/features/documents/data/import/incoming_plan.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:snappaper/core/platform/keyboard_focus.dart';
-import 'package:snappaper/core/utils/file_share.dart';
-import 'package:snappaper/core/utils/friendly_error.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -96,13 +85,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// Waits a moment after the last keystroke before filtering the library.
   Timer? _searchDebounce;
 
-  /// A scan / import / merge is running (disables the buttons). Purely local
-  /// to this screen, so it stays plain widget state.
-
-  /// The camera screen is open (started from the Scan button, a widget or a
-  /// launcher shortcut). A second tap on a widget must not open a second one.
-  bool _cameraOpen = false;
-
   /// Widget/shortcut actions that are still running. A second tap on the same
   /// action (a second file picker, say) is ignored; a different one is not.
   final Set<LaunchActionKind> _launchRunning = <LaunchActionKind>{};
@@ -110,17 +92,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   StreamSubscription<LaunchAction>? _launchSub;
   StreamSubscription<IncomingBatch>? _incomingSub;
 
-  /// Files opened from other apps wait here while one is being imported.
-  final List<IncomingBatch> _incomingQueue = [];
-  bool _incomingRunning = false;
+  late final LibraryImporter _importer = LibraryImporter(
+    host: this,
+    ref: ref,
+    open: _open,
+    showMessage: _showMessage,
+    returnToLibrary: _returnToLibrary,
+  );
+  late final LibrarySelectionActions _actions = LibrarySelectionActions(
+    host: this,
+    ref: ref,
+    open: _open,
+    showMessage: _showMessage,
+  );
 
   // `build()` watches every provider below, so the screen rebuilds when any of
   // them changes. These getters are read-only snapshots for the helper methods
   // that build() calls and for event handlers.
 
-  StorageService get _storageService => ref.read(storageServiceProvider);
-  CaptureService get _captureService => ref.read(captureServiceProvider);
-  ImportService get _importService => ref.read(importServiceProvider);
   DocumentsController get _library => ref.read(documentsProvider.notifier);
   SelectionController get _selection => ref.read(selectionProvider.notifier);
 
@@ -140,13 +129,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   List<String> get _selectedIds => ref.read(selectionProvider);
   bool get _selecting => _selectedIds.isNotEmpty;
 
-  LibraryJobController get _job => ref.read(libraryJobProvider.notifier);
   bool get _isScanning => ref.read(libraryJobProvider).running;
-
-  void _setStatus(String? message, {double? progress}) {
-    if (!mounted) return;
-    _job.report(message, progress: progress);
-  }
 
   @override
   void initState() {
@@ -178,99 +161,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// the ones that arrived before the app was ready.
   Future<void> _attachIncomingFiles() async {
     final service = ref.read(incomingFilesServiceProvider);
-    _incomingSub = service.batches.listen((b) => unawaited(_handleIncoming(b)));
+    _incomingSub = service.batches.listen(
+      (b) => unawaited(_importer.handleIncoming(b)),
+    );
     for (final batch in await service.attach()) {
       if (!mounted) return;
-      unawaited(_handleIncoming(batch));
+      unawaited(_importer.handleIncoming(batch));
     }
-  }
-
-  /// One batch at a time, in the order they arrived.
-  Future<void> _handleIncoming(IncomingBatch batch) async {
-    if (!mounted) return;
-    _incomingQueue.add(batch);
-    if (_incomingRunning) return;
-    _incomingRunning = true;
-    try {
-      while (_incomingQueue.isNotEmpty && mounted) {
-        await _processIncoming(_incomingQueue.removeAt(0));
-      }
-    } finally {
-      _incomingRunning = false;
-    }
-  }
-
-  Future<void> _processIncoming(IncomingBatch batch) async {
-    final plan = planIncoming(batch);
-    if (plan.problems.isNotEmpty) _showMessage(plan.problems.join('\n'));
-    if (plan.jobCount == 0) return;
-
-    // Another import or scan is running: wait for it rather than overlap.
-    while (_isScanning && mounted) {
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    }
-    if (!mounted) return;
-
-    // Same as a widget tap: close screens above the library first (one that
-    // asks about unsaved changes can still ask). If one stays, the file is
-    // still imported, just not opened on top of it.
-    final atLibrary = await _returnToLibrary();
-    if (!mounted) return;
-
-    final open = atLibrary && plan.jobCount == 1;
-    var imported = 0;
-    for (final file in plan.documents) {
-      if (!mounted) return;
-      if (await _importFromPath(file.path, file.name, open: open)) imported++;
-      await _dropIncoming(file.path);
-    }
-    if (plan.pictures.isNotEmpty && mounted) {
-      final ok = await _importIncomingPictures([
-        for (final f in plan.pictures) f.path,
-      ], open: open);
-      if (ok) imported++;
-    }
-    if (mounted && imported > 0 && !open) {
-      _showMessage(
-        imported == 1
-            ? 'Imported 1 file.'
-            : 'Imported $imported files. Find them in the library.',
-      );
-    }
-  }
-
-  /// Several pictures shared together become one document (like the gallery
-  /// import). The copies are left for the temp cleaner: the pending scan reads
-  /// them while it is enhanced.
-  Future<bool> _importIncomingPictures(
-    List<String> paths, {
-    required bool open,
-  }) async {
-    if (!mounted) return false;
-    _job.start();
-    try {
-      await _processAndSave(paths, open: open);
-      return true;
-    } catch (e) {
-      _showMessage('Import failed: ${friendlyError(e)}');
-      return false;
-    } finally {
-      if (mounted) _job.finish();
-    }
-  }
-
-  /// Removes the private copy of a shared file once it has been imported.
-  /// Only ever deletes inside a folder this feature created.
-  Future<void> _dropIncoming(String path) async {
-    try {
-      final dir = File(path).parent;
-      if (dir.uri.pathSegments
-          .where((s) => s.isNotEmpty)
-          .last
-          .startsWith('incoming_')) {
-        await dir.delete(recursive: true);
-      }
-    } catch (_) {}
   }
 
   /// A widget or shortcut means "start this from the library". Screens above
@@ -283,17 +180,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (!mounted) return;
     debugPrint('[widgets] handling $action');
     // Already scanning: leave the open camera alone.
-    if (action.kind == LaunchActionKind.scan && _cameraOpen) return;
+    if (action.kind == LaunchActionKind.scan && _importer.cameraOpen) return;
     if (!await _returnToLibrary() || !mounted) return;
     switch (action.kind) {
       case LaunchActionKind.scan:
-        return _runOnce(action.kind, _startScan);
+        return _runOnce(action.kind, _importer.scan);
       case LaunchActionKind.importFile:
-        return _runOnce(action.kind, _importFile);
+        return _runOnce(action.kind, _importer.file);
       case LaunchActionKind.gallery:
-        return _runOnce(action.kind, _importFromGallery);
+        return _runOnce(action.kind, _importer.fromGallery);
       case LaunchActionKind.idCard:
-        return _runOnce(action.kind, _openIdCards);
+        return _runOnce(action.kind, _importer.idCards);
       case LaunchActionKind.search:
         // Focus alone is not enough: the keyboard has to be asked for again
         // once the window is ready (see focusWithKeyboard).
@@ -444,21 +341,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     try {
       switch (id) {
         case ToolId.scan:
-          await _startScan();
+          await _importer.scan();
         case ToolId.idCard:
-          await _openIdCards();
+          await _importer.idCards();
         case ToolId.imagesToPdf:
-          await _importFromGallery();
+          await _importer.fromGallery();
         case ToolId.importFile:
-          await _importFile();
+          await _importer.file();
         case ToolId.wordToPdf:
-          await _importFile(extensions: const ['docx']);
+          await _importer.file(extensions: const ['docx']);
         case ToolId.powerpointToPdf:
-          await _importFile(extensions: const ['pptx']);
+          await _importer.file(extensions: const ['pptx']);
         case ToolId.excelToPdf:
-          await _importFile(extensions: const ['xlsx', 'csv']);
+          await _importer.file(extensions: const ['xlsx', 'csv']);
         case ToolId.textToPdf:
-          await _importFile(extensions: const ['txt']);
+          await _importer.file(extensions: const ['txt']);
         case ToolId.sign:
         case ToolId.eraser:
         case ToolId.removeInk:
@@ -476,22 +373,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         case ToolId.mergeDocuments:
           await _mergeFromTools();
         case ToolId.pdfToWord:
-          await _importFile(
+          await _importer.file(
             extensions: const ['pdf'],
             thenAction: DocumentAction.exportWord,
           );
         case ToolId.pdfToExcel:
-          await _importFile(
+          await _importer.file(
             extensions: const ['pdf'],
             thenAction: DocumentAction.exportExcel,
           );
         case ToolId.pdfToText:
-          await _importFile(
+          await _importer.file(
             extensions: const ['pdf'],
             thenAction: DocumentAction.exportText,
           );
         case ToolId.pdfToImages:
-          await _importFile(
+          await _importer.file(
             extensions: const ['pdf'],
             thenAction: DocumentAction.exportImages,
           );
@@ -518,7 +415,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       await _open(choice.document, action: action);
     } else if (choice is DeviceFile) {
       // Imported like any file, then opened with the tool started.
-      await _importFile(thenAction: action);
+      await _importer.file(thenAction: action);
     }
   }
 
@@ -547,7 +444,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
     if (!mounted || choice is! MergeDocuments || choice.ids.length < 2) return;
     _selection.selectAll(choice.ids);
-    await _mergeSelected();
+    await _actions.merge();
   }
 
   Future<void> _openMoreTools() async {
@@ -600,196 +497,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-  /// Our own camera with a live page outline. Every shot is
-  /// auto-cropped to the page and given the magic colour filter.
-  Future<void> _startScan() async {
-    if (_isScanning || _cameraOpen) return;
-    unawaited(
-      ScanPipeline.prewarm(),
-    ); // workers + page model ready by the first shot
-    _cameraOpen = true;
-    final Object? result;
-    try {
-      result = await Navigator.of(context).push<Object?>(
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => const CameraScanScreen(),
-        ),
-      );
-    } finally {
-      _cameraOpen = false;
-    }
-    if (!mounted || result == null) return;
-    if (result is List<ProcessedPage>) {
-      _job.start();
-      try {
-        await _saveProcessed(result);
-      } catch (e) {
-        _showMessage('Could not save the scan: $e');
-      } finally {
-        if (mounted) _job.finish();
-      }
-    } else if (result == CameraScanExit.gallery) {
-      await _importFromGallery();
-    }
-  }
-
-  /// Saves pages that were already cropped and enhanced, and opens them.
-  Future<void> _saveProcessed(List<ProcessedPage> pages) async {
-    if (pages.isEmpty) return;
-    _setStatus('Saving…');
-    try {
-      final doc = await _storageService.persistProcessedScan(pages: pages);
-      HapticFeedback.mediumImpact();
-      if (!mounted) return;
-      _setStatus(null);
-      _open(doc); // not awaited: unlock the Scan button right away
-    } finally {
-      _setStatus(null);
-    }
-  }
-
-  Future<void> _importFromGallery() async {
-    if (_isScanning) return;
-    _job.start();
-    try {
-      final paths = await _captureService.pickFromGallery();
-      if (paths.isEmpty) return;
-      await _processAndSave(paths);
-    } catch (e) {
-      _showMessage('Import failed: ${friendlyError(e)}');
-    } finally {
-      if (mounted) _job.finish();
-    }
-  }
-
   /// "6 pages", or "Enhancing 2/6" while the pages are still being finished.
   String _pagesLabel(ScannedDocument d) => pagesLabelFor(d);
-
-  /// Creates the document at once from the untouched photos and opens it. The
-  /// pages are found, cut flat and enhanced in the background
-  /// ([ImportQueue]) and replace the photos one by one as they finish, so
-  /// nothing waits for the whole batch.
-  Future<void> _processAndSave(
-    List<String> rawPaths, {
-    bool open = true,
-  }) async {
-    final total = rawPaths.length;
-    _setStatus('Opening $total ${total == 1 ? 'photo' : 'photos'}…');
-    try {
-      final doc = await _storageService.createPendingScan(rawPaths: rawPaths);
-      HapticFeedback.mediumImpact();
-      ref.read(importQueueProvider.notifier).enqueue(doc);
-      if (!mounted) return;
-      _setStatus(null);
-      if (open) _open(doc); // not awaited: unlock the buttons right away
-    } finally {
-      _setStatus(null);
-    }
-  }
-
-  Future<void> _openIdCards() async {
-    if (_isScanning) return;
-    final doc = await Navigator.of(context).push<ScannedDocument>(
-      MaterialPageRoute(builder: (_) => const IdCardScreen()),
-    );
-    if (doc == null) return;
-    if (mounted) _open(doc);
-  }
-
-  /// Pick a PDF / Word / text / image file and turn it into a document, so
-  /// it can be filtered, read with OCR, and converted like any scan.
-  ///
-  /// [extensions] narrows what the picker offers (Word to PDF, Text to PDF);
-  /// a file that still gets through with another type is refused.
-  Future<void> _importFile({
-    List<String>? extensions,
-    DocumentAction? thenAction,
-  }) async {
-    if (_isScanning) return;
-    final allowed = extensions ?? ImportService.supported;
-    PlatformFile? file;
-    try {
-      file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: allowed,
-      );
-    } catch (e) {
-      _showMessage('Could not open the file picker: ${friendlyError(e)}');
-      return;
-    }
-    if (file == null || !mounted) return;
-    final ext = ImportService.extensionOf(file.name);
-    if (ext == null || !allowed.contains(ext)) {
-      _showMessage(
-        extensions == null
-            ? 'That file type is not supported.'
-            : 'Please choose a .${allowed.join(' or .')} file.',
-      );
-      return;
-    }
-
-    // Normally a real file path. If the picker only gave a content URI, copy
-    // the bytes into a temp file so the import code can read it.
-    var path = file.path;
-    if (path == null) {
-      try {
-        final tmp = await getTemporaryDirectory();
-        final copy = File(
-          '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}_${file.name}',
-        );
-        await copy.writeAsBytes(await file.readAsBytes());
-        path = copy.path;
-      } catch (e) {
-        _showMessage('Could not read that file: ${friendlyError(e)}');
-        return;
-      }
-    }
-
-    await _importFromPath(path, file.name, thenAction: thenAction);
-  }
-
-  /// Imports a file that is already on disk (picked, or opened from another
-  /// app) and, unless [open] is false, opens the new document. False when it
-  /// could not be imported (the reason has been shown).
-  Future<bool> _importFromPath(
-    String path,
-    String name, {
-    DocumentAction? thenAction,
-    bool open = true,
-  }) async {
-    // Not every picker version reports a size, so measure the file itself.
-    try {
-      if (await File(path).length() == 0) {
-        _showMessage('“$name” is empty.');
-        return false;
-      }
-    } catch (e) {
-      _showMessage('Could not read that file: ${friendlyError(e)}');
-      return false;
-    }
-    if (!mounted) return false;
-
-    _job.start();
-    _setStatus('Importing $name…');
-    try {
-      final doc = await _importService.importFile(
-        path,
-        displayName: name,
-        onStatus: _setStatus,
-      );
-      HapticFeedback.mediumImpact();
-      _setStatus(null);
-      if (open && mounted) _open(doc, action: thenAction);
-      return true;
-    } catch (e) {
-      _showMessage('Import failed: ${friendlyError(e)}');
-      return false;
-    } finally {
-      _setStatus(null);
-      if (mounted) _job.finish();
-    }
-  }
 
   Widget _buildToolsStrip() {
     return ToolsGrid(
@@ -809,148 +518,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   void _selectAll() =>
       _selection.selectAll(ref.read(visibleDocumentsProvider).map((d) => d.id));
-
-  List<ScannedDocument> _selectedDocs() {
-    final docs = <ScannedDocument>[];
-    for (final id in _selectedIds) {
-      for (final d in _documents) {
-        if (d.id == id) docs.add(d);
-      }
-    }
-    return docs;
-  }
-
-  /// Documents whose pages are still being enhanced cannot be shared or
-  /// merged yet; says so and returns true.
-  bool _stillEnhancing(List<ScannedDocument> docs) {
-    final busy = docs.where((d) => d.isProcessing).toList();
-    if (busy.isEmpty) return false;
-    _showMessage(
-      busy.length == 1
-          ? '“${busy.first.title}” is still being enhanced.'
-          : '${busy.length} documents are still being enhanced.',
-    );
-    return true;
-  }
-
-  Future<void> _shareSelected() async {
-    final docs = _selectedDocs();
-    if (_stillEnhancing(docs)) return;
-    var needsPdf = false;
-    for (final d in docs) {
-      final p = d.pdfPath;
-      if (p == null || !await File(p).exists()) {
-        needsPdf = true;
-        break;
-      }
-    }
-    if (needsPdf) {
-      if (!mounted) return;
-      _showMessage('Preparing PDF…');
-    }
-    final files = <ShareItem>[];
-    for (final d in docs) {
-      final ready = await _storageService.ensurePdf(d);
-      final p = ready.pdfPath;
-      if (p != null) {
-        files.add(
-          ShareItem(
-            p,
-            FileShare.withExtension(d.title, 'pdf'),
-            'application/pdf',
-          ),
-        );
-      }
-    }
-    if (!mounted) return;
-    if (files.isEmpty) {
-      _showMessage('The selected documents have no PDF to share.');
-      return;
-    }
-    try {
-      await FileShare.share(files);
-    } catch (e) {
-      if (mounted) _showMessage('Could not share (${friendlyError(e)}).');
-    }
-  }
-
-  Future<void> _mergeSelected() async {
-    final docs = _selectedDocs();
-    if (docs.length < 2 || _stillEnhancing(docs)) return;
-
-    final choice = await showAdaptiveDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        icon: const Icon(Icons.merge_type),
-        title: Text('Merge ${docs.length} documents?'),
-        content: const Text(
-          'Their pages are combined, in the order you selected them, into one '
-          'new document and PDF.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, 'keep'),
-            child: const Text('Keep originals'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, 'delete'),
-            child: const Text('Replace originals'),
-          ),
-        ],
-      ),
-    );
-    if (choice == null || !mounted) return;
-
-    _job.start();
-    _setStatus('Merging documents…');
-    try {
-      final merged = await _storageService.mergeDocuments(
-        docs,
-        deleteOriginals: choice == 'delete',
-      );
-      if (mounted) _clearSelection();
-      _setStatus(null);
-      if (!mounted) return;
-      _open(merged);
-    } catch (e) {
-      _showMessage('Merge failed: $e');
-    } finally {
-      _setStatus(null);
-      if (mounted) _job.finish();
-    }
-  }
-
-  /// Hides [docs] immediately and deletes them for real once the Undo
-  /// snackbar goes away without being tapped.
-  void _deleteWithUndo(List<ScannedDocument> docs) {
-    if (docs.isEmpty) return;
-    HapticFeedback.mediumImpact();
-    final ids = docs.map((d) => d.id).toSet();
-    _library.hide(ids);
-    _selection.remove(ids);
-
-    // Grab what the closed-callback needs now: the screen could be gone by
-    // the time the snackbar finishes.
-    final library = _library;
-    AppSnack.show(
-      context,
-      docs.length == 1
-          ? 'Deleted "${docs.first.title}"'
-          : 'Deleted ${docs.length} documents',
-      duration: const Duration(seconds: 5),
-      actionLabel: 'Undo',
-      protect: true,
-    ).closed.then((reason) {
-      if (reason == SnackBarClosedReason.action) {
-        return library.restore(ids);
-      }
-      return library.commitDelete(docs);
-    });
-  }
 
   Future<void> _toggleFavorite(ScannedDocument doc) async {
     HapticFeedback.selectionClick();
@@ -1010,12 +577,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     else if (_documents.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: _buildEmptyState(),
+                        child: LibraryEmptyState(
+                          busy: _isScanning,
+                          onScan: _importer.scan,
+                          onImport: _importer.fromGallery,
+                        ),
                       )
                     else if (visible.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: _buildNoResults(),
+                        child: LibraryNoResults(
+                          query: _query,
+                          favoritesOnly: _favoritesOnly,
+                          onSearchAll: () => ref
+                              .read(libraryViewProvider.notifier)
+                              .setFavoritesOnly(false),
+                          onClearSearch: () => _clearSearch(keepFocus: false),
+                        ),
                       )
                     else if (_grid)
                       SliverPadding(
@@ -1110,7 +688,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget _buildFabs() {
     return FloatingActionButton.extended(
       heroTag: 'scan',
-      onPressed: _isScanning ? null : _startScan,
+      onPressed: _isScanning ? null : _importer.scan,
       icon: _isScanning
           ? const SizedBox(
               width: 22,
@@ -1197,13 +775,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           IconButton(
             icon: const Icon(Icons.ios_share),
             tooltip: 'Share PDFs',
-            onPressed: _shareSelected,
+            onPressed: _actions.share,
           ),
           IconButton(
             icon: const Icon(Icons.merge_type),
             tooltip: 'Merge into one document',
             onPressed: _selectedIds.length >= 2 && !_isScanning
-                ? _mergeSelected
+                ? _actions.merge
                 : null,
           ),
           IconButton(
@@ -1211,7 +789,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             tooltip: 'Delete',
             onPressed: _isScanning
                 ? null
-                : () => _deleteWithUndo(_selectedDocs()),
+                : () => _actions.deleteWithUndo(_actions.selectedDocs()),
           ),
         ],
       );
@@ -1468,159 +1046,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           subtitle: pluralPages(doc.pageCount),
         ),
       ),
-      onDismissed: (_) => _deleteWithUndo([doc]),
+      onDismissed: (_) => _actions.deleteWithUndo([doc]),
       child: card,
-    );
-  }
-
-  Widget _buildEmptyState() {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        32,
-        0,
-        32,
-        MediaQuery.viewPaddingOf(context).bottom + 16,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 150,
-            height: 130,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Transform.rotate(
-                  angle: -0.18,
-                  child: SheetShape(color: scheme.secondaryContainer),
-                ),
-                Transform.rotate(
-                  angle: 0.14,
-                  child: SheetShape(color: scheme.tertiaryContainer),
-                ),
-                SheetShape(
-                  color: scheme.primaryContainer,
-                  child: Icon(
-                    Icons.document_scanner_rounded,
-                    size: 44,
-                    color: scheme.primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Scan your first document',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Everything stays on your phone.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 20),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: _isScanning ? null : _startScan,
-            icon: const Icon(Icons.document_scanner_outlined),
-            label: const Text('Start scanning'),
-          ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: _isScanning ? null : _importFromGallery,
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Import from gallery'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNoResults() {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final query = _query.trim();
-    final searching = normalizeSearchText(query).isNotEmpty;
-    final noFavorites = _favoritesOnly && !searching;
-
-    final title = noFavorites
-        ? 'No favorites yet'
-        : searching
-        ? 'No results for \u201c$query\u201d'
-        : 'No matches';
-    final body = noFavorites
-        ? 'Tap the star on a document to pin it here.'
-        : _favoritesOnly
-        ? 'Only your favorites were searched.'
-        : 'Check the spelling or try fewer words. Search also looks '
-              'inside text you have extracted.';
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        32,
-        32,
-        32,
-        32 + MediaQuery.viewPaddingOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            noFavorites ? Icons.star_border_rounded : Icons.search_off_rounded,
-            size: 56,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          if (searching) ...[
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                if (_favoritesOnly)
-                  FilledButton.tonal(
-                    onPressed: () => ref
-                        .read(libraryViewProvider.notifier)
-                        .setFavoritesOnly(false),
-                    child: const Text('Search all documents'),
-                  ),
-                OutlinedButton(
-                  onPressed: () => _clearSearch(keepFocus: false),
-                  child: const Text('Clear search'),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
     );
   }
 }
