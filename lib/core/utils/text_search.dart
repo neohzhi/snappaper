@@ -92,11 +92,21 @@ class _Entry<T> {
   final List<_Name> secondary;
 }
 
-List<_Name> _namesOf(Iterable<String> texts) {
+/// Keeps the prepared form of each text between rebuilds of an index, so a
+/// rebuild only pays for text that changed. Preparing long scanned text is by
+/// far the most expensive part of building one.
+class TextSearchCache {
+  Map<String, _Name?> _last = {};
+
+  /// How many texts are held: only those of the latest index.
+  int get length => _last.length;
+}
+
+List<_Name> _namesOf(Iterable<String> texts, _Name? Function(String) prepare) {
   final seen = <String>{};
   final names = <_Name>[];
   for (final text in texts) {
-    final name = _Name.from(text);
+    final name = prepare(text);
     if (name != null && seen.add(name.normalized)) names.add(name);
   }
   return names;
@@ -112,18 +122,29 @@ class TextSearchIndex<T> {
     Iterable<T> items, {
     required Iterable<String> Function(T item) names,
     Iterable<String> Function(T item)? secondaryNames,
+    TextSearchCache? cache,
   }) {
+    final used = <String, _Name?>{};
+    _Name? prepare(String text) => used.putIfAbsent(text, () {
+      final last = cache?._last;
+      return last != null && last.containsKey(text)
+          ? last[text]
+          : _Name.from(text);
+    });
     var order = 0;
     for (final item in items) {
       _entries.add(
         _Entry<T>(
           item,
           order++,
-          _namesOf(names(item)),
-          secondaryNames == null ? const [] : _namesOf(secondaryNames(item)),
+          _namesOf(names(item), prepare),
+          secondaryNames == null
+              ? const []
+              : _namesOf(secondaryNames(item), prepare),
         ),
       );
     }
+    cache?._last = used;
   }
 
   final List<_Entry<T>> _entries = [];

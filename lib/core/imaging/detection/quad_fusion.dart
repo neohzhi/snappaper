@@ -164,8 +164,9 @@ class QuadFusion {
     List<double?> confidences,
     int w,
     int h,
-    int best,
-  ) {
+    int best, {
+    double aspect = cardAspect,
+  }) {
     final bestConf = confidences[best] ?? 0.0;
     final bestQuad = quads[best];
     if (bestQuad == null || bestQuad.length != 8) return best;
@@ -186,7 +187,7 @@ class QuadFusion {
         continue;
       }
       final asp = pixelAspect(q, w, h);
-      if (asp == null || (asp / cardAspect - 1).abs() > cardAspectTolerance) {
+      if (asp == null || (asp / aspect - 1).abs() > cardAspectTolerance) {
         continue;
       }
       final a = pixelArea(q, w, h);

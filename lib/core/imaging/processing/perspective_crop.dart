@@ -552,6 +552,7 @@ class PerspectiveCrop {
             upright.width,
             upright.height,
             best,
+            aspect: expectedAspect ?? QuadFusion.cardAspect,
           )
         : best;
     final winnerConf = conf[i];

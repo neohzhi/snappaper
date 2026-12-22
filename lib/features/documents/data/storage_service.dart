@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:snappaper/core/geometry/quad.dart';
@@ -33,6 +34,21 @@ class _PageRef {
   /// Untouched photo this page was cut from (kept so it can be re-cropped).
   final PageSource? source;
 }
+
+/// Above these sizes the index is decoded / encoded in another isolate, so a
+/// large library does not freeze the screen.
+const int _decodeElsewhereAbove = 256 * 1024; // characters
+const int _encodeElsewhereAbove = 200; // documents
+
+// Top level, so the isolate is sent only the argument.
+Future<Object?> _decodeElsewhere(String json) =>
+    Isolate.run(() => jsonDecode(json));
+
+String _encode(List<ScannedDocument> docs) =>
+    jsonEncode([for (final d in docs) d.toJson()]);
+
+Future<String> _encodeElsewhere(List<ScannedDocument> docs) =>
+    Isolate.run(() => _encode(docs));
 
 /// Told the whole library after each successful save of the index.
 typedef IndexListener = void Function(List<ScannedDocument> docs);
@@ -177,7 +193,11 @@ class StorageService {
     try {
       final content = await file.readAsString();
       if (content.trim().isEmpty) return [];
-      final List<dynamic> jsonList = jsonDecode(content);
+      final List<dynamic> jsonList =
+          (content.length > _decodeElsewhereAbove
+                  ? await _decodeElsewhere(content)
+                  : jsonDecode(content))
+              as List<dynamic>;
       final docs = <ScannedDocument>[];
       final skippedRaw = <dynamic>[];
       for (final item in jsonList) {
@@ -206,10 +226,10 @@ class StorageService {
     final file = await _getMetadataFile();
     final tmp = File('${file.path}.tmp');
     // Write-then-rename so a crash mid-write can't leave truncated JSON.
-    await tmp.writeAsString(
-      jsonEncode(docs.map((doc) => doc.toJson()).toList()),
-      flush: true,
-    );
+    final json = docs.length > _encodeElsewhereAbove
+        ? await _encodeElsewhere(docs)
+        : _encode(docs);
+    await tmp.writeAsString(json, flush: true);
     await tmp.rename(file.path);
     for (final listener in List.of(_listeners)) {
       try {

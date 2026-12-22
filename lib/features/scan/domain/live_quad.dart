@@ -34,10 +34,11 @@ Quad _clockwiseFromTopLeft(Quad q) {
   return [for (var i = 0; i < 4; i++) pts[(start + i) % 4]];
 }
 
-/// The card frame drawn for ID scans, on a 9:16 portrait preview.
-Quad idGuideQuad(double aspect) {
+/// The card frame drawn for ID scans. [previewAspect] is the width over the
+/// height of the portrait preview, which differs between cameras.
+Quad idGuideQuad(double aspect, {double previewAspect = 9 / 16}) {
   const width = 0.88;
-  final height = (width / aspect * 0.5625).clamp(0.20, 0.70);
+  final height = (width / aspect * previewAspect).clamp(0.20, 0.70);
   const left = (1.0 - width) / 2;
   const right = left + width;
   final top = (1.0 - height) / 2;

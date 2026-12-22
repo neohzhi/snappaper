@@ -605,7 +605,13 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     setState(() => _capturing = true);
     try {
       final candidateQuad =
-          _live ?? (_isId ? idGuideQuad(widget.guideAspect) : null);
+          _live ??
+          (_isId
+              ? idGuideQuad(
+                  widget.guideAspect,
+                  previewAspect: 1 / c.value.aspectRatio,
+                )
+              : null);
       // Only a quad the detector actually found on the preview is evidence for
       // the final detection; the ID guide frame is just a fallback.
       final quadIsLive = _live != null;

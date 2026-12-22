@@ -649,22 +649,58 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                                 style: const TextStyle(fontSize: 10),
                               ),
                             )
-                          : DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(color: Colors.grey.shade400),
-                              ),
-                              child: Image.file(
-                                File(_sides[i]!),
-                                fit: BoxFit.cover,
-                                cacheWidth: 600,
-                                gaplessPlayback: true,
-                              ),
+                          : _CardPreview(
+                              path: _sides[i]!,
+                              trim: _t.trim,
+                              radius:
+                                  slots[i][2] *
+                                  sx *
+                                  _t.cornerRadiusMm /
+                                  _t.widthMm,
                             ),
                     ),
                   ),
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// One side as it will sit on the page: same trim and corners as
+/// [IdCardComposer].
+class _CardPreview extends StatelessWidget {
+  const _CardPreview({
+    required this.path,
+    required this.trim,
+    required this.radius,
+  });
+
+  final String path;
+  final double trim;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final corners = BorderRadius.circular(radius);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: corners,
+      ),
+      child: ClipRRect(
+        borderRadius: corners,
+        child: Transform.scale(
+          scale: trim,
+          child: Image.file(
+            File(path),
+            fit: BoxFit.cover,
+            cacheWidth: 600,
+            gaplessPlayback: true,
+          ),
         ),
       ),
     );

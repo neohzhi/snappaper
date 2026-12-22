@@ -15,6 +15,7 @@ class IdTemplate {
     required this.sides,
     required this.widthMm,
     required this.heightMm,
+    this.cornerRadiusMm = 0,
   });
 
   final String id;
@@ -23,6 +24,14 @@ class IdTemplate {
   final List<String> sides;
   final double widthMm;
   final double heightMm;
+
+  /// How rounded the card's corners are; 0 for square ones.
+  final double cornerRadiusMm;
+
+  /// How much the photo is enlarged inside its slot. A rounded card is trimmed
+  /// by about half a millimetre per side, which hides the sliver of table a
+  /// crop can keep along an edge.
+  double get trim => cornerRadiusMm > 0 ? 1.012 : 1.0;
 
   String get hint =>
       '${widthMm.toStringAsFixed(widthMm % 1 == 0 ? 0 : 1)} × ${heightMm.toStringAsFixed(0)} mm'
@@ -36,6 +45,7 @@ class IdTemplate {
       sides: ['Front', 'Back'],
       widthMm: 85.6,
       heightMm: 54,
+      cornerRadiusMm: 3.18, // ISO/IEC 7810 ID-1
     ),
     IdTemplate(
       id: 'driver',
@@ -44,6 +54,7 @@ class IdTemplate {
       sides: ['Front', 'Back'],
       widthMm: 85.6,
       heightMm: 54,
+      cornerRadiusMm: 3.18, // ISO/IEC 7810 ID-1
     ),
     IdTemplate(
       id: 'passport',
@@ -60,6 +71,7 @@ class IdTemplate {
       sides: ['Front', 'Back'],
       widthMm: 85.6,
       heightMm: 54,
+      cornerRadiusMm: 3.18, // ISO/IEC 7810 ID-1
     ),
     IdTemplate(
       id: 'business',
@@ -303,6 +315,34 @@ class _WatermarkMask {
 }
 
 class IdCardComposer {
+  /// Paints what lies outside a card's rounded corners white: in a rectangular
+  /// cut those four triangles show the table.
+  static void whitenCorners(img.Image card, double radius) {
+    final r = math.min(radius, math.min(card.width, card.height) / 2);
+    if (r <= 0) return;
+    for (var dy = 0; dy < r.ceil(); dy++) {
+      for (var dx = 0; dx < r.ceil(); dx++) {
+        final ex = r - dx - 0.5, ey = r - dy - 0.5;
+        if (ex <= 0 || ey <= 0) continue;
+        // 1 outside the arc, 0 inside, in between on it.
+        final k = (math.sqrt(ex * ex + ey * ey) - r + 0.5).clamp(0.0, 1.0);
+        if (k == 0) continue;
+        for (final x in [dx, card.width - 1 - dx]) {
+          for (final y in [dy, card.height - 1 - dy]) {
+            final p = card.getPixel(x, y);
+            card.setPixelRgb(
+              x,
+              y,
+              (p.r + (255 - p.r) * k).round(),
+              (p.g + (255 - p.g) * k).round(),
+              (p.b + (255 - p.b) * k).round(),
+            );
+          }
+        }
+      }
+    }
+  }
+
   /// Places the scanned [sidePaths] on a white A4 page at the card's real
   /// size and writes it to [outPath] as a JPEG. Runs in a background isolate.
   /// If [watermarkText] is non-empty, stamps a bold diagonal anti-theft
@@ -315,6 +355,8 @@ class IdCardComposer {
   }) {
     final paths = List<String>.of(sidePaths);
     final slots = IdLayout.slots(template);
+    final trim = template.trim;
+    final radius = template.cornerRadiusMm / 25.4 * IdLayout.dpi;
     final wm = watermarkText == null
         ? null
         : IdWatermark.normalise(watermarkText);
@@ -339,7 +381,7 @@ class IdCardComposer {
         // lies outside the crop as a margin.
         final w = slot[2].round();
         final h = slot[3].round();
-        final scale = math.max(w / src.width, h / src.height);
+        final scale = math.max(w / src.width, h / src.height) * trim;
         final scaled = img.copyResize(
           src,
           width: math.max(w, (src.width * scale).round()),
@@ -355,6 +397,7 @@ class IdCardComposer {
         );
         final x = slot[0].round();
         final y = slot[1].round();
+        whitenCorners(resized, radius);
         img.compositeImage(canvas, resized, dstX: x, dstY: y);
         placed.add([x, y, w, h]);
         img.drawRect(
@@ -365,6 +408,7 @@ class IdCardComposer {
           y2: y + h,
           color: img.ColorRgb8(185, 185, 185),
           thickness: 2,
+          radius: radius,
         );
       }
 
