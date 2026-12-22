@@ -18,7 +18,6 @@ import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:snappaper/core/imaging/processing/page_adjust.dart';
 import 'package:snappaper/core/imaging/processing/signature_stamper.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
-import 'package:snappaper/core/utils/device_saver.dart';
 import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/core/widgets/app_menu.dart';
 import 'package:snappaper/core/widgets/doc_thumbnail.dart';
@@ -30,20 +29,20 @@ import 'package:snappaper/features/documents/data/export/export_service.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/document_action.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
-import 'package:snappaper/features/documents/data/export/zip_images.dart';
-import 'package:snappaper/features/documents/presentation/widgets/enhancing_overlay.dart';
 import 'package:snappaper/features/documents/presentation/widgets/rename_dialog.dart';
+import 'package:snappaper/features/documents/presentation/document_share_flow.dart';
+import 'package:snappaper/features/documents/presentation/widgets/document_edit_tabs.dart';
+import 'package:snappaper/features/documents/presentation/widgets/document_page_stage.dart';
+import 'package:snappaper/features/documents/presentation/widgets/document_thumb_strip.dart';
+import 'package:snappaper/features/documents/presentation/widgets/document_toolbar.dart';
 import 'package:snappaper/features/documents/presentation/ocr_screen.dart';
 import 'package:snappaper/features/documents/presentation/page_manager_screen.dart';
 import 'package:snappaper/features/documents/presentation/page_reorder_screen.dart';
 import 'package:snappaper/features/documents/presentation/widgets/sheet_tile.dart';
-import 'package:snappaper/features/documents/presentation/widgets/tool_button.dart';
-import 'package:snappaper/features/documents/presentation/widgets/zoomable_page.dart';
 import 'package:snappaper/features/eraser/presentation/eraser_screen.dart';
 import 'package:snappaper/features/scan/data/capture_service.dart';
 import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
 import 'package:snappaper/features/signature/presentation/sign_page_screen.dart';
-import 'package:gal/gal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:open_filex/open_filex.dart';
@@ -54,11 +53,6 @@ import 'package:snappaper/features/documents/application/import_queue.dart';
 enum _Menu { addPages, openPdf, removeSignature, deletePage, rename, delete }
 
 enum _AddSource { scan, gallery }
-
-/// What to do with a file once its type is chosen.
-enum _Delivery { share, save, gallery }
-
-enum _Export { wordText, wordPictures, excel, text }
 
 class DocumentDetailScreen extends ConsumerStatefulWidget {
   final ScannedDocument document;
@@ -106,37 +100,27 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   // notices above them, so nothing extra is needed here.
   List<GlobalKey> get _bottomBars => const [];
   int _currentPage = 0;
-  bool _busy = false;
+
+  /// What the screen is doing; null when idle.
   String? _busyLabel;
+  bool get _busy => _busyLabel != null;
 
-  /// Zoomed pages by file path. Paging locks only while the page on screen is zoomed.
-  final Set<String> _zoomedPages = <String>{};
-  bool _multiTouch = false;
-  bool get _pagingLocked {
-    if (_multiTouch) return true;
-    final paths = _doc.imagePaths;
-    return _currentPage < paths.length &&
-        _zoomedPages.contains(paths[_currentPage]);
-  }
-
-  void _setZoom(String path, bool zoomed) {
-    if (!mounted) return;
-    final before = _pagingLocked;
-    if (zoomed ? !_zoomedPages.add(path) : !_zoomedPages.remove(path)) {
-      return;
-    }
-    if (before != _pagingLocked) setState(() {});
-  }
-
-  void _setMultiTouch(bool multi) {
-    if (!mounted || multi == _multiTouch) return;
-    setState(() => _multiTouch = multi);
+  void _setBusy(String? label) {
+    if (mounted) setState(() => _busyLabel = label);
   }
 
   bool _editing = false;
   int _editTab = 0; // 0 Images, 1 Markup, 2 Page
   late final PageController _pageController;
-  final ScrollController _thumbController = ScrollController();
+  late final DocumentShareFlow _share = DocumentShareFlow(
+    host: this,
+    document: () => _doc,
+    exporter: _exporter,
+    storage: _storage,
+    ensurePdf: _ensurePdf,
+    setBusy: _setBusy,
+    snack: _snack,
+  );
 
   @override
   void initState() {
@@ -177,13 +161,13 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     if (action.opensEditor) setState(() => _editing = true);
     switch (action) {
       case DocumentAction.exportWord:
-        await _export(_Export.wordText);
+        await _share.export(DocumentExport.wordText);
       case DocumentAction.exportExcel:
-        await _export(_Export.excel);
+        await _share.export(DocumentExport.excel);
       case DocumentAction.exportText:
-        await _export(_Export.text);
+        await _share.export(DocumentExport.text);
       case DocumentAction.exportImages:
-        await _shareImages();
+        await _share.shareImages();
       case DocumentAction.crop:
         await _crop();
       case DocumentAction.filter:
@@ -217,7 +201,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   @override
   void dispose() {
     _pageController.dispose();
-    _thumbController.dispose();
     super.dispose();
   }
 
@@ -240,10 +223,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     String label,
     String errorPrefix,
   ) async {
-    setState(() {
-      _busy = true;
-      _busyLabel = label;
-    });
+    _setBusy(label);
     try {
       await op();
       return true;
@@ -251,12 +231,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       _snack('$errorPrefix: ${friendlyError(e)}');
       return false;
     } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
+      _setBusy(null);
     }
   }
 
@@ -306,372 +281,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       return;
     }
     _snack('No PDF file available for this document.');
-  }
-
-  String _safeName(String name) => FileShare.safeBaseName(name);
-
-  static String _extOf(String path) {
-    final dot = path.lastIndexOf('.');
-    return dot == -1 ? 'jpg' : path.substring(dot + 1).toLowerCase();
-  }
-
-  static String _mimeOf(String path) => switch (_extOf(path)) {
-    'png' => 'image/png',
-    'webp' => 'image/webp',
-    _ => 'image/jpeg',
-  };
-
-  /// Second step after choosing a file type: hand it to another app, or keep a
-  /// copy on this device. Null when dismissed.
-  Future<_Delivery?> _askDelivery(String what, {bool gallery = false}) {
-    final theme = Theme.of(context);
-    return showModalBottomSheet<_Delivery>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    what,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-              SheetTile(
-                icon: Icons.ios_share_rounded,
-                title: 'Share',
-                onTap: () => Navigator.pop(ctx, _Delivery.share),
-              ),
-              // Pictures go to the gallery instead of a file on the device.
-              if (!gallery)
-                SheetTile(
-                  icon: Icons.save_alt_rounded,
-                  title: 'Save to device',
-                  onTap: () => Navigator.pop(ctx, _Delivery.save),
-                ),
-              // Pictures only: straight into the phone's photo gallery.
-              if (gallery)
-                SheetTile(
-                  icon: Icons.photo_library_outlined,
-                  title: 'Save to gallery',
-                  onTap: () => Navigator.pop(ctx, _Delivery.gallery),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Opens the system "save as" screen so the user picks where the file goes.
-  /// Give the file's [path] when there is one (streamed, never held in
-  /// memory), or [bytes] for data built in memory.
-  Future<void> _saveToDevice(
-    String name,
-    String mime, {
-    String? path,
-    Uint8List? bytes,
-  }) async {
-    if (DeviceSaver.busy) return;
-    try {
-      final outcome = await DeviceSaver.save(
-        path: path,
-        bytes: bytes,
-        name: name,
-        mime: mime,
-      );
-      if (outcome == SaveOutcome.saved) _snack('Saved $name');
-    } catch (e) {
-      _snack(
-        'Could not save the file (${friendlyError(e)}). Try Share instead.',
-      );
-    }
-  }
-
-  Future<void> _deliverFile(
-    String path,
-    String name,
-    String mime,
-    _Delivery how,
-  ) async {
-    if (how == _Delivery.share) {
-      try {
-        await FileShare.share([ShareItem(path, name, mime)], text: _doc.title);
-      } catch (e) {
-        _snack('Could not share the file (${friendlyError(e)}).');
-      }
-      return;
-    }
-    await _saveToDevice(name, mime, path: path);
-  }
-
-  Future<void> _sharePdf() async {
-    final how = await _askDelivery('PDF');
-    if (how == null || !mounted) return;
-    await _ensurePdf();
-    if (!mounted) return;
-    final path = _doc.pdfPath;
-    if (path != null && await File(path).exists()) {
-      await _deliverFile(
-        path,
-        '${_safeName(_doc.title)}.pdf',
-        'application/pdf',
-        how,
-      );
-    } else {
-      await _deliverImages(how);
-    }
-  }
-
-  Future<void> _shareImages() async {
-    if (_doc.imagePaths.isEmpty) return;
-    final how = await _askDelivery('Images', gallery: true);
-    if (how == null || !mounted) return;
-    await _deliverImages(how);
-  }
-
-  /// Puts every page into the photo gallery as its own picture (no zip). Each
-  /// page is copied to a temporary file with a readable name first, because the
-  /// gallery keeps the file's name.
-  Future<void> _saveToGallery(List<String> paths) async {
-    setState(() {
-      _busy = true;
-      _busyLabel = 'Saving…';
-    });
-    Directory? temp;
-    try {
-      if (!await Gal.hasPermission() && !await Gal.requestPermission()) {
-        _snack('Allow photo access to save pages to the gallery.');
-        return;
-      }
-      temp = await Directory.systemTemp.createTemp('gallery_');
-      final base = _safeName(_doc.title);
-      for (var i = 0; i < paths.length; i++) {
-        final name = FileShare.pageName(
-          base,
-          i,
-          paths.length,
-          _extOf(paths[i]),
-        );
-        final copy = await File(paths[i]).copy('${temp.path}/$name');
-        await Gal.putImage(copy.path);
-      }
-      _snack(
-        paths.length == 1
-            ? 'Saved to gallery'
-            : 'Saved ${paths.length} pages to gallery',
-      );
-    } on GalException catch (e) {
-      _snack(
-        e.type == GalExceptionType.permissionDenied
-            ? 'Allow photo access to save pages to the gallery.'
-            : 'Could not save to the gallery: ${e.type.message}',
-      );
-    } catch (e) {
-      _snack('Could not save to the gallery: ${friendlyError(e)}');
-    } finally {
-      try {
-        await temp?.delete(recursive: true);
-      } catch (_) {}
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
-    }
-  }
-
-  Future<void> _deliverImages(_Delivery how) async {
-    final paths = _doc.imagePaths;
-    if (paths.isEmpty) return;
-    if (how == _Delivery.gallery) {
-      await _saveToGallery(List<String>.of(paths));
-      return;
-    }
-    if (how == _Delivery.share) {
-      try {
-        await FileShare.share([
-          for (var i = 0; i < paths.length; i++)
-            ShareItem(
-              paths[i],
-              FileShare.pageName(_doc.title, i, paths.length, _extOf(paths[i])),
-              _mimeOf(paths[i]),
-            ),
-        ], text: _doc.title);
-      } catch (e) {
-        _snack('Could not share the pictures (${friendlyError(e)}).');
-      }
-      return;
-    }
-    // The system save screen writes one file per visit, so several pages go
-    // into a single zip instead of asking for a location per page.
-    final base = _safeName(_doc.title);
-    if (paths.length == 1) {
-      await _saveToDevice('$base.jpg', 'image/jpeg', path: paths.first);
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _busyLabel = 'Preparing…';
-    });
-    Uint8List zip;
-    try {
-      // Reading and zipping many pages is heavy: keep it off the UI thread.
-      final names = List<String>.of(paths);
-      zip = await zipImagesInBackground(names, base);
-    } catch (e) {
-      _snack('Could not prepare the images: ${friendlyError(e)}');
-      return;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
-    }
-    if (!mounted) return;
-    await _saveToDevice('$base.zip', 'application/zip', bytes: zip);
-  }
-
-  /// Converts the document (OCR where needed), then shares or saves the file.
-  Future<void> _export(_Export kind) async {
-    final how = await _askDelivery(switch (kind) {
-      _Export.wordText => 'Word document',
-      _Export.wordPictures => 'Word document (pictures)',
-      _Export.excel => 'Excel table',
-      _Export.text => 'Text file',
-    });
-    if (how == null || !mounted) return;
-    setState(() {
-      _busy = true;
-      _busyLabel = 'Preparing…';
-    });
-    try {
-      void progress(int page, int total) {
-        if (mounted) {
-          setState(() => _busyLabel = 'Reading page $page of $total…');
-        }
-      }
-
-      final ExportResult result = switch (kind) {
-        _Export.wordText => await _exporter.toWord(_doc, onProgress: progress),
-        _Export.wordPictures => await _exporter.toWord(_doc, asPictures: true),
-        _Export.excel => await _exporter.toExcel(_doc, onProgress: progress),
-        _Export.text => await _exporter.toText(_doc, onProgress: progress),
-      };
-
-      if (result.newOcrText != null) {
-        await _storage.saveOcrText(_doc.id, result.newOcrText!);
-      }
-      if (!mounted) return;
-      await _deliverFile(
-        result.file.path,
-        result.file.uri.pathSegments.last,
-        result.mime,
-        how,
-      );
-    } catch (e) {
-      _snack('Export failed: ${friendlyError(e)}');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
-    }
-  }
-
-  void _showShareSheet() {
-    final theme = Theme.of(context);
-    Widget label(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          text,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              label('Share'),
-              if (_doc.pageCount > 0)
-                SheetTile(
-                  icon: Icons.picture_as_pdf_rounded,
-                  title: 'PDF',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _sharePdf();
-                  },
-                ),
-              SheetTile(
-                icon: Icons.image_outlined,
-                title: 'Images',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _shareImages();
-                },
-              ),
-              label('Convert to'),
-              SheetTile(
-                icon: Icons.description_outlined,
-                title: 'Word, editable text (.docx)',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _export(_Export.wordText);
-                },
-              ),
-              SheetTile(
-                icon: Icons.image_search_outlined,
-                title: 'Word, page pictures (.docx)',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _export(_Export.wordPictures);
-                },
-              ),
-              SheetTile(
-                icon: Icons.table_chart_outlined,
-                title: 'Excel table (.xlsx), beta',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _export(_Export.excel);
-                },
-              ),
-              SheetTile(
-                icon: Icons.text_snippet_outlined,
-                title: 'Text file (.txt)',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _export(_Export.text);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Future<void> _crop() async {
@@ -853,7 +462,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     }
 
     void progress(int p, int t) {
-      if (mounted) setState(() => _busyLabel = 'Applying to page $p of $t…');
+      _setBusy('Applying to page $p of $t…');
     }
 
     if (asDocumentFilter) {
@@ -1036,10 +645,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   Future<void> _removeFingers() async {
     if (_doc.imagePaths.isEmpty) return;
     final index = _currentPage;
-    setState(() {
-      _busy = true;
-      _busyLabel = 'Scanning for fingers on borders…';
-    });
+    _setBusy('Scanning for fingers on borders…');
     try {
       final tmp = await getTemporaryDirectory();
       final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -1053,10 +659,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       );
       if (!mounted) return;
       if (res.detected) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
+        _setBusy(null);
         // Colour alone cannot tell a finger from every skin-coloured thing on a
         // page, so the person checks the result before the page is changed.
         final apply = await showEditReview(
@@ -1084,12 +687,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     } catch (e) {
       _snack('Could not remove fingers: ${friendlyError(e)}');
     } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
+      _setBusy(null);
     }
   }
 
@@ -1140,10 +738,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     }
     final coloured = choice == 'coloured';
     final index = _currentPage;
-    setState(() {
-      _busy = true;
-      _busyLabel = 'Removing ink…';
-    });
+    _setBusy('Removing ink…');
     try {
       final tmp = await getTemporaryDirectory();
       final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -1162,10 +757,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         );
         return;
       }
-      setState(() {
-        _busy = false;
-        _busyLabel = null;
-      });
+      _setBusy(null);
       final apply = await showEditReview(
         context,
         title: 'Ink removed',
@@ -1186,12 +778,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     } catch (e) {
       _snack('Could not remove ink: ${friendlyError(e)}');
     } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
+      _setBusy(null);
     }
   }
 
@@ -1291,7 +878,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         paths,
         tempSources: sources,
         onProgress: (p, t) {
-          if (mounted) setState(() => _busyLabel = 'Filtering page $p of $t…');
+          _setBusy('Filtering page $p of $t…');
         },
       ),
       'Adding pages…',
@@ -1316,10 +903,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final index = _currentPage;
     final before = _doc;
     final storage = _storage;
-    setState(() {
-      _busy = true;
-      _busyLabel = 'Deleting page…';
-    });
+    _setBusy('Deleting page…');
     Directory? backup;
     try {
       // Keep a copy aside so the Undo below can bring the page back.
@@ -1331,12 +915,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       backup = null;
       _snack('Could not delete page: ${friendlyError(e)}');
     } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _busyLabel = null;
-        });
-      }
+      _setBusy(null);
     }
     final kept = backup;
     if (kept == null || !mounted) {
@@ -1422,18 +1001,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       return library.commitDelete([doc]);
     });
     Navigator.pop(context);
-  }
-
-  void _scrollThumbToCurrent() {
-    if (!_thumbController.hasClients) return;
-    final width = MediaQuery.of(context).size.width;
-    const item = 54.0;
-    final target = _currentPage * item - width / 2 + item / 2 + 12;
-    _thumbController.animateTo(
-      target.clamp(0.0, _thumbController.position.maxScrollExtent),
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-    );
   }
 
   @override
@@ -1603,204 +1170,55 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (_doc.imagePaths.length > 1) _buildThumbStrip(scheme),
-            _buildToolbar(scheme),
+            if (_doc.imagePaths.length > 1)
+              DocumentThumbStrip(
+                paths: _doc.imagePaths,
+                pending: _doc.pendingPages.toSet(),
+                currentPage: _currentPage,
+                onSelected: _goToPage,
+              ),
+            DocumentToolbar(
+              enabled: !_busy && !_working,
+              hasPages: _doc.imagePaths.isNotEmpty,
+              edited: _doc.editOf(_currentPage) != null,
+              signed: _doc.editOf(_currentPage)?.isSigned ?? false,
+              onAdd: _addPages,
+              onEdit: () => setState(() {
+                _editing = true;
+                _editTab = 0;
+              }),
+              onShare: _share.showSheet,
+              onWord: () => _share.export(DocumentExport.wordText),
+              onSign: _signPage,
+            ),
           ],
         ),
       ),
     );
   }
 
-  /// The page viewer. The page number lives in the pager pill at the bottom
-  /// left, the same ‹ 1/5 › pill the edit tools use. Viewing draws it here;
-  /// editing gets it from the [EditorScaffold] row. The page has room at the
-  /// bottom to be scrolled clear of that pill.
-  Widget _buildPageStage({bool editing = false}) {
-    final showPager = !editing && _doc.imagePaths.length > 1;
-    final pagePadding = EdgeInsets.fromLTRB(
-      14,
-      14,
-      14,
-      14 + (editing || showPager ? EditorScaffold.pillRowHeight : 0),
-    );
-    final busyLabel = _busyLabel;
-    return KeyedSubtree(
-      key: _stageKey,
-      child: Stack(
-        children: [
-          _doc.imagePaths.isEmpty
-              ? const Center(child: Text('No images found'))
-              : PageView.builder(
-                  controller: _pageController,
-                  physics: _pagingLocked
-                      ? const NeverScrollableScrollPhysics()
-                      : const PageScrollPhysics(),
-                  itemCount: _doc.imagePaths.length,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _currentPage = index;
-                      _multiTouch = false;
-                    });
-                    _scrollThumbToCurrent();
-                  },
-                  itemBuilder: (context, index) {
-                    // Captured now: the callbacks can fire after this page
-                    // is gone, when the index may point at another page.
-                    final path = _doc.imagePaths[index];
-                    final page = ZoomablePage(
-                      key: ValueKey(path),
-                      path: path,
-                      padding: pagePadding,
-                      onZoomChanged: (z) => _setZoom(path, z),
-                      onMultiTouchChanged: _setMultiTouch,
-                    );
-                    if (!_doc.pendingPages.contains(path)) return page;
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [page, const EnhancingOverlay()],
-                    );
-                  },
-                ),
-          // What the app is busy with (not the page number).
-          if (!editing && busyLabel != null)
-            Positioned(
-              top: 12,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: Center(child: EditorTag(text: busyLabel)),
-              ),
-            ),
-          if (showPager)
-            Positioned(
-              left: 16,
-              bottom: 12,
-              child: EditorPager(
-                index: _currentPage,
-                count: _doc.imagePaths.length,
-                onChanged: (i) => _pageController.animateToPage(
-                  i,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOut,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  /// The page viewer. Its key keeps zoom and scroll when the screen switches
+  /// between viewing and editing.
+  Widget _buildPageStage({bool editing = false}) => DocumentPageStage(
+    key: _stageKey,
+    controller: _pageController,
+    paths: _doc.imagePaths,
+    pending: _doc.pendingPages.toSet(),
+    currentPage: _currentPage,
+    editing: editing,
+    busyLabel: _busyLabel,
+    onPageChanged: (index) => setState(() => _currentPage = index),
+  );
 
-  Widget _buildThumbStrip(ColorScheme scheme) {
-    return Container(
-      height: 76,
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
-      child: ListView.builder(
-        controller: _thumbController,
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: _doc.imagePaths.length,
-        itemBuilder: (context, index) {
-          final isSelected = index == _currentPage;
-          return GestureDetector(
-            onTap: () => _pageController.animateToPage(
-              index,
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-            ),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 46,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: isSelected ? scheme.primary : Colors.transparent,
-                  width: 2.5,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DocThumbnail(path: _doc.imagePaths[index], cacheWidth: 140),
-                  if (_doc.isPending(index))
-                    ColoredBox(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  /// Document view: the everyday actions. Everything that changes a page
-  /// lives under Edit.
-  Widget _buildToolbar(ColorScheme scheme) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
-        child: Row(
-          children: [
-            ToolButton(
-              icon: Icons.add_a_photo_outlined,
-              label: 'Add',
-              onTap: _busy || _working ? null : _addPages,
-            ),
-            ToolButton(
-              icon: Icons.edit_outlined,
-              label: 'Edit',
-              dot: _doc.editOf(_currentPage) != null,
-              onTap: _busy || _working || _doc.imagePaths.isEmpty
-                  ? null
-                  : () => setState(() {
-                      _editing = true;
-                      _editTab = 0;
-                    }),
-            ),
-            ToolButton(
-              icon: Icons.ios_share,
-              label: 'Share',
-              highlight: true,
-              onTap: _busy || _working ? null : _showShareSheet,
-            ),
-            ToolButton(
-              icon: Icons.description_outlined,
-              label: 'To Word',
-              onTap: _busy || _working ? null : () => _export(_Export.wordText),
-            ),
-            ToolButton(
-              icon: Icons.draw_outlined,
-              label: 'Sign',
-              dot: _doc.editOf(_currentPage)?.isSigned ?? false,
-              onTap: _busy || _working || _doc.imagePaths.isEmpty
-                  ? null
-                  : _signPage,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  void _goToPage(int index) => _pageController.animateToPage(
+    index,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  );
 
   /// Edit mode, built from the same [EditorScaffold] as Crop, Filter, Adjust,
   /// Sign and Eraser: page on the stage, pager pill, tools sheet, ✕ Edit ✓.
   Widget _buildEditMode(ColorScheme scheme) {
-    final theme = Theme.of(context);
-    const tabs = ['Images', 'Markup', 'Page'];
     final hasPages = _doc.imagePaths.isNotEmpty;
     final edit = _doc.editOf(_currentPage);
 
@@ -1903,60 +1321,13 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           EditorPager(
             index: _currentPage,
             count: _doc.imagePaths.length,
-            onChanged: (i) => _pageController.animateToPage(
-              i,
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-            ),
+            onChanged: _goToPage,
           ),
       ],
       sheet: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 16, 0),
-          child: Row(
-            children: [
-              for (var i = 0; i < tabs.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 24),
-                  child: Semantics(
-                    button: true,
-                    selected: _editTab == i,
-                    child: InkWell(
-                      onTap: () => setState(() => _editTab = i),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              tabs[i],
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: _editTab == i
-                                    ? scheme.primary
-                                    : scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              height: 3,
-                              width: 22,
-                              decoration: BoxDecoration(
-                                color: _editTab == i
-                                    ? scheme.primary
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        DocumentEditTabs(
+          selected: _editTab,
+          onSelected: (i) => setState(() => _editTab = i),
         ),
         EditorToolRow(
           // Three equal slots so one or two tools sit on the left.
