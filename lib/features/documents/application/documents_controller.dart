@@ -1,4 +1,5 @@
 import 'package:snappaper/app/providers/service_providers.dart';
+import 'package:snappaper/core/utils/swallow.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,9 +79,17 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     ];
   }
 
+  Future<void> _reloads = Future<void>.value();
+
   /// Re-reads the index without flashing a spinner: the list on screen stays
   /// until the new one is ready, and stays for good if reading fails.
-  Future<void> reload() async {
+  ///
+  /// Reloads run one after another, so a slow earlier read can never replace
+  /// the result of a later one.
+  Future<void> reload() => _reloads = _reloads.then((_) => _reloadNow());
+
+  Future<void> _reloadNow() async {
+    if (!ref.mounted) return;
     final next = await AsyncValue.guard(_load);
     if (!ref.mounted) return;
     if (next.hasError && state.hasValue) return;
@@ -127,15 +136,29 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     await _savePending(failed);
   }
 
-  Future<void> toggleFavorite(ScannedDocument doc) async {
+  /// Shows the new star at once and saves it. Returns false, with the old
+  /// star back, when it could not be saved.
+  Future<bool> toggleFavorite(ScannedDocument doc) async {
     final next = !doc.favorite;
-    final current = state.value;
-    if (current != null) {
-      state = AsyncData([
-        for (final d in current)
-          if (d.id == doc.id) d.copyWith(favorite: next) else d,
-      ]);
+    _showFavorite(doc.id, next);
+    var saved = true;
+    try {
+      await _storage.setFavorite(doc.id, next);
+    } catch (e, st) {
+      swallow('DocumentsController.toggleFavorite', e, st);
+      saved = false;
+      if (ref.mounted) _showFavorite(doc.id, !next);
     }
-    await _storage.setFavorite(doc.id, next);
+    await reload();
+    return saved;
+  }
+
+  void _showFavorite(String id, bool favorite) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData([
+      for (final d in current)
+        if (d.id == id) d.copyWith(favorite: favorite) else d,
+    ]);
   }
 }

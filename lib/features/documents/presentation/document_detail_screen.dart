@@ -1359,10 +1359,12 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   Future<void> _toggleFavorite() async {
     HapticFeedback.selectionClick();
-    final next = !_doc.favorite;
-    setState(() => _doc = _doc.copyWith(favorite: next));
-    await _storage.setFavorite(_doc.id, next);
-    _library.reload();
+    final before = _doc;
+    setState(() => _doc = before.copyWith(favorite: !before.favorite));
+    final saved = await _library.toggleFavorite(before);
+    if (saved || !mounted) return;
+    setState(() => _doc = _doc.copyWith(favorite: before.favorite));
+    _snack('Could not update favorites');
   }
 
   Future<void> _renameDocument() async {
@@ -1372,10 +1374,14 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     );
 
     if (newTitle != null && newTitle.isNotEmpty && newTitle != _doc.title) {
-      final updated = await _storage.updateDocumentTitle(_doc.id, newTitle);
-      if (!mounted) return;
-      setState(() => _doc = updated ?? _doc.copyWith(title: newTitle));
-      _library.reload();
+      try {
+        final updated = await _storage.updateDocumentTitle(_doc.id, newTitle);
+        _library.reload();
+        if (!mounted) return;
+        setState(() => _doc = updated ?? _doc.copyWith(title: newTitle));
+      } catch (e) {
+        _snack('Could not rename: ${friendlyError(e)}');
+      }
     }
   }
 

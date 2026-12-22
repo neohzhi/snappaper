@@ -6,6 +6,7 @@ import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
+import 'package:snappaper/features/home/application/home_providers.dart';
 import 'package:snappaper/features/home/application/library_view_controller.dart';
 import 'package:snappaper/features/ocr/application/ocr_language_controller.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
@@ -15,6 +16,7 @@ import 'package:snappaper/features/settings/application/settings_controllers.dar
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
+import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
 import 'package:snappaper/features/widgets/presentation/home_widgets_screen.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
 
@@ -201,6 +203,8 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
     ..invalidate(developerSettingsProvider)
     ..invalidate(ocrLanguageProvider)
     ..invalidate(libraryViewProvider)
+    ..invalidate(toolPinsProvider)
+    ..invalidate(selectionProvider)
     ..invalidate(consentProvider);
 
   if (done) {

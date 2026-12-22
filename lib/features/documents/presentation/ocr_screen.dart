@@ -93,10 +93,20 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
     }
   }
 
-  Future<void> _save() async {
-    await _storage.saveOcrText(widget.document.id, _controller.text);
+  /// False, with a notice, when the text could not be saved: the screen then
+  /// stays open so the edits are not lost.
+  Future<bool> _save() async {
+    try {
+      await _storage.saveOcrText(widget.document.id, _controller.text);
+    } catch (e) {
+      if (mounted) {
+        AppSnack.show(context, 'Could not save the text. Please try again.');
+      }
+      return false;
+    }
     _saved = true;
     _dirty = false;
+    return true;
   }
 
   Future<void> _copy() async {
@@ -131,7 +141,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (_dirty) await _save();
+        if (_dirty && !await _save()) return;
         if (context.mounted) Navigator.pop(context, _saved);
       },
       child: Scaffold(
@@ -139,7 +149,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
           title: const Text('Extracted text'),
           leading: BackButton(
             onPressed: () async {
-              if (_dirty) await _save();
+              if (_dirty && !await _save()) return;
               if (context.mounted) Navigator.pop(context, _saved);
             },
           ),

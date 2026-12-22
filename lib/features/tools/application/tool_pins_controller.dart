@@ -14,7 +14,7 @@ class ToolPinsController extends Notifier<List<ToolId>> {
 
   @override
   List<ToolId> build() =>
-      sanitize(ref.read(sharedPreferencesProvider).getStringList(_key));
+      sanitize(ref.watch(sharedPreferencesProvider).getStringList(_key));
 
   /// Turns saved names into a valid list: unknown tools (removed or renamed
   /// in a newer version) and repeats are dropped and the row never exceeds

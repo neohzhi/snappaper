@@ -54,7 +54,7 @@ class LibraryViewController extends Notifier<LibraryViewState> {
 
   @override
   LibraryViewState build() {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final prefs = ref.watch(sharedPreferencesProvider);
     final sortIndex = (prefs.getInt(_sortKey) ?? 0).clamp(
       0,
       LibrarySort.values.length - 1,

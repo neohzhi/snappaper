@@ -962,7 +962,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Future<void> _toggleFavorite(ScannedDocument doc) async {
     HapticFeedback.selectionClick();
-    await _library.toggleFavorite(doc);
+    final saved = await _library.toggleFavorite(doc);
+    if (!saved && mounted) _showMessage('Could not update favorites');
   }
 
   @override
