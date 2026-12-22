@@ -1,11 +1,8 @@
-import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/core/utils/app_settings.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 
 import 'dart:async';
-import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
 import 'package:snappaper/core/geometry/quad.dart';
@@ -16,14 +13,19 @@ import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 import 'package:snappaper/core/imaging/detection/quad_tracker.dart';
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
-import 'package:snappaper/core/widgets/app_menu.dart';
 import 'package:snappaper/features/crop/presentation/crop_screen.dart';
 import 'package:snappaper/features/scan/presentation/widgets/outline_painter.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/features/scan/application/captured_shots.dart';
+import 'package:snappaper/features/scan/domain/camera_hint.dart';
+import 'package:snappaper/features/scan/domain/detection_size_tuner.dart';
+import 'package:snappaper/features/scan/domain/live_quad.dart';
+import 'package:snappaper/features/scan/presentation/widgets/camera_controls.dart';
+import 'package:snappaper/features/scan/presentation/widgets/camera_error_view.dart';
+import 'package:snappaper/features/scan/presentation/widgets/shot_review_sheet.dart';
 import 'package:snappaper/features/scan/data/camera_problem.dart';
 import 'package:snappaper/features/scan/data/camera_speed_guard.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
@@ -70,17 +72,6 @@ class CameraScanScreen extends ConsumerStatefulWidget {
   ConsumerState<CameraScanScreen> createState() => _CameraScanScreenState();
 }
 
-/// One captured photo and its (background) processing state.
-class _Shot {
-  _Shot(this.raw);
-  final String raw;
-  bool processing = true;
-  bool detected = false;
-  Quad? quad;
-  ProcessedPage? result;
-  Future<void>? job;
-}
-
 class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   /// Preview/stream/photo share one resolution in the `camera` plugin. The
@@ -115,7 +106,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   FlashMode _flash = FlashMode.off;
   bool _capturing = false;
   bool _finishing = false;
-  final List<_Shot> _shots = [];
+  late final CapturedShots _shots = CapturedShots(_processShot);
 
   // Live detection state (all in portrait-preview coordinates, 0..1).
   /// The tracked outline (smoothed, held through short detection gaps).
@@ -168,7 +159,13 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     WidgetsBinding.instance.addObserver(this);
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     _ticker.start();
+    // The thumbnail, the Done button and the back guard follow the shots.
+    _shots.addListener(_onShotsChanged);
     _initCamera();
+  }
+
+  void _onShotsChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -183,6 +180,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     _ticker.dispose();
     _shown.dispose();
     _autoProgress.dispose();
+    _shots.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     _detector.dispose();
     final c = _controller;
@@ -394,7 +392,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       // The detection plane (averaged 640 px thumbnail) and the sharpness plane
       // (256 px) are built in the worker isolate (see FrameLuma): the UI
       // isolate only copies the raw Y plane.
-      final dims = FrameLuma.dims(image.width, image.height, _detectLongSide);
+      final dims = FrameLuma.dims(image.width, image.height, _size.longSide);
 
       // The work happens in a dedicated worker isolate (see
       // LiveDocumentDetector): nothing from this State is captured.
@@ -418,7 +416,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
             image.height,
             plane.bytesPerRow,
             plane.bytesPerPixel ?? 1,
-            target: _detectLongSide,
+            target: _size.longSide,
             isCard: _isId,
             expectedAspect: _isId ? widget.guideAspect : null,
             previous: previous,
@@ -441,8 +439,11 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
             // phone runs the full detection, so it must not steer the size choice.
             final tookMs = DateTime.now().difference(startedAt).inMilliseconds;
             if (_watchSpeed) _guard.detection(tookMs, verified: verified);
-            if (!verified) _tuneDetectSize(tookMs);
-            _onDetected(q == null ? null : _toDisplay(q, rotation), sharpness);
+            if (!verified) _size.add(tookMs);
+            _onDetected(
+              q == null ? null : toDisplayQuad(q, rotation),
+              sharpness,
+            );
           })
           .catchError((Object _) {
             if (mounted) _onDetected(null, _lastSharpness);
@@ -491,72 +492,8 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   int _lastRawW = 0, _lastRawH = 0;
   int _verifiedRun = 0;
 
-  /// Long side (px) of the luma plane given to the live detector. Edges and
-  /// corners found at 256 px were coarse; 640 px keeps a ~1 px error small.
-  /// If a phone cannot keep up (see [_tuneDetectSize]) it steps down to 480,
-  /// then 384, and stays there for the session.
-  int _detectLongSide = 640;
-
-  /// Smoothed round-trip time of one live detection, in milliseconds.
-  double _detectMs = 0;
-
-  int _detectSamples = 0;
-
-  /// Round trip (ms) above which the live size steps down. Steady frames are
-  /// mostly cheap verified frames (see [_verifyLive]), so a slow full detection is
-  /// affordable; only step down on clearly slower phones.
-  static const int _stepDownMs = 350;
-
-  void _tuneDetectSize(int ms) {
-    // The first frames include starting the worker isolate: not representative.
-    if (++_detectSamples <= 4) return;
-    _detectMs = _detectMs == 0 ? ms.toDouble() : _detectMs * 0.8 + ms * 0.2;
-    if (_detectMs > _stepDownMs && _detectLongSide > 400) {
-      _detectLongSide = _detectLongSide > 500 ? 480 : 384;
-      _detectMs = 0; // judge the new size on its own timings
-    }
-  }
-
-  /// Frame coordinates -> upright (portrait) preview coordinates.
-  /// Re-orders vertices so index 0 is always the Top-Left corner of the upright page,
-  /// preventing captured images from being rotated left.
-  Quad _toDisplay(Quad q, int rotation) {
-    ({double x, double y}) m(({double x, double y}) p) => switch (rotation) {
-      90 => (x: 1 - p.y, y: p.x),
-      180 => (x: 1 - p.x, y: 1 - p.y),
-      270 => (x: p.y, y: 1 - p.x),
-      _ => p,
-    };
-    final transformed = [for (final p in q) m(p)];
-    return _canonicalizeQuad(transformed);
-  }
-
-  /// Re-indexes a 4-point polygon into clockwise order starting at the top-left
-  /// corner (min x + y).
-  static Quad _canonicalizeQuad(Quad q) {
-    if (q.length != 4) return q;
-    var area = 0.0;
-    for (var i = 0; i < 4; i++) {
-      final a = q[i], b = q[(i + 1) % 4];
-      area += a.x * b.y - b.x * a.y;
-    }
-    final pts = area >= 0 ? List.of(q) : q.reversed.toList();
-    var start = 0;
-    var minScore = double.infinity;
-    for (var i = 0; i < 4; i++) {
-      final score = pts[i].x + pts[i].y;
-      if (score < minScore) {
-        minScore = score;
-        start = i;
-      }
-    }
-    return [
-      pts[start],
-      pts[(start + 1) % 4],
-      pts[(start + 2) % 4],
-      pts[(start + 3) % 4],
-    ];
-  }
+  /// Picks the size of the frame handed to the live detector.
+  final DetectionSizeTuner _size = DetectionSizeTuner();
 
   void _onDetected(Quad? q, double sharpness) {
     final hadLive = _live != null;
@@ -654,40 +591,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       return;
     }
     if (identical(cur, target)) return;
-    var worst = 0.0;
-    for (var i = 0; i < 4; i++) {
-      final dx = target[i].x - cur[i].x, dy = target[i].y - cur[i].y;
-      final d = math.sqrt(dx * dx + dy * dy);
-      if (d > worst) worst = d;
-    }
-    if (worst < 0.0004) {
-      _shown.value = target; // arrived: stop repainting until it moves again
-      return;
-    }
-    final k = 1 - math.exp(-dt / 0.07);
-    _shown.value = [
-      for (var i = 0; i < 4; i++)
-        (
-          x: cur[i].x + (target[i].x - cur[i].x) * k,
-          y: cur[i].y + (target[i].y - cur[i].y) * k,
-        ),
-    ];
-  }
-
-  Quad _idGuideQuad() {
-    const normW = 0.88;
-    // Normalized guide box based on standard portrait camera preview aspect ratio (9:16)
-    final normH = (normW / widget.guideAspect * 0.5625).clamp(0.20, 0.70);
-    final left = (1.0 - normW) / 2;
-    final right = left + normW;
-    final top = (1.0 - normH) / 2;
-    final bottom = top + normH;
-    return [
-      (x: left, y: top),
-      (x: right, y: top),
-      (x: right, y: bottom),
-      (x: left, y: bottom),
-    ];
+    _shown.value = glideQuad(cur, target, dt);
   }
 
   Future<void> _capture() async {
@@ -700,15 +604,15 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     _autoHolding = false;
     setState(() => _capturing = true);
     try {
-      final candidateQuad = _live ?? (_isId ? _idGuideQuad() : null);
+      final candidateQuad =
+          _live ?? (_isId ? idGuideQuad(widget.guideAspect) : null);
       // Only a quad the detector actually found on the preview is evidence for
       // the final detection; the ID guide frame is just a fallback.
       final quadIsLive = _live != null;
       await _stopStream();
       final file = await c.takePicture();
       HapticFeedback.mediumImpact();
-      final shot = _Shot(file.path);
-      _shots.add(shot);
+      final shot = _shots.add(file.path);
       shot.job = _process(shot, quad: candidateQuad, quadIsLive: quadIsLive);
       _tracker.reset();
       _lastRaw = null; // never verify an outline from before the reset
@@ -730,46 +634,49 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     }
   }
 
+  /// Crops, flattens and filters one photo.
+  Future<ShotResult> _processShot(
+    String raw, {
+    Quad? quad,
+    required bool manual,
+    required bool quadIsLive,
+  }) async {
+    final tmp = await getTemporaryDirectory();
+    final id = DateTime.now().microsecondsSinceEpoch;
+    final orig = '${tmp.path}/scan_${id}_o.jpg';
+    final page = '${tmp.path}/scan_${id}_p.jpg';
+    final r = await ScanPipeline.process(
+      rawPath: raw,
+      originalOut: orig,
+      pageOut: page,
+      quad: quad,
+      quadIsLive: quadIsLive && !manual,
+      // A frame the user placed by hand must not be replaced by detection.
+      autoDetect: !manual,
+      filter: _filter,
+      isCard: _isId,
+      expectedAspect: _isId ? widget.guideAspect : null,
+    );
+    return (
+      page: ProcessedPage(
+        original: orig,
+        page: ImageFilters.isRenderable(_filter) ? page : orig,
+        // Keep the full photo and the cut, so the crop can be redone later.
+        source: raw,
+        quad: r.quad,
+      ),
+      quad: r.quad,
+      detected: r.detected,
+    );
+  }
+
   Future<void> _process(
-    _Shot s, {
+    Shot s, {
     Quad? quad,
     bool manual = false,
     bool quadIsLive = false,
   }) async {
-    if (mounted) setState(() => s.processing = true);
-    try {
-      final tmp = await getTemporaryDirectory();
-      final id = DateTime.now().microsecondsSinceEpoch;
-      final orig = '${tmp.path}/scan_${id}_o.jpg';
-      final page = '${tmp.path}/scan_${id}_p.jpg';
-      final r = await ScanPipeline.process(
-        rawPath: s.raw,
-        originalOut: orig,
-        pageOut: page,
-        quad: quad,
-        quadIsLive: quadIsLive && !manual,
-        // A frame the user placed by hand must not be replaced by detection.
-        autoDetect: !manual,
-        filter: _filter,
-        isCard: _isId,
-        expectedAspect: _isId ? widget.guideAspect : null,
-      );
-      s.quad = r.quad;
-      s.detected = r.detected;
-      s.result = ProcessedPage(
-        original: orig,
-        page: ImageFilters.isRenderable(_filter) ? page : orig,
-        // Keep the full photo and the cut, so the crop can be redone later.
-        source: s.raw,
-        quad: r.quad,
-      );
-    } catch (e) {
-      // Keep the raw photo rather than losing the shot.
-      s.result = ProcessedPage(original: s.raw, page: s.raw);
-      s.detected = false;
-    } finally {
-      if (mounted) setState(() => s.processing = false);
-    }
+    await _shots.process(s, quad: quad, manual: manual, quadIsLive: quadIsLive);
     // ID cards are only two shots: if the card wasn't found, let the user
     // place the corners right away.
     if (_isId && !s.detected && mounted && !_finishing) {
@@ -780,7 +687,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   /// Opens the crop editor on the raw photo and re-processes it. [fromJob] is
   /// true when called from inside the shot's own processing job (it must not
   /// wait for itself).
-  Future<void> _adjust(_Shot s, {bool fromJob = false}) async {
+  Future<void> _adjust(Shot s, {bool fromJob = false}) async {
     await _stopStream();
     if (!mounted) return;
     final q = await Navigator.of(context).push<Quad>(
@@ -807,21 +714,11 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     unawaited(_startStream());
   }
 
-  void _delete(_Shot s) {
-    setState(() => _shots.remove(s));
-  }
-
   Future<void> _finish() async {
     if (_shots.isEmpty || _finishing) return;
     setState(() => _finishing = true);
     await _stopStream();
-    for (final s in List<_Shot>.of(_shots)) {
-      await s.job;
-    }
-    final pages = [
-      for (final s in _shots)
-        if (s.result != null) s.result!,
-    ];
+    final pages = await _shots.finish();
     if (mounted) Navigator.of(context).pop(pages);
   }
 
@@ -838,37 +735,17 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     Navigator.of(context).pop(result);
   }
 
-  String get _hint {
-    if (_isId && widget.sideLabels.isNotEmpty) {
-      final i = _shots.length.clamp(0, widget.sideLabels.length - 1);
-      final side = widget.sideLabels[i];
-      if (_live == null) return '$side: place the card inside the frame';
-      if (_autoOn && _lowConfidence) {
-        return '$side: edges unclear, tap to capture';
-      }
-      if (_autoOn) {
-        return _autoHolding
-            ? '$side: hold steady…'
-            : '$side: card detected, hold steady to auto-capture';
-      }
-      return '$side: card detected, tap to capture';
-    }
-    if (_detector.unavailable) {
-      return 'Auto-detect is off: frame the page and tap the shutter';
-    }
-    if (_live == null) {
-      return _misses >= 15
-          ? 'No page edges found: try a plain, contrasting background'
-          : 'Looking for the page…';
-    }
-    if (_autoOn && _lowConfidence) return 'Edges unclear: tap to capture';
-    if (_autoOn) {
-      return _autoHolding
-          ? 'Hold steady…'
-          : 'Page found: hold steady to auto-capture';
-    }
-    return 'Page found: tap to capture';
-  }
+  String get _hint => cameraHint(
+    isId: _isId,
+    sideLabels: widget.sideLabels,
+    shotCount: _shots.length,
+    found: _live != null,
+    autoOn: _autoOn,
+    lowConfidence: _lowConfidence,
+    autoHolding: _autoHolding,
+    detectorUnavailable: _detector.unavailable,
+    misses: _misses,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -904,7 +781,18 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   }
 
   Widget _body() {
-    if (_error != null) return _errorView();
+    final error = _error;
+    if (error != null) {
+      return CameraErrorView(
+        message: error,
+        canOpenSettings: _canOpenSettings,
+        allowGallery: widget.allowGallery,
+        onOpenSettings: _openSettings,
+        onRetry: _initCamera,
+        onGallery: () => _exit(CameraScanExit.gallery),
+        onClose: () => _exit(null),
+      );
+    }
     final c = _controller;
     if (_initializing || c == null || !c.value.isInitialized) {
       return const Center(child: CircularProgressIndicator());
@@ -945,419 +833,55 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
         SafeArea(
           child: Column(
             children: [
-              _topBar(),
+              CameraTopBar(
+                autoOn: _autoOn,
+                flash: _flash,
+                quality: _quality,
+                allowGallery: widget.allowGallery,
+                onClose: () => Navigator.maybePop(context),
+                onToggleAuto: _toggleAuto,
+                onFlash: _cycleFlash,
+                onQuality: _setQuality,
+                onGallery: () => _exit(CameraScanExit.gallery),
+              ),
               const SizedBox(height: 8),
-              _statusChip(),
+              CameraStatusChip(
+                text: _hint,
+                found: _live != null && _stable >= 3,
+              ),
               const Spacer(),
-              KeyedSubtree(key: _bottomBarKey, child: _bottomBar()),
+              KeyedSubtree(
+                key: _bottomBarKey,
+                child: CameraBottomBar(
+                  shots: _shots.items,
+                  autoProgress: _autoProgress,
+                  capturing: _capturing,
+                  finishing: _finishing,
+                  onReview: _showReview,
+                  onCapture: _capture,
+                  onDone: _finish,
+                ),
+              ),
             ],
           ),
         ),
-        if (_finishing)
-          Container(
-            color: Colors.black54,
-            alignment: Alignment.center,
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 12),
-                Text(
-                  'Finishing your pages…',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
-          ),
+        if (_finishing) const FinishingOverlay(),
       ],
     );
   }
 
-  Widget _statusChip() {
-    final found = _live != null && _stable >= 3;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color: found ? Colors.green.withValues(alpha: 0.85) : Colors.black54,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(_hint, style: const TextStyle(color: Colors.white)),
-    );
-  }
-
-  /// "Auto" pill in the top bar: auto-capture on/off.
-  Widget _autoSwitch() {
-    final scheme = Theme.of(context).colorScheme;
-    final on = _autoOn;
-    return Semantics(
-      button: true,
-      toggled: on,
-      label: 'Auto-capture',
-      child: Tooltip(
-        message: on ? 'Auto-capture on' : 'Auto-capture off',
-        child: SizedBox(
-          height: 48,
-          child: Center(
-            child: Material(
-              color: on ? scheme.primary : Colors.black54,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: _toggleAuto,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        on ? Icons.motion_photos_auto : Icons.motion_photos_off,
-                        size: 18,
-                        color: on ? scheme.onPrimary : Colors.white,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Auto',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: on ? scheme.onPrimary : Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _topBar() {
-    final flashIcon = switch (_flash) {
-      FlashMode.off => Icons.flash_off,
-      FlashMode.auto => Icons.flash_auto,
-      _ => Icons.flashlight_on,
-    };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: [
-          IconButton(
-            color: Colors.white,
-            icon: const Icon(Icons.close),
-            tooltip: 'Close',
-            onPressed: () => Navigator.maybePop(context),
-          ),
-          const Spacer(),
-          _autoSwitch(),
-          IconButton(
-            color: Colors.white,
-            icon: Icon(flashIcon),
-            tooltip: 'Flash',
-            onPressed: _cycleFlash,
-          ),
-          AppMenuButton<String>(
-            dark: true,
-            iconColor: Colors.white,
-            tooltip: 'Camera options',
-            onSelected: (v) {
-              switch (v) {
-                case 'q_standard':
-                  _setQuality(CameraQuality.standard);
-                case 'q_hd':
-                  _setQuality(CameraQuality.hd);
-                case 'q_max':
-                  _setQuality(CameraQuality.max);
-                case 'gallery':
-                  _exit(CameraScanExit.gallery);
-              }
-            },
-            itemBuilder: (_) => [
-              appMenuHeader<String>('Camera quality'),
-              appMenuItem<String>(
-                value: 'q_standard',
-                icon: Icons.speed_outlined,
-                label: 'Fast (1080p)',
-                selected: _quality == CameraQuality.standard,
-              ),
-              appMenuItem<String>(
-                value: 'q_hd',
-                icon: Icons.hd_outlined,
-                label: 'HD (4K)',
-                selected: _quality == CameraQuality.hd,
-              ),
-              appMenuItem<String>(
-                value: 'q_max',
-                icon: Icons.high_quality_outlined,
-                label: 'Maximum',
-                subtitle: 'Sharpest, slower outline',
-                selected: _quality == CameraQuality.max,
-              ),
-              if (widget.allowGallery) ...[
-                appMenuDivider,
-                appMenuItem<String>(
-                  value: 'gallery',
-                  icon: Icons.photo_library_outlined,
-                  label: 'Import from gallery',
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bottomBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Align(alignment: Alignment.centerLeft, child: _thumb()),
-          ),
-          _ShutterButton(
-            progress: _autoProgress,
-            capturing: _capturing,
-            ringColor: Theme.of(context).colorScheme.primary,
-            onTap: _capturing ? null : _capture,
-          ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: _shots.isEmpty
-                  ? const SizedBox(width: 56)
-                  : FilledButton.icon(
-                      onPressed: _finishing ? null : _finish,
-                      icon: const Icon(Icons.check),
-                      label: const Text('Done'),
-                    ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _thumb() {
-    if (_shots.isEmpty) return const SizedBox(width: 56, height: 56);
-    final last = _shots.last;
-    final path = last.result?.page ?? last.raw;
-    final count = _shots.length;
-    return Semantics(
-      button: true,
-      label: 'Review $count captured ${count == 1 ? 'page' : 'pages'}',
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: _showReview,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white, width: 2),
-                color: Colors.black,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Image.file(
-                File(path),
-                fit: BoxFit.cover,
-                cacheWidth: 160,
-                errorBuilder: (_, _, _) =>
-                    const Icon(Icons.image, color: Colors.white54),
-              ),
-            ),
-            if (last.processing)
-              const Positioned.fill(
-                child: Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                ),
-              ),
-            Positioned(
-              right: -6,
-              top: -6,
-              child: CircleAvatar(
-                radius: 11,
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                child: Text(
-                  '${_shots.length}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onPrimary,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showReview() async {
-    (_Shot, int)? lastDeleted;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) {
-          final maxH = MediaQuery.of(ctx).size.height * 0.72;
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: 280,
-                maxHeight: maxH < 320 ? 320 : maxH,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (lastDeleted != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Material(
-                        color: Theme.of(ctx)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            children: [
-                              const Expanded(child: Text('Page removed')),
-                              TextButton(
-                                onPressed: () {
-                                  final (shot, idx) = lastDeleted!;
-                                  setState(() {
-                                    _shots.insert(
-                                      idx.clamp(0, _shots.length),
-                                      shot,
-                                    );
-                                  });
-                                  setSheet(() => lastDeleted = null);
-                                },
-                                child: const Text('Undo'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: _shots.isEmpty
-                        ? const Center(child: Text('No pages yet'))
-                        : ListView.separated(
-                            padding: const EdgeInsets.all(16),
-                            scrollDirection: Axis.horizontal,
-                            itemCount: _shots.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 12),
-                            itemBuilder: (ctx, i) {
-                              final s = _shots[i];
-                              final path = s.result?.page ?? s.raw;
-                              return SizedBox(
-                                width: 196,
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Image.file(
-                                              File(path),
-                                              fit: BoxFit.contain,
-                                              cacheWidth: 600,
-                                            ),
-                                            if (s.processing)
-                                              const Center(
-                                                child:
-                                                    CircularProgressIndicator(),
-                                              ),
-                                            if (!s.processing && !s.detected)
-                                              Positioned(
-                                                left: 6,
-                                                top: 6,
-                                                child: Chip(
-                                                  visualDensity:
-                                                      VisualDensity.compact,
-                                                  label: const Text(
-                                                    'Not cropped',
-                                                  ),
-                                                  avatar: const Icon(
-                                                    Icons.crop,
-                                                    size: 16,
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text('Page ${i + 1}'),
-                                    Wrap(
-                                      alignment: WrapAlignment.center,
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      children: [
-                                        TextButton.icon(
-                                          onPressed: s.processing
-                                              ? null
-                                              : () async {
-                                                  Navigator.pop(ctx);
-                                                  await _adjust(s);
-                                                },
-                                          icon: const Icon(Icons.crop),
-                                          label: const Text('Crop'),
-                                        ),
-                                        IconButton(
-                                          tooltip: 'Delete page ${i + 1}',
-                                          onPressed: () {
-                                            final idx = _shots.indexOf(s);
-                                            _delete(s);
-                                            setSheet(
-                                              () => lastDeleted = (s, idx),
-                                            );
-                                          },
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Future<void> _showReview() => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => ShotReviewSheet(
+      shots: _shots,
+      onCrop: (shot) {
+        Navigator.pop(ctx);
+        _adjust(shot);
+      },
+    ),
+  );
 
   /// Sends the person to this app's page in Settings. Coming back resumes the
   /// app, and [didChangeAppLifecycleState] opens the camera again by itself.
@@ -1369,142 +893,4 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       'Could not open Settings. Open it yourself and allow the camera for Snappaper.',
     );
   }
-
-  Widget _errorView() {
-    return Theme(
-      data: AppTheme.dark(),
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.no_photography_outlined,
-                  color: Colors.white70,
-                  size: 48,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white),
-                ),
-                const SizedBox(height: 20),
-                if (_canOpenSettings) ...[
-                  FilledButton(
-                    onPressed: _openSettings,
-                    child: const Text('Open Settings'),
-                  ),
-                  TextButton(
-                    onPressed: _initCamera,
-                    child: const Text('Try again'),
-                  ),
-                ] else
-                  FilledButton(
-                    onPressed: _initCamera,
-                    child: const Text('Try again'),
-                  ),
-                if (widget.allowGallery)
-                  TextButton(
-                    onPressed: () => _exit(CameraScanExit.gallery),
-                    child: const Text('Import from gallery'),
-                  ),
-                TextButton(
-                  onPressed: () => _exit(null),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The round shutter button. While auto-capture is holding a steady page, a
-/// ring fills around it and the inner disc shrinks a little, so the person
-/// sees the shot coming and can still tap at any time.
-class _ShutterButton extends StatelessWidget {
-  const _ShutterButton({
-    required this.progress,
-    required this.capturing,
-    required this.ringColor,
-    required this.onTap,
-  });
-
-  final ValueListenable<double> progress;
-  final bool capturing;
-  final Color ringColor;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Take photo',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: 76,
-          height: 76,
-          child: ValueListenableBuilder<double>(
-            valueListenable: progress,
-            builder: (context, p, _) => CustomPaint(
-              painter: _ShutterRingPainter(progress: p, color: ringColor),
-              child: Padding(
-                padding: EdgeInsets.all(9 + 4 * p),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: capturing ? Colors.white54 : Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ShutterRingPainter extends CustomPainter {
-  const _ShutterRingPainter({required this.progress, required this.color});
-
-  final double progress;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 4.0;
-    final rect = (Offset.zero & size).deflate(stroke / 2 + 1);
-    canvas.drawOval(
-      rect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = Colors.white,
-    );
-    if (progress > 0) {
-      canvas.drawArc(
-        rect,
-        -math.pi / 2,
-        2 * math.pi * progress,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..strokeCap = StrokeCap.round
-          ..color = color,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ShutterRingPainter old) =>
-      old.progress != progress || old.color != color;
 }
