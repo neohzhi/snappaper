@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icons/sp_rounded_1024.png" width="96" height="96" alt="Snappaper app icon" />
+  <img src="assets/icons/sp_rounded_256.png" width="96" height="96" alt="Snappaper app icon" />
   <h1>Snappaper</h1>
   <p>An offline-first Flutter document scanner featuring on-device page detection, perspective auto-crop, image filters, OCR, signatures, ID card mode, home-screen widgets, and PDF export.</p>
 </div>
