@@ -24,6 +24,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
   late final StorageService _storage = ref.read(storageServiceProvider);
   final Set<int> _selected = {};
   bool _busy = false;
+  bool _deleting = false;
 
   int get _total => widget.document.imagePaths.length;
   bool get _canAct =>
@@ -54,32 +55,38 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
   );
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.delete_outline),
-        title: Text('Delete ${_selected.length} page(s)?'),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
+    if (_busy || _deleting) return;
+    _deleting = true;
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.delete_outline),
+          title: Text('Delete ${_selected.length} page(s)?'),
+          content: const Text('This cannot be undone.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await _run(
-      () => _storage.deletePages(widget.document, Set.of(_selected)),
-      'Delete failed',
-    );
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      await _run(
+        () => _storage.deletePages(widget.document, Set.of(_selected)),
+        'Delete failed',
+      );
+    } finally {
+      _deleting = false;
+    }
   }
 
   @override
@@ -140,68 +147,78 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
               itemCount: paths.length,
               itemBuilder: (context, i) {
                 final selected = _selected.contains(i);
-                return GestureDetector(
-                  onTap: _busy ? null : () => _toggle(i),
-                  child: AnimatedScale(
-                    scale: selected ? 0.94 : 1,
-                    duration: const Duration(milliseconds: 150),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.outlineVariant,
-                              width: selected ? 3 : 1,
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: DocThumbnail(path: paths[i], cacheWidth: 320),
-                        ),
-                        if (selected)
-                          DecoratedBox(
+                return Semantics(
+                  button: true,
+                  selected: selected,
+                  label: 'Page ${i + 1}',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _busy ? null : () => _toggle(i),
+                    child: AnimatedScale(
+                      scale: selected ? 0.94 : 1,
+                      duration: const Duration(milliseconds: 150),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
-                              color: scheme.primary.withValues(alpha: 0.18),
+                              border: Border.all(
+                                color: selected
+                                    ? scheme.primary
+                                    : scheme.outlineVariant,
+                                width: selected ? 3 : 1,
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: DocThumbnail(
+                              path: paths[i],
+                              cacheWidth: 320,
                             ),
                           ),
-                        Positioned(
-                          left: 6,
-                          bottom: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
+                          if (selected)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: scheme.primary.withValues(alpha: 0.18),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.62),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '${i + 1}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                          Positioned(
+                            left: 6,
+                            bottom: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.62),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '${i + 1}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        if (selected)
-                          Positioned(
-                            top: 6,
-                            right: 6,
-                            child: Icon(
-                              Icons.check_circle,
-                              color: scheme.primary,
-                              size: 24,
+                          if (selected)
+                            Positioned(
+                              top: 6,
+                              right: 6,
+                              child: Icon(
+                                Icons.check_circle,
+                                color: scheme.primary,
+                                size: 24,
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );

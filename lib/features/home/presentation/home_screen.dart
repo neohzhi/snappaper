@@ -33,13 +33,13 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/documents/presentation/document_detail_screen.dart';
 import 'package:snappaper/features/home/domain/library_sort.dart';
 import 'package:snappaper/features/home/presentation/widgets/library_skeleton.dart';
+import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:snappaper/features/home/presentation/widgets/favorite_button.dart';
 import 'package:snappaper/features/home/presentation/widgets/info_badge.dart';
 import 'package:snappaper/features/home/presentation/widgets/selection_mark.dart';
 import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/core/platform/launch_action.dart';
-import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -192,10 +192,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       case LaunchActionKind.idCard:
         return _runOnce(action.kind, _importer.idCards);
       case LaunchActionKind.search:
-        // Focus alone is not enough: the keyboard has to be asked for again
-        // once the window is ready (see focusWithKeyboard).
-        unawaited(focusWithKeyboard(_searchFocus, isActive: () => mounted));
+        return _openSearchFromWidget();
       case LaunchActionKind.favorites:
+        if (_selecting) _clearSelection();
         ref.read(libraryViewProvider.notifier).setFavoritesOnly(true);
       case LaunchActionKind.openDocument:
         return _openFromWidget(action.documentId);
@@ -225,6 +224,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } finally {
       _launchRunning.remove(kind);
     }
+  }
+
+  /// Waits for the library to finish loading on cold starts, leaves selection
+  /// mode, ensures the search field is mounted, then focuses it with the
+  /// keyboard.
+  Future<void> _openSearchFromWidget() async {
+    if (_selecting) _clearSelection();
+    final docs = await ref.read(documentsProvider.future);
+    if (!mounted) return;
+    if (docs.isEmpty) {
+      _showMessage('There are no documents to search yet.');
+      return;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    unawaited(focusWithKeyboard(_searchFocus, isActive: () => mounted));
   }
 
   /// Looks the document up in the library list (so a document in its Undo
@@ -484,9 +499,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (keepFocus) _searchFocus.requestFocus();
   }
 
+  String _matchCacheQuery = '';
+  List<ScannedDocument>? _matchCacheDocs;
+  final Map<String, DocumentMatch> _matchCache = {};
+  int _favCountCache = 0;
+
+  void _syncCaches(List<ScannedDocument> docs, String query) {
+    if (!identical(_matchCacheDocs, docs)) {
+      _matchCacheDocs = docs;
+      _favCountCache = docs.where((d) => d.favorite).length;
+      _matchCache.clear();
+      _matchCacheQuery = query;
+    } else if (_matchCacheQuery != query) {
+      _matchCache.clear();
+      _matchCacheQuery = query;
+    }
+  }
+
   /// Why [doc] is in the results: the title ranges to emphasise, or, when the
   /// title does not match, an excerpt of its scanned text.
-  DocumentMatch _matchInfo(ScannedDocument doc) => matchDocument(doc, _query);
+  DocumentMatch _matchInfo(ScannedDocument doc) {
+    final normalized = normalizeSearchText(_query);
+    if (normalized.isEmpty) return const DocumentMatch();
+    final key = '${doc.id}|${doc.updatedAt.millisecondsSinceEpoch}';
+    return _matchCache.putIfAbsent(key, () => matchDocument(doc, _query));
+  }
 
   Future<void> _open(ScannedDocument doc, {DocumentAction? action}) async {
     await Navigator.of(context).push(
@@ -527,6 +564,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Keep Home Screen widgets in step with the library only after consent.
+    ref.watch(widgetSyncProvider);
     ref.listen(importQueueProvider, (_, summary) {
       // Only on this screen; the document screen shows it when it is open.
       if (summary != null && (ModalRoute.of(context)?.isCurrent ?? false)) {
@@ -535,11 +574,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
     // Rebuild when the library, the view settings, the selection or the
     // filtered list change.
-    ref.watch(documentsProvider);
+    final docsValue = ref.watch(documentsProvider).value ?? const [];
     ref.watch(libraryViewProvider);
     ref.watch(selectionProvider);
     ref.watch(libraryJobProvider.select((j) => j.running));
     final visible = ref.watch(visibleDocumentsProvider);
+    _syncCaches(docsValue, _query);
 
     return FocusBackScope(
       focusNode: _searchFocus,
@@ -552,94 +592,100 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           body: Stack(
             fit: StackFit.expand,
             children: [
-              RefreshIndicator(
-                onRefresh: _library.reload,
-                child: CustomScrollView(
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  // Scrolling the list also hides the keyboard.
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    _buildAppBar(),
-                    if (!_selecting)
-                      SliverToBoxAdapter(child: _buildToolsStrip()),
-                    if (!_selecting && _documents.isNotEmpty)
-                      SliverToBoxAdapter(child: _buildSearchArea()),
-                    if (_isLoading)
-                      SliverToBoxAdapter(child: LibrarySkeleton(grid: _grid))
-                    else if (ref.read(documentsProvider).hasError &&
-                        !ref.read(documentsProvider).hasValue)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: _buildLoadError(),
-                      )
-                    else if (_documents.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: LibraryEmptyState(
-                          busy: _isScanning,
-                          onScan: _importer.scan,
-                          onImport: _importer.fromGallery,
-                        ),
-                      )
-                    else if (visible.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: LibraryNoResults(
-                          query: _query,
-                          favoritesOnly: _favoritesOnly,
-                          onSearchAll: () => ref
-                              .read(libraryViewProvider.notifier)
-                              .setFavoritesOnly(false),
-                          onClearSearch: () => _clearSearch(keepFocus: false),
-                        ),
-                      )
-                    else if (_grid)
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        sliver: SliverGrid(
-                          gridDelegate:
-                              SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 220,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                mainAxisExtent:
-                                    240 +
-                                    (MediaQuery.textScalerOf(context).scale(1) -
-                                                1)
-                                            .clamp(0.0, 1.5) *
-                                        72,
-                              ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) => _gridCard(visible[i]),
-                            childCount: visible.length,
+              ExcludeFocus(
+                excluding: _isScanning,
+                child: RefreshIndicator(
+                  onRefresh: _library.reload,
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    // Scrolling the list also hides the keyboard.
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      _buildAppBar(),
+                      if (!_selecting)
+                        SliverToBoxAdapter(child: _buildToolsStrip()),
+                      if (!_selecting && _documents.isNotEmpty)
+                        SliverToBoxAdapter(child: _buildSearchArea()),
+                      if (_isLoading)
+                        SliverToBoxAdapter(child: LibrarySkeleton(grid: _grid))
+                      else if (ref.read(documentsProvider).hasError &&
+                          !ref.read(documentsProvider).hasValue)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _buildLoadError(),
+                        )
+                      else if (_documents.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: LibraryEmptyState(
+                            busy: _isScanning,
+                            onScan: _importer.scan,
+                            onImport: _importer.fromGallery,
+                          ),
+                        )
+                      else if (visible.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: LibraryNoResults(
+                            query: _query,
+                            favoritesOnly: _favoritesOnly,
+                            onSearchAll: () => ref
+                                .read(libraryViewProvider.notifier)
+                                .setFavoritesOnly(false),
+                            onClearSearch: () => _clearSearch(keepFocus: false),
+                          ),
+                        )
+                      else if (_grid)
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          sliver: SliverGrid(
+                            gridDelegate:
+                                SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 220,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  mainAxisExtent:
+                                      240 +
+                                      (MediaQuery.textScalerOf(context)
+                                                      .scale(1) -
+                                                  1)
+                                              .clamp(0.0, 1.5) *
+                                          72,
+                                ),
+                            delegate: SliverChildBuilderDelegate(
+                              (context, i) => _gridCard(visible[i]),
+                              childCount: visible.length,
+                            ),
+                          ),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          sliver: SliverList.separated(
+                            itemCount: visible.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, i) => _listCard(visible[i]),
                           ),
                         ),
-                      )
-                    else
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        sliver: SliverList.separated(
-                          itemCount: visible.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, i) => _listCard(visible[i]),
+                      // Room for the floating buttons (when shown) plus whatever the
+                      // system draws at the bottom: gesture bar or 3-button bar.
+                      if (!_isLoading && visible.isNotEmpty)
+                        SliverToBoxAdapter(
+                          child: SizedBox(
+                            height:
+                                (_showFabs ? 96 : 24) +
+                                MediaQuery.viewPaddingOf(context).bottom,
+                          ),
                         ),
-                      ),
-                    // Room for the floating buttons (when shown) plus whatever the
-                    // system draws at the bottom: gesture bar or 3-button bar.
-                    if (!_isLoading && visible.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: SizedBox(
-                          height:
-                              (_showFabs ? 96 : 24) +
-                              MediaQuery.viewPaddingOf(context).bottom,
+                      if (_alignSpacer > 0)
+                        SliverToBoxAdapter(
+                          child: SizedBox(height: _alignSpacer),
                         ),
-                      ),
-                    if (_alignSpacer > 0)
-                      SliverToBoxAdapter(child: SizedBox(height: _alignSpacer)),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               _buildStatusOverlay(),
@@ -709,43 +755,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         );
         if (message == null) return const SizedBox.shrink();
         final theme = Theme.of(context);
-        return AbsorbPointer(
-          child: ColoredBox(
-            color: Colors.black45,
-            child: Center(
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 24,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (progress == null)
-                        const SizedBox(
-                          width: 36,
-                          height: 36,
-                          child: CircularProgressIndicator(strokeWidth: 3),
-                        )
-                      else
-                        SizedBox(
-                          width: 220,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 6,
+        return BlockSemantics(
+          child: AbsorbPointer(
+            child: ColoredBox(
+              color: Colors.black45,
+              child: Center(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 24,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (progress == null)
+                          const SizedBox(
+                            width: 36,
+                            height: 36,
+                            child: CircularProgressIndicator(strokeWidth: 3),
+                          )
+                        else
+                          SizedBox(
+                            width: 220,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 6,
+                              ),
                             ),
                           ),
+                        const SizedBox(height: 16),
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            message,
+                            style: theme.textTheme.titleSmall,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                      const SizedBox(height: 16),
-                      Text(
-                        message,
-                        style: theme.textTheme.titleSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -754,6 +805,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         );
       },
     );
+  }
+
+  bool _confirmingDelete = false;
+
+  Future<void> _confirmDeleteSelected() async {
+    if (_isScanning || _confirmingDelete) return;
+    final docs = _actions.selectedDocs();
+    if (docs.isEmpty) return;
+    _confirmingDelete = true;
+    try {
+      final single = docs.length == 1 ? docs.first : null;
+      final ok = await showConfirmDeleteDialog(
+        context,
+        title: single != null
+            ? 'Delete document?'
+            : 'Delete ${docs.length} documents?',
+        message: single != null
+            ? 'It will be removed from this device. '
+                  'You can still undo right after.'
+            : 'They will be removed from this device. '
+                  'You can still undo right after.',
+        preview: single == null
+            ? null
+            : DeletePreview(
+                thumbnail: DocThumbnail(
+                  path: single.imagePaths.isNotEmpty
+                      ? single.imagePaths.first
+                      : null,
+                  cacheWidth: 200,
+                ),
+                title: single.title,
+                subtitle: pluralPages(single.pageCount),
+              ),
+      );
+      if (ok && mounted) _actions.deleteWithUndo(docs);
+    } finally {
+      _confirmingDelete = false;
+    }
   }
 
   Widget _buildAppBar() {
@@ -775,7 +864,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           IconButton(
             icon: const Icon(Icons.ios_share),
             tooltip: 'Share PDFs',
-            onPressed: _actions.share,
+            onPressed: _isScanning ? null : _actions.share,
           ),
           IconButton(
             icon: const Icon(Icons.merge_type),
@@ -787,9 +876,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: 'Delete',
-            onPressed: _isScanning
-                ? null
-                : () => _actions.deleteWithUndo(_actions.selectedDocs()),
+            onPressed: _isScanning ? null : _confirmDeleteSelected,
           ),
         ],
       );
@@ -841,7 +928,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget _buildSearchArea() {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final favCount = _documents.where((d) => d.favorite).length;
+    final favCount = _favCountCache;
     final searching = normalizeSearchText(_query).isNotEmpty;
     final found = ref.read(visibleDocumentsProvider).length;
 
@@ -1005,7 +1092,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       onTap: () => _onTap(doc),
       onLongPress: () => _toggleSelect(doc.id),
       trailing: _selecting
-          ? SelectionMark(selected: selected)
+          ? SelectionMark(selected: selected, onSurface: true)
           : FavoriteButton(
               favorite: doc.favorite,
               onPressed: () => _toggleFavorite(doc),

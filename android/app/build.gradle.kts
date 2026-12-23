@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
@@ -13,7 +12,14 @@ val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
 
 if (hasReleaseSigning) {
-    keyProperties.load(FileInputStream(keyPropertiesFile))
+    keyPropertiesFile.inputStream().use { keyProperties.load(it) }
+    val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missing = required.filter { keyProperties.getProperty(it).isNullOrBlank() }
+    if (missing.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties is missing required keys: ${missing.joinToString(", ")}"
+        )
+    }
 } else {
     // Keep the fallback visible so an unsigned release build is not mistaken
     // for a production-ready build.
@@ -22,6 +28,19 @@ if (hasReleaseSigning) {
             "fall back to DEBUG signing. This build is NOT suitable for " +
             "Google Play or real distribution."
     )
+}
+
+// Fail CI only when a Release task is actually in the task graph (debug and
+// unit-test CI jobs run without signing credentials).
+gradle.taskGraph.whenReady {
+    if (System.getenv("CI") != null &&
+        !hasReleaseSigning &&
+        allTasks.any { it.name.contains("Release", ignoreCase = true) }
+    ) {
+        throw GradleException(
+            "Release build in CI requires android/key.properties signing credentials."
+        )
+    }
 }
 
 android {

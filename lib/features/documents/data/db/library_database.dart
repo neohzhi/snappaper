@@ -21,6 +21,7 @@ class Documents extends Table {
 /// The pages of a document, in [position] order. Paths are relative to the
 /// app's documents folder, which can move between installs and updates.
 @DataClassName('PageRow')
+@TableIndex(name: 'idx_document_pages_pending', columns: {#pending})
 class DocumentPages extends Table {
   TextColumn get documentId =>
       text().references(Documents, #id, onDelete: KeyAction.cascade)();

@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:snappaper/core/imaging/processing/signature_stamper.dart';
 import 'package:snappaper/features/signature/data/signature_store.dart';
 import 'package:snappaper/features/signature/presentation/signature_pad_screen.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:image/image.dart' as img;
 
 /// Place a saved signature on a page: drag to move, pinch (or drag the corner
 /// handle) to resize and rotate. Pops with a list of [SignaturePlacement]s (one per
@@ -88,13 +88,19 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
   }
 
   Future<void> _init() async {
+    ui.ImmutableBuffer? buffer;
+    ui.ImageDescriptor? descriptor;
     try {
-      final bytes = await File(widget.pagePath).readAsBytes();
-      final info = img.findDecoderForData(bytes)?.startDecode(bytes);
-      if (info != null && info.width > 0 && info.height > 0) {
-        _pageAspect = info.width / info.height;
+      buffer = await ui.ImmutableBuffer.fromFilePath(widget.pagePath);
+      descriptor = await ui.ImageDescriptor.encoded(buffer);
+      if (descriptor.width > 0 && descriptor.height > 0) {
+        _pageAspect = descriptor.width / descriptor.height;
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      descriptor?.dispose();
+      buffer?.dispose();
+    }
     final sigs = await _store.list();
     if (!mounted) return;
     setState(() {
@@ -159,7 +165,10 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
     if (mounted) setState(() => _sigs = sigs);
   }
 
+  bool _modalOpen = false;
+
   Future<void> _createNew({bool first = false}) async {
+    if (_modalOpen) return;
     if (_sigs.length >= SignatureStore.maxSignatures) {
       AppSnack.show(
         context,
@@ -167,52 +176,63 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
       );
       return;
     }
-    final saved = await Navigator.of(context).push<SavedSignature>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => const SignaturePadScreen(),
-      ),
-    );
-    if (!mounted) return;
-    if (saved == null) {
-      if (first && _sigs.isEmpty) Navigator.pop(context); // nothing to place
-      return;
+    _modalOpen = true;
+    try {
+      final saved = await Navigator.of(context).push<SavedSignature>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => const SignaturePadScreen(),
+        ),
+      );
+      if (!mounted) return;
+      if (saved == null) {
+        if (first && _sigs.isEmpty) Navigator.pop(context); // nothing to place
+        return;
+      }
+      await _reloadSignatures();
+      await _addPlacement(saved);
+    } finally {
+      _modalOpen = false;
     }
-    await _reloadSignatures();
-    await _addPlacement(saved);
   }
 
   Future<void> _delete(SavedSignature s) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete this signature?'),
-        content: const Text(
-          'It is removed from this phone, and from this page if you placed '
-          'it. Pages you already signed keep it.',
+    if (_modalOpen) return;
+    _modalOpen = true;
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Delete this signature?'),
+          content: const Text(
+            'It is removed from this phone, and from this page if you placed '
+            'it. Pages you already signed keep it.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await _store.delete(s);
-    await _reloadSignatures();
-    if (!mounted) return;
-    setState(() {
-      // The file is gone, so copies of it can't be stamped any more.
-      _placed.removeWhere((p) => p.signature.path == s.path);
-      if (_active == null) _activeId = null;
-      _edited = true;
-    });
+      );
+      if (ok != true) return;
+      await _store.delete(s);
+      await _reloadSignatures();
+      if (!mounted) return;
+      setState(() {
+        // The file is gone, so copies of it can't be stamped any more.
+        _placed.removeWhere((p) => p.signature.path == s.path);
+        if (_active == null) _activeId = null;
+        _edited = true;
+      });
+    } finally {
+      _modalOpen = false;
+    }
   }
 
   void _done() {
@@ -365,7 +385,10 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: SizedBox(
-            height: 64,
+            height: math.max(
+              64.0,
+              40 + MediaQuery.textScalerOf(context).scale(16) * 1.4,
+            ),
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -434,6 +457,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
                 child: Image.file(
                   File(widget.pagePath),
                   fit: BoxFit.fill,
+                  cacheWidth: 1800,
                   gaplessPlayback: true,
                   errorBuilder: (_, _, _) =>
                       const Center(child: Icon(Icons.broken_image_outlined)),
@@ -457,7 +481,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
   ) {
     final sigW = p.width * w;
     final sigH = sigW / p.aspect;
-    const handleBox = 44.0, handleDot = 26.0;
+    const handleBox = 48.0, handleDot = 26.0;
     return Positioned(
       key: ValueKey(p.id),
       left: p.cx * w - sigW / 2 - _touchPad,
@@ -490,6 +514,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
                     child: Image.file(
                       File(p.signature.path),
                       fit: BoxFit.contain,
+                      cacheWidth: 600,
                       gaplessPlayback: true,
                       errorBuilder: (_, _, _) =>
                           const Icon(Icons.broken_image_outlined),
@@ -660,21 +685,28 @@ class _SignatureTile extends StatelessWidget {
                 right: 0,
                 child: InkResponse(
                   onTap: onDelete,
-                  radius: 18,
+                  radius: 24,
                   child: Tooltip(
                     message: 'Delete signature',
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      margin: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.close,
-                        size: 14,
-                        color: Colors.white,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          margin: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),

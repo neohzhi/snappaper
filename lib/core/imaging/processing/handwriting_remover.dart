@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 import 'package:snappaper/core/imaging/processing/handwriting_core.dart';
 
 class HandwritingRemovalResult {
@@ -69,16 +70,9 @@ class HandwritingRemover {
   static img.Image _loadRgb(String path) {
     final decoded = img.decodeImage(File(path).readAsBytesSync());
     if (decoded == null) throw const FormatException('Unsupported image');
-    var base = img.bakeOrientation(decoded);
-    if (base.numChannels != 3 || base.format != img.Format.uint8) {
-      base = base.convert(format: img.Format.uint8, numChannels: 3);
-    }
-    return base;
+    return ensurePackedRgb8(img.bakeOrientation(decoded));
   }
 
   /// The pixel bytes of an 8-bit RGB image, as a view (edits show in the image).
-  static Uint8List _view(img.Image image) => image.buffer.asUint8List(
-    image.data!.toUint8List().offsetInBytes,
-    image.width * image.height * 3,
-  );
+  static Uint8List _view(img.Image image) => packedRgb8View(image);
 }

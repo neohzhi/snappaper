@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:snappaper/core/imaging/processing/handwriting_core.dart';
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 
 class EraseStroke {
   const EraseStroke({
@@ -54,10 +55,7 @@ class ImageEraser {
     return Isolate.run(() {
       final decoded = img.decodeImage(File(inPath).readAsBytesSync());
       if (decoded == null) throw const FormatException('Unsupported image');
-      var base = img.bakeOrientation(decoded);
-      if (base.numChannels != 3 || base.format != img.Format.uint8) {
-        base = base.convert(format: img.Format.uint8, numChannels: 3);
-      }
+      final base = ensurePackedRgb8(img.bakeOrientation(decoded));
 
       final share = applyStrokesInPlace(base, strokes);
       File(outPath).writeAsBytesSync(img.encodeJpg(base, quality: 92));
@@ -72,13 +70,16 @@ class ImageEraser {
     List<EraseStroke> strokes,
   ) {
     if (strokes.isEmpty) return 0;
+    if (image.hasPalette ||
+        image.numChannels != 3 ||
+        image.format != img.Format.uint8 ||
+        image.data == null ||
+        image.data!.rowStride != image.width * 3) {
+      throw StateError('applyStrokesInPlace needs an unpacked 8-bit RGB image');
+    }
     final w = image.width;
     final h = image.height;
-    final total = w * h;
-    final px = image.buffer.asUint8List(
-      image.data!.toUint8List().offsetInBytes,
-      total * 3,
-    );
+    final px = packedRgb8View(image);
 
     final needsBg = strokes.any((s) => s.smartPaperMatch);
     final bg = needsBg ? PaperBackground.estimate(px, w, h) : null;

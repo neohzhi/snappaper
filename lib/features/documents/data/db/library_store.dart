@@ -41,15 +41,27 @@ class LibraryStore {
     return _toDomain(row, await _pages(id));
   });
 
-  /// Documents with at least one page still being processed.
-  Future<List<ScannedDocument>> pending() async {
+  /// Documents with at least one page still being processed (single transaction).
+  Future<List<ScannedDocument>> pending() => db.transaction(() async {
     final rows = await (db.select(
       db.documentPages,
     )..where((p) => p.pending.equals(true))).get();
-    return [
-      for (final id in {for (final r in rows) r.documentId}) ?await find(id),
-    ];
-  }
+    final ids = {for (final r in rows) r.documentId}.toList();
+    if (ids.isEmpty) return const [];
+    final docs = await (db.select(
+      db.documents,
+    )..where((d) => d.id.isIn(ids))).get();
+    final pagesByDoc = <String, List<PageRow>>{};
+    final allPages =
+        await (db.select(db.documentPages)
+              ..where((p) => p.documentId.isIn(ids))
+              ..orderBy([(p) => OrderingTerm.asc(p.position)]))
+            .get();
+    for (final page in allPages) {
+      (pagesByDoc[page.documentId] ??= []).add(page);
+    }
+    return [for (final d in docs) _toDomain(d, pagesByDoc[d.id] ?? const [])];
+  });
 
   /// Adds [doc], or replaces the one with the same id.
   Future<void> save(ScannedDocument doc) => db.transaction(() => _write(doc));

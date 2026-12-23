@@ -64,11 +64,17 @@ class HomeWidgetBridge {
     return _recentPlaced;
   }
 
-  /// Saves [snapshot] and redraws the widgets, unless it is identical to the
-  /// last one that got through. [force] sends it anyway: the widget side can
-  /// drop titles by itself when its last Recent scans widget is removed, so a
-  /// copy of what was sent before may no longer be what is stored.
-  Future<void> sync(WidgetSnapshot snapshot, {bool force = false}) async {
+  /// Saves [snapshot] and redraws data-driven widgets, unless it is identical
+  /// to the last one that got through. [force] sends it anyway: the widget
+  /// side can drop titles by itself when its last Recent scans widget is
+  /// removed, so a copy of what was sent before may no longer be what is
+  /// stored. When [placed] is known, only placed data-driven widgets are
+  /// asked to reload (the static quick-scan widget never reads the snapshot).
+  Future<void> sync(
+    WidgetSnapshot snapshot, {
+    bool force = false,
+    Set<HomeWidgetKind>? placed,
+  }) async {
     if (!homeWidgetsAvailable) return;
     final json = jsonEncode(snapshot.toJson());
     if (!force && json == _lastSent) return;
@@ -80,7 +86,9 @@ class HomeWidgetBridge {
       final saved = await HomeWidget.saveWidgetData<String>(snapshotKey, json);
       if (saved != true) return;
       _lastSent = json;
-      for (final kind in HomeWidgetKind.values) {
+      const dynamicKinds = [HomeWidgetKind.library, HomeWidgetKind.recent];
+      for (final kind in dynamicKinds) {
+        if (placed != null && !placed.contains(kind)) continue;
         try {
           await HomeWidget.updateWidget(
             qualifiedAndroidName: _android[kind],
@@ -95,6 +103,38 @@ class HomeWidgetBridge {
       // No native side here.
     } catch (e, st) {
       swallow('HomeWidgetBridge.sync', e, st);
+    }
+  }
+
+  /// Removes the stored widget snapshot (including any shared document titles)
+  /// and asks data-driven widgets to reload. Used by "Delete all my data".
+  Future<void> clear() async {
+    _lastSent = null;
+    _recentPlaced = false;
+    if (!homeWidgetsAvailable) return;
+    try {
+      if (!_groupSet) {
+        await HomeWidget.setAppGroupId(appGroupId);
+        _groupSet = true;
+      }
+      await HomeWidget.saveWidgetData<String?>(snapshotKey, null);
+      for (final kind in const [
+        HomeWidgetKind.library,
+        HomeWidgetKind.recent,
+      ]) {
+        try {
+          await HomeWidget.updateWidget(
+            qualifiedAndroidName: _android[kind],
+            iOSName: _ios[kind],
+          );
+        } on PlatformException catch (e, st) {
+          swallow('HomeWidgetBridge.clear.updateWidget(${kind.name})', e, st);
+        }
+      }
+    } on MissingPluginException {
+      // No native side here.
+    } catch (e, st) {
+      swallow('HomeWidgetBridge.clear', e, st);
     }
   }
 

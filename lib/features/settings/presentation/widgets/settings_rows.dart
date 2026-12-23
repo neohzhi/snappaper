@@ -105,7 +105,9 @@ class SettingsSwitchRow extends StatelessWidget {
                       ),
               ),
               const SizedBox(width: 8),
-              Switch.adaptive(value: value, onChanged: onChanged),
+              ExcludeSemantics(
+                child: Switch.adaptive(value: value, onChanged: onChanged),
+              ),
             ],
           ),
         ),

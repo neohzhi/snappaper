@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:ui' as ui;
+
+import 'package:snappaper/core/utils/friendly_error.dart';
 
 import 'package:snappaper/core/imaging/processing/page_adjust.dart';
 import 'package:flutter/foundation.dart';
@@ -158,12 +161,13 @@ class PagePreviewController extends Notifier<PagePreviewState> {
 
         ui.Image? before;
         if (state.shownIndex != index) {
+          final currentBase = base;
           before = await _toImage(
             baseline == null
-                ? PageAdjuster.baseRgba(base)
-                : await PageAdjuster.previewRgba(base, baseline),
-            base.width,
-            base.height,
+                ? await Isolate.run(() => PageAdjuster.baseRgba(currentBase))
+                : await PageAdjuster.previewRgba(currentBase, baseline),
+            currentBase.width,
+            currentBase.height,
           );
           if (!ref.mounted) {
             before.dispose();
@@ -194,7 +198,9 @@ class PagePreviewController extends Notifier<PagePreviewState> {
       }
     } catch (e) {
       if (ref.mounted) {
-        state = state.copyWith(error: 'Could not open this page: $e');
+        state = state.copyWith(
+          error: 'Could not open this page: ${friendlyError(e)}',
+        );
       }
     } finally {
       _running = false;

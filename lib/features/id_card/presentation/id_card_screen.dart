@@ -24,8 +24,15 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Step 1: pick a card type. Pops the finished [ScannedDocument].
-class IdCardScreen extends StatelessWidget {
+class IdCardScreen extends StatefulWidget {
   const IdCardScreen({super.key});
+
+  @override
+  State<IdCardScreen> createState() => _IdCardScreenState();
+}
+
+class _IdCardScreenState extends State<IdCardScreen> {
+  bool _opening = false;
 
   @override
   Widget build(BuildContext context) {
@@ -68,17 +75,25 @@ class IdCardScreen extends StatelessWidget {
                   ),
                   subtitle: Text(t.hint),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    final doc = await Navigator.of(context)
-                        .push<ScannedDocument>(
-                          MaterialPageRoute(
-                            builder: (_) => IdCaptureScreen(template: t),
-                          ),
-                        );
-                    if (doc != null && context.mounted) {
-                      Navigator.pop(context, doc);
-                    }
-                  },
+                  onTap: _opening
+                      ? null
+                      : () async {
+                          _opening = true;
+                          try {
+                            final doc = await Navigator.of(context)
+                                .push<ScannedDocument>(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        IdCaptureScreen(template: t),
+                                  ),
+                                );
+                            if (doc != null && context.mounted) {
+                              Navigator.pop(context, doc);
+                            }
+                          } finally {
+                            _opening = false;
+                          }
+                        },
                 ),
               ),
             ),
@@ -117,6 +132,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   bool _watermark = false;
   String _watermarkText = IdWatermark.suggestions.first;
   bool _busy = false;
+  bool _modalOpen = false;
   String? _busyLabel;
 
   IdTemplate get _t => widget.template;
@@ -130,30 +146,38 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   /// Our own camera: card-shaped frame, live outline, automatic crop to the
   /// card. Fills [sideIndexes] in order.
   Future<void> _openCamera(List<int> sideIndexes) async {
-    final result = await Navigator.of(context).push<Object?>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => CameraScanScreen(
-          mode: ScanMode.idCard,
-          pageLimit: sideIndexes.length,
-          sideLabels: [for (final i in sideIndexes) _t.sides[i]],
-          guideAspect: _t.widthMm / _t.heightMm,
+    if (_busy || _modalOpen) return;
+    _modalOpen = true;
+    Object? result;
+    try {
+      result = await Navigator.of(context).push<Object?>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => CameraScanScreen(
+            mode: ScanMode.idCard,
+            pageLimit: sideIndexes.length,
+            sideLabels: [for (final i in sideIndexes) _t.sides[i]],
+            guideAspect: _t.widthMm / _t.heightMm,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _modalOpen = false;
+    }
     if (!mounted || result == null) return;
     if (result is List<ProcessedPage>) {
+      final pages = result;
       setState(() {
-        for (var k = 0; k < sideIndexes.length && k < result.length; k++) {
+        for (var k = 0; k < sideIndexes.length && k < pages.length; k++) {
           final idx = sideIndexes[k];
-          final page = result[k];
+          final page = pages[k];
           // The cropped, unfiltered card: it is enhanced once, in _create.
           _sides[idx] = page.original;
           _rawSources[idx] = page.source ?? page.original;
           _quads[idx] = page.quad;
         }
       });
-      if (result.any((p) => p.quad == null)) {
+      if (pages.any((p) => p.quad == null)) {
         _snack(
           "Couldn't crop a side automatically. Tap the picture to set the corners.",
         );
@@ -172,6 +196,8 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
       _openCamera([for (var i = 0; i < _t.sides.length; i++) i]);
 
   Future<void> _gallery(int i) async {
+    if (_busy || _modalOpen) return;
+    _modalOpen = true;
     try {
       final paths = await _capture.pickFromGallery();
       if (paths.isEmpty) return;
@@ -180,6 +206,8 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
       await _cropAndStore(i, paths.first);
     } catch (e) {
       _snack('Could not open the gallery: ${friendlyError(e)}');
+    } finally {
+      _modalOpen = false;
     }
   }
 
@@ -187,19 +215,26 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   /// from the untouched photo, with the previous frame pre-selected, so the
   /// crop is non-destructive.
   Future<void> _editCrop(int i) async {
+    if (_busy || _modalOpen) return;
     final raw = _rawSources[i] ?? _sides[i];
     if (raw == null) return;
-    final q = await Navigator.of(context).push<Quad>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => CropScreen(
-          imagePath: raw,
-          initialQuad: _quads[i],
-          isCard: true,
-          expectedAspect: _t.widthMm / _t.heightMm,
+    _modalOpen = true;
+    Quad? q;
+    try {
+      q = await Navigator.of(context).push<Quad>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => CropScreen(
+            imagePath: raw,
+            initialQuad: _quads[i],
+            isCard: true,
+            expectedAspect: _t.widthMm / _t.heightMm,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _modalOpen = false;
+    }
     if (q == null || !mounted) return;
     await _cropAndStore(i, raw, quad: q);
   }
@@ -250,6 +285,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   }
 
   Future<void> _rotate(int i) async {
+    if (_busy || _modalOpen) return;
     final src = _sides[i];
     if (src == null) return;
     setState(() => _busy = true);
@@ -347,17 +383,26 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   }
 
   Future<void> _editWatermarkText() async {
-    final text = await showWatermarkSheet(
-      context,
-      initial: _watermarkText,
-      cardAspect: _t.widthMm / _t.heightMm,
-      previewImagePath: _sides.firstWhere((p) => p != null, orElse: () => null),
-    );
-    if (text != null && text.isNotEmpty && mounted) {
-      setState(() {
-        _watermarkText = text;
-        _watermark = true;
-      });
+    if (_busy || _modalOpen) return;
+    _modalOpen = true;
+    try {
+      final text = await showWatermarkSheet(
+        context,
+        initial: _watermarkText,
+        cardAspect: _t.widthMm / _t.heightMm,
+        previewImagePath: _sides.firstWhere(
+          (p) => p != null,
+          orElse: () => null,
+        ),
+      );
+      if (text != null && text.isNotEmpty && mounted) {
+        setState(() {
+          _watermarkText = text;
+          _watermark = true;
+        });
+      }
+    } finally {
+      _modalOpen = false;
     }
   }
 
@@ -469,10 +514,14 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                         : Icon(Icons.check, size: 16, color: scheme.onPrimary),
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    _t.sides[i],
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Text(
+                      _t.sides[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -491,22 +540,30 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                         if (path == null)
                           Container(
                             color: scheme.surfaceContainerHighest,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _t.icon,
-                                  size: 36,
-                                  color: scheme.onSurfaceVariant,
+                            padding: const EdgeInsets.all(12),
+                            child: Center(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      _t.icon,
+                                      size: 36,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Place the card on a flat, dark surface',
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Place the card on a flat, dark surface',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           )
                         else ...[
@@ -573,7 +630,13 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                             ? Icons.document_scanner_outlined
                             : Icons.refresh,
                       ),
-                      label: Text(path == null ? 'Scan' : 'Retake'),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          path == null ? 'Scan' : 'Retake',
+                          maxLines: 1,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -581,7 +644,10 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _busy ? null : () => _gallery(i),
                       icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text('Gallery'),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Gallery', maxLines: 1),
+                      ),
                     ),
                   ),
                   if (path != null) ...[

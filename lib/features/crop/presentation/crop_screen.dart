@@ -49,6 +49,9 @@ class _CropScreenState extends State<CropScreen> {
   );
 
   Size? _imageSize;
+  bool _loadError = false;
+  ImageStream? _imageStream;
+  ImageStreamListener? _imageListener;
   Quad _q = PerspectiveCrop.full(); // in the DISPLAY frame (after [_turns])
   int _turns = 0; // clockwise quarter turns the picture is shown with
   bool _detecting = true;
@@ -75,18 +78,33 @@ class _CropScreenState extends State<CropScreen> {
   void initState() {
     super.initState();
     final stream = _provider.resolve(const ImageConfiguration());
-    late ImageStreamListener listener;
-    listener = ImageStreamListener((info, _) {
-      if (mounted) {
-        setState(
-          () => _imageSize = Size(
-            info.image.width.toDouble(),
-            info.image.height.toDouble(),
-          ),
-        );
-      }
-      stream.removeListener(listener);
-    });
+    _imageStream = stream;
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        if (mounted) {
+          setState(
+            () => _imageSize = Size(
+              info.image.width.toDouble(),
+              info.image.height.toDouble(),
+            ),
+          );
+        }
+        stream.removeListener(listener);
+        _imageListener = null;
+      },
+      onError: (_, _) {
+        if (mounted) {
+          setState(() {
+            _loadError = true;
+            _detecting = false;
+          });
+        }
+        stream.removeListener(listener);
+        _imageListener = null;
+      },
+    );
+    _imageListener = listener;
     stream.addListener(listener);
 
     final initial = widget.initialQuad;
@@ -101,23 +119,43 @@ class _CropScreenState extends State<CropScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    final listener = _imageListener;
+    if (listener != null) {
+      _imageStream?.removeListener(listener);
+      _imageListener = null;
+    }
+    super.dispose();
+  }
+
   Future<void> _autoDetect() async {
     setState(() => _detecting = true);
-    final r = await PerspectiveCrop.detectChecked(
-      widget.imagePath,
-      isCard: widget.isCard,
-      expectedAspect: widget.isCard ? widget.expectedAspect : null,
-    );
-    if (!mounted) return;
-    setState(() {
-      _q = CropGeometry.toDisplayFrame(r.quad, _turns);
-      _detecting = false;
-      _found = r.found;
-      // Documents only: the threshold was measured on documents.
-      _review =
-          !widget.isCard &&
-          OutlineReview.needsReview(found: r.found, confidence: r.confidence);
-    });
+    try {
+      final r = await PerspectiveCrop.detectChecked(
+        widget.imagePath,
+        isCard: widget.isCard,
+        expectedAspect: widget.isCard ? widget.expectedAspect : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        _q = CropGeometry.toDisplayFrame(r.quad, _turns);
+        _found = r.found;
+        // Documents only: the threshold was measured on documents.
+        _review =
+            !widget.isCard &&
+            OutlineReview.needsReview(found: r.found, confidence: r.confidence);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _q = PerspectiveCrop.full();
+        _found = false;
+        _review = !widget.isCard;
+      });
+    } finally {
+      if (mounted) setState(() => _detecting = false);
+    }
   }
 
   void _resetToSaved() {
@@ -205,7 +243,7 @@ class _CropScreenState extends State<CropScreen> {
 
   void _onMove(Offset local, Rect r) {
     final h = _active;
-    if (h == null) return;
+    if (h == null || r.width <= 0 || r.height <= 0) return;
     if (h.corner) {
       // Absolute, relative to where the drag began, so the handle never jumps.
       final d = local - _startFinger;
@@ -264,7 +302,7 @@ class _CropScreenState extends State<CropScreen> {
       // carefully placed frame. The photo itself is never modified.
       dirty: _touched,
       discardMessage: 'The crop you just adjusted will not be applied.',
-      onConfirm: !ok || _detecting
+      onConfirm: !ok || _detecting || _loadError
           ? null
           : () =>
                 Navigator.pop(context, CropGeometry.toSourceFrame(_q, _turns)),
@@ -292,7 +330,28 @@ class _CropScreenState extends State<CropScreen> {
             onTap: _resetToSaved,
           ),
       ],
-      stage: _imageSize == null
+      stage: _loadError
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.broken_image_outlined,
+                      size: 48,
+                      color: scheme.error,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Could not load this image for cropping.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : _imageSize == null
           ? const Center(child: CircularProgressIndicator())
           : _withSideMargins(
               Padding(

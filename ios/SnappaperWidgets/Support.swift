@@ -32,6 +32,7 @@ struct LibrarySnapshot: Equatable {
     var favorites: Int
     var lastScanAt: Date?
     var recent: [RecentDoc]
+    var recentShared: Bool = true
 
     static let empty = LibrarySnapshot(total: 0, favorites: 0, lastScanAt: nil, recent: [])
 
@@ -44,7 +45,8 @@ struct LibrarySnapshot: Equatable {
                 RecentDoc(id: "1", title: "Rental agreement", pages: 4, updatedAt: now),
                 RecentDoc(id: "2", title: "Receipt", pages: 1, updatedAt: now.addingTimeInterval(-86_400)),
                 RecentDoc(id: "3", title: "Boarding pass", pages: 1, updatedAt: now.addingTimeInterval(-3 * 86_400)),
-            ]
+            ],
+            recentShared: true
         )
     }
 
@@ -70,6 +72,7 @@ extension LibrarySnapshot {
         let total = max(0, (obj["total"] as? NSNumber)?.intValue ?? 0)
         let favorites = max(0, (obj["favorites"] as? NSNumber)?.intValue ?? 0)
         let last = (obj["lastScanAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
+        let recentShared = (obj["recentShared"] as? Bool) ?? true
         var recent: [RecentDoc] = []
         if let arr = obj["recent"] as? [[String: Any]] {
             for r in arr.prefix(LibrarySnapshot.maxRecent) {
@@ -81,7 +84,7 @@ extension LibrarySnapshot {
                                         updatedAt: Date(timeIntervalSince1970: ms / 1000)))
             }
         }
-        self.init(total: total, favorites: favorites, lastScanAt: last, recent: recent)
+        self.init(total: total, favorites: favorites, lastScanAt: last, recent: recent, recentShared: recentShared)
     }
 }
 
@@ -174,8 +177,10 @@ extension View {
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                 }
             }
+        } else if clear {
+            self.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            self.padding(clear ? 0 : 14)
+            self.padding(14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(
                     LinearGradient(colors: [SPTheme.bgTop, SPTheme.bgBottom],
@@ -202,10 +207,15 @@ struct SnapshotProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
-        let entry = SnapshotEntry(date: Date(), snapshot: .load())
+        let now = Date()
+        let entry = SnapshotEntry(date: now, snapshot: .load())
         // The app reloads timelines whenever the library changes. This also refreshes "Today"/"Yesterday"
-        // labels after midnight.
-        let midnight = Calendar.current.startOfDay(for: Date().addingTimeInterval(86_400))
+        // labels after midnight without looping on DST fall-back nights.
+        let midnight = Calendar.current.date(
+            byAdding: .day,
+            value: 1,
+            to: Calendar.current.startOfDay(for: now)
+        ) ?? now.addingTimeInterval(86_400)
         completion(Timeline(entries: [entry], policy: .after(midnight)))
     }
 }

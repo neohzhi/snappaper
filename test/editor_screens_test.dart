@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snappaper/core/widgets/double_tap_zoom_viewer.dart';
@@ -106,5 +107,65 @@ void main() {
     await tester.tapAt(spot);
     await tester.pumpAndSettle();
     expect(scale(), closeTo(1.0, 0.01));
+  });
+
+  testWidgets(
+    'EditorScaffold pill row fits 360dp with pager, Reset and Compare',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      var compared = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EditorScaffold(
+            title: 'Adjust',
+            stage: const SizedBox.expand(),
+            leading: [EditorPager(index: 0, count: 5, onChanged: (_) {})],
+            trailing: [
+              EditorActionPill(
+                icon: Icons.restart_alt,
+                label: 'Reset',
+                onTap: () {},
+              ),
+              EditorCompareButton(
+                active: compared,
+                onChanged: (v) => compared = v,
+              ),
+            ],
+            sheet: const [],
+            onConfirm: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('EditorCompareButton exposes semantic tap toggle', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var value = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => EditorCompareButton(
+              active: value,
+              onChanged: (v) => setState(() => value = v),
+            ),
+          ),
+        ),
+      ),
+    );
+    final node = tester.getSemantics(find.text('Compare'));
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.semantics.tap(find.semantics.byLabel('Compare with original'));
+    await tester.pump();
+    expect(value, isTrue);
+    handle.dispose();
   });
 }

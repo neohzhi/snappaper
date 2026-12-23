@@ -104,14 +104,16 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
   }
 
   Future<void> _save() async {
-    final png = await _renderPng();
-    if (png == null) {
-      if (!mounted) return;
-      AppSnack.show(context, 'Draw your whole signature first.');
-      return;
-    }
+    if (_saving) return;
     setState(() => _saving = true);
     try {
+      final png = await _renderPng();
+      if (png == null) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        AppSnack.show(context, 'Draw your whole signature first.');
+        return;
+      }
       final saved = await _store.save(png);
       if (mounted) Navigator.pop(context, saved);
     } catch (e) {
@@ -169,7 +171,7 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: 'Close',
-          onPressed: _saving ? null : () => Navigator.pop(context),
+          onPressed: _saving ? null : () => Navigator.maybePop(context),
         ),
         title: const Text('Draw signature'),
         actions: [
@@ -248,26 +250,32 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
                             _revision++;
                           }),
                           radius: 26,
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _ink == color
-                                    ? scheme.primary
-                                    : scheme.outlineVariant,
-                                width: _ink == color ? 3 : 1,
+                          child: SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Center(
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: _ink == color
+                                        ? scheme.primary
+                                        : scheme.outlineVariant,
+                                    width: _ink == color ? 3 : 1,
+                                  ),
+                                ),
+                                child: _ink == color
+                                    ? const Icon(
+                                        Icons.check,
+                                        size: 18,
+                                        color: Colors.white,
+                                      )
+                                    : null,
                               ),
                             ),
-                            child: _ink == color
-                                ? const Icon(
-                                    Icons.check,
-                                    size: 18,
-                                    color: Colors.white,
-                                  )
-                                : null,
                           ),
                         ),
                       ),

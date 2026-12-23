@@ -550,9 +550,13 @@ class _EraserScreenState extends State<EraserScreen> {
                 // The page rests above the floating pill row; when zoomed it
                 // can still be moved up so its bottom part is reachable.
                 const bar = EditorScaffold.pillRowHeight;
+                final availH = math.max(0.0, box.maxHeight - bar);
+                if (availH <= 0 || box.maxWidth <= 0) {
+                  return const SizedBox.shrink();
+                }
                 final k = math.min(
                   box.maxWidth / size.width,
-                  (box.maxHeight - bar) / size.height,
+                  availH / size.height,
                 );
                 final canvas = Size(size.width * k, size.height * k);
                 return InteractiveViewer(

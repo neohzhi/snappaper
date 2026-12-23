@@ -146,7 +146,11 @@ class StorageService {
       (await _store()).find(id);
 
   /// Forgets every document. The files are the caller's to delete.
-  Future<void> clearLibrary() async => (await _store()).clear();
+  Future<void> clearLibrary() async {
+    _pdfJobs.clear();
+    await (await _store()).clear();
+    _notify('__cleared__', null);
+  }
 
   /// Pages finish in the background, so an edit that rebuilds the whole
   /// document from an older copy could put unfinished pages back, and one that
@@ -159,12 +163,31 @@ class StorageService {
     if (doc.isProcessing) throw StateError(_stillProcessing);
   }
 
-  Future<void> _replace(ScannedDocument updated) async {
-    await _update(updated.id, (current) {
-      // Backstop for the check above, on the copy that is really saved.
-      if (current.isProcessing) throw StateError(_stillProcessing);
-      return updated;
-    });
+  /// Runs [change] on the latest stored row for [id], throwing if missing or
+  /// still processing, and cleaning up [createdFiles] if the save cannot land.
+  Future<ScannedDocument> _replaceLatest(
+    String id,
+    ScannedDocument Function(ScannedDocument current) change, {
+    Iterable<String> createdFiles = const [],
+  }) async {
+    try {
+      final saved = await _update(id, (current) {
+        if (current.isProcessing) throw StateError(_stillProcessing);
+        return change(current);
+      });
+      if (saved == null) {
+        for (final path in createdFiles) {
+          await _tryDelete(path);
+        }
+        throw StateError('This document no longer exists.');
+      }
+      return saved;
+    } catch (_) {
+      for (final path in createdFiles) {
+        await _tryDelete(path);
+      }
+      rethrow;
+    }
   }
 
   List<_PageRef> _refs(ScannedDocument d, [Iterable<int>? indices]) {
@@ -362,6 +385,9 @@ class StorageService {
           ? d.copyWith(pdfPath: pdf)
           : d;
     });
+    if (saved == null || saved.pdfPath != pdf) {
+      await _tryDelete(pdf);
+    }
     return saved ?? doc;
   }
 
@@ -516,14 +542,20 @@ class StorageService {
         for (final p in rawPaths)
           if (await File(_toFilePath(p)).exists()) _toFilePath(p),
       ];
-      final copies = await Future.wait([
-        for (var i = 0; i < live.length; i++)
-          File(live[i])
-              .copy(
-                '${folder.path}/src_${stamp}_${i + 1}.${_extensionOf(live[i])}',
-              )
-              .then((f) => f.path),
-      ]);
+      final copies = <String>[];
+      const batchSize = 8;
+      for (var start = 0; start < live.length; start += batchSize) {
+        final end = math.min(start + batchSize, live.length);
+        final chunk = await Future.wait([
+          for (var i = start; i < end; i++)
+            File(live[i])
+                .copy(
+                  '${folder.path}/src_${stamp}_${i + 1}.${_extensionOf(live[i])}',
+                )
+                .then((f) => f.path),
+        ]);
+        copies.addAll(chunk);
+      }
       if (copies.isEmpty) {
         throw StateError('The photos could not be read.');
       }
@@ -569,16 +601,21 @@ class StorageService {
     if (processed != null && await File(processed.original).exists()) {
       final tag =
           '${DateTime.now().microsecondsSinceEpoch}_${_completionCounter++}';
+      final sameFile = processed.page == processed.original;
       destOriginal = '${folder.path}/orig_$tag.jpg';
-      destPage = '${folder.path}/page_$tag.jpg';
+      destPage = sameFile ? destOriginal : '${folder.path}/page_$tag.jpg';
       try {
-        await Future.wait([
-          File(processed.original).copy(destOriginal),
-          File(processed.page).copy(destPage),
-        ]);
+        if (sameFile) {
+          await File(processed.original).copy(destOriginal);
+        } else {
+          await Future.wait([
+            File(processed.original).copy(destOriginal),
+            File(processed.page).copy(destPage),
+          ]);
+        }
       } catch (_) {
         await _tryDelete(destOriginal);
-        await _tryDelete(destPage);
+        if (!sameFile) await _tryDelete(destPage);
         destOriginal = destPage = null; // keep the photo as the page
       }
     }
@@ -587,6 +624,7 @@ class StorageService {
     // other code assigned.
     final newOriginal = destOriginal, newPage = destPage;
     var accepted = false;
+    var dropPending = false;
     await _update(docId, (d) {
       final at = d.imagePaths.indexOf(pending);
       if (at == -1 || !d.pendingPages.contains(pending)) return d;
@@ -603,7 +641,11 @@ class StorageService {
       final originals = List<String>.of(d.originalPaths)..[at] = newOriginal;
       final sources = _alignedSources(d);
       final quad = processed!.quad;
-      if (quad != null) sources[at] = PageSource.fromQuad(pending, quad);
+      if (quad != null) {
+        sources[at] = PageSource.fromQuad(pending, quad);
+      } else {
+        dropPending = true;
+      }
       return d.copyWith(
         imagePaths: pages,
         originalPaths: originals,
@@ -616,9 +658,12 @@ class StorageService {
 
     if (!accepted) {
       if (destOriginal != null) await _tryDelete(destOriginal);
-      if (destPage != null) await _tryDelete(destPage);
+      if (destPage != null && destPage != destOriginal) {
+        await _tryDelete(destPage);
+      }
       return false;
     }
+    if (dropPending) await _tryDelete(pending);
     await _tryDelete('${folder.path}/document.pdf');
     return true;
   }
@@ -647,10 +692,16 @@ class StorageService {
         for (final p in pages)
           if (await File(p.original).exists()) p,
       ];
-      final saved = await Future.wait([
-        for (var i = 0; i < live.length; i++)
-          _persistScannedPage(folder, stamp, i + 1, live[i]),
-      ]);
+      final saved = <({String original, String page, PageSource? source})>[];
+      const batchSize = 8;
+      for (var start = 0; start < live.length; start += batchSize) {
+        final end = math.min(start + batchSize, live.length);
+        final chunk = await Future.wait([
+          for (var i = start; i < end; i++)
+            _persistScannedPage(folder, stamp, i + 1, live[i]),
+        ]);
+        saved.addAll(chunk);
+      }
       final originals = [for (final s in saved) s.original];
       final pageFiles = [for (final s in saved) s.page];
       final sources = [for (final s in saved) s.source];
@@ -743,20 +794,27 @@ class StorageService {
     );
     final pdf = await _dropPdf(folder);
 
-    final updated = doc.copyWith(
-      imagePaths: pages,
-      pdfPath: pdf,
-      filter: filter,
-      edits: const {}, // every page was re-rendered from its original
-      updatedAt: DateTime.now(),
+    final created = {
+      for (final p in pages)
+        if (!doc.originalPaths.contains(p)) p,
+    };
+    final updated = await _replaceLatest(
+      doc.id,
+      (current) => current.copyWith(
+        imagePaths: pages,
+        pdfPath: pdf,
+        filter: filter,
+        edits: const {}, // every page was re-rendered from its original
+        updatedAt: DateTime.now(),
+      ),
+      createdFiles: created,
     );
-    await _replace(updated);
 
     // Old files go only after the index no longer points at them.
     final keep = {
       ...pages,
-      ...doc.originalPaths,
-      for (final s in doc.sources) ?s?.path,
+      ...updated.originalPaths,
+      for (final s in updated.sources) ?s?.path,
     };
     for (final old in doc.imagePaths) {
       if (!keep.contains(old)) await _tryDelete(old);
@@ -850,14 +908,24 @@ class StorageService {
     final pdf = await _dropPdf(folder);
     // Only derived files are removed. The source (which may be the very file
     // that used to be the original) is protected by [keep].
-    final updated = doc.copyWith(
-      imagePaths: pages,
-      originalPaths: originals,
-      sources: _compact(sources),
-      pdfPath: pdf,
-      updatedAt: DateTime.now(),
+    final created = {
+      if (pages[index] != oldPage) pages[index],
+      if (oldOriginal != null && originals[index] != oldOriginal)
+        originals[index],
+    };
+    final updated = await _replaceLatest(
+      doc.id,
+      (current) => current.copyWith(
+        imagePaths: pages,
+        originalPaths: originals,
+        sources: _compact(sources),
+        pdfPath: pdf,
+        ocrText: null, // crop changes visible text
+        edits: Map<String, PageEdit>.of(current.edits)..remove(oldPage),
+        updatedAt: DateTime.now(),
+      ),
+      createdFiles: created,
     );
-    await _replace(updated);
     // Old files go only after the index no longer points at them.
     final keep = {...pages, ...originals, for (final s in sources) ?s?.path};
     for (final old in {oldPage, ?oldOriginal}) {
@@ -1044,16 +1112,23 @@ class StorageService {
     }
 
     final pdf = await _dropPdf(folder);
-    final updated = doc.copyWith(
-      imagePaths: pages,
-      sources: _compact(sources),
-      pdfPath: pdf,
-      filter: 'custom',
-      edits: edits,
-      ocrText: clearOcr ? null : doc.ocrText,
-      updatedAt: DateTime.now(),
+    final created = {
+      for (final p in pages)
+        if (!doc.imagePaths.contains(p) && !doc.originalPaths.contains(p)) p,
+    };
+    final updated = await _replaceLatest(
+      doc.id,
+      (current) => current.copyWith(
+        imagePaths: pages,
+        sources: _compact(sources),
+        pdfPath: pdf,
+        filter: 'custom',
+        edits: edits,
+        ocrText: clearOcr ? null : current.ocrText,
+        updatedAt: DateTime.now(),
+      ),
+      createdFiles: created,
     );
-    await _replace(updated);
 
     // Old files go only after the index no longer points at them.
     final keep = {
@@ -1143,16 +1218,25 @@ class StorageService {
     final sources = _compact([...oldSources, ...newSources]);
     final pdf = await _dropPdf(folder);
 
-    final updated = doc.copyWith(
-      imagePaths: pages,
-      originalPaths: originals,
-      sources: sources,
-      pdfPath: pdf,
-      filter: mixed ? 'custom' : doc.filter,
-      ocrText: null, // text no longer matches the pages
-      updatedAt: DateTime.now(),
+    final created = {
+      for (final p in pages)
+        if (!doc.imagePaths.contains(p)) p,
+      for (final p in originals)
+        if (!doc.originalPaths.contains(p)) p,
+    };
+    final updated = await _replaceLatest(
+      doc.id,
+      (current) => current.copyWith(
+        imagePaths: pages,
+        originalPaths: originals,
+        sources: sources,
+        pdfPath: pdf,
+        filter: mixed ? 'custom' : current.filter,
+        ocrText: null, // text no longer matches the pages
+        updatedAt: DateTime.now(),
+      ),
+      createdFiles: created,
     );
-    await _replace(updated);
     return updated;
   }
 
@@ -1170,20 +1254,29 @@ class StorageService {
     final mat = await _materialize(folder, _refs(doc, order));
     final pdf = await _dropPdf(folder);
 
-    final updated = doc.copyWith(
-      imagePaths: mat.pages,
-      originalPaths: mat.originals,
-      sources: _compact(mat.sources),
-      pdfPath: pdf,
-      ocrText: null, // page order / content changed
-      edits: {
-        for (var n = 0; n < order.length; n++)
-          if (doc.edits[doc.imagePaths[order[n]]] != null)
-            mat.pages[n]: doc.edits[doc.imagePaths[order[n]]]!,
-      },
-      updatedAt: DateTime.now(),
+    final created = {
+      for (final p in mat.pages)
+        if (!doc.imagePaths.contains(p)) p,
+      for (final p in mat.originals)
+        if (!doc.originalPaths.contains(p)) p,
+    };
+    final updated = await _replaceLatest(
+      doc.id,
+      (current) => current.copyWith(
+        imagePaths: mat.pages,
+        originalPaths: mat.originals,
+        sources: _compact(mat.sources),
+        pdfPath: pdf,
+        ocrText: null, // page order / content changed
+        edits: {
+          for (var n = 0; n < order.length; n++)
+            if (current.edits[doc.imagePaths[order[n]]] != null)
+              mat.pages[n]: current.edits[doc.imagePaths[order[n]]]!,
+        },
+        updatedAt: DateTime.now(),
+      ),
+      createdFiles: created,
     );
-    await _replace(updated);
 
     // Old files go only after the index no longer points at them.
     // Sources that stay in this folder were reused in place: don't delete them.
@@ -1243,7 +1336,14 @@ class StorageService {
       title: '${doc.title} (split)',
       filter: doc.filter,
     );
-    await replacePages(doc, remaining);
+    try {
+      await replacePages(doc, remaining);
+    } catch (_) {
+      try {
+        await deleteDocument(newDoc);
+      } catch (_) {}
+      rethrow;
+    }
     return newDoc;
   }
 
@@ -1272,12 +1372,41 @@ class StorageService {
   }
 
   /// Puts the backed-up folder and the document's index entry back as they
-  /// were in [doc], then removes the backup.
+  /// were in [doc], then removes the backup. Swaps directories atomically so
+  /// a missing backup or failed copy never destroys the live folder.
   Future<void> restoreDocument(ScannedDocument doc, Directory backup) async {
+    if (!await backup.exists()) {
+      throw StateError('Backup is no longer available.');
+    }
     final folder = await _docFolder(doc.id);
-    if (await folder.exists()) await folder.delete(recursive: true);
-    await _copyDirectory(backup, folder);
-    await _insert(doc);
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final staging = Directory('${folder.path}.restore_$stamp');
+    final previous = Directory('${folder.path}.old_$stamp');
+    var movedLive = false;
+    var swappedIn = false;
+    try {
+      await _copyDirectory(backup, staging);
+      if (await folder.exists()) {
+        await folder.rename(previous.path);
+        movedLive = true;
+      }
+      await staging.rename(folder.path);
+      swappedIn = true;
+      await _insert(doc);
+    } catch (_) {
+      if (swappedIn) {
+        await discardBackup(folder);
+      } else {
+        await discardBackup(staging);
+      }
+      if (movedLive && await previous.exists()) {
+        try {
+          await previous.rename(folder.path);
+        } catch (_) {}
+      }
+      rethrow;
+    }
+    if (movedLive) await discardBackup(previous);
     await discardBackup(backup);
   }
 

@@ -94,6 +94,8 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
   // Rebuilt only when the library changes, so typing stays cheap.
   List<ScannedDocument>? _indexedFrom;
   List<ScannedDocument> _eligible = const [];
+  List<ScannedDocument> _sortedEligible = const [];
+  LibrarySort? _sortedBy;
   TextSearchIndex<ScannedDocument>? _index;
 
   @override
@@ -104,21 +106,27 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
   }
 
   void _syncIndex() {
-    if (identical(_indexedFrom, widget.documents)) return;
-    _indexedFrom = widget.documents;
-    _eligible = [
-      for (final d in widget.documents)
-        if (d.pageCount >= widget.minPages) d,
-    ];
-    final byNewest = [..._eligible]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    _index = TextSearchIndex<ScannedDocument>(
-      byNewest,
-      names: (d) => [d.title],
-      secondaryNames: (d) => d.hasText ? [d.ocrText!] : const [],
-    );
-    // A document deleted meanwhile can no longer be merged.
-    _picked.removeWhere((id) => !_eligible.any((d) => d.id == id));
+    if (!identical(_indexedFrom, widget.documents)) {
+      _indexedFrom = widget.documents;
+      _eligible = [
+        for (final d in widget.documents)
+          if (d.pageCount >= widget.minPages) d,
+      ];
+      _sortedBy = null;
+      final byNewest = [..._eligible]
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _index = TextSearchIndex<ScannedDocument>(
+        byNewest,
+        names: (d) => [d.title],
+        secondaryNames: (d) => d.hasText ? [d.ocrText!] : const [],
+      );
+      // A document deleted meanwhile can no longer be merged.
+      _picked.removeWhere((id) => !_eligible.any((d) => d.id == id));
+    }
+    if (_sortedBy != widget.sort) {
+      _sortedBy = widget.sort;
+      _sortedEligible = [..._eligible]..sort(widget.sort.compare);
+    }
   }
 
   void _onChanged(String value) => setState(() => _query = value);
@@ -144,9 +152,7 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
     final theme = Theme.of(context);
     final merge = widget.mode == ChooseMode.merge;
     final searching = normalizeSearchText(_query).isNotEmpty;
-    final shown = searching
-        ? _index!.search(_query)
-        : ([..._eligible]..sort(widget.sort.compare));
+    final shown = searching ? _index!.search(_query) : _sortedEligible;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     Widget body;
@@ -186,7 +192,7 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
                             child: InfoBadge(label: '${order + 1}'),
                           ),
                         ),
-                      SelectionMark(selected: selected),
+                      SelectionMark(selected: selected, onSurface: true),
                     ],
                   )
                 : ExcludeSemantics(

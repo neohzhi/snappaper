@@ -199,7 +199,7 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
       onConfirm: () => Navigator.pop(context, FilterResult(_picked!, _scope)),
       panel: [
         SizedBox(
-          height: 140,
+          height: 118 + MediaQuery.textScalerOf(context).scale(22),
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),

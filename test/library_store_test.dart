@@ -67,4 +67,16 @@ void main() {
     expect(await store.loadAll(), isEmpty);
     expect(await db.select(db.documentPages).get(), isEmpty);
   });
+
+  test('creates index on document_pages.pending', () async {
+    await store.loadAll();
+    final rows = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_document_pages_pending'",
+        )
+        .get();
+    expect(rows.map((r) => r.read<String>('name')), [
+      'idx_document_pages_pending',
+    ]);
+  });
 }

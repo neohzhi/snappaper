@@ -129,6 +129,8 @@ void main() {
       expect(XlsxReader.formatNumber(3), '3');
       expect(XlsxReader.formatNumber(0.1 + 0.2), '0.3');
       expect(XlsxReader.serialToDate(45000.5), '2023-03-15 12:00');
+      expect(XlsxReader.serialToDate(45000.9999), '2023-03-16');
+      expect(XlsxReader.serialToDate(0.9999), '00:00');
       expect(XlsxReader.serialToDate(0.75), '18:00');
       expect(XlsxReader.serialToDate(-4), isNull);
       expect(XlsxReader.serialToDate(1e9), isNull);

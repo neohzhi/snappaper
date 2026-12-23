@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 
 /// Everything the Adjust screen can change on one page.
 ///
@@ -436,12 +437,7 @@ class PageAdjuster {
     return out;
   }
 
-  static img.Image _asRgb8(img.Image image) {
-    if (image.numChannels == 3 && image.format == img.Format.uint8) {
-      return image;
-    }
-    return image.convert(format: img.Format.uint8, numChannels: 3);
-  }
+  static img.Image _asRgb8(img.Image image) => ensurePackedRgb8(image);
 
   /// 600-entry table over x = value / paper colour (1.0 = paper), in 1/255
   /// steps, holding the final 8-bit output.

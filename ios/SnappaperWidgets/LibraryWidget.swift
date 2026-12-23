@@ -69,6 +69,7 @@ struct LibraryView: View {
             header
             if snapshot.total == 0 { EmptyPrompt() } else { stats }
         }
+        .widgetURL(WidgetLink.library.url)
     }
 
     private var large: some View {
@@ -82,5 +83,6 @@ struct LibraryView: View {
             }
             .frame(height: 68)
         }
+        .widgetURL(WidgetLink.library.url)
     }
 }

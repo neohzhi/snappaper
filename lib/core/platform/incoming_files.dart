@@ -47,32 +47,53 @@ class IncomingBatch {
 class IncomingFilesService {
   static const MethodChannel _channel = MethodChannel('snappaper/incoming');
 
-  final StreamController<IncomingBatch> _controller =
-      StreamController<IncomingBatch>.broadcast();
+  late final StreamController<IncomingBatch> _controller =
+      StreamController<IncomingBatch>.broadcast(onListen: _flushBuffered);
+  final List<IncomingBatch> _buffered = [];
 
   Stream<IncomingBatch> get batches => _controller.stream;
+
+  void _flushBuffered() {
+    if (_buffered.isEmpty || _controller.isClosed || !_controller.hasListener) {
+      return;
+    }
+    final items = List<IncomingBatch>.of(_buffered);
+    _buffered.clear();
+    for (final batch in items) {
+      _controller.add(batch);
+    }
+  }
 
   /// Starts listening, then returns what arrived before the app was ready
   /// (listening first, so nothing arriving in between is lost).
   Future<List<IncomingBatch>> attach() async {
     _channel.setMethodCallHandler(_onCall);
+    final pending = List<IncomingBatch>.of(_buffered);
+    _buffered.clear();
     try {
       final raw = await _channel.invokeMethod<List<Object?>>('takeInitial');
       return [
+        ...pending,
         for (final item in raw ?? const <Object?>[])
           ?IncomingBatch.fromChannel(item),
       ];
     } on MissingPluginException {
-      return const [];
+      return pending;
     } on PlatformException {
-      return const [];
+      return pending;
     }
   }
 
   Future<void> _onCall(MethodCall call) async {
     if (call.method != 'files') return;
     final batch = IncomingBatch.fromChannel(call.arguments);
-    if (batch != null && !_controller.isClosed) _controller.add(batch);
+    if (batch == null || _controller.isClosed) return;
+    if (_controller.hasListener) {
+      _controller.add(batch);
+    } else {
+      // Buffer while Home is unmounted (e.g., during consent/re-consent).
+      _buffered.add(batch);
+    }
   }
 
   void dispose() {

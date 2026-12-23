@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:snappaper/core/imaging/processing/page_adjust.dart';
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 
 /// Document & ID card enhancement filters.
 ///
@@ -68,23 +69,22 @@ class ImageFilters {
               interpolation: img.Interpolation.average,
             );
     }
-    // PNG with alpha, grey JPEG, 16-bit: filterInPlace needs 8-bit RGB.
-    if (image.numChannels != 3 || image.format != img.Format.uint8) {
-      image = image.convert(format: img.Format.uint8, numChannels: 3);
-    }
+    // PNG with alpha, grey JPEG, 16-bit, paletted PNG: filterInPlace needs unpacked 8-bit RGB.
+    image = ensurePackedRgb8(image);
     filterInPlace(image, filter);
     return image;
   }
 
   static void filterInPlace(img.Image image, String filter) {
-    if (image.numChannels != 3 || image.format != img.Format.uint8) {
-      throw StateError('filterInPlace needs an 8-bit RGB image');
+    if (image.hasPalette ||
+        image.numChannels != 3 ||
+        image.format != img.Format.uint8 ||
+        image.data == null ||
+        image.data!.rowStride != image.width * 3) {
+      throw StateError('filterInPlace needs an unpacked 8-bit RGB image');
     }
     final w = image.width, h = image.height;
-    final px = image.buffer.asUint8List(
-      image.data!.toUint8List().offsetInBytes,
-      w * h * 3,
-    );
+    final px = packedRgb8View(image);
     final bg = PaperBackground.estimate(px, w, h);
     final isBw = filter == bw;
     final isGray = filter == gray;

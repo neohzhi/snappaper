@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:gal/gal.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:snappaper/core/utils/device_saver.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
@@ -34,7 +35,7 @@ class DocumentShareFlow {
   final ScannedDocument Function() _document;
   final ExportService _exporter;
   final StorageService _storage;
-  final Future<void> Function() _ensurePdf;
+  final Future<bool> Function() _ensurePdf;
 
   /// Shows the screen as busy with [label]; null ends it. Safe after dispose.
   final void Function(String? label) _setBusy;
@@ -152,10 +153,10 @@ class DocumentShareFlow {
   Future<void> _sharePdf() async {
     final how = await _askDelivery('PDF');
     if (how == null || !mounted) return;
-    await _ensurePdf();
+    final ok = await _ensurePdf();
     if (!mounted) return;
     final path = _doc.pdfPath;
-    if (path != null && await File(path).exists()) {
+    if (ok && path != null && await File(path).exists()) {
       await _deliverFile(
         path,
         '${_safeName(_doc.title)}.pdf',
@@ -163,7 +164,7 @@ class DocumentShareFlow {
         how,
       );
     } else {
-      await _deliverImages(how);
+      _snack('Could not prepare the PDF. Please try again.');
     }
   }
 
@@ -244,23 +245,37 @@ class DocumentShareFlow {
     // into a single zip instead of asking for a location per page.
     final base = _safeName(_doc.title);
     if (paths.length == 1) {
-      await _saveToDevice('$base.jpg', 'image/jpeg', path: paths.first);
+      final first = paths.first;
+      await _saveToDevice(
+        '$base.${_extOf(first)}',
+        _mimeOf(first),
+        path: first,
+      );
       return;
     }
     _setBusy('Preparing…');
-    Uint8List zip;
+    File? tempZip;
     try {
-      // Reading and zipping many pages is heavy: keep it off the UI thread.
-      final names = List<String>.of(paths);
-      zip = await zipImagesInBackground(names, base);
+      final tmp = await getTemporaryDirectory();
+      tempZip = File(
+        '${tmp.path}/share_zip_${DateTime.now().microsecondsSinceEpoch}.zip',
+      );
+      await writeZipImagesInBackground(
+        List<String>.of(paths),
+        base,
+        tempZip.path,
+      );
+      if (!mounted) return;
+      _setBusy(null);
+      await _saveToDevice('$base.zip', 'application/zip', path: tempZip.path);
     } catch (e) {
       _snack('Could not prepare the images: ${friendlyError(e)}');
-      return;
     } finally {
       _setBusy(null);
+      try {
+        if (tempZip != null && await tempZip.exists()) await tempZip.delete();
+      } catch (_) {}
     }
-    if (!mounted) return;
-    await _saveToDevice('$base.zip', 'application/zip', bytes: zip);
   }
 
   /// Converts the document (OCR where needed), then shares or saves the file.

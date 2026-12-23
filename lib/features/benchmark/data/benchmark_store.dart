@@ -12,6 +12,7 @@ import 'package:snappaper/core/imaging/detection/quad_detector.dart';
 import 'package:snappaper/core/imaging/detection/quad_evidence.dart';
 import 'package:snappaper/core/imaging/detection/quad_metrics.dart';
 import 'package:snappaper/core/imaging/processing/box_resize.dart';
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 import 'package:snappaper/core/imaging/processing/photo_memo.dart';
 import 'package:snappaper/core/imaging/processing/worker_pool.dart';
@@ -578,11 +579,17 @@ class BenchmarkStore {
     final threads = PageModelRuntime.threads;
     // start() is awaited lazily by the first run (see WorkerPool.run): the
     // caller only needs the object.
-    pool.start(() {
-      PageModelRuntime.modelPath = path;
-      PageModelRuntime.threads = threads;
-      PageModelRuntime.warmUp();
-    }, generation: '$path|$threads').ignore();
+    pool
+        .start(
+          () {
+            PageModelRuntime.modelPath = path;
+            PageModelRuntime.threads = threads;
+            PageModelRuntime.warmUp();
+          },
+          onStop: PageModelRuntime.close,
+          generation: '$path|$threads',
+        )
+        .ignore();
     return pool;
   }
 
@@ -612,11 +619,7 @@ class BenchmarkStore {
   _runDetectors(img.Image upright, bool isCard) {
     // One 512 px plane per photo serves the confidence of every detector. For
     // cards the saturation plane counts too, as in the fused detector.
-    final rgb =
-        (upright.format == img.Format.uint8
-                ? upright
-                : upright.convert(format: img.Format.uint8))
-            .getBytes(order: img.ChannelOrder.rgb);
+    final rgb = packedRgb8View(ensurePackedRgb8(upright));
     final box = BoxResize.toWidths(
       rgb,
       upright.width,

@@ -16,7 +16,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import kotlin.concurrent.thread
+import java.util.concurrent.Executors
 
 /**
  * "Open with" and "Share to" Snappaper.
@@ -34,9 +34,14 @@ object IncomingFiles {
     private const val CHANNEL = "snappaper/incoming"
     private const val MAX_FILE_BYTES = 100L * 1024 * 1024
     private const val MAX_TOTAL_BYTES = 300L * 1024 * 1024
+    private const val MAX_CACHE_BYTES = 300L * 1024 * 1024
     private const val MAX_FILES = 30
     private const val MAX_TEXT_CHARS = 2_000_000
     private const val BUFFER = 64 * 1024
+
+    private val executor = Executors.newFixedThreadPool(2) { r ->
+        Thread(r, "snappaper-incoming").apply { isDaemon = true }
+    }
 
     /** Extensions the app can import (kept in step with ImportService.supported). */
     private val SUPPORTED = setOf("pdf", "docx", "pptx", "xlsx", "csv", "txt", "jpg", "jpeg", "png")
@@ -63,6 +68,8 @@ object IncomingFiles {
     private class TooLarge(message: String) : IOException(message)
 
     fun register(messenger: BinaryMessenger) {
+        // A new FlutterEngine always starts with Dart not yet ready.
+        dartReady = false
         val ch = MethodChannel(messenger, CHANNEL)
         channel = ch
         ch.setMethodCallHandler { call, result ->
@@ -75,6 +82,12 @@ object IncomingFiles {
                 result.notImplemented()
             }
         }
+    }
+
+    fun unregister() {
+        channel?.setMethodCallHandler(null)
+        channel = null
+        dartReady = false
     }
 
     /** Call from onCreate (first launch only) and onNewIntent. */
@@ -100,9 +113,11 @@ object IncomingFiles {
         activity.intent = intent
 
         val appContext = activity.applicationContext
-        thread(name = "snappaper-incoming") {
+        executor.execute {
             val batch = ArrayList<Map<String, Any?>>()
-            val budget = longArrayOf(MAX_TOTAL_BYTES)
+            val existing = existingCacheBytes(appContext.cacheDir)
+            val remaining = (MAX_CACHE_BYTES - existing).coerceAtLeast(0L)
+            val budget = longArrayOf(minOf(MAX_TOTAL_BYTES, remaining))
             for (uri in uris.take(MAX_FILES)) {
                 batch.add(copyOne(appContext, uri, budget))
             }
@@ -112,6 +127,20 @@ object IncomingFiles {
             if (text != null) batch.add(saveText(appContext, text))
             Handler(Looper.getMainLooper()).post { deliver(batch) }
         }
+    }
+
+    private fun existingCacheBytes(cacheDir: File): Long {
+        var total = 0L
+        val entries = cacheDir.listFiles() ?: return 0L
+        for (entry in entries) {
+            if (!entry.name.startsWith("incoming_")) continue
+            total += if (entry.isDirectory) {
+                entry.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+            } else {
+                entry.length()
+            }
+        }
+        return total
     }
 
     private fun deliver(batch: List<Map<String, Any?>>) {

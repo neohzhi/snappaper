@@ -23,6 +23,8 @@ class TempCleaner {
     'share_',
     'gallery_',
     'incoming_',
+    'idraw_',
+    'detector_benchmark',
   ];
 
   static Future<void> run({
@@ -30,13 +32,13 @@ class TempCleaner {
   }) async {
     try {
       final tmp = await getTemporaryDirectory();
+      final deleteAll = olderThan <= Duration.zero;
       final cutoff = DateTime.now().subtract(olderThan);
       await for (final entity in tmp.list()) {
         final name = entity.path.split(Platform.pathSeparator).last;
         if (!_prefixes.any(name.startsWith)) continue;
         try {
-          final stat = await entity.stat();
-          if (stat.modified.isBefore(cutoff)) {
+          if (deleteAll || (await entity.stat()).modified.isBefore(cutoff)) {
             await entity.delete(recursive: true);
           }
         } catch (_) {}

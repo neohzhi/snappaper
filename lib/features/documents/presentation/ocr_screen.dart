@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/skeleton.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/core/utils/file_share.dart';
+import 'package:snappaper/core/utils/friendly_error.dart';
 
 /// Shows (and lets the user edit) the text recognised in a document.
 /// Pops `true` when text was saved so the caller can refresh.
@@ -24,39 +27,96 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
   late final OcrService _ocr = ref.read(ocrServiceProvider);
   late final StorageService _storage = ref.read(storageServiceProvider);
   final TextEditingController _controller = TextEditingController();
+  final ValueNotifier<({int words, int chars})> _counts = ValueNotifier((
+    words: 0,
+    chars: 0,
+  ));
+  String _lastText = '';
 
   /// Shared, remembered choice; build() watches it.
   OcrLanguage get _language => ref.read(ocrLanguageProvider);
 
   bool _running = false;
   bool _dirty = false;
+  bool _popping = false;
   String? _error;
   int _page = 0;
   int _total = 0;
+
+  void _updateCounts() {
+    final text = _controller.text;
+    if (text == _lastText) return;
+    _lastText = text;
+    final words = text.isEmpty
+        ? 0
+        : text.trim().isEmpty
+        ? 0
+        : text.trim().split(RegExp(r'\s+')).length;
+    _counts.value = (words: words, chars: text.length);
+  }
 
   @override
   void initState() {
     super.initState();
     final existing = widget.document.ocrText;
     if (existing != null) _controller.text = existing;
+    _updateCounts();
     if (existing == null) {
       // Not during initState: _run() calls setState.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _run();
       });
     }
-    _controller.addListener(() {
-      if (mounted) setState(() {});
-    });
+    _controller.addListener(_updateCounts);
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_updateCounts);
     _controller.dispose();
+    _counts.dispose();
     super.dispose();
   }
 
-  Future<void> _run() async {
+  Future<bool> _confirmDiscardEdits() async {
+    if (!_dirty) return true;
+    final ok = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: const Text('Discard your edits?'),
+        content: const Text(
+          'Scanning again replaces the text you edited on this screen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep editing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Scan again'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _popSafely() async {
+    if (_popping) return;
+    _popping = true;
+    try {
+      if (_dirty && !await _save()) return;
+      if (mounted) Navigator.pop(context);
+    } finally {
+      _popping = false;
+    }
+  }
+
+  Future<void> _run({bool confirm = false}) async {
+    if (_running || _popping) return;
+    if (confirm && !await _confirmDiscardEdits()) return;
+    if (!mounted) return;
     setState(() {
       _running = true;
       _error = null;
@@ -75,6 +135,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
           });
         },
       );
+      if (!mounted) return;
       await _storage.saveOcrText(widget.document.id, text);
       if (!mounted) return;
       setState(() {
@@ -86,7 +147,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       if (!mounted) return;
       setState(() {
         _running = false;
-        _error = 'Text recognition failed. $e';
+        _error = 'Text recognition failed. ${friendlyError(e)}';
       });
     }
   }
@@ -124,9 +185,6 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
     }
   }
 
-  int get _wordCount =>
-      _controller.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-
   @override
   Widget build(BuildContext context) {
     ref.watch(ocrLanguageProvider); // rebuild when the language changes
@@ -138,23 +196,17 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (_dirty && !await _save()) return;
-        if (context.mounted) Navigator.pop(context);
+        await _popSafely();
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Extracted text'),
-          leading: BackButton(
-            onPressed: () async {
-              if (_dirty && !await _save()) return;
-              if (context.mounted) Navigator.pop(context);
-            },
-          ),
+          leading: BackButton(onPressed: _popSafely),
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: 'Scan text again',
-              onPressed: _running ? null : _run,
+              onPressed: _running ? null : () => _run(confirm: true),
             ),
           ],
         ),
@@ -175,11 +227,12 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                   selected: {_language},
                   onSelectionChanged: _running
                       ? null
-                      : (sel) {
-                          ref
-                              .read(ocrLanguageProvider.notifier)
-                              .select(sel.first);
-                          _run();
+                      : (sel) async {
+                          final next = sel.first;
+                          if (next == _language) return;
+                          if (!await _confirmDiscardEdits() || !mounted) return;
+                          ref.read(ocrLanguageProvider.notifier).select(next);
+                          unawaited(_run());
                         },
                 ),
               ),
@@ -265,10 +318,13 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
             alignment: Alignment.centerLeft,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                '$_wordCount words · ${_controller.text.length} characters · tap to edit',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
+              child: ValueListenableBuilder<({int words, int chars})>(
+                valueListenable: _counts,
+                builder: (_, c, _) => Text(
+                  '${c.words} words · ${c.chars} characters · tap to edit',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),

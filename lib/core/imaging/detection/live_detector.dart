@@ -59,8 +59,10 @@ class LiveDocumentDetector {
 
   Future<void> _start() async {
     final inbox = ReceivePort();
+    _inbox = inbox;
     final ready = Completer<SendPort>();
     inbox.listen((Object? m) {
+      if (_disposed || !identical(_inbox, inbox)) return;
       if (m is SendPort) {
         if (!ready.isCompleted) ready.complete(m);
       } else if (m is List && m.length >= 3) {
@@ -104,8 +106,11 @@ class LiveDocumentDetector {
         onExit: inbox.sendPort,
       );
       _worker = await ready.future.timeout(const Duration(seconds: 5));
-      _inbox = inbox;
+      if (_disposed) {
+        _shutdownWorker();
+      }
     } catch (e) {
+      if (identical(_inbox, inbox)) _inbox = null;
       inbox.close();
       _isolate?.kill(priority: Isolate.immediate);
       _isolate = null;
@@ -136,6 +141,41 @@ class LiveDocumentDetector {
     _inbox?.close();
     _inbox = null;
     _isolate = null;
+  }
+
+  static const int _shutdownId = -1;
+
+  void _shutdownWorker() {
+    final isolate = _isolate;
+    final worker = _worker;
+    final inbox = _inbox;
+    _worker = null;
+    _starting = null;
+    _inbox = null;
+    _isolate = null;
+    if (worker == null || isolate == null) {
+      inbox?.close();
+      isolate?.kill(priority: Isolate.immediate);
+      return;
+    }
+    final ack = ReceivePort();
+    var closed = false;
+    void finish() {
+      if (closed) return;
+      closed = true;
+      ack.close();
+      inbox?.close();
+      isolate.kill(priority: Isolate.immediate);
+    }
+
+    ack.first
+        .timeout(const Duration(milliseconds: 300), onTimeout: () => null)
+        .then((_) => finish(), onError: (_) => finish());
+    try {
+      worker.send([_shutdownId, ack.sendPort]);
+    } catch (_) {
+      finish();
+    }
   }
 
   /// Page corners (normalised to the frame) found in a luminance plane, or
@@ -174,6 +214,8 @@ class LiveDocumentDetector {
         onTimeout: () {
           _pending.remove(id);
           _fail('detection timed out');
+          _completeAll();
+          _shutdownWorker();
           return null;
         },
       );
@@ -236,6 +278,8 @@ class LiveDocumentDetector {
         onTimeout: () {
           _pending.remove(id);
           _fail('detection timed out');
+          _completeAll();
+          _shutdownWorker();
           return null;
         },
       );
@@ -248,8 +292,7 @@ class LiveDocumentDetector {
   void dispose() {
     _disposed = true;
     _completeAll();
-    _isolate?.kill(priority: Isolate.immediate);
-    _reset();
+    _shutdownWorker();
   }
 }
 
@@ -285,6 +328,14 @@ void _liveDetectorMain(SendPort toMain) {
   inbox.listen((Object? m) {
     final msg = m as List;
     final id = msg[0] as int;
+    if (id == LiveDocumentDetector._shutdownId) {
+      PageModelRuntime.close();
+      inbox.close();
+      if (msg.length > 1 && msg[1] is SendPort) {
+        (msg[1] as SendPort).send(null);
+      }
+      return;
+    }
     try {
       final luma = (msg[1] as TransferableTypedData)
           .materialize()
