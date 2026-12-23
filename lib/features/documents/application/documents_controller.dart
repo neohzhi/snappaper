@@ -89,8 +89,11 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     ];
     final doc = change.doc;
     if (doc != null && !_pendingDelete.contains(doc.id)) {
-      // Newest first, as the store returns them.
-      final at = next.indexWhere((d) => !d.createdAt.isAfter(doc.createdAt));
+      // The same order as the store: newest first, then by id.
+      final at = next.indexWhere((d) {
+        final byTime = d.createdAt.compareTo(doc.createdAt);
+        return byTime < 0 || (byTime == 0 && d.id.compareTo(doc.id) < 0);
+      });
       next.insert(at == -1 ? next.length : at, doc);
     }
     state = AsyncData(next);

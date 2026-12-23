@@ -15,7 +15,7 @@ import 'package:snappaper/core/utils/swallow.dart';
 class DataEraser {
   DataEraser({
     required this.prefs,
-    this.clearLibrary,
+    required this.clearLibrary,
     Future<Directory> Function()? documentsDirectory,
   }) : _documentsDirectory =
            documentsDirectory ?? getApplicationDocumentsDirectory;
@@ -23,13 +23,10 @@ class DataEraser {
   final SharedPreferences prefs;
 
   /// Empties the library database.
-  final Future<void> Function()? clearLibrary;
+  final Future<void> Function() clearLibrary;
   final Future<Directory> Function() _documentsDirectory;
 
   static const folders = ['scans', 'signatures', 'detector_benchmark'];
-
-  /// Index files written by versions before the database; they hold text.
-  static const indexPrefix = 'scanned_documents.json';
 
   /// Returns true only when every step worked. A step that fails does not stop
   /// the others, so a retry has less left to do.
@@ -46,26 +43,12 @@ class DataEraser {
           ok = false;
         }
       }
-      try {
-        await for (final entity in root.list()) {
-          final name = entity.uri.pathSegments.lastWhere(
-            (s) => s.isNotEmpty,
-            orElse: () => '',
-          );
-          if (entity is File && name.startsWith(indexPrefix)) {
-            await entity.delete();
-          }
-        }
-      } catch (e, st) {
-        swallow('DataEraser.index', e, st);
-        ok = false;
-      }
     } catch (e, st) {
       swallow('DataEraser.root', e, st);
       ok = false;
     }
     try {
-      await clearLibrary?.call();
+      await clearLibrary();
     } catch (e, st) {
       swallow('DataEraser.library', e, st);
       ok = false;

@@ -105,7 +105,8 @@ void main() {
     storage.save(_doc('c'));
 
     // The hidden document stays hidden.
-    expect(c.read(documentsProvider).value!.map((d) => d.id), ['b', 'c']);
+    // Both were made at the same moment, so the higher id comes first.
+    expect(c.read(documentsProvider).value!.map((d) => d.id), ['c', 'b']);
     expect(c.read(documentProvider('c'))?.title, 'c');
     expect(c.read(documentProvider('a')), isNull);
   });

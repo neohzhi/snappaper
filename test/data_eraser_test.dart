@@ -14,15 +14,10 @@ void main() {
     addTearDown(() => root.deleteSync(recursive: true));
   });
 
-  test('removes documents, signatures, the index and every setting', () async {
+  test('removes files, empties the library and clears every setting', () async {
     for (final name in DataEraser.folders) {
       File('${root.path}/$name/a/b.jpg').createSync(recursive: true);
     }
-    File('${root.path}/${DataEraser.indexPrefix}').writeAsStringSync('[]');
-    File('${root.path}/${DataEraser.indexPrefix}.corrupt-1')
-        .writeAsStringSync('x');
-    File('${root.path}/${DataEraser.indexPrefix}.skipped.json')
-        .writeAsStringSync('[]');
     File('${root.path}/unrelated.txt').writeAsStringSync('keep');
 
     SharedPreferences.setMockInitialValues({
@@ -31,12 +26,15 @@ void main() {
     });
     final prefs = await SharedPreferences.getInstance();
 
+    var cleared = false;
     final ok = await DataEraser(
       prefs: prefs,
+      clearLibrary: () async => cleared = true,
       documentsDirectory: () async => root,
     ).eraseAll();
 
     expect(ok, isTrue);
+    expect(cleared, isTrue);
     for (final name in DataEraser.folders) {
       expect(
         Directory('${root.path}/$name').existsSync(),
@@ -49,10 +47,23 @@ void main() {
     expect(prefs.getKeys(), isEmpty, reason: 'consent is cleared too');
   });
 
-  test('the folder and file names match the code that writes them', () {
+  test('a library that cannot be emptied is reported', () async {
+    SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
+    final prefs = await SharedPreferences.getInstance();
+
+    final ok = await DataEraser(
+      prefs: prefs,
+      clearLibrary: () async => throw StateError('locked'),
+      documentsDirectory: () async => root,
+    ).eraseAll();
+
+    expect(ok, isFalse);
+    expect(prefs.getKeys(), isEmpty, reason: 'the other steps still run');
+  });
+
+  test('the folder names match the code that writes them', () {
     final storage = File('lib/features/documents/data/storage_service.dart')
         .readAsStringSync();
-    expect(storage, contains("'${DataEraser.indexPrefix}'"));
     expect(storage, contains('/scans/'));
     expect(
       File('lib/features/signature/data/signature_store.dart')
