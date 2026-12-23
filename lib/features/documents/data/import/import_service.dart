@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:snappaper/features/documents/data/export/docx_builder.dart';
 import 'package:snappaper/features/documents/data/import/office_reader.dart';
@@ -8,7 +8,10 @@ import 'package:snappaper/features/documents/data/office_pdf_builder.dart';
 import 'package:snappaper/features/documents/data/pdf_builder.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/imaging/native/native_codec.dart';
+import 'package:snappaper/core/perf/import_tuning.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -103,7 +106,6 @@ class ImportService {
       case 'png':
         return _storage.persistNewScan(
           tempImagePaths: [path],
-          buildPdfIfMissing: true,
           autoEnhance: true,
           title: title,
           onProgress: (p, t) => onStatus?.call('Enhancing image…'),
@@ -172,31 +174,58 @@ class ImportService {
           );
         }
         final pages = <String>[];
-        for (var i = 1; i <= count; i++) {
-          onStatus?.call('Reading page $i of $count…');
-          final page = pdf.pages[i - 1];
-          // ~180 dpi, but never more than 2600 px on the long side.
-          final longSide = page.width > page.height ? page.width : page.height;
-          final scale = (2600 / longSide).clamp(0.5, 2.5);
-          final rendered = await page.render(
-            fullWidth: (page.width * scale).roundToDouble(),
-            fullHeight: (page.height * scale).roundToDouble(),
-            backgroundColor: 0xFFFFFFFF,
-          );
-          if (rendered == null) {
-            throw StateError('Could not read page $i of the PDF.');
+        // Pages are read one at a time (the PDF engine is single-threaded)
+        // and saved as pictures several at a time.
+        final token = RootIsolateToken.instance;
+        final native = ImportTuning.nativeCodec;
+        final encoding = <Future<void>>{};
+        (Object, StackTrace)? failure;
+        try {
+          for (var i = 1; i <= count && failure == null; i++) {
+            onStatus?.call('Reading page $i of $count…');
+            final page = pdf.pages[i - 1];
+            // ~180 dpi, but never more than 2600 px on the long side.
+            final longSide = math.max(page.width, page.height);
+            final scale = (2600 / longSide).clamp(0.5, 2.5);
+            final rendered = await page.render(
+              fullWidth: (page.width * scale).roundToDouble(),
+              fullHeight: (page.height * scale).roundToDouble(),
+              backgroundColor: 0xFFFFFFFF,
+            );
+            if (rendered == null) {
+              throw StateError('Could not read page $i of the PDF.');
+            }
+            final path = '${work.path}/page_$i.jpg';
+            pages.add(path);
+            late final Future<void> job;
+            try {
+              job =
+                  _writeJpeg(
+                        TransferableTypedData.fromList([rendered.pixels]),
+                        rendered.width,
+                        rendered.height,
+                        path,
+                        token,
+                        native,
+                      )
+                      .catchError((Object e, StackTrace st) {
+                        failure ??= (e, st);
+                      })
+                      .whenComplete(() => encoding.remove(job));
+            } finally {
+              rendered.dispose();
+            }
+            encoding.add(job);
+            if (encoding.length >= ImportTuning.workers) {
+              await Future.any(encoding);
+            }
           }
-          try {
-            // pdfrx returns raw BGRA pixels: encode them off the UI isolate.
-            final pixels = TransferableTypedData.fromList([rendered.pixels]);
-            final pw = rendered.width, ph = rendered.height;
-            final jpg = await Isolate.run(() => _encodeJpeg(pixels, pw, ph));
-            final file = File('${work.path}/page_$i.jpg');
-            await file.writeAsBytes(jpg);
-            pages.add(file.path);
-          } finally {
-            rendered.dispose();
-          }
+        } finally {
+          // Before the work folder is removed.
+          await Future.wait(List.of(encoding));
+        }
+        if (failure case (final error, final stack)) {
+          Error.throwWithStackTrace(error, stack);
         }
         onStatus?.call('Saving…');
         return await _storage.persistNewScan(
@@ -215,16 +244,28 @@ class ImportService {
   }
 }
 
-/// BGRA8888 pixels -> JPEG (quality 90). Top level so the isolate closure only
-/// captures plain numbers and bytes.
-Uint8List _encodeJpeg(TransferableTypedData pixels, int width, int height) {
-  final bytes = pixels.materialize().asUint8List();
+/// BGRA8888 pixels -> a JPEG file, on another isolate, with the phone's own
+/// encoder where there is one. Top level so the isolate is sent only what it
+/// needs.
+Future<void> _writeJpeg(
+  TransferableTypedData pixels,
+  int width,
+  int height,
+  String path,
+  RootIsolateToken? token,
+  bool native,
+) => Isolate.run(() async {
   final image = img.Image.fromBytes(
     width: width,
     height: height,
-    bytes: bytes.buffer,
+    bytes: pixels.materialize(),
     numChannels: 4,
     order: img.ChannelOrder.bgra,
   );
-  return img.encodeJpg(image, quality: 90);
-}
+  if (native) {
+    NativeCodec.prepareIsolate(token);
+    final rgb = image.convert(numChannels: 3);
+    if (await NativeCodec.encodeJpeg(rgb, path, quality: 90)) return;
+  }
+  await File(path).writeAsBytes(img.encodeJpg(image, quality: 90));
+});

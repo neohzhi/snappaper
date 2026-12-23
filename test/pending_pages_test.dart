@@ -38,7 +38,10 @@ void main() {
     storage = StorageService();
   });
 
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() async {
+    await StorageService.closeAll();
+    root.deleteSync(recursive: true);
+  });
 
   Future<ScannedDocument> create(int n) => storage.createPendingScan(
     rawPaths: [for (var i = 0; i < n; i++) touch('raw$i.jpg').path],

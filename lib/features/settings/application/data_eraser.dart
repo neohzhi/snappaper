@@ -15,16 +15,20 @@ import 'package:snappaper/core/utils/swallow.dart';
 class DataEraser {
   DataEraser({
     required this.prefs,
+    this.clearLibrary,
     Future<Directory> Function()? documentsDirectory,
   }) : _documentsDirectory =
            documentsDirectory ?? getApplicationDocumentsDirectory;
 
   final SharedPreferences prefs;
+
+  /// Empties the library database.
+  final Future<void> Function()? clearLibrary;
   final Future<Directory> Function() _documentsDirectory;
 
   static const folders = ['scans', 'signatures', 'detector_benchmark'];
 
-  /// The library index and its `.corrupt-*` / `.skipped.json` side files.
+  /// Index files written by versions before the database; they hold text.
   static const indexPrefix = 'scanned_documents.json';
 
   /// Returns true only when every step worked. A step that fails does not stop
@@ -58,6 +62,12 @@ class DataEraser {
       }
     } catch (e, st) {
       swallow('DataEraser.root', e, st);
+      ok = false;
+    }
+    try {
+      await clearLibrary?.call();
+    } catch (e, st) {
+      swallow('DataEraser.library', e, st);
       ok = false;
     }
     try {

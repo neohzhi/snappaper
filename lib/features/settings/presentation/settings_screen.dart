@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:snappaper/core/providers/shared_preferences_provider.dart';
 import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
@@ -190,7 +190,10 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
 
   final prefs = ref.read(sharedPreferencesProvider);
   final navigator = Navigator.of(context);
-  final done = await DataEraser(prefs: prefs).eraseAll();
+  final done = await DataEraser(
+    prefs: prefs,
+    clearLibrary: ref.read(storageServiceProvider).clearLibrary,
+  ).eraseAll();
 
   // Providers hold copies of what was just removed: rebuild them from the
   // (now empty) store. The consent one is last, so the app swaps to the
