@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueNotifier, kDebugMode;
@@ -59,6 +61,15 @@ class PageModelSetup {
   /// Counts successful installs; the developer screen listens to it.
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
+  static Future<ModelLoadResult>? _inFlight;
+
+  /// Waits for an in-progress [prepare] call so cold-start scan workers do not
+  /// launch with `modelPath == null` and immediately recycle.
+  static Future<void> ensureReady() async {
+    final pending = _inFlight;
+    if (pending != null) await pending;
+  }
+
   /// A name-safe fingerprint of [bytes]: length plus a 32-bit FNV-1a hash.
   /// Not cryptographic; it only has to tell two model files apart.
   static String fingerprint(Uint8List bytes) {
@@ -83,9 +94,11 @@ class PageModelSetup {
   }
 
   /// Marker lines: build id, installed file name, source.
-  static ({String build, String name, String source})? _readMarker(File f) {
+  static Future<({String build, String name, String source})?> _readMarker(
+    File f,
+  ) async {
     try {
-      final l = f.readAsLinesSync();
+      final l = await f.readAsLines();
       if (l.length < 3) return null;
       return (build: l[0], name: l[1], source: l[2]);
     } catch (_) {
@@ -97,33 +110,46 @@ class PageModelSetup {
   /// the marker of this installation and re-reads the sources (the developer
   /// "Reload model" button); it also keeps the current model when something
   /// fails, instead of switching to none.
-  static Future<ModelLoadResult> prepare({bool force = false}) async {
+  static Future<ModelLoadResult> prepare({bool force = false}) {
+    final f = _prepareImpl(force: force);
+    if (!force) _inFlight = f;
+    f.whenComplete(() {
+      if (identical(_inFlight, f)) _inFlight = null;
+    });
+    return f;
+  }
+
+  static Future<ModelLoadResult> _prepareImpl({required bool force}) async {
     final before = PageModelRuntime.modelPath;
     final clock = Stopwatch()..start();
     try {
       final base = await getApplicationSupportDirectory();
-      final dir = Directory('${base.path}/page_model')
-        ..createSync(recursive: true);
+      final dir = Directory('${base.path}/page_model');
+      await dir.create(recursive: true);
       final override = File('${dir.path}/override.tflite');
       final marker = File('${dir.path}/active.marker');
-      final hasOverride = override.existsSync() && override.lengthSync() > 0;
+      final hasOverride =
+          await override.exists() && await override.length() > 0;
       final build = await _buildId();
 
       // Shortcut for normal launches (release, bundled model, same
       // installation): skip reading and hashing 6 MB.
       if (!force && !hasOverride && !kDebugMode && build != null) {
-        final m = _readMarker(marker);
+        final m = await _readMarker(marker);
         if (m != null && m.build == build && m.source == 'bundled') {
           final f = File('${dir.path}/${m.name}');
-          if (f.existsSync() && f.lengthSync() > 0) {
-            PageModelRuntime.modelPath = f.path;
-            _cleanup(dir, m.name);
-            return ModelLoadResult(
-              source: 'bundled',
-              bytes: f.lengthSync(),
-              changed: before != f.path,
-              millis: clock.elapsedMilliseconds,
-            );
+          if (await f.exists()) {
+            final len = await f.length();
+            if (len > 0) {
+              PageModelRuntime.modelPath = f.path;
+              unawaited(_cleanup(dir, m.name));
+              return ModelLoadResult(
+                source: 'bundled',
+                bytes: len,
+                changed: before != f.path,
+                millis: clock.elapsedMilliseconds,
+              );
+            }
           }
         }
       }
@@ -138,25 +164,35 @@ class PageModelSetup {
         bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
         source = 'bundled';
       }
-      final name = 'model_${fingerprint(bytes)}.tflite';
-      final target = File('${dir.path}/$name');
-      if (!target.existsSync() || target.lengthSync() != bytes.length) {
-        // Written under a temporary name first: an interrupted write never
-        // leaves a half-written model that would be trusted next time.
-        final tmp = File('${target.path}.part');
-        await tmp.writeAsBytes(bytes, flush: true);
-        await tmp.rename(target.path);
-      }
-      marker.writeAsStringSync('${build ?? ''}\n$name\n$source', flush: true);
-      PageModelRuntime.modelPath = target.path;
+      final transferable = TransferableTypedData.fromList([bytes]);
+      final dirPath = dir.path;
+      final installed = await Isolate.run(() async {
+        final raw = transferable.materialize().asUint8List();
+        final name = 'model_${fingerprint(raw)}.tflite';
+        final target = File('$dirPath/$name');
+        final exists = await target.exists();
+        if (!exists || await target.length() != raw.length) {
+          // Written under a temporary name first: an interrupted write never
+          // leaves a half-written model that would be trusted next time.
+          final tmp = File('${target.path}.part');
+          await tmp.writeAsBytes(raw, flush: true);
+          await tmp.rename(target.path);
+        }
+        return (name: name, path: target.path, len: raw.length);
+      });
+      await marker.writeAsString(
+        '${build ?? ''}\n${installed.name}\n$source',
+        flush: true,
+      );
+      PageModelRuntime.modelPath = installed.path;
       // Old copies are only removed at start: right after a reload a worker
       // may still be finishing a job on the previous file.
-      if (!force) _cleanup(dir, name);
+      if (!force) unawaited(_cleanup(dir, installed.name));
       revision.value++;
       return ModelLoadResult(
         source: source,
-        bytes: bytes.length,
-        changed: before != target.path,
+        bytes: installed.len,
+        changed: before != installed.path,
         millis: clock.elapsedMilliseconds,
       );
     } catch (e) {
@@ -173,9 +209,9 @@ class PageModelSetup {
 
   /// Deletes installed models other than [keep], the files of the previous
   /// scheme and half-written leftovers. The override file is never touched.
-  static void _cleanup(Directory dir, String keep) {
+  static Future<void> _cleanup(Directory dir, String keep) async {
     try {
-      for (final e in dir.listSync()) {
+      await for (final e in dir.list()) {
         if (e is! File) continue;
         final n = e.path.split(RegExp(r'[\\/]')).last;
         final old =
@@ -185,7 +221,7 @@ class PageModelSetup {
             n == 'bundled.version';
         if (old) {
           try {
-            e.deleteSync();
+            await e.delete();
           } catch (_) {}
         }
       }

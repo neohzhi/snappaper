@@ -22,7 +22,7 @@ class ImportTuning {
   /// Shows a timing summary after a gallery import (decode / detect / warp /
   /// encode ... per page). Developer option; the default is
   /// `DeveloperSettings.defaultPerfLog`.
-  static bool perfLog = true;
+  static bool perfLog = false;
 
   /// Decode and encode photos with the phone's own codec (Android) instead of
   /// the pure-Dart one. Developer option; the default is

@@ -65,7 +65,7 @@ class LicensesScreen extends StatefulWidget {
 }
 
 class _LicensesScreenState extends State<LicensesScreen> {
-  late final Future<GroupedLicenses> _future = _load();
+  late Future<GroupedLicenses> _future = _load();
 
   static Future<GroupedLicenses> _load() async {
     final entries = <LicenseEntry>[];
@@ -88,6 +88,31 @@ class _LicensesScreenState extends State<LicensesScreen> {
         child: FutureBuilder<GroupedLicenses>(
           future: _future,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: 44,
+                        color: scheme.error,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text('Could not load open-source licences.'),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => setState(() => _future = _load()),
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             final data = snapshot.data;
             if (data == null) {
               return const Center(child: CircularProgressIndicator());

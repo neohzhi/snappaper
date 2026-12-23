@@ -19,11 +19,11 @@ class DeveloperScreen extends ConsumerWidget {
   const DeveloperScreen({super.key});
 
   /// One line about the model file, shown under "Model speed".
-  static String _modelInfo() {
+  static Future<String> _modelInfo() async {
     final path = PageModelRuntime.modelPath;
     if (path == null) return 'No model file';
     try {
-      final mb = File(path).lengthSync() / (1024 * 1024);
+      final mb = await File(path).length() / (1024 * 1024);
       return 'Model file · ${mb.toStringAsFixed(1)} MB';
     } catch (_) {
       return 'Model file unreadable';
@@ -239,11 +239,14 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 ValueListenableBuilder<int>(
                   valueListenable: PageModelSetup.revision,
-                  builder: (context, _, _) => SettingsNavRow(
-                    icon: Icons.timer_outlined,
-                    title: 'Model speed',
-                    subtitle: _modelInfo(),
-                    onTap: () => _measureModel(context),
+                  builder: (context, _, _) => FutureBuilder<String>(
+                    future: _modelInfo(),
+                    builder: (context, snap) => SettingsNavRow(
+                      icon: Icons.timer_outlined,
+                      title: 'Model speed',
+                      subtitle: snap.data ?? 'Checking model file…',
+                      onTap: () => _measureModel(context),
+                    ),
                   ),
                 ),
                 const SettingsDivider(),

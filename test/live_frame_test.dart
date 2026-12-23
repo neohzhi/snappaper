@@ -107,6 +107,26 @@ void main() {
         target: 32,
       )!;
       expect(bf.rgb.sublist(0, 3), [30, 20, 10]);
+
+      // iOS 2-plane NV12: interleaved CbCr passed via u with v == null.
+      final nv12 = Uint8List((w ~/ 2) * (h ~/ 2) * 2);
+      for (var i = 0; i < nv12.length; i += 2) {
+        nv12[i] = 128; // Cb
+        nv12[i + 1] = 200; // Cr
+      }
+      final nvf = LiveFrame.uprightRgb(
+        y: y,
+        width: w,
+        height: h,
+        yStride: w,
+        u: nv12,
+        v: null,
+        uvRowStride: w,
+        uvPixelStride: 2,
+        target: 32,
+      )!;
+      expect(nvf.rgb[0], greaterThan(200)); // red up
+      expect(nvf.rgb[1], lessThan(100)); // green down
     },
   );
 

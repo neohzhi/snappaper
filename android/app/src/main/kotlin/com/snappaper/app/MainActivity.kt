@@ -66,6 +66,11 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        IncomingFiles.unregister()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     /// Opens this app's "App info" page. False when no activity can handle it.
     private fun openAppSettings(): Boolean {
         val intent = Intent(

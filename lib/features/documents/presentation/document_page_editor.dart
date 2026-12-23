@@ -276,44 +276,65 @@ class DocumentPageEditor {
           ? 'Signature added'
           : '${placements.length} signatures added',
       actionLabel: _doc.hasOriginals ? 'Remove' : null,
-      onAction: () => removeSignatures(index),
+      onAction: () {
+        if (!_host.mounted ||
+            index < 0 ||
+            index >= _doc.pageCount ||
+            !(_doc.editOf(index)?.isSigned ?? false)) {
+          return;
+        }
+        removeSignatures(index);
+      },
     );
   }
+
+  bool _removingSignatures = false;
 
   /// Asks first: removing re-renders the page from its original, which also
   /// drops every signature on it, not only the last one added.
   Future<void> removeSignatures(int index) async {
-    if (!_host.mounted) return;
-    final ok = await showDialog<bool>(
-      context: _host.context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.gesture),
-        title: const Text('Remove signatures?'),
-        content: Text(
-          (_doc.editOf(index)?.retouched ?? false)
-              ? 'Every signature on page ${index + 1} will be removed. Areas '
-                    'you erased or cleaned on this page will also come back.'
-              : 'Every signature on page ${index + 1} will be removed. The '
-                    'rest of the page stays as it is.',
+    if (!_host.mounted ||
+        _removingSignatures ||
+        index < 0 ||
+        index >= _doc.pageCount ||
+        !(_doc.editOf(index)?.isSigned ?? false)) {
+      return;
+    }
+    _removingSignatures = true;
+    try {
+      final ok = await showDialog<bool>(
+        context: _host.context,
+        builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.gesture),
+          title: const Text('Remove signatures?'),
+          content: Text(
+            (_doc.editOf(index)?.retouched ?? false)
+                ? 'Every signature on page ${index + 1} will be removed. Areas '
+                      'you erased or cleaned on this page will also come back.'
+                : 'Every signature on page ${index + 1} will be removed. The '
+                      'rest of the page stays as it is.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Remove'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !_host.mounted) return;
-    await _run(
-      () => _storage.clearSignatures(_doc, index),
-      'Removing signature…',
-      'Could not remove the signature',
-    );
+      );
+      if (ok != true || !_host.mounted) return;
+      await _run(
+        () => _storage.clearSignatures(_doc, index),
+        'Removing signature…',
+        'Could not remove the signature',
+      );
+    } finally {
+      _removingSignatures = false;
+    }
   }
 
   /// Applies an edited image to page [index] and offers Undo for a few seconds.

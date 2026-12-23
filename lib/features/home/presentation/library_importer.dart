@@ -174,7 +174,7 @@ class LibraryImporter {
       try {
         await _saveProcessed(result);
       } catch (e) {
-        _showMessage('Could not save the scan: $e');
+        _showMessage('Could not save the scan: ${friendlyError(e)}');
       } finally {
         if (_host.mounted) _job.finish();
       }
@@ -234,13 +234,21 @@ class LibraryImporter {
     }
   }
 
+  bool _idCardOpen = false;
+  bool _pickingFile = false;
+
   Future<void> idCards() async {
-    if (_isScanning) return;
-    final doc = await Navigator.of(_host.context).push<ScannedDocument>(
-      MaterialPageRoute(builder: (_) => const IdCardScreen()),
-    );
-    if (doc == null) return;
-    if (_host.mounted) _open(doc);
+    if (_isScanning || _idCardOpen) return;
+    _idCardOpen = true;
+    try {
+      final doc = await Navigator.of(_host.context).push<ScannedDocument>(
+        MaterialPageRoute(builder: (_) => const IdCardScreen()),
+      );
+      if (doc == null) return;
+      if (_host.mounted) _open(doc);
+    } finally {
+      _idCardOpen = false;
+    }
   }
 
   /// Pick a PDF / Word / text / image file and turn it into a document, so
@@ -252,47 +260,84 @@ class LibraryImporter {
     List<String>? extensions,
     DocumentAction? thenAction,
   }) async {
-    if (_isScanning) return;
-    final allowed = extensions ?? ImportService.supported;
-    PlatformFile? file;
+    if (_isScanning || _pickingFile) return;
+    _pickingFile = true;
+    File? tempCopy;
     try {
-      file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: allowed,
-      );
-    } catch (e) {
-      _showMessage('Could not open the file picker: ${friendlyError(e)}');
-      return;
-    }
-    if (file == null || !_host.mounted) return;
-    final ext = ImportService.extensionOf(file.name);
-    if (ext == null || !allowed.contains(ext)) {
-      _showMessage(
-        extensions == null
-            ? 'That file type is not supported.'
-            : 'Please choose a .${allowed.join(' or .')} file.',
-      );
-      return;
-    }
-
-    // Normally a real file path. If the picker only gave a content URI, copy
-    // the bytes into a temp file so the import code can read it.
-    var path = file.path;
-    if (path == null) {
+      final allowed = extensions ?? ImportService.supported;
+      PlatformFile? file;
       try {
-        final tmp = await getTemporaryDirectory();
-        final copy = File(
-          '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}_${file.name}',
+        file = await FilePicker.pickFile(
+          type: FileType.custom,
+          allowedExtensions: allowed,
         );
-        await copy.writeAsBytes(await file.readAsBytes());
-        path = copy.path;
       } catch (e) {
-        _showMessage('Could not read that file: ${friendlyError(e)}');
+        _showMessage('Could not open the file picker: ${friendlyError(e)}');
         return;
       }
-    }
+      if (file == null || !_host.mounted) return;
+      final ext = ImportService.extensionOf(file.name);
+      if (ext == null || !allowed.contains(ext)) {
+        _showMessage(
+          extensions == null
+              ? 'That file type is not supported.'
+              : 'Please choose a .${allowed.join(' or .')} file.',
+        );
+        return;
+      }
 
-    await _importFromPath(path, file.name, thenAction: thenAction);
+      // Normally a real file path. If the picker only gave a content URI, copy
+      // the bytes into a temp file with size check and safe filename.
+      var path = file.path;
+      if (path == null) {
+        try {
+          final size = await file.length();
+          if (size != null && size == 0) {
+            _showMessage('“${file.name}” is empty.');
+            return;
+          }
+          if (size != null && size > 100 * 1024 * 1024) {
+            _showMessage('This file is larger than 100 MB.');
+            return;
+          }
+          final tmp = await getTemporaryDirectory();
+          final safeName = file.name
+              .replaceAll(RegExp(r'[/\\:\x00-\x1F*?"<>|]'), '_')
+              .replaceAll('..', '_');
+          final copy = File(
+            '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}_$safeName',
+          );
+          tempCopy = copy;
+          final out = copy.openWrite();
+          var written = 0;
+          try {
+            await for (final chunk in file.readAsByteStream()) {
+              written += chunk.length;
+              if (written > 100 * 1024 * 1024) {
+                throw StateError('This file is larger than 100 MB.');
+              }
+              out.add(chunk);
+            }
+            await out.flush();
+          } finally {
+            await out.close();
+          }
+          path = copy.path;
+        } catch (e) {
+          _showMessage('Could not read that file: ${friendlyError(e)}');
+          return;
+        }
+      }
+
+      await _importFromPath(path, file.name, thenAction: thenAction);
+    } finally {
+      _pickingFile = false;
+      if (tempCopy != null) {
+        try {
+          if (await tempCopy.exists()) await tempCopy.delete();
+        } catch (_) {}
+      }
+    }
   }
 
   /// Imports a file that is already on disk (picked, or opened from another

@@ -72,10 +72,7 @@ class ExportService {
   }) async {
     final file = await _target(doc, 'docx');
     if (asPictures) {
-      await file.writeAsBytes(
-        await DocxBuilder.fromImages(doc.imagePaths),
-        flush: true,
-      );
+      await DocxBuilder.writeImagesToFile(doc.imagePaths, file.path);
       return ExportResult(file, _docxMime);
     }
     final pages = await _pages(doc, onProgress: onProgress);

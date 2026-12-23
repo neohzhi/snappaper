@@ -28,9 +28,11 @@ struct RecentScansView: View {
         }
     }
 
-    /// Small widgets have one tap target: the latest scan (or the camera when there is none).
+    /// Small widgets have one tap target: the latest scan (or the library when
+    /// titles are withheld, or the camera when the library is empty).
     private var small: some View {
-        Group {
+        let withheld = !snapshot.recentShared && snapshot.total > 0
+        return Group {
             if let doc = snapshot.recent.first {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Latest scan").font(.system(size: min(captionSize, 15))).foregroundColor(SPTheme.dim)
@@ -45,6 +47,10 @@ struct RecentScansView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .widgetURL(WidgetLink.openDocument(doc.id).url)
+            } else if withheld {
+                TileBody(symbol: "lock.doc", label: "Open Snappaper to load scans", primary: false,
+                         iconSize: 28, labelSize: 12)
+                    .widgetURL(WidgetLink.library.url)
             } else {
                 TileBody(symbol: "doc.viewfinder", label: "Scan your first page", primary: true,
                          iconSize: 32, labelSize: 13)
@@ -59,16 +65,22 @@ struct RecentScansView: View {
         GeometryReader { geo in
             listContent(in: geo.size)
         }
+        .widgetURL(WidgetLink.library.url)
     }
 
     private func listContent(in size: CGSize) -> some View {
         let plan = RecentListPlan.plan(height: size.height, count: snapshot.recent.count)
+        let withheld = !snapshot.recentShared && snapshot.total > 0
         return VStack(spacing: RecentListPlan.headerGap) {
             HeaderRow(title: "Recent scans", subtitle: lastScanLabel(snapshot)) {
                 CircleButton(symbol: "doc.viewfinder", primary: true, size: 42, link: .scan)
             }
             if snapshot.recent.isEmpty {
-                EmptyPrompt()
+                if withheld {
+                    WithheldPrompt()
+                } else {
+                    EmptyPrompt()
+                }
             } else {
                 VStack(spacing: RecentListPlan.rowGap) {
                     ForEach(snapshot.recent.prefix(plan.rows)) { doc in

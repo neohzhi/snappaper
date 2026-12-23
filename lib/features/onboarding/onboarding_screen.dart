@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -176,7 +178,9 @@ class _Slide extends StatelessWidget {
           // At least as tall as the page, so short content sits in the middle
           // and long content (big text, small screens) scrolls instead of
           // overflowing.
-          constraints: BoxConstraints(minHeight: box.maxHeight - 40),
+          constraints: BoxConstraints(
+            minHeight: math.max(0.0, box.maxHeight - 40),
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),

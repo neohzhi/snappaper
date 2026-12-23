@@ -23,6 +23,33 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
   /// instead of letting the documents come back.
   final Set<String> _pendingDelete = {};
 
+  /// Documents currently coalesced into the active Undo snackbar window.
+  final List<ScannedDocument> _undoDocs = [];
+  int _undoToken = 0;
+
+  /// Adds [docs] to the active Undo batch and returns the batch token + count.
+  ({int token, int count}) stageUndoDelete(List<ScannedDocument> docs) {
+    final existingIds = {for (final d in _undoDocs) d.id};
+    for (final d in docs) {
+      if (existingIds.add(d.id)) _undoDocs.add(d);
+    }
+    return (token: ++_undoToken, count: _undoDocs.length);
+  }
+
+  /// Resolves the active Undo batch if [token] is still the latest one.
+  /// Replaced snackbars pass an old token and become no-ops so consecutive
+  /// deletions never drop the earlier Undo window.
+  Future<void> resolveUndoDelete(int token, {required bool undo}) async {
+    if (token != _undoToken || _undoDocs.isEmpty) return;
+    final batch = List<ScannedDocument>.of(_undoDocs);
+    _undoDocs.clear();
+    if (undo) {
+      await restore({for (final d in batch) d.id});
+    } else {
+      await commitDelete(batch);
+    }
+  }
+
   static const _pendingKey = 'pending_delete_ids';
 
   /// Counts the changes seen, so a read that started before one is not used.

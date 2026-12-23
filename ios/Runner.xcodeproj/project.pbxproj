@@ -17,13 +17,14 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		5C0DE1A02F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */; };
+		5C0DE2A02F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE2A12F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy */; };
 		A50ACED363A0A59425545AC0 /* SnappaperWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */; };
 		A38E39D1C9DC777B98E0C30F /* QuickScanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 598DFD3530BD4920111E7659 /* QuickScanWidget.swift */; };
 		017279B0694B2B2CCDA5E8E7 /* LibraryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6213F484676B1E4283B6F46 /* LibraryWidget.swift */; };
 		DCEE3F99E4968102924B8ADB /* RecentScansWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E5D035E0CFB44C86EEAC61 /* RecentScansWidget.swift */; };
 		FC9F89A36002B0AD16A4C798 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F7186CBBA40C06118FDA6C /* Components.swift */; };
 		D80637D837CF73FA7D013B45 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 850D1645DF56DC1285313505 /* Support.swift */; };
-		9902AFEB6BF17BE66261A1A5 /* SnappaperWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0CB118E284867B6A9D187587 /* SnappaperWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
+		9902AFEB6BF17BE66261A1A5 /* SnappaperWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0CB118E284867B6A9D187587 /* SnappaperWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -86,6 +87,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5C0DE2A12F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnappaperWidgetsBundle.swift; sourceTree = "<group>"; };
 		598DFD3530BD4920111E7659 /* QuickScanWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickScanWidget.swift; sourceTree = "<group>"; };
 		B6213F484676B1E4283B6F46 /* LibraryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWidget.swift; sourceTree = "<group>"; };
@@ -186,6 +188,7 @@
 				93F7186CBBA40C06118FDA6C /* Components.swift */,
 				850D1645DF56DC1285313505 /* Support.swift */,
 				5A746ABD509501083A18E91E /* Info.plist */,
+				5C0DE2A12F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy */,
 				16290270869708E62222F6B7 /* SnappaperWidgets.entitlements */,
 			);
 			path = SnappaperWidgets;
@@ -323,6 +326,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C0DE2A02F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -713,6 +717,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = SnappaperWidgets/SnappaperWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -739,6 +744,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = SnappaperWidgets/SnappaperWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -763,6 +769,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = SnappaperWidgets/SnappaperWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;

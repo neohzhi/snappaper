@@ -75,9 +75,13 @@ class ImportService {
       case 'docx':
       case 'txt':
         return _viaPdf(title, onStatus, (pdf) async {
-          final paragraphs = ext == 'txt'
-              ? CsvReader.decode(await File(path).readAsBytes()).split('\n')
-              : DocxBuilder.readParagraphs(await File(path).readAsBytes());
+          final isTxt = ext == 'txt';
+          final paragraphs = await Isolate.run(() async {
+            final bytes = await File(path).readAsBytes();
+            return isTxt
+                ? CsvReader.decode(bytes).split('\n')
+                : DocxBuilder.readParagraphs(bytes);
+          });
           await PdfTextBuilder.buildFromText(paragraphs, pdf, title: title);
         });
       case 'pptx':
@@ -92,8 +96,10 @@ class ImportService {
         });
       case 'csv':
         return _viaPdf(title, onStatus, (pdf) async {
-          final text = CsvReader.decode(await File(path).readAsBytes());
-          final rows = CsvReader.parse(text);
+          final rows = await Isolate.run(() async {
+            final text = CsvReader.decode(await File(path).readAsBytes());
+            return CsvReader.parse(text);
+          });
           if (rows.isEmpty) throw StateError('This file has no data.');
           await OfficePdfBuilder.buildTables(
             [TableData(title, rows)],

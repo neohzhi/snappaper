@@ -112,10 +112,17 @@ class XlsxBuilder {
   static const _header =
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
+  static final RegExp _illegalXmlChars = RegExp(
+    r'[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]',
+  );
+
   static String _esc(String s) => s
+      .replaceAll(_illegalXmlChars, '')
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;');
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;');
 
   static String _col(int index) {
     var n = index + 1;

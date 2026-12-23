@@ -6,6 +6,7 @@ import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
+import 'package:snappaper/features/documents/application/import_queue.dart';
 import 'package:snappaper/features/home/application/home_providers.dart';
 import 'package:snappaper/features/home/application/library_view_controller.dart';
 import 'package:snappaper/features/ocr/application/ocr_language_controller.dart';
@@ -17,6 +18,7 @@ import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
+import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:snappaper/features/widgets/presentation/home_widgets_screen.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
 
@@ -173,48 +175,105 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+bool _erasingAllData = false;
+
 /// Asks first, then removes every document, signature and setting from this
 /// device. The consent record goes with them, so the app returns to the
 /// consent screen.
 Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
-  final ok = await showConfirmDeleteDialog(
-    context,
-    title: 'Delete all my data?',
-    message:
-        'This removes every document, signature and setting from this '
-        'device, including your acceptance of the Terms and Privacy Policy. '
-        'It cannot be undone, and there is no backup.',
-    confirmLabel: 'Delete everything',
-  );
-  if (!ok || !context.mounted) return;
+  if (_erasingAllData) return;
+  _erasingAllData = true;
+  bool dialogShown = false;
+  NavigatorState? rootNavigator;
+  try {
+    final ok = await showConfirmDeleteDialog(
+      context,
+      title: 'Delete all my data?',
+      message:
+          'This removes every document, signature and setting from this '
+          'device, including your acceptance of the Terms and Privacy Policy. '
+          'It cannot be undone, and there is no backup.',
+      confirmLabel: 'Delete everything',
+    );
+    if (!ok || !context.mounted) return;
 
-  final prefs = ref.read(sharedPreferencesProvider);
-  final navigator = Navigator.of(context);
-  final done = await DataEraser(
-    prefs: prefs,
-    clearLibrary: ref.read(storageServiceProvider).clearLibrary,
-  ).eraseAll();
+    // Capture everything before awaiting disk/widget I/O so we never touch a
+    // disposed WidgetRef if anything pops during erasure.
+    final container = ProviderScope.containerOf(context, listen: false);
+    rootNavigator = Navigator.of(context, rootNavigator: true);
+    final prefs = container.read(sharedPreferencesProvider);
+    final storage = container.read(storageServiceProvider);
+    final bridge = container.read(homeWidgetBridgeProvider);
+    final importQueue = container.read(importQueueProvider.notifier);
 
-  // Providers hold copies of what was just removed: rebuild them from the
-  // (now empty) store. The consent one is last, so the app swaps to the
-  // consent screen only after everything else is fresh.
-  DeveloperSettingsStore.apply(DeveloperSettingsStore.load(prefs));
-  ref
-    ..invalidate(documentsProvider)
-    ..invalidate(themeModeProvider)
-    ..invalidate(cameraSettingsProvider)
-    ..invalidate(developerSettingsProvider)
-    ..invalidate(ocrLanguageProvider)
-    ..invalidate(libraryViewProvider)
-    ..invalidate(toolPinsProvider)
-    ..invalidate(searchCacheProvider)
-    ..invalidate(selectionProvider)
-    ..invalidate(consentProvider);
+    dialogShown = true;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(width: 20),
+              Expanded(child: Text('Deleting all data…')),
+            ],
+          ),
+        ),
+      ),
+    );
 
-  if (done) {
-    navigator.popUntil((route) => route.isFirst);
-  } else if (context.mounted) {
-    AppSnack.show(context, 'Some data could not be removed. Please try again.');
+    final done = await DataEraser(
+      prefs: prefs,
+      clearLibrary: storage.clearLibrary,
+      clearWidgets: bridge.clear,
+      cancelImports: importQueue.cancelAll,
+      clearImageCache: () {
+        PaintingBinding.instance.imageCache
+          ..clear()
+          ..clearLiveImages();
+      },
+    ).eraseAll();
+
+    if (dialogShown && rootNavigator.mounted && rootNavigator.canPop()) {
+      rootNavigator.pop();
+      dialogShown = false;
+    }
+
+    // Providers hold copies of what was just removed: rebuild them from the
+    // (now empty) store. The consent one is last, so the app swaps to the
+    // consent screen only after everything else is fresh.
+    DeveloperSettingsStore.apply(DeveloperSettingsStore.load(prefs));
+    container
+      ..invalidate(documentsProvider)
+      ..invalidate(importQueueProvider)
+      ..invalidate(themeModeProvider)
+      ..invalidate(cameraSettingsProvider)
+      ..invalidate(developerSettingsProvider)
+      ..invalidate(ocrLanguageProvider)
+      ..invalidate(libraryViewProvider)
+      ..invalidate(toolPinsProvider)
+      ..invalidate(searchCacheProvider)
+      ..invalidate(selectionProvider)
+      ..invalidate(consentProvider);
+
+    if (done) {
+      rootNavigator.popUntil((route) => route.isFirst);
+    } else if (context.mounted) {
+      AppSnack.show(
+        context,
+        'Some data could not be removed. Please try again.',
+      );
+    }
+  } finally {
+    if (dialogShown &&
+        rootNavigator != null &&
+        rootNavigator.mounted &&
+        rootNavigator.canPop()) {
+      rootNavigator.pop();
+    }
+    _erasingAllData = false;
   }
 }
 

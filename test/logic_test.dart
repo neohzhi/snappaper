@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
+
+import 'package:archive/archive.dart';
 
 import 'package:snappaper/core/imaging/detection/document_detector.dart';
 import 'package:snappaper/core/imaging/processing/finger_remover.dart';
@@ -66,24 +69,48 @@ void main() {
   group('Word and Excel files', () {
     test('docx text survives a write and read round trip', () async {
       final bytes = await DocxBuilder.fromText([
-        ['Hello & <World>', 'Second paragraph'],
+        ['Hello & <World> "Quote" \'Apos\'\x00\x0B\x0C', 'Second paragraph'],
         ['Page two'],
       ]);
       expect(DocxBuilder.readParagraphs(bytes), [
-        'Hello & <World>',
+        'Hello & <World> "Quote" \'Apos\'',
         'Second paragraph',
         'Page two',
       ]);
     });
 
-    test('xlsx output is a zip', () async {
-      final bytes = await XlsxBuilder.build([
-        const SheetData('Page 1', [
-          ['a', '1'],
-        ]),
-      ]);
-      expect(String.fromCharCodes(bytes.take(2)), 'PK');
+    test('docx reader decodes numeric entities and attributed breaks', () {
+      const xml =
+          '<?xml version="1.0" encoding="UTF-8"?>'
+          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+          '<w:body><w:p><w:r><w:t>It&#39;s &#x2019;ok&#x2019;</w:t>'
+          '<w:br w:type="page"/><w:t>Next</w:t></w:r></w:p></w:body></w:document>';
+      final archive = Archive()
+        ..addFile(ArchiveFile.bytes('word/document.xml', utf8.encode(xml)));
+      final bytes = Uint8List.fromList(ZipEncoder().encodeBytes(archive));
+      expect(DocxBuilder.readParagraphs(bytes), ["It's \u2019ok\u2019\nNext"]);
     });
+
+    test(
+      'xlsx output strips illegal XML control chars and escapes quotes',
+      () async {
+        final bytes = await XlsxBuilder.build([
+          const SheetData('A "Quoted" Sheet', [
+            ['a\x00\x0C\x0Bb', '1'],
+          ]),
+        ]);
+        expect(String.fromCharCodes(bytes.take(2)), 'PK');
+        final archive = ZipDecoder().decodeBytes(bytes);
+        final wb = utf8.decode(archive.findFile('xl/workbook.xml')!.content);
+        expect(wb, contains('A &quot;Quoted&quot; Sheet'));
+        final sheet = utf8.decode(
+          archive.findFile('xl/worksheets/sheet1.xml')!.content,
+        );
+        expect(sheet, contains('ab'));
+        expect(sheet.contains('\x00'), isFalse);
+        expect(sheet.contains('\x0C'), isFalse);
+      },
+    );
   });
 
   group('ID card layout', () {

@@ -8,6 +8,7 @@ import 'package:snappaper/core/imaging/native/native_codec.dart';
 import 'package:snappaper/core/perf/import_tuning.dart';
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
+import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
 import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
 import 'package:snappaper/core/imaging/processing/photo_decode.dart';
 import 'package:snappaper/core/imaging/processing/worker_pool.dart';
@@ -117,6 +118,7 @@ class ScanPipeline {
   /// first photo, for example while the gallery picker is open. Never throws.
   static Future<void> prewarm() async {
     try {
+      await PageModelSetup.ensureReady();
       // The worker count is a developer option: a pool of another size is
       // replaced (its jobs in flight finish first, then its workers stop).
       final want = ImportTuning.workers < 1 ? 1 : ImportTuning.workers;
@@ -129,12 +131,16 @@ class ScanPipeline {
       final path = PageModelRuntime.modelPath;
       final on = PageModelRuntime.enabled;
       final threads = PageModelRuntime.threads;
-      await pool.start(() {
-        PageModelRuntime.modelPath = path;
-        PageModelRuntime.enabled = on;
-        PageModelRuntime.threads = threads;
-        if (on) PageModelRuntime.warmUp();
-      }, generation: '$path|$on|$threads');
+      await pool.start(
+        () {
+          PageModelRuntime.modelPath = path;
+          PageModelRuntime.enabled = on;
+          PageModelRuntime.threads = threads;
+          if (on) PageModelRuntime.warmUp();
+        },
+        onStop: PageModelRuntime.close,
+        generation: '$path|$on|$threads',
+      );
     } catch (_) {
       // no workers: [_inWorker] falls back to one isolate per photo
     }

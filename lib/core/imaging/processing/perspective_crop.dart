@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 import 'package:snappaper/core/geometry/quad.dart';
 import 'package:snappaper/core/imaging/detection/corner_refiner.dart';
 import 'package:snappaper/core/imaging/detection/document_detector.dart';
@@ -759,14 +760,9 @@ class PerspectiveCrop {
     }
 
     // Raw-byte bilinear sampling (no per-pixel objects): ~4x faster.
-    final rgb = src.numChannels == 3 && src.format == img.Format.uint8
-        ? src
-        : src.convert(numChannels: 3, format: img.Format.uint8);
+    final rgb = ensurePackedRgb8(src);
     final sw = rgb.width, sh = rgb.height;
-    final sp = rgb.buffer.asUint8List(
-      rgb.data!.toUint8List().offsetInBytes,
-      sw * sh * 3,
-    );
+    final sp = packedRgb8View(rgb);
     final out = img.Image(width: outW, height: outH, numChannels: 3);
     final op = out.buffer.asUint8List(
       out.data!.toUint8List().offsetInBytes,

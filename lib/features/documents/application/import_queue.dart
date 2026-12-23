@@ -24,12 +24,13 @@ final importQueueProvider = NotifierProvider<ImportQueue, ImportSummary?>(
 );
 
 class _Job {
-  _Job(this.docId, this.path);
+  _Job(this.docId, this.path, this.filter);
   final String docId;
 
   /// The page's path in its document: the untouched photo (see
   /// [ScannedDocument.pendingPages]).
   final String path;
+  final String filter;
 }
 
 class _Batch {
@@ -53,6 +54,7 @@ class ImportQueue extends Notifier<ImportSummary?> {
   final Map<String, _Batch> _batches = {};
   int _active = 0;
   int _seq = 0;
+  int _epoch = 0;
 
   StorageService get _storage => ref.read(storageServiceProvider);
 
@@ -61,15 +63,29 @@ class ImportQueue extends Notifier<ImportSummary?> {
 
   int get _limit => math.max(1, ImportTuning.workers);
 
+  /// Drops queued jobs and invalidates in-flight batch tracking (used when
+  /// erasing all app data).
+  void cancelAll() {
+    _epoch++;
+    _waiting.clear();
+    _known.clear();
+    _batches.clear();
+  }
+
   /// Queues every pending page of [doc] that is not queued already, first
   /// pages first.
   void enqueue(ScannedDocument doc) {
     if (!doc.isProcessing) return;
     var added = 0;
     final batch = _batches.putIfAbsent(doc.id, _Batch.new);
+    final filter =
+        ImageFilters.isRenderable(doc.filter) ||
+            doc.filter == ImageFilters.original
+        ? doc.filter
+        : ImageFilters.auto;
     for (final path in doc.pendingPages) {
       if (_known.add(path)) {
-        _waiting.add(_Job(doc.id, path));
+        _waiting.add(_Job(doc.id, path, filter));
         batch.total++;
         added++;
       }
@@ -81,7 +97,10 @@ class ImportQueue extends Notifier<ImportSummary?> {
 
   Future<void> resume() async {
     try {
-      for (final d in await _storage.pendingDocuments()) {
+      final epoch = _epoch;
+      final docs = await _storage.pendingDocuments();
+      if (!ref.mounted || epoch != _epoch) return;
+      for (final d in docs) {
         enqueue(d);
       }
     } catch (e) {
@@ -92,9 +111,10 @@ class ImportQueue extends Notifier<ImportSummary?> {
   void _pump() {
     while (_active < _limit && _waiting.isNotEmpty) {
       final job = _waiting.removeAt(0);
+      final epoch = _epoch;
       _active++;
       unawaited(
-        _run(job).whenComplete(() {
+        _run(job, epoch).whenComplete(() {
           _active--;
           _pump();
         }),
@@ -102,15 +122,16 @@ class ImportQueue extends Notifier<ImportSummary?> {
     }
   }
 
-  Future<void> _run(_Job job) async {
+  Future<void> _run(_Job job, int epoch) async {
     final batch = _batches[job.docId];
     batch?.firstStartMs ??= batch.clock.elapsedMilliseconds;
     ProcessedPage? result;
     var stages = const <String, int>{};
     var procMs = 0, saveMs = 0;
     String? tmpOriginal, tmpPage;
+    final renderable = ImageFilters.isRenderable(job.filter);
     try {
-      if (await File(job.path).exists()) {
+      if (epoch == _epoch && await File(job.path).exists()) {
         final tmp = await getTemporaryDirectory();
         final tag = '${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
         tmpOriginal = '${tmp.path}/imp_${tag}_o.jpg';
@@ -120,13 +141,13 @@ class ImportQueue extends Notifier<ImportSummary?> {
           rawPath: job.path,
           originalOut: tmpOriginal,
           pageOut: tmpPage,
-          filter: ImageFilters.auto,
+          filter: job.filter,
         );
         procMs = proc.elapsedMilliseconds; // includes waiting for a worker
         stages = r.stageMillis;
         result = ProcessedPage(
           original: tmpOriginal,
-          page: tmpPage,
+          page: renderable ? tmpPage : tmpOriginal,
           source: job.path,
           quad: r.quad,
         );
@@ -139,12 +160,14 @@ class ImportQueue extends Notifier<ImportSummary?> {
 
     final save = Stopwatch()..start();
     try {
-      await _storage.completePendingPage(
-        docId: job.docId,
-        pending: job.path,
-        processed: result,
-      );
-      saveMs = save.elapsedMilliseconds;
+      if (epoch == _epoch && ref.mounted) {
+        await _storage.completePendingPage(
+          docId: job.docId,
+          pending: job.path,
+          processed: result,
+        );
+        saveMs = save.elapsedMilliseconds;
+      }
     } catch (e) {
       // Still pending in the document: the next start tries again.
       debugPrint('[ImportQueue] could not save a page: $e');
@@ -159,6 +182,7 @@ class ImportQueue extends Notifier<ImportSummary?> {
       _known.remove(job.path);
     }
 
+    if (epoch != _epoch || !ref.mounted) return;
     _finishOne(
       job.docId,
       result != null ? {...stages, 'proc': procMs, 'save': saveMs} : null,
@@ -166,6 +190,7 @@ class ImportQueue extends Notifier<ImportSummary?> {
   }
 
   void _finishOne(String docId, Map<String, int>? stages) {
+    if (!ref.mounted) return;
     final b = _batches[docId];
     if (b == null) return;
     b.done++;

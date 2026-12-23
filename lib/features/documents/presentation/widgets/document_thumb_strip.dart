@@ -47,7 +47,7 @@ class _DocumentThumbStripState extends State<DocumentThumbStrip> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controller.hasClients) return;
       final width = MediaQuery.sizeOf(context).width;
-      const item = 54.0;
+      const item = 56.0;
       final target = widget.currentPage * item - width / 2 + item / 2 + 12;
       _controller.animateTo(
         target.clamp(0.0, _controller.position.maxScrollExtent),
@@ -70,41 +70,47 @@ class _DocumentThumbStripState extends State<DocumentThumbStrip> {
         itemCount: widget.paths.length,
         itemBuilder: (context, index) {
           final path = widget.paths[index];
-          return GestureDetector(
-            onTap: () => widget.onSelected(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 46,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: index == widget.currentPage
-                      ? scheme.primary
-                      : Colors.transparent,
-                  width: 2.5,
+          final selected = index == widget.currentPage;
+          return Semantics(
+            button: true,
+            selected: selected,
+            label: 'Page ${index + 1} of ${widget.paths.length}',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: () => widget.onSelected(index),
+              borderRadius: BorderRadius.circular(10),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 48,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: selected ? scheme.primary : Colors.transparent,
+                    width: 2.5,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DocThumbnail(path: path, cacheWidth: 140),
-                  if (widget.pending.contains(path))
-                    ColoredBox(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DocThumbnail(path: path, cacheWidth: 140),
+                    if (widget.pending.contains(path))
+                      ColoredBox(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           );

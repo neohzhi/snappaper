@@ -49,7 +49,7 @@ void main() {
       expect(s.developerMode, isFalse);
       expect(s.pageModel, isTrue); // on by default
       expect(s.importWorkers, 0); // automatic
-      expect(s.perfLog, isTrue);
+      expect(s.perfLog, isFalse);
       expect(s.liveModel, isTrue); // model in the live preview
       expect(s.modelThreads, 2);
     });
@@ -59,12 +59,12 @@ void main() {
         pageModel: false,
         importWorkers: 3,
         modelThreads: 1,
-        perfLog: false,
+        perfLog: true,
       );
       expect(s.effective.pageModel, isTrue); // the default, not the stored off
       expect(s.effective.importWorkers, 0);
       expect(s.effective.modelThreads, 2);
-      expect(s.effective.perfLog, isTrue);
+      expect(s.effective.perfLog, isFalse);
       final on = s.copyWith(developerMode: true);
       expect(on.effective, on);
     });

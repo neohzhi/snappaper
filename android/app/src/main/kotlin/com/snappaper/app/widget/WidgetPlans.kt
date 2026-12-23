@@ -49,7 +49,6 @@ internal object LibraryPlan {
     private const val HEADER = 44f
     private const val BODY_TOP_GAP = 8f
     private const val SAFETY = 6f
-    private const val ACTIONS = 56f + 6f // tile height + gap above it
     private const val LINE = 1.17f // sp -> dp line height factor (Roboto, with font padding)
 
     const val FALLBACK_WIDTH_DP = 320f
@@ -80,7 +79,8 @@ internal object LibraryPlan {
             body = Body.STATS
             remaining -= statsH
         }
-        return Plan(Mode.CARD, showSearch, body, ACTIONS <= remaining, actionCount)
+        val actionsH = 6f + max(56f, 24f + 4f + 12f * LINE * fs + 8f)
+        return Plan(Mode.CARD, showSearch, body, actionsH <= remaining, actionCount)
     }
 }
 

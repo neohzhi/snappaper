@@ -41,7 +41,8 @@ class LiveFrame {
     // Frame pixels covered by one output pixel along the frame's x and y.
     final stepX = (turned ? width / oh : width / ow),
         stepY = (turned ? height / ow : height / oh);
-    final hasChroma = !bgra && u != null && v != null && uvRowStride > 0;
+    final hasChroma = !bgra && u != null && uvRowStride > 0;
+    final interleavedUv = hasChroma && v == null;
     final yLen = y.length;
     int clampX(num p) => p < 0 ? 0 : (p >= width ? width - 1 : p.floor());
     int clampY(num p) => p < 0 ? 0 : (p >= height ? height - 1 : p.floor());
@@ -92,8 +93,14 @@ class LiveFrame {
           final ci =
               (clampY(cy) >> 1) * uvRowStride +
               (clampX(cx) >> 1) * uvPixelStride;
-          final cb = ci < u.length ? u[ci] - 128 : 0;
-          final cr = ci < v.length ? v[ci] - 128 : 0;
+          final int cb, cr;
+          if (interleavedUv) {
+            cb = ci < u.length ? u[ci] - 128 : 0;
+            cr = ci + 1 < u.length ? u[ci + 1] - 128 : 0;
+          } else {
+            cb = ci < u.length ? u[ci] - 128 : 0;
+            cr = ci < v!.length ? v[ci] - 128 : 0;
+          }
           final r = lum + 1.402 * cr;
           final g = lum - 0.344136 * cb - 0.714136 * cr;
           final b = lum + 1.772 * cb;

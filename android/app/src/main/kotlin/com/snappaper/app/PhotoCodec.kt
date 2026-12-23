@@ -134,6 +134,8 @@ object PhotoCodec {
         val uprightH: Int,
     ) {
         val since = System.currentTimeMillis()
+        var inUse: Int = 0
+        var disposed: Boolean = false
     }
 
     private val held = ConcurrentHashMap<Int, Held>()
@@ -143,19 +145,48 @@ object PhotoCodec {
     private const val HOLD_MS = 120_000L
     private const val MAX_HELD = 8
 
+    private fun tryRetain(id: Int): Held? {
+        val h = held[id] ?: return null
+        synchronized(h) {
+            if (h.disposed || h.bitmap.isRecycled) return null
+            h.inUse++
+            return h
+        }
+    }
+
+    private fun releaseUse(h: Held) {
+        val shouldRecycle = synchronized(h) {
+            h.inUse--
+            h.disposed && h.inUse <= 0 && !h.bitmap.isRecycled
+        }
+        if (shouldRecycle) h.bitmap.recycle()
+    }
+
+    private fun evict(id: Int) {
+        val h = held.remove(id) ?: return
+        val shouldRecycle = synchronized(h) {
+            h.disposed = true
+            h.inUse <= 0 && !h.bitmap.isRecycled
+        }
+        if (shouldRecycle) h.bitmap.recycle()
+    }
+
     private fun release(id: Int?) {
         if (id == null) return
-        held.remove(id)?.bitmap?.recycle()
+        evict(id)
     }
 
     private fun dropStale() {
         val now = System.currentTimeMillis()
         for ((id, h) in held.entries.toList()) {
-            if (now - h.since > HOLD_MS) release(id)
+            if (now - h.since > HOLD_MS) evict(id)
         }
         while (held.size >= MAX_HELD) {
-            val oldest = held.entries.minByOrNull { it.value.since } ?: break
-            release(oldest.key)
+            val oldest = held.entries
+                .filter { synchronized(it.value) { it.value.inUse == 0 } }
+                .minByOrNull { it.value.since }
+                ?: break
+            evict(oldest.key)
         }
     }
 
@@ -222,14 +253,14 @@ object PhotoCodec {
                 if (preview !== full) preview.recycle()
             }
             val id = nextId.getAndIncrement()
-            held[id] = Held(
+            val h = Held(
                 full,
                 orientation,
                 if (swap) full.height else full.width,
                 if (swap) full.width else full.height,
             )
+            held[id] = h
             keep = true
-            val h = held.getValue(id)
             return hashMapOf(
                 "id" to id,
                 "bytes" to packed.bytes,
@@ -259,57 +290,61 @@ object PhotoCodec {
     private fun warp(call: MethodCall): Map<String, Any> {
         val started = System.currentTimeMillis()
         val id = call.argument<Number>("id")?.toInt() ?: throw IllegalArgumentException("id")
-        val photo = held[id] ?: throw IllegalStateException("The photo is no longer held")
-        val q = call.argument<List<Number>>("quad") ?: throw IllegalArgumentException("quad")
-        val outW = call.argument<Int>("width") ?: throw IllegalArgumentException("width")
-        val outH = call.argument<Int>("height") ?: throw IllegalArgumentException("height")
-        require(q.size == 8) { "quad needs 8 numbers" }
-        require(outW in 16..8000 && outH in 16..8000) { "bad page size ${outW}x$outH" }
-
-        val raw = photo.bitmap
-        val src = FloatArray(8)
-        for (i in 0 until 4) {
-            val p = PixelPack.uprightToRaw(
-                photo.orientation,
-                raw.width,
-                raw.height,
-                q[2 * i].toDouble() * photo.uprightW,
-                q[2 * i + 1].toDouble() * photo.uprightH,
-            )
-            src[2 * i] = p[0].toFloat()
-            src[2 * i + 1] = p[1].toFloat()
-        }
-        val dst = floatArrayOf(
-            0f, 0f,
-            outW.toFloat(), 0f,
-            outW.toFloat(), outH.toFloat(),
-            0f, outH.toFloat(),
-        )
-        val matrix = Matrix()
-        if (!matrix.setPolyToPoly(src, 0, dst, 0, 4)) {
-            throw IllegalArgumentException("The corners do not form a page")
-        }
-        val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+        val photo = tryRetain(id) ?: throw IllegalStateException("The photo is no longer held")
         try {
-            out.eraseColor(-0x1) // white, where the page leaves the photo
-            val paint = Paint().apply {
-                isFilterBitmap = true
-                isAntiAlias = true
+            val q = call.argument<List<Number>>("quad") ?: throw IllegalArgumentException("quad")
+            val outW = call.argument<Int>("width") ?: throw IllegalArgumentException("width")
+            val outH = call.argument<Int>("height") ?: throw IllegalArgumentException("height")
+            require(q.size == 8) { "quad needs 8 numbers" }
+            require(outW in 16..8000 && outH in 16..8000) { "bad page size ${outW}x$outH" }
+
+            val raw = photo.bitmap
+            val src = FloatArray(8)
+            for (i in 0 until 4) {
+                val p = PixelPack.uprightToRaw(
+                    photo.orientation,
+                    raw.width,
+                    raw.height,
+                    q[2 * i].toDouble() * photo.uprightW,
+                    q[2 * i + 1].toDouble() * photo.uprightH,
+                )
+                src[2 * i] = p[0].toFloat()
+                src[2 * i + 1] = p[1].toFloat()
             }
-            Canvas(out).drawBitmap(raw, matrix, paint)
-            val warpedAt = System.currentTimeMillis()
-            val packed = PixelPack.toRgb(outW, outH, 1) { y, n, buf ->
-                out.getPixels(buf, 0, outW, 0, y, outW, n)
-            }
-            return hashMapOf(
-                "bytes" to packed.bytes,
-                "width" to packed.width,
-                "height" to packed.height,
-                "warpMs" to (warpedAt - started),
-                "packMs" to (System.currentTimeMillis() - warpedAt),
+            val dst = floatArrayOf(
+                0f, 0f,
+                outW.toFloat(), 0f,
+                outW.toFloat(), outH.toFloat(),
+                0f, outH.toFloat(),
             )
+            val matrix = Matrix()
+            if (!matrix.setPolyToPoly(src, 0, dst, 0, 4)) {
+                throw IllegalArgumentException("The corners do not form a page")
+            }
+            val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+            try {
+                out.eraseColor(-0x1) // white, where the page leaves the photo
+                val paint = Paint().apply {
+                    isFilterBitmap = true
+                    isAntiAlias = true
+                }
+                Canvas(out).drawBitmap(raw, matrix, paint)
+                val warpedAt = System.currentTimeMillis()
+                val packed = PixelPack.toRgb(outW, outH, 1) { y, n, buf ->
+                    out.getPixels(buf, 0, outW, 0, y, outW, n)
+                }
+                return hashMapOf(
+                    "bytes" to packed.bytes,
+                    "width" to packed.width,
+                    "height" to packed.height,
+                    "warpMs" to (warpedAt - started),
+                    "packMs" to (System.currentTimeMillis() - warpedAt),
+                )
+            } finally {
+                out.recycle()
+            }
         } finally {
-            out.recycle()
+            releaseUse(photo)
         }
     }
 

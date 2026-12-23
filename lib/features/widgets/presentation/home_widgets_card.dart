@@ -59,8 +59,18 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
   }
 
   Future<void> _refreshPlaced() async {
+    final prev = _placed;
     final placed = await ref.read(homeWidgetBridgeProvider).placedKinds();
-    if (mounted) setState(() => _placed = placed);
+    if (!mounted) return;
+    setState(() => _placed = placed);
+    final recentJustPlaced =
+        (placed?.contains(HomeWidgetKind.recent) ?? false) &&
+        !(prev?.contains(HomeWidgetKind.recent) ?? false);
+    // Notify widgetSyncProvider if active; bumping this pure counter never
+    // touches sharedPreferencesProvider in isolated widget tests.
+    if (recentJustPlaced) {
+      ref.read(widgetSyncBumpProvider.notifier).bump();
+    }
   }
 
   /// Launchers can report a freshly added widget a moment late, so a request

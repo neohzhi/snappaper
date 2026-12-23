@@ -70,15 +70,20 @@ class LaunchActionService {
   StreamSubscription<Uri?>? _clicks;
 
   Stream<LaunchAction> get actions => _controller.stream;
+  bool _initialConsumed = false;
 
   /// Start listening and return the action that launched the app, if any.
   /// Listening starts first so a tap arriving meanwhile is not missed.
+  /// The initial URI is returned at most once per service lifetime so
+  /// remounting Home (e.g., after data reset) does not replay a stale action.
   Future<LaunchAction?> attach() async {
     try {
       _clicks ??= HomeWidget.widgetClicked.listen((uri) {
         final action = LaunchAction.fromUri(uri);
         if (action != null && !_controller.isClosed) _controller.add(action);
       }, onError: (Object _) {});
+      if (_initialConsumed) return null;
+      _initialConsumed = true;
       return LaunchAction.fromUri(
         await HomeWidget.initiallyLaunchedFromHomeWidget(),
       );

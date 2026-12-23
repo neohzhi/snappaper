@@ -124,6 +124,8 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   late final Ticker _ticker = createTicker(_onTick);
   Duration _lastTick = Duration.zero;
   bool _detectBusy = false;
+  bool _lifecycleActive = true;
+  int _initToken = 0;
   DateTime _lastDetect = DateTime.fromMillisecondsSinceEpoch(0);
   int _misses = 0;
   int _stable = 0;
@@ -191,19 +193,26 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final c = _controller;
-    if (state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      _lifecycleActive = false;
+      _initToken++; // invalidate any in-flight _initCamera()
+      final c = _controller;
       if (c != null) {
         _controller = null;
-        c.dispose();
+        unawaited(c.dispose());
         if (mounted) setState(() {});
       }
-    } else if (state == AppLifecycleState.resumed && _controller == null) {
-      if (!_initializing && !_finishing) _initCamera();
+    } else if (state == AppLifecycleState.resumed) {
+      _lifecycleActive = true;
+      if (_controller == null && !_initializing && !_finishing) {
+        _initCamera();
+      }
     }
   }
 
   Future<void> _initCamera() async {
+    final token = ++_initToken;
     setState(() {
       _initializing = true;
       _error = null;
@@ -221,8 +230,10 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
           ref.read(cameraSettingsProvider).autoQuality &&
           _quality.slower != null;
     });
+    CameraController? created;
     try {
       final cameras = await availableCameras();
+      if (!mounted || !_lifecycleActive || token != _initToken) return;
       if (cameras.isEmpty) {
         throw CameraException(
           'noCamera',
@@ -239,21 +250,32 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.yuv420,
       );
+      created = c;
       await c.initialize();
+      if (!mounted || !_lifecycleActive || token != _initToken) {
+        await c.dispose();
+        created = null;
+        return;
+      }
       await c.lockCaptureOrientation(DeviceOrientation.portraitUp);
       try {
         await c.setFlashMode(_flash);
         await c.setFocusMode(FocusMode.auto);
       } catch (_) {}
-      if (!mounted) {
+      if (!mounted || !_lifecycleActive || token != _initToken) {
         await c.dispose();
+        created = null;
         return;
       }
+      final previous = _controller;
       _controller = c;
+      created = null;
+      if (previous != null) unawaited(previous.dispose());
       await c.startImageStream(_onFrame);
-      if (mounted) setState(() => _initializing = false);
+      if (mounted && token == _initToken) setState(() => _initializing = false);
     } on CameraException catch (e) {
-      if (mounted) {
+      if (created != null) await created.dispose();
+      if (mounted && token == _initToken) {
         final problem = CameraProblem.from(e);
         setState(() {
           _initializing = false;
@@ -262,10 +284,11 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (created != null) await created.dispose();
+      if (mounted && token == _initToken) {
         setState(() {
           _initializing = false;
-          _error = 'Could not open the camera: $e';
+          _error = 'Could not open the camera: ${friendlyError(e)}';
         });
       }
     }
@@ -316,6 +339,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
 
   /// The person picked a quality in the camera menu.
   Future<void> _setQuality(CameraQuality q) async {
+    if (_capturing || _finishing || _steppingDown || _initializing) return;
     final before = _quality;
     ref.read(cameraSettingsProvider.notifier).setQuality(q);
     if (_quality == before) return; // same resolution: keep the camera running
@@ -344,10 +368,11 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   }
 
   Future<void> _restartCamera() async {
+    _initToken++;
     final c = _controller;
     _controller = null;
     await c?.dispose();
-    if (mounted) await _initCamera();
+    if (mounted && _lifecycleActive) await _initCamera();
   }
 
   Future<void> _tapToFocus(TapUpDetails d, Size box) async {
@@ -467,15 +492,38 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     final path = PageModelRuntime.modelPath;
     if (_isId || !PageModelRuntime.liveEnabled || path == null) return null;
     final planes = image.planes;
-    final three = planes.length >= 3;
+    if (planes.length >= 3) {
+      return LiveModelRequest(
+        modelPath: path,
+        threads: PageModelRuntime.threads,
+        rotation: rotation,
+        u: planes[1].bytes,
+        v: planes[2].bytes,
+        uvRowStride: planes[1].bytesPerRow,
+        uvPixelStride: planes[1].bytesPerPixel ?? 1,
+      );
+    }
+    if (planes.length == 2) {
+      // iOS kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange (NV12): plane 1
+      // holds interleaved CbCr bytes, passed via `u` with `v == null`.
+      return LiveModelRequest(
+        modelPath: path,
+        threads: PageModelRuntime.threads,
+        rotation: rotation,
+        u: planes[1].bytes,
+        v: null,
+        uvRowStride: planes[1].bytesPerRow,
+        uvPixelStride: 2,
+      );
+    }
     return LiveModelRequest(
       modelPath: path,
       threads: PageModelRuntime.threads,
       rotation: rotation,
-      u: three ? planes[1].bytes : null,
-      v: three ? planes[2].bytes : null,
-      uvRowStride: three ? planes[1].bytesPerRow : 0,
-      uvPixelStride: three ? (planes[1].bytesPerPixel ?? 1) : 1,
+      u: null,
+      v: null,
+      uvRowStride: 0,
+      uvPixelStride: 1,
     );
   }
 
@@ -626,8 +674,13 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       _live = null;
       _stable = 0;
       if (_shots.length >= widget.pageLimit) {
+        if (_isId) {
+          // Let the final ID side finish detection so manual crop can run if
+          // the card was not found automatically.
+          await shot.job;
+        }
         _capturing = false;
-        await _finish();
+        if (mounted) await _finish();
         return;
       }
     } catch (e) {
@@ -635,7 +688,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     } finally {
       if (mounted) {
         setState(() => _capturing = false);
-        unawaited(_startStream());
+        if (!_finishing && _lifecycleActive) unawaited(_startStream());
       }
     }
   }
@@ -753,34 +806,44 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     misses: _misses,
   );
 
+  Future<bool> _confirmDiscard() async {
+    if (_shots.isEmpty) return true;
+    final discard = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: const Text('Discard captured pages?'),
+        content: Text(
+          _shots.length == 1
+              ? 'The page you captured will be lost.'
+              : 'The ${_shots.length} pages you captured will be lost.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep scanning'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    return discard == true;
+  }
+
+  Future<void> _switchToGallery() async {
+    if (_capturing || _finishing) return;
+    if (await _confirmDiscard() && mounted) _exit(CameraScanExit.gallery);
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _shots.isEmpty,
+      canPop: _shots.isEmpty && !_capturing && !_finishing,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop || !mounted) return;
-        final discard = await showAdaptiveDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog.adaptive(
-            title: const Text('Discard captured pages?'),
-            content: Text(
-              _shots.length == 1
-                  ? 'The page you captured will be lost.'
-                  : 'The ${_shots.length} pages you captured will be lost.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Keep scanning'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Discard'),
-              ),
-            ],
-          ),
-        );
-        if (discard == true) _exit(null);
+        if (didPop || !mounted || _capturing || _finishing) return;
+        if (await _confirmDiscard() && mounted) _exit(null);
       },
       child: Scaffold(backgroundColor: Colors.black, body: _body()),
     );
@@ -795,7 +858,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
         allowGallery: widget.allowGallery,
         onOpenSettings: _openSettings,
         onRetry: _initCamera,
-        onGallery: () => _exit(CameraScanExit.gallery),
+        onGallery: _switchToGallery,
         onClose: () => _exit(null),
       );
     }
@@ -848,7 +911,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
                 onToggleAuto: _toggleAuto,
                 onFlash: _cycleFlash,
                 onQuality: _setQuality,
-                onGallery: () => _exit(CameraScanExit.gallery),
+                onGallery: _switchToGallery,
               ),
               const SizedBox(height: 8),
               CameraStatusChip(

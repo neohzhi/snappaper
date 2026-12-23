@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 
 /// Where a saved signature sits on a page. Everything is relative to the page
 /// so it means the same thing on the on-screen preview and on the full-size
@@ -57,30 +58,18 @@ class SignatureStamper {
       final page = img.decodeImage(File(pagePath).readAsBytesSync());
       if (page == null) throw const FormatException('Unsupported page image');
 
-      var base = img.bakeOrientation(page);
-      if (base.numChannels != 3 || base.format != img.Format.uint8) {
-        base = base.convert(format: img.Format.uint8, numChannels: 3);
-      }
+      final base = ensurePackedRgb8(img.bakeOrientation(page));
       final w = base.width, h = base.height;
-      final px = base.buffer.asUint8List(
-        base.data!.toUint8List().offsetInBytes,
-        w * h * 3,
-      );
+      final px = packedRgb8View(base);
 
       for (final p in placements) {
         final sigImage = img.decodePng(File(p.signaturePath).readAsBytesSync());
         if (sigImage == null) {
           throw const FormatException('The signature file is damaged');
         }
-        var sig = sigImage;
-        if (sig.numChannels != 4 || sig.format != img.Format.uint8) {
-          sig = sig.convert(format: img.Format.uint8, numChannels: 4);
-        }
+        final sig = ensurePackedRgba8(sigImage);
         final sw = sig.width, sh = sig.height;
-        final sigPx = sig.buffer.asUint8List(
-          sig.data!.toUint8List().offsetInBytes,
-          sw * sh * 4,
-        );
+        final sigPx = packedRgba8View(sig);
         stampRgb(
           px,
           w,

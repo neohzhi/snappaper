@@ -32,7 +32,7 @@ class DeveloperSettings {
   static const int defaultModelThreads = 2;
 
   /// Timing summary after an import.
-  static const bool defaultPerfLog = true;
+  static const bool defaultPerfLog = false;
 
   /// The learned model also finds the page in the live preview, so the preview
   /// outline comes from the same detector as the final scan.

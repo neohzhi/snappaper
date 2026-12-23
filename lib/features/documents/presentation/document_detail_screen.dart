@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
@@ -93,7 +94,30 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 
   bool _editing = false;
+  bool _modalOpen = false;
   int _editTab = 0; // 0 Images, 1 Markup, 2 Page
+
+  /// Guards route/dialog/sheet handlers against double-taps.
+  Future<void> _guardModal(Future<void> Function() action) async {
+    if (_modalOpen || _busy) return;
+    _modalOpen = true;
+    try {
+      await action();
+    } finally {
+      _modalOpen = false;
+    }
+  }
+
+  ({
+    ScannedDocument before,
+    Directory backup,
+    List<String> expectedImagePaths,
+    int restoreIndex,
+    int count,
+    int token,
+  })?
+  _pendingPageUndo;
+  int _pageUndoSeq = 0;
   late final PageController _pageController;
   late final DocumentPageEditor _editor = DocumentPageEditor(
     host: this,
@@ -244,20 +268,23 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 
   /// Makes sure the PDF file exists (edits only drop it; it is rebuilt here).
-  Future<void> _ensurePdf() async {
+  /// Returns true when the PDF is present on disk after the call.
+  Future<bool> _ensurePdf() async {
     final p = _doc.pdfPath;
-    if (p != null && await File(p).exists()) return;
-    if (!mounted) return;
-    await _run(
+    if (p != null && await File(p).exists()) return true;
+    if (!mounted) return false;
+    final ok = await _run(
       () => _storage.ensurePdf(_doc),
       'Preparing PDF…',
       'Could not build the PDF',
     );
+    if (!ok) return false;
+    final updated = _doc.pdfPath;
+    return updated != null && await File(updated).exists();
   }
 
-  Future<void> _openPdf() async {
-    await _ensurePdf();
-    if (!mounted) return;
+  Future<void> _openPdf() => _guardModal(() async {
+    if (!await _ensurePdf() || !mounted) return;
     final path = _doc.pdfPath;
     if (path != null && await File(path).exists()) {
       // Viewers show (and re-share) the file's name, so open a copy that
@@ -274,16 +301,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       return;
     }
     _snack('No PDF file available for this document.');
-  }
+  });
 
-  Future<void> _openOcr() async {
+  Future<void> _openOcr() => _guardModal(() async {
     await Navigator.of(
       context,
     ).push<void>(MaterialPageRoute(builder: (_) => OcrScreen(document: _doc)));
-  }
+  });
 
   /// Reorder pages: its own screen, straight from the Page tab.
-  Future<void> _reorderPages() async {
+  Future<void> _reorderPages() => _guardModal(() async {
     if (_doc.imagePaths.length < 2) {
       _snack('Reordering needs at least 2 pages.');
       return;
@@ -292,10 +319,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       MaterialPageRoute(builder: (_) => PageReorderScreen(document: _doc)),
     );
     if (changed == true) _showPage(0);
-  }
+  });
 
   /// Manage pages: select several, then split them out or delete them.
-  Future<void> _managePages() async {
+  Future<void> _managePages() => _guardModal(() async {
     if (_doc.imagePaths.length < 2) {
       _snack('Managing pages needs at least 2 pages.');
       return;
@@ -304,9 +331,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       MaterialPageRoute(builder: (_) => PageManagerScreen(document: _doc)),
     );
     if (changed == true) _showPage(0);
-  }
+  });
 
-  Future<void> _addPages() async {
+  Future<void> _addPages() => _guardModal(() async {
     final source = await showModalBottomSheet<_AddSource>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -386,9 +413,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       );
       _snack('Added ${_doc.pageCount - before} page(s)');
     }
-  }
+  });
 
   Future<void> _deleteCurrentPage() async {
+    if (_busy || _modalOpen) return;
     if (_doc.pageCount < 2) {
       // The only page: removing it removes the document, so say so first.
       await _deleteDocument(onlyPage: true);
@@ -397,12 +425,20 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final index = _currentPage;
     final before = _doc;
     final storage = _storage;
+    final active = _pendingPageUndo;
+    final coalescing =
+        active != null &&
+        active.before.id == before.id &&
+        listEquals(active.expectedImagePaths, before.imagePaths);
     _setBusy('Deleting page…');
     Directory? backup;
+    List<String>? afterPaths;
     try {
-      // Keep a copy aside so the Undo below can bring the page back.
-      backup = await storage.backupDocument(before);
+      // Only take a new backup if there is no active coalesced Undo window.
+      if (!coalescing) backup = await storage.backupDocument(before);
       await storage.deletePages(before, {index});
+      final latest = await storage.getDocument(before.id);
+      afterPaths = latest?.imagePaths;
       _showPage(index);
     } catch (e) {
       await storage.discardBackup(backup);
@@ -411,35 +447,75 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     } finally {
       _setBusy(null);
     }
-    final kept = backup;
+    if (afterPaths == null) {
+      await storage.discardBackup(backup);
+      return;
+    }
+    final kept = coalescing ? active.backup : backup;
     if (kept == null || !mounted) {
       await storage.discardBackup(kept);
       return;
     }
+    final token = ++_pageUndoSeq;
+    final pending = (
+      before: coalescing ? active.before : before,
+      backup: kept,
+      expectedImagePaths: afterPaths,
+      restoreIndex: coalescing ? active.restoreIndex : index,
+      count: coalescing ? active.count + 1 : 1,
+      token: token,
+    );
+    _pendingPageUndo = pending;
     HapticFeedback.mediumImpact();
     AppSnack.show(
       context,
-      'Page ${index + 1} deleted',
+      pending.count == 1
+          ? 'Page ${index + 1} deleted'
+          : '${pending.count} pages deleted',
       duration: const Duration(seconds: 5),
       actionLabel: 'Undo',
       protect: true,
     ).closed.then((reason) async {
+      // Ignore superseded snackbars replaced by a coalesced page delete.
+      if (_pendingPageUndo?.token != token) return;
+      _pendingPageUndo = null;
       if (reason == SnackBarClosedReason.action) {
-        await storage.restoreDocument(before, kept);
-        _showPage(index);
+        try {
+          final latest = await storage.getDocument(pending.before.id);
+          if (latest == null ||
+              !listEquals(latest.imagePaths, pending.expectedImagePaths)) {
+            await storage.discardBackup(pending.backup);
+            if (mounted) {
+              _snack('Document changed; could not undo page delete.');
+            }
+            return;
+          }
+          final restored = pending.before.copyWith(
+            title: latest.title,
+            favorite: latest.favorite,
+          );
+          await storage.restoreDocument(restored, pending.backup);
+          if (mounted) _showPage(pending.restoreIndex);
+        } catch (e) {
+          await storage.discardBackup(pending.backup);
+          if (mounted) {
+            _snack('Could not restore page: ${friendlyError(e)}');
+          }
+        }
       } else {
-        await storage.discardBackup(kept);
+        await storage.discardBackup(pending.backup);
       }
     });
   }
 
   Future<void> _toggleFavorite() async {
+    if (_busy) return;
     HapticFeedback.selectionClick();
     final saved = await _library.toggleFavorite(_doc);
     if (!saved && mounted) _snack('Could not update favorites');
   }
 
-  Future<void> _renameDocument() async {
+  Future<void> _renameDocument() => _guardModal(() async {
     final newTitle = await showDialog<String>(
       context: context,
       builder: (context) => RenameDialog(initial: _doc.title),
@@ -452,49 +528,53 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         _snack('Could not rename: ${friendlyError(e)}');
       }
     }
-  }
+  });
 
   /// Asks first, then hides the document and offers Undo for a few seconds.
-  Future<void> _deleteDocument({bool onlyPage = false}) async {
-    final confirm = await showConfirmDeleteDialog(
-      context,
-      title: onlyPage ? 'Delete the only page?' : 'Delete document?',
-      message: onlyPage
-          ? 'This is the only page, so the whole document will be deleted. '
-                'You can still undo right after.'
-          : 'The document and its PDF will be removed from this device. '
-                'You can still undo right after.',
-      preview: DeletePreview(
-        thumbnail: DocThumbnail(
-          path: _doc.imagePaths.isNotEmpty ? _doc.imagePaths.first : null,
-          cacheWidth: 200,
-        ),
-        title: _doc.title,
-        subtitle: pluralPages(_doc.pageCount),
-      ),
-    );
-    if (!confirm || !mounted) return;
+  Future<void> _deleteDocument({bool onlyPage = false}) =>
+      _guardModal(() async {
+        final confirm = await showConfirmDeleteDialog(
+          context,
+          title: onlyPage ? 'Delete the only page?' : 'Delete document?',
+          message: onlyPage
+              ? 'This is the only page, so the whole document will be deleted. '
+                    'You can still undo right after.'
+              : 'The document and its PDF will be removed from this device. '
+                    'You can still undo right after.',
+          preview: DeletePreview(
+            thumbnail: DocThumbnail(
+              path: _doc.imagePaths.isNotEmpty ? _doc.imagePaths.first : null,
+              cacheWidth: 200,
+            ),
+            title: _doc.title,
+            subtitle: pluralPages(_doc.pageCount),
+          ),
+        );
+        if (!confirm || !mounted) return;
 
-    // Hide it at once and delete for real when the Undo notice goes away,
-    // the same way the library does.
-    HapticFeedback.mediumImpact();
-    final doc = _doc;
-    final library = _library;
-    library.hide({doc.id});
-    AppSnack.show(
-      context,
-      'Deleted "${doc.title}"',
-      duration: const Duration(seconds: 5),
-      actionLabel: 'Undo',
-      protect: true,
-    ).closed.then((reason) {
-      if (reason == SnackBarClosedReason.action) {
-        return library.restore({doc.id});
-      }
-      return library.commitDelete([doc]);
-    });
-    Navigator.pop(context);
-  }
+        // Hide it at once and delete for real when the Undo notice goes away,
+        // coalescing consecutive deletes with the library controller.
+        HapticFeedback.mediumImpact();
+        final doc = _doc;
+        final library = _library;
+        library.hide({doc.id});
+        final staged = library.stageUndoDelete([doc]);
+        AppSnack.show(
+          context,
+          staged.count == 1
+              ? 'Deleted "${doc.title}"'
+              : 'Deleted ${staged.count} documents',
+          duration: const Duration(seconds: 5),
+          actionLabel: 'Undo',
+          protect: true,
+        ).closed.then(
+          (reason) => library.resolveUndoDelete(
+            staged.token,
+            undo: reason == SnackBarClosedReason.action,
+          ),
+        );
+        Navigator.pop(context);
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -529,7 +609,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         scrolledUnderElevation: 3,
         shadowColor: Colors.black.withValues(alpha: 0.18),
         title: InkWell(
-          onTap: _renameDocument,
+          onTap: _busy ? null : _renameDocument,
           borderRadius: BorderRadius.circular(10),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
@@ -563,7 +643,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             tooltip: _doc.favorite
                 ? 'Remove from favorites'
                 : 'Add to favorites',
-            onPressed: _toggleFavorite,
+            onPressed: _busy ? null : _toggleFavorite,
             icon: Icon(
               _doc.favorite ? Icons.star_rounded : Icons.star_outline_rounded,
               color: _doc.favorite ? Colors.amber.shade600 : null,

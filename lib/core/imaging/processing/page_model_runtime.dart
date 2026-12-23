@@ -8,6 +8,7 @@ import 'package:flutter_litert/flutter_litert.dart';
 import 'package:image/image.dart' as img;
 import 'package:snappaper/core/imaging/detection/page_model_post.dart';
 import 'package:snappaper/core/imaging/processing/box_resize.dart';
+import 'package:snappaper/core/imaging/processing/image_bytes.dart';
 import 'package:snappaper/core/imaging/processing/photo_memo.dart';
 
 /// Runs the learned page model (one TFLite file) on an upright photo.
@@ -62,17 +63,37 @@ class PageModelRuntime {
   }
 
   /// Like `Isolate.run`, but hands this isolate's model path and switch to the
-  /// worker (static fields are not shared between isolates).
+  /// worker (static fields are not shared between isolates) and closes any
+  /// native interpreter opened inside the isolate before it exits.
   static Future<R> inIsolate<R>(FutureOr<R> Function() work) {
     final path = modelPath;
     final on = enabled;
     final th = threads;
-    return Isolate.run(() {
+    return Isolate.run(() async {
       modelPath = path;
       enabled = on;
       threads = th;
-      return work();
+      try {
+        return await work();
+      } finally {
+        close();
+      }
     });
+  }
+
+  /// Releases the native TFLite interpreter held by this isolate, if any.
+  static void close() {
+    final it = _interp;
+    _interp = null;
+    _loadedFrom = null;
+    _loadedThreads = 0;
+    _inBuf = null;
+    _outBuf = null;
+    _inBufNchw = null;
+    _outBufShape = null;
+    try {
+      it?.close();
+    } catch (_) {}
   }
 
   static Interpreter? _interp;
@@ -89,11 +110,9 @@ class PageModelRuntime {
     }
     _interp?.close();
     _interp = null;
+    final options = InterpreterOptions()..threads = threads;
     try {
-      final it = Interpreter.fromFile(
-        File(path),
-        options: InterpreterOptions()..threads = threads,
-      );
+      final it = Interpreter.fromFile(File(path), options: options);
       final inShape = it.getInputTensor(0).shape;
       _nchw = inShape.length == 4 && inShape[1] == 3;
       _outShape = it.getOutputTensor(0).shape;
@@ -103,6 +122,8 @@ class PageModelRuntime {
       return it;
     } catch (_) {
       return null;
+    } finally {
+      options.delete();
     }
   }
 
@@ -137,14 +158,8 @@ class PageModelRuntime {
   /// The photo as 8-bit RGB bytes (3 per pixel). Reading 12 MP through pixel
   /// objects costs a few hundred ms: do it once per photo and pass the bytes to
   /// [detectFlat] / [zoomFrom] / the fused detector.
-  static Uint8List rgbOf(img.Image im) => PhotoMemo.rgb(
-    im,
-    () =>
-        (im.format == img.Format.uint8
-                ? im
-                : im.convert(format: img.Format.uint8))
-            .getBytes(order: img.ChannelOrder.rgb),
-  );
+  static Uint8List rgbOf(img.Image im) =>
+      PhotoMemo.rgb(im, () => packedRgb8View(ensurePackedRgb8(im)));
 
   /// The second pass of [detectZoomed] for a first outline already in hand.
   /// With [rgb] (from [rgbOf]) the crop is cut out of the bytes directly: the

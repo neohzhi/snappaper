@@ -1,6 +1,24 @@
 import SwiftUI
 import WidgetKit
 
+private struct QuickScanEntry: TimelineEntry {
+    let date: Date
+}
+
+private struct QuickScanProvider: TimelineProvider {
+    func placeholder(in context: Context) -> QuickScanEntry {
+        QuickScanEntry(date: Date())
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (QuickScanEntry) -> Void) {
+        completion(QuickScanEntry(date: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<QuickScanEntry>) -> Void) {
+        completion(Timeline(entries: [QuickScanEntry(date: Date())], policy: .never))
+    }
+}
+
 struct QuickScanWidget: Widget {
     let kind = "QuickScanWidget"
 
@@ -11,7 +29,7 @@ struct QuickScanWidget: Widget {
     }
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: SnapshotProvider()) { _ in
+        StaticConfiguration(kind: kind, provider: QuickScanProvider()) { _ in
             QuickScanView()
         }
         .configurationDisplayName("Quick scan")

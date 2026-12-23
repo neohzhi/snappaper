@@ -120,4 +120,38 @@ void main() {
       },
     );
   });
+
+  group('lifecycle safety', () {
+    test('close during start stops late-spawned workers cleanly', () async {
+      final pool = WorkerPool(size: 2);
+      final start = pool.start(() {});
+      final close = pool.close();
+      await Future.wait([start, close]);
+      expect(pool.isRunning, isFalse);
+      await expectLater(pool.run(() => 1), throwsStateError);
+    });
+
+    test('generation change during start supersedes previous start', () async {
+      final pool = WorkerPool(size: 1);
+      final f1 = pool.start(() => _counter = 1, generation: 'gen1');
+      final f2 = pool.start(() => _counter = 2, generation: 'gen2');
+      await Future.wait([f1, f2]);
+      expect(await pool.run(() => _counter), 2);
+      await pool.close();
+    });
+
+    test('onStop runs before worker exits on close', () async {
+      final tmp = Directory.systemTemp.createTempSync('pool_stop_');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final marker = '${tmp.path}/stopped.txt';
+      final pool = WorkerPool(size: 1);
+      await pool.start(
+        () => _counter = 42,
+        onStop: () => File(marker).writeAsStringSync('ok'),
+      );
+      expect(await pool.run(() => _counter), 42);
+      await pool.close();
+      expect(File(marker).existsSync(), isTrue);
+    });
+  });
 }

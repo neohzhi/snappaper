@@ -63,129 +63,145 @@ class LibrarySelectionActions {
     return true;
   }
 
+  bool _sharing = false;
+  bool _merging = false;
+
   Future<void> share() async {
+    if (_sharing) return;
     final docs = selectedDocs();
-    if (_stillEnhancing(docs)) return;
-    var needsPdf = false;
-    for (final d in docs) {
-      final p = d.pdfPath;
-      if (p == null || !await File(p).exists()) {
-        needsPdf = true;
-        break;
-      }
-    }
-    if (needsPdf) {
-      if (!_host.mounted) return;
-      _showMessage('Preparing PDF…');
-    }
-    final files = <ShareItem>[];
+    if (docs.isEmpty || _stillEnhancing(docs)) return;
+    _sharing = true;
     try {
+      var needsPdf = false;
       for (final d in docs) {
-        final ready = await _storageService.ensurePdf(d);
-        final p = ready.pdfPath;
-        if (p != null) {
-          files.add(
-            ShareItem(
-              p,
-              FileShare.withExtension(d.title, 'pdf'),
-              'application/pdf',
-            ),
-          );
+        final p = d.pdfPath;
+        if (p == null || !await File(p).exists()) {
+          needsPdf = true;
+          break;
         }
       }
-    } catch (e) {
-      if (_host.mounted) {
-        _showMessage('Could not prepare the PDF (${friendlyError(e)}).');
+      if (needsPdf) {
+        if (!_host.mounted) return;
+        _showMessage('Preparing PDF…');
       }
-      return;
-    }
-    if (!_host.mounted) return;
-    if (files.isEmpty) {
-      _showMessage('The selected documents have no PDF to share.');
-      return;
-    }
-    try {
-      await FileShare.share(files);
-    } catch (e) {
-      if (_host.mounted) _showMessage('Could not share (${friendlyError(e)}).');
+      final files = <ShareItem>[];
+      try {
+        for (final d in docs) {
+          final ready = await _storageService.ensurePdf(d);
+          final p = ready.pdfPath;
+          if (p != null) {
+            files.add(
+              ShareItem(
+                p,
+                FileShare.withExtension(d.title, 'pdf'),
+                'application/pdf',
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        if (_host.mounted) {
+          _showMessage('Could not prepare the PDF (${friendlyError(e)}).');
+        }
+        return;
+      }
+      if (!_host.mounted) return;
+      if (files.isEmpty) {
+        _showMessage('The selected documents have no PDF to share.');
+        return;
+      }
+      try {
+        await FileShare.share(files);
+      } catch (e) {
+        if (_host.mounted) {
+          _showMessage('Could not share (${friendlyError(e)}).');
+        }
+      }
+    } finally {
+      _sharing = false;
     }
   }
 
   Future<void> merge() async {
+    if (_merging) return;
     final docs = selectedDocs();
     if (docs.length < 2 || _stillEnhancing(docs)) return;
-
-    final choice = await showAdaptiveDialog<String>(
-      context: _host.context,
-      builder: (ctx) => AlertDialog.adaptive(
-        icon: const Icon(Icons.merge_type),
-        title: Text('Merge ${docs.length} documents?'),
-        content: const Text(
-          'Their pages are combined, in the order you selected them, into one '
-          'new document and PDF.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, 'keep'),
-            child: const Text('Keep originals'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, 'delete'),
-            child: const Text('Replace originals'),
-          ),
-        ],
-      ),
-    );
-    if (choice == null || !_host.mounted) return;
-
-    _job.start();
-    _setStatus('Merging documents…');
+    _merging = true;
     try {
-      final merged = await _storageService.mergeDocuments(
-        docs,
-        deleteOriginals: choice == 'delete',
+      final choice = await showAdaptiveDialog<String>(
+        context: _host.context,
+        builder: (ctx) => AlertDialog.adaptive(
+          icon: const Icon(Icons.merge_type),
+          title: Text('Merge ${docs.length} documents?'),
+          content: const Text(
+            'Their pages are combined, in the order you selected them, into one '
+            'new document and PDF.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'keep'),
+              child: const Text('Keep originals'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, 'delete'),
+              child: const Text('Replace originals'),
+            ),
+          ],
+        ),
       );
-      if (_host.mounted) _clearSelection();
-      _setStatus(null);
-      if (!_host.mounted) return;
-      _open(merged);
-    } catch (e) {
-      _showMessage('Merge failed: $e');
+      if (choice == null || !_host.mounted) return;
+
+      _job.start();
+      _setStatus('Merging documents…');
+      try {
+        final merged = await _storageService.mergeDocuments(
+          docs,
+          deleteOriginals: choice == 'delete',
+        );
+        if (_host.mounted) _clearSelection();
+        _setStatus(null);
+        if (!_host.mounted) return;
+        _open(merged);
+      } catch (e) {
+        _showMessage('Merge failed: ${friendlyError(e)}');
+      } finally {
+        _setStatus(null);
+        if (_host.mounted) _job.finish();
+      }
     } finally {
-      _setStatus(null);
-      if (_host.mounted) _job.finish();
+      _merging = false;
     }
   }
 
   /// Hides [docs] immediately and deletes them for real once the Undo
-  /// snackbar goes away without being tapped.
+  /// snackbar goes away without being tapped. Consecutive deletes within the
+  /// Undo window coalesce into a single snackbar.
   void deleteWithUndo(List<ScannedDocument> docs) {
     if (docs.isEmpty) return;
     HapticFeedback.mediumImpact();
     final ids = docs.map((d) => d.id).toSet();
-    _library.hide(ids);
+    final library = _library;
+    library.hide(ids);
+    final staged = library.stageUndoDelete(docs);
     _selection.remove(ids);
 
-    // Grab what the closed-callback needs now: the screen could be gone by
-    // the time the snackbar finishes.
-    final library = _library;
     AppSnack.show(
       _host.context,
-      docs.length == 1
+      staged.count == 1
           ? 'Deleted "${docs.first.title}"'
-          : 'Deleted ${docs.length} documents',
+          : 'Deleted ${staged.count} documents',
       duration: const Duration(seconds: 5),
       actionLabel: 'Undo',
       protect: true,
-    ).closed.then((reason) {
-      if (reason == SnackBarClosedReason.action) {
-        return library.restore(ids);
-      }
-      return library.commitDelete(docs);
-    });
+    ).closed.then(
+      (reason) => library.resolveUndoDelete(
+        staged.token,
+        undo: reason == SnackBarClosedReason.action,
+      ),
+    );
   }
 }

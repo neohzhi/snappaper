@@ -37,6 +37,16 @@ void main() {
       File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
       contains('PrivacyInfo.xcprivacy in Resources'),
     );
+    expect(manifest.readAsStringSync(), contains('1C8F.1'));
+    final widgetManifest = File('ios/SnappaperWidgets/PrivacyInfo.xcprivacy');
+    expect(widgetManifest.existsSync(), isTrue);
+    expect(widgetManifest.readAsStringSync(), contains('1C8F.1'));
+    expect(
+      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+      contains(
+        '5C0DE2A02F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy in Resources */',
+      ),
+    );
   });
 
   test('the support email button can see a mail app', () {

@@ -13,9 +13,63 @@ abstract final class OfficeLimits {
   /// Largest single XML part once unzipped. Guards against "zip bombs".
   static const maxPartBytes = 60 * 1024 * 1024;
 
+  /// Cumulative decompressed XML budget across all parts of one package.
+  static const maxTotalBytes = 100 * 1024 * 1024;
+
   static const maxSlides = 150;
   static const maxRowsPerSheet = 3000;
   static const maxColumns = 60;
+}
+
+class _ByteBudget {
+  int _used = 0;
+
+  void add(int bytes) {
+    if (bytes < 0 || bytes > OfficeLimits.maxPartBytes) {
+      throw StateError('This file is too large to convert on the device.');
+    }
+    _used += bytes;
+    if (_used > OfficeLimits.maxTotalBytes) {
+      throw StateError('This file is too large to convert on the device.');
+    }
+  }
+}
+
+/// Reads an archive entry safely, guarding against Zip64 negative sizes,
+/// oversized stored entries, cumulative decompression bloat, and cached RAM.
+Uint8List readOfficePartBytes(Archive archive, String name, {int? maxBytes}) {
+  final file = archive.findFile(name);
+  if (file == null) {
+    throw FormatException('Missing required part: $name');
+  }
+  return _readEntryBytes(file, limit: maxBytes ?? OfficeLimits.maxPartBytes);
+}
+
+Uint8List _readEntryBytes(
+  ArchiveFile file, {
+  required int limit,
+  _ByteBudget? budget,
+}) {
+  // Zip64 stores 64-bit unsigned sizes into signed Dart int: values >= 2^63
+  // become negative and bypass both file.size > limit and archive's outputLimit.
+  if (file.size < 0 || file.size > limit) {
+    throw StateError('This file is too large to convert on the device.');
+  }
+  try {
+    final out = OutputMemoryStream();
+    file.writeContent(out, freeMemory: true);
+    final bytes = out.getBytes();
+    if (bytes.length > limit) {
+      throw StateError('This file is too large to convert on the device.');
+    }
+    budget?.add(bytes.length);
+    file.clear();
+    return bytes;
+  } on StateError {
+    rethrow;
+  } catch (_) {
+    throw StateError('Part of this file is damaged or too large to read.');
+  }
 }
 
 /// One line on a slide; [level] is the bullet depth (0 = top).
@@ -69,16 +123,19 @@ Archive openOfficePackage(Uint8List bytes, {required String kind}) {
   }
 }
 
+final Expando<_ByteBudget> _budgets = Expando<_ByteBudget>('officeBudget');
+
 XmlDocument? _part(Archive archive, String name) {
   final file = archive.findFile(name);
   if (file == null) return null;
-  if (file.size > OfficeLimits.maxPartBytes) {
-    throw StateError('This file is too large to convert on the device.');
-  }
+  final budget = _budgets[archive] ??= _ByteBudget();
+  final bytes = _readEntryBytes(
+    file,
+    limit: OfficeLimits.maxPartBytes,
+    budget: budget,
+  );
   try {
-    return XmlDocument.parse(
-      utf8.decode(file.content as List<int>, allowMalformed: true),
-    );
+    return XmlDocument.parse(utf8.decode(bytes, allowMalformed: true));
   } on XmlException {
     throw StateError('Part of this file is damaged and cannot be read.');
   }
@@ -128,8 +185,8 @@ abstract final class PptxReader {
 
   /// Parsing can take a moment on a big deck, so it runs off the UI isolate.
   static Future<List<SlideText>> read(Uint8List bytes) {
-    final copy = Uint8List.fromList(bytes);
-    return Isolate.run(() => parse(copy));
+    final transferable = TransferableTypedData.fromList([bytes]);
+    return Isolate.run(() => parse(transferable.materialize().asUint8List()));
   }
 
   static List<SlideText> parse(Uint8List bytes) {
@@ -257,8 +314,8 @@ abstract final class PptxReader {
 /// (currency, percent), colours and merged cells are not reproduced.
 abstract final class XlsxReader {
   static Future<List<TableData>> read(Uint8List bytes) {
-    final copy = Uint8List.fromList(bytes);
-    return Isolate.run(() => parse(copy));
+    final transferable = TransferableTypedData.fromList([bytes]);
+    return Isolate.run(() => parse(transferable.materialize().asUint8List()));
   }
 
   static List<TableData> parse(Uint8List bytes) {
@@ -472,8 +529,14 @@ abstract final class XlsxReader {
   /// Null when the number is not a plausible date.
   static String? serialToDate(double serial, {bool date1904 = false}) {
     if (serial.isNaN || serial < 0 || serial > 2958465) return null;
-    final days = serial.floor();
-    final minutes = ((serial - days) * 24 * 60).round();
+    var days = serial.floor();
+    var minutes = ((serial - days) * 24 * 60).round();
+    // Carry rounded midnight (e.g., 23:59:51 -> 1440 min) into the next day
+    // for date+time values while leaving time-only values (days == 0) as 00:00.
+    if (days > 0 && minutes >= 1440) {
+      days += minutes ~/ 1440;
+      minutes %= 1440;
+    }
     String two(int n) => n.toString().padLeft(2, '0');
     final time = '${two(minutes ~/ 60 % 24)}:${two(minutes % 60)}';
     if (days == 0) return time; // time of day only

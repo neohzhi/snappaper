@@ -1002,6 +1002,10 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
   $LibraryDatabaseManager get managers => $LibraryDatabaseManager(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $DocumentPagesTable documentPages = $DocumentPagesTable(this);
+  late final Index idxDocumentPagesPending = Index(
+    'idx_document_pages_pending',
+    'CREATE INDEX idx_document_pages_pending ON document_pages (pending)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1009,6 +1013,7 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     documents,
     documentPages,
+    idxDocumentPagesPending,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

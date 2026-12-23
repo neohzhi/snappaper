@@ -145,10 +145,42 @@ class EditorScaffold extends StatelessWidget {
 
   Widget _pillRow() => Padding(
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-    child: SizedBox(
-      height: 48,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
       child: Row(
-        children: [..._spaced(leading), const Spacer(), ..._spaced(trailing)],
+        children: [
+          if (leading.isNotEmpty)
+            Flexible(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: _spaced(leading),
+                  ),
+                ),
+              ),
+            ),
+          if (leading.isNotEmpty && trailing.isNotEmpty)
+            const SizedBox(width: 8),
+          if (trailing.isNotEmpty)
+            Flexible(
+              flex: leading.isEmpty ? 1 : 2,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: _spaced(trailing),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     ),
   );
@@ -181,72 +213,76 @@ class EditorScaffold extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Scaffold(
-                backgroundColor: colors.stage,
-                body: EditorStageInsets(
-                  bottom: overlapStage ? pillRowHeight : 0,
-                  child: overlapStage
-                      ? Stack(
-                          children: [
-                            Positioned.fill(
-                              child: SafeArea(bottom: false, child: stage),
-                            ),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              child: _pillRow(),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            Expanded(
-                              child: SafeArea(bottom: false, child: stage),
-                            ),
-                            _pillRow(),
-                          ],
+              child: ExcludeFocus(
+                excluding: busy,
+                child: Scaffold(
+                  backgroundColor: colors.stage,
+                  body: EditorStageInsets(
+                    bottom: overlapStage ? pillRowHeight : 0,
+                    child: overlapStage
+                        ? Stack(
+                            children: [
+                              Positioned.fill(
+                                child: SafeArea(bottom: false, child: stage),
+                              ),
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                child: _pillRow(),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              Expanded(
+                                child: SafeArea(bottom: false, child: stage),
+                              ),
+                              _pillRow(),
+                            ],
+                          ),
+                  ),
+                  // Only the sheet is the Scaffold's real bottom bar, so a
+                  // notice rests right on top of it (not above the pills) and,
+                  // when swiped away, slides down BEHIND it.
+                  bottomNavigationBar: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Material(
+                        color: scheme.surface,
+                        elevation: 3,
+                        shadowColor: Colors.black.withValues(alpha: 0.18),
+                        surfaceTintColor: Colors.transparent,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
                         ),
-                ),
-                // Only the sheet is the Scaffold's real bottom bar, so a
-                // notice rests right on top of it (not above the pills) and,
-                // when swiped away, slides down BEHIND it.
-                bottomNavigationBar: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Material(
-                      color: scheme.surface,
-                      elevation: 3,
-                      shadowColor: Colors.black.withValues(alpha: 0.18),
-                      surfaceTintColor: Colors.transparent,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(24),
+                        clipBehavior: Clip.antiAlias,
+                        child: SafeArea(
+                          top: false,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ...sheet,
+                              Divider(height: 1, color: scheme.outlineVariant),
+                              EditorBottomBar(
+                                title: title,
+                                onClose: showClose
+                                    ? (onClose ??
+                                          () => Navigator.maybePop(context))
+                                    : null,
+                                closeEnabled: !busy,
+                                onConfirm: busy ? null : onConfirm,
+                                confirmLabel: confirmLabel,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child: SafeArea(
-                        top: false,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ...sheet,
-                            Divider(height: 1, color: scheme.outlineVariant),
-                            EditorBottomBar(
-                              title: title,
-                              onClose: showClose
-                                  ? (onClose ??
-                                        () => Navigator.maybePop(context))
-                                  : null,
-                              onConfirm: busy ? null : onConfirm,
-                              confirmLabel: confirmLabel,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -266,33 +302,38 @@ class _BusyOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Positioned.fill(
-      child: AbsorbPointer(
-        child: ColoredBox(
-          color: Colors.black54,
-          child: Center(
-            child: Material(
-              color: scheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 22,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: CircularProgressIndicator(strokeWidth: 3),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      label ?? 'Working…',
-                      style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ],
+      child: BlockSemantics(
+        child: AbsorbPointer(
+          child: ColoredBox(
+            color: Colors.black54,
+            child: Center(
+              child: Material(
+                color: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 22,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: CircularProgressIndicator(strokeWidth: 3),
+                      ),
+                      const SizedBox(height: 16),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          label ?? 'Working…',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -438,8 +479,8 @@ class EditorActionPill extends StatelessWidget {
                   HapticFeedback.selectionClick();
                   onTap!();
                 },
-          child: SizedBox(
-            height: 48,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -478,41 +519,54 @@ class EditorCompareButton extends StatelessWidget {
     final colors = EditorColors.of(context);
     return Semantics(
       button: true,
-      label: 'Hold to compare with the original',
-      child: Listener(
-        onPointerDown: (_) => onChanged(true),
-        onPointerUp: (_) => onChanged(false),
-        onPointerCancel: (_) => onChanged(false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: active ? scheme.primaryContainer : colors.pill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: active
-                  ? Colors.transparent
-                  : scheme.outlineVariant.withValues(alpha: 0.6),
-            ),
+      toggled: active,
+      excludeSemantics: true,
+      label: 'Compare with original',
+      onTap: () => onChanged(!active),
+      child: FocusableActionDetector(
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              onChanged(!active);
+              return null;
+            },
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                active ? Icons.visibility_off_outlined : Icons.compare,
-                size: 20,
-                color: active ? scheme.onPrimaryContainer : colors.onPill,
+        },
+        child: Listener(
+          onPointerDown: (_) => onChanged(true),
+          onPointerUp: (_) => onChanged(false),
+          onPointerCancel: (_) => onChanged(false),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: active ? scheme.primaryContainer : colors.pill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: active
+                    ? Colors.transparent
+                    : scheme.outlineVariant.withValues(alpha: 0.6),
               ),
-              const SizedBox(width: 8),
-              Text(
-                'Compare',
-                style: TextStyle(
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  active ? Icons.visibility_off_outlined : Icons.compare,
+                  size: 20,
                   color: active ? scheme.onPrimaryContainer : colors.onPill,
-                  fontWeight: FontWeight.w600,
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Text(
+                  'Compare',
+                  style: TextStyle(
+                    color: active ? scheme.onPrimaryContainer : colors.onPill,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -900,6 +954,7 @@ class EditorBottomBar extends StatelessWidget {
     super.key,
     required this.title,
     required this.onClose,
+    this.closeEnabled = true,
     required this.onConfirm,
     this.confirmLabel = 'Apply',
   });
@@ -908,6 +963,9 @@ class EditorBottomBar extends StatelessWidget {
 
   /// Null hides the ✕ (the title stays centred).
   final VoidCallback? onClose;
+
+  /// False keeps the ✕ visible but disabled (for example while saving).
+  final bool closeEnabled;
 
   /// Null disables the tick.
   final VoidCallback? onConfirm;
@@ -925,7 +983,7 @@ class EditorBottomBar extends StatelessWidget {
             IconButton(
               tooltip: 'Close',
               icon: const Icon(Icons.close_rounded),
-              onPressed: onClose,
+              onPressed: closeEnabled ? onClose : null,
             )
           else
             const SizedBox(width: 48),
