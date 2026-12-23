@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/legal/**"
       - "lib/features/legal/legal_content.dart"
+      - "lib/core/config/app_constants.dart"
       - "tool/generate_legal_docs.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   deploy:
-    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@main
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@v1
     with:
       site-title: "SnapPaper — Legal"
       check-command: "python3 tool/generate_legal_docs.py --check"

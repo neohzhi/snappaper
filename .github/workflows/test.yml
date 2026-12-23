@@ -15,4 +15,4 @@ concurrency:
 
 jobs:
   test:
-    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-test.yml@main
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-test.yml@v1
