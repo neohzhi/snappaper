@@ -10,23 +10,22 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 class _FakeStorage implements StorageService {
   _FakeStorage(this.docs);
   final List<ScannedDocument> docs;
-  IndexListener? listener;
+  void Function(LibraryChange)? listener;
 
   /// What a save by a screen or the import queue looks like to the library.
   void save(ScannedDocument doc) {
     docs.add(doc);
-    listener?.call(List.of(docs));
+    listener?.call((id: doc.id, doc: doc));
   }
 
   @override
-  void Function() addIndexListener(IndexListener l) {
+  void Function() addChangeListener(void Function(LibraryChange) l) {
     listener = l;
     return () => listener = null;
   }
 
   @override
-  Future<List<ScannedDocument>> loadDocuments({bool strict = false}) async =>
-      List.of(docs);
+  Future<List<ScannedDocument>> loadDocuments() async => List.of(docs);
 
   @override
   Future<void> deleteDocument(ScannedDocument doc) async =>

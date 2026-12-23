@@ -25,7 +25,7 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
 
   static const _pendingKey = 'pending_delete_ids';
 
-  /// Counts the saves seen, so a read that started before one is not used.
+  /// Counts the changes seen, so a read that started before one is not used.
   int _revision = 0;
 
   StorageService get _storage => ref.read(storageServiceProvider);
@@ -37,31 +37,8 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     await _finishInterruptedDeletes();
     // Listening starts after the cleanup, so documents that are about to be
     // deleted never flash up.
-    if (ref.mounted) ref.onDispose(storage.addIndexListener(_onSaved));
+    if (ref.mounted) ref.onDispose(storage.addChangeListener(_onChange));
     return _load();
-  }
-
-  void _onSaved(List<ScannedDocument> docs) {
-    _revision++;
-    state = AsyncData(_visible(docs));
-  }
-
-  List<ScannedDocument> _visible(List<ScannedDocument> docs) => [
-    for (final d in docs)
-      if (!_pendingDelete.contains(d.id)) d,
-  ];
-
-  Future<void> _savePending([Set<String> extra = const {}]) async {
-    final all = {..._pendingDelete, ...extra};
-    try {
-      if (all.isEmpty) {
-        await _prefs.remove(_pendingKey);
-      } else {
-        await _prefs.setStringList(_pendingKey, all.toList());
-      }
-    } catch (_) {
-      // Worst case the document is back after a restart; nothing to tell.
-    }
   }
 
   /// Deletes what an earlier run hid but did not get to delete (the app was
@@ -88,12 +65,51 @@ class DocumentsController extends AsyncNotifier<List<ScannedDocument>> {
     await _savePending(failed);
   }
 
+  Future<void> _savePending([Set<String> extra = const {}]) async {
+    final all = {..._pendingDelete, ...extra};
+    try {
+      if (all.isEmpty) {
+        await _prefs.remove(_pendingKey);
+      } else {
+        await _prefs.setStringList(_pendingKey, all.toList());
+      }
+    } catch (_) {
+      // Worst case the document is back after a restart; nothing to tell.
+    }
+  }
+
+  /// Applies one saved change to the list, without reading the library again.
+  void _onChange(LibraryChange change) {
+    _revision++;
+    final current = state.value;
+    if (current == null) return; // the running load reads it
+    final next = [
+      for (final d in current)
+        if (d.id != change.id) d,
+    ];
+    final doc = change.doc;
+    if (doc != null && !_pendingDelete.contains(doc.id)) {
+      // Newest first, as the store returns them.
+      final at = next.indexWhere((d) => !d.createdAt.isAfter(doc.createdAt));
+      next.insert(at == -1 ? next.length : at, doc);
+    }
+    state = AsyncData(next);
+  }
+
+  List<ScannedDocument> _visible(List<ScannedDocument> docs) => [
+    for (final d in docs)
+      if (!_pendingDelete.contains(d.id)) d,
+  ];
+
   Future<List<ScannedDocument>> _load() async {
-    final revision = _revision;
-    final docs = await _storage.loadDocuments();
-    // Something was saved while reading: that list is the newer one.
-    if (revision != _revision && state.hasValue) return state.requireValue;
-    return _visible(docs);
+    while (true) {
+      final revision = _revision;
+      final docs = await _storage.loadDocuments();
+      if (revision == _revision) return _visible(docs);
+      // Something changed while reading: the list already has it, or (first
+      // load) it has to be read again.
+      if (state.hasValue) return state.requireValue;
+    }
   }
 
   /// Reads the index again without flashing a spinner: the list on screen

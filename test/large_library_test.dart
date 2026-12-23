@@ -1,29 +1,19 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:snappaper/core/utils/text_search.dart';
-import 'package:snappaper/features/documents/data/storage_service.dart';
+import 'package:snappaper/features/documents/data/db/library_database.dart';
+import 'package:snappaper/features/documents/data/db/library_store.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/id_card/domain/id_card.dart';
 import 'package:snappaper/features/scan/domain/live_quad.dart';
 
-class _Paths extends PathProviderPlatform with MockPlatformInterfaceMixin {
-  _Paths(this.path);
-
-  final String path;
-
-  @override
-  Future<String?> getApplicationDocumentsPath() async => path;
-}
-
 void main() {
-  test('a large library survives the round trip off the UI thread', () async {
+  test('a large library survives the round trip', () async {
     final root = Directory.systemTemp.createTempSync('large_library');
     addTearDown(() => root.deleteSync(recursive: true));
-    PathProviderPlatform.instance = _Paths(root.path);
     final docs = [
       for (var i = 0; i < 600; i++)
         ScannedDocument(
@@ -36,12 +26,16 @@ void main() {
         ),
     ];
 
-    final storage = StorageService();
-    await storage.saveDocuments(docs);
-    final back = await storage.loadDocuments(strict: true);
+    final db = LibraryDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final store = LibraryStore(db, root.path);
+    for (final doc in docs) {
+      await store.save(doc);
+    }
+    final back = await store.loadAll();
 
     expect(back.length, 600);
-    expect(back.last.ocrText, docs.last.ocrText);
+    expect(back.first.ocrText, docs.first.ocrText);
   });
 
   test('the search cache holds only what the latest index uses', () {

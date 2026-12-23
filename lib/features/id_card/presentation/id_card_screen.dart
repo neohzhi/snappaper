@@ -327,7 +327,6 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
           '${_t.name} ${DateFormat('d MMM, HH:mm').format(DateTime.now())}';
       final doc = await _storage.persistNewScan(
         tempImagePaths: [composed],
-        buildPdfIfMissing: true,
         title: title,
       );
       HapticFeedback.mediumImpact();

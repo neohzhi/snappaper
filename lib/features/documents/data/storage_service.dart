@@ -1,7 +1,4 @@
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:snappaper/core/geometry/quad.dart';
@@ -11,9 +8,12 @@ import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/imaging/processing/signature_stamper.dart';
 import 'package:snappaper/core/utils/swallow.dart';
+import 'package:snappaper/features/documents/data/db/library_database.dart';
+import 'package:snappaper/features/documents/data/db/library_store.dart';
 import 'package:snappaper/features/documents/data/pdf_builder.dart';
 import 'package:snappaper/features/documents/domain/page_edit.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,71 +35,81 @@ class _PageRef {
   final PageSource? source;
 }
 
-/// Above these sizes the index is decoded / encoded in another isolate, so a
-/// large library does not freeze the screen.
-const int _decodeElsewhereAbove = 256 * 1024; // characters
-const int _encodeElsewhereAbove = 200; // documents
+/// One saved change: [doc] is null when the document [id] was deleted.
+typedef LibraryChange = ({String id, ScannedDocument? doc});
 
-// Top level, so the isolate is sent only the argument.
-Future<Object?> _decodeElsewhere(String json) =>
-    Isolate.run(() => jsonDecode(json));
-
-String _encode(List<ScannedDocument> docs) =>
-    jsonEncode([for (final d in docs) d.toJson()]);
-
-Future<String> _encodeElsewhere(List<ScannedDocument> docs) =>
-    Isolate.run(() => _encode(docs));
-
-/// Told the whole library after each successful save of the index.
-typedef IndexListener = void Function(List<ScannedDocument> docs);
-
+/// The document files on disk, and the database that lists them.
 class StorageService {
-  static const String _metadataFileName = 'scanned_documents.json';
+  static const String _databaseName = 'library.db';
 
-  final Set<IndexListener> _listeners = {};
+  /// One open database per documents folder, shared by every instance.
+  static final Map<String, LibraryStore> _stores = {};
 
-  /// Every change to the library ends in [saveDocuments], so listening here
-  /// sees them all. Returns the call that stops listening.
-  void Function() addIndexListener(IndexListener listener) {
+  static int _lastId = 0;
+
+  final Set<void Function(LibraryChange)> _listeners = {};
+
+  /// Told about every saved change. Returns the call that stops listening.
+  void Function() addChangeListener(void Function(LibraryChange) listener) {
     _listeners.add(listener);
     return () => _listeners.remove(listener);
   }
 
-  /// All index writes in the app go through this queue, so two screens saving
-  /// at once can never overwrite each other's changes (read-modify-write race).
-  static Future<void> _queue = Future.value();
-
-  Future<T> _serial<T>(Future<T> Function() action) {
-    final done = Completer<T>();
-    final previous = _queue;
-    _queue = done.future.then((_) {}, onError: (_) {});
-    previous.then((_) async {
-      try {
-        done.complete(await action());
-      } catch (e, st) {
-        done.completeError(e, st);
-      }
-    });
-    return done.future;
+  Future<LibraryStore> _store() async {
+    final root = (await _getAppDir()).path;
+    return _stores[root] ??= LibraryStore(
+      LibraryDatabase(
+        // Queries run on their own isolate, never on the screen's.
+        NativeDatabase.createInBackground(File('$root/$_databaseName')),
+      ),
+      root,
+    );
   }
 
-  Future<void> _mutateIndex(void Function(List<ScannedDocument> docs) change) {
-    return _serial(() async {
-      // Strict: a failed read must never be mistaken for an empty library,
-      // otherwise saving would overwrite the whole index.
-      final docs = await loadDocuments(strict: true);
-      change(docs);
-      await saveDocuments(docs);
-    });
+  /// Closes every open database (tests).
+  static Future<void> closeAll() async {
+    final open = List.of(_stores.values);
+    _stores.clear();
+    for (final store in open) {
+      await store.db.close();
+    }
+  }
+
+  /// Unique even when two documents are made in the same instant.
+  static String _newId() {
+    final now = DateTime.now().microsecondsSinceEpoch;
+    _lastId = now > _lastId ? now : _lastId + 1;
+    return '$_lastId';
+  }
+
+  void _notify(String id, ScannedDocument? doc) {
+    for (final listener in List.of(_listeners)) {
+      try {
+        listener((id: id, doc: doc));
+      } catch (e, st) {
+        // The save already succeeded: a listener must not turn it into a
+        // failure.
+        swallow('StorageService.listener', e, st);
+      }
+    }
+  }
+
+  Future<void> _insert(ScannedDocument doc) async {
+    await (await _store()).save(doc);
+    _notify(doc.id, doc);
+  }
+
+  Future<ScannedDocument?> _update(
+    String id,
+    ScannedDocument Function(ScannedDocument current) change,
+  ) async {
+    final saved = await (await _store()).update(id, change);
+    if (saved != null) _notify(id, saved);
+    return saved;
   }
 
   Future<Directory> _getAppDir() async {
     return await getApplicationDocumentsDirectory();
-  }
-
-  Future<File> _getMetadataFile() async {
-    final dir = await _getAppDir();
-    return File('${dir.path}/$_metadataFileName');
   }
 
   Future<Directory> _docFolder(String id) async {
@@ -127,128 +137,16 @@ class StorageService {
     }
   }
 
-  static bool _backedUp = false;
+  /// Every document, newest first. Throws when the database cannot be read,
+  /// so a failure is never mistaken for an empty library.
+  Future<List<ScannedDocument>> loadDocuments() async =>
+      (await _store()).loadAll();
 
-  Future<void> _backupIndex(File file) async {
-    if (_backedUp) return;
-    _backedUp = true;
-    try {
-      await file.copy(
-        '${file.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}',
-      );
-    } catch (e, st) {
-      swallow('StorageService.backupIndex', e, st);
-    }
-  }
+  Future<ScannedDocument?> getDocument(String id) async =>
+      (await _store()).find(id);
 
-  /// The next save writes the index without the entries that could not be
-  /// read, and the one-per-launch backup above is easy to lose. So the raw JSON
-  /// of every skipped entry is also kept in a file of its own, once, where it
-  /// can be recovered later. Never throws: this must not make a read fail.
-  Future<void> _keepSkipped(File indexFile, List<dynamic> raw) async {
-    try {
-      final side = File('${indexFile.path}.skipped.json');
-      var kept = <dynamic>[];
-      if (await side.exists()) {
-        try {
-          final old = jsonDecode(await side.readAsString());
-          if (old is List) {
-            kept = old;
-          } else {
-            throw const FormatException('Skipped sidecar is not a JSON list');
-          }
-        } catch (e, st) {
-          swallow('StorageService.keepSkipped.read', e, st);
-          // Preserve the unreadable sidecar before writing a fresh list.
-          try {
-            await side.rename(
-              '${side.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}',
-            );
-          } catch (backupErr, backupSt) {
-            swallow('StorageService.keepSkipped.backup', backupErr, backupSt);
-            return;
-          }
-        }
-      }
-      final known = {for (final e in kept) jsonEncode(e)};
-      var added = false;
-      for (final e in raw) {
-        if (known.add(jsonEncode(e))) {
-          kept.add(e);
-          added = true;
-        }
-      }
-      if (added) await side.writeAsString(jsonEncode(kept), flush: true);
-    } catch (e, st) {
-      swallow('StorageService.keepSkipped', e, st);
-    }
-  }
-
-  /// Reads the library index. With [strict] (used before every write) any
-  /// read or parse failure throws instead of returning an empty list, so a
-  /// transient error can never wipe the saved library.
-  Future<List<ScannedDocument>> loadDocuments({bool strict = false}) async {
-    final file = await _getMetadataFile();
-    if (!await file.exists()) return [];
-    try {
-      final content = await file.readAsString();
-      if (content.trim().isEmpty) return [];
-      final List<dynamic> jsonList =
-          (content.length > _decodeElsewhereAbove
-                  ? await _decodeElsewhere(content)
-                  : jsonDecode(content))
-              as List<dynamic>;
-      final docs = <ScannedDocument>[];
-      final skippedRaw = <dynamic>[];
-      for (final item in jsonList) {
-        try {
-          docs.add(ScannedDocument.fromJson(item as Map<String, dynamic>));
-        } catch (e) {
-          // One damaged entry must not hide the rest of the library.
-          skippedRaw.add(item);
-          debugPrint('[StorageService] Skipped unreadable entry: $e');
-        }
-      }
-      if (skippedRaw.isNotEmpty) {
-        await _backupIndex(file);
-        await _keepSkipped(file, skippedRaw);
-      }
-      return docs;
-    } catch (e) {
-      debugPrint('[StorageService] Could not read metadata: $e');
-      await _backupIndex(file);
-      if (strict) rethrow;
-      return [];
-    }
-  }
-
-  Future<void> saveDocuments(List<ScannedDocument> docs) async {
-    final file = await _getMetadataFile();
-    final tmp = File('${file.path}.tmp');
-    // Write-then-rename so a crash mid-write can't leave truncated JSON.
-    final json = docs.length > _encodeElsewhereAbove
-        ? await _encodeElsewhere(docs)
-        : _encode(docs);
-    await tmp.writeAsString(json, flush: true);
-    await tmp.rename(file.path);
-    for (final listener in List.of(_listeners)) {
-      try {
-        listener(List.unmodifiable(docs));
-      } catch (e, st) {
-        // The save already succeeded: a listener must not turn it into a
-        // failure.
-        swallow('StorageService.listener', e, st);
-      }
-    }
-  }
-
-  Future<ScannedDocument?> getDocument(String id) async {
-    final docs = await loadDocuments();
-    for (final d in docs) {
-      if (d.id == id) return d;
-    }
-    return null;
-  }
+  /// Forgets every document. The files are the caller's to delete.
+  Future<void> clearLibrary() async => (await _store()).clear();
 
   /// Pages finish in the background, so an edit that rebuilds the whole
   /// document from an older copy could put unfinished pages back, and one that
@@ -261,13 +159,11 @@ class StorageService {
     if (doc.isProcessing) throw StateError(_stillProcessing);
   }
 
-  Future<void> _replaceInIndex(ScannedDocument updated) {
-    return _mutateIndex((docs) {
-      final index = docs.indexWhere((d) => d.id == updated.id);
-      if (index == -1) return;
+  Future<void> _replace(ScannedDocument updated) async {
+    await _update(updated.id, (current) {
       // Backstop for the check above, on the copy that is really saved.
-      if (docs[index].isProcessing) throw StateError(_stillProcessing);
-      docs[index] = updated;
+      if (current.isProcessing) throw StateError(_stillProcessing);
+      return updated;
     });
   }
 
@@ -414,7 +310,6 @@ class StorageService {
     Directory folder,
     List<String> pages, {
     String? title,
-    bool deleteOnFail = true,
   }) async {
     final pdfPath = '${folder.path}/document.pdf';
     try {
@@ -427,7 +322,7 @@ class StorageService {
       return pdfPath;
     } catch (e) {
       debugPrint('[StorageService] PDF build failed: $e');
-      if (deleteOnFail) await _tryDelete(pdfPath);
+      await _tryDelete(pdfPath);
       return null;
     }
   }
@@ -461,23 +356,11 @@ class StorageService {
     final folder = await _docFolder(doc.id);
     final pdf = await _buildPdf(folder, doc.imagePaths, title: doc.title);
     if (pdf == null) return doc;
-    ScannedDocument? saved;
-    await _mutateIndex((docs) {
-      final i = docs.indexWhere((d) => d.id == doc.id);
-      if (i == -1) return;
-      final d = docs[i];
-      saved = d;
+    final saved = await _update(doc.id, (d) {
       // Only attach the PDF if the pages did not change while it was built.
-      final same =
-          d.imagePaths.length == doc.imagePaths.length &&
-          [
-            for (var k = 0; k < d.imagePaths.length; k++)
-              d.imagePaths[k] == doc.imagePaths[k],
-          ].every((e) => e);
-      if (same) {
-        saved = d.copyWith(pdfPath: pdf);
-        docs[i] = saved!;
-      }
+      return listEquals(d.imagePaths, doc.imagePaths)
+          ? d.copyWith(pdfPath: pdf)
+          : d;
     });
     return saved ?? doc;
   }
@@ -490,30 +373,36 @@ class StorageService {
   Future<ScannedDocument> persistNewScan({
     required List<String> tempImagePaths,
     String? tempPdfPath,
-    bool buildPdfIfMissing = false,
     bool autoEnhance = false,
     String? title,
     ProgressCallback? onProgress,
   }) async {
     final now = DateTime.now();
-    final id = now.millisecondsSinceEpoch.toString();
+    final id = _newId();
     final folder = await _docFolder(id);
     await folder.create(recursive: true);
 
     try {
       final stamp = now.microsecondsSinceEpoch;
-      final List<String> copied = [];
+      final sources = <String>[];
       for (final tempPath in tempImagePaths) {
-        final source = File(_toFilePath(tempPath));
-        if (!await source.exists()) {
+        final path = _toFilePath(tempPath);
+        if (await File(path).exists()) {
+          sources.add(path);
+        } else {
           debugPrint('[StorageService] Scanner image missing: $tempPath');
-          continue;
         }
-        final dest =
-            '${folder.path}/orig_${stamp}_${copied.length + 1}'
-            '.${_extensionOf(source.path)}';
-        await source.copy(dest);
-        copied.add(dest);
+      }
+      final copied = [
+        for (var i = 0; i < sources.length; i++)
+          '${folder.path}/orig_${stamp}_${i + 1}.${_extensionOf(sources[i])}',
+      ];
+      // A few at a time: quicker than one by one, without opening 150 files.
+      for (var from = 0; from < sources.length; from += 8) {
+        await Future.wait([
+          for (var i = from; i < math.min(from + 8, sources.length); i++)
+            File(sources[i]).copy(copied[i]),
+        ]);
       }
 
       final docTitle =
@@ -541,19 +430,10 @@ class StorageService {
         );
         if (pages.any((p) => !copied.contains(p))) {
           filter = ImageFilters.auto;
-          // ML Kit's own PDF shows the unfiltered pages: rebuild from filtered
-          // ones, keeping the ML Kit PDF only if the rebuild fails.
-          final rebuilt = await _buildPdf(
-            folder,
-            pages,
-            title: docTitle,
-            deleteOnFail: false,
-          );
-          pdfPath = rebuilt ?? pdfPath;
+          // A PDF handed in with the pages shows them unfiltered.
+          if (pdfPath != null) await _tryDelete(pdfPath);
+          pdfPath = null;
         }
-      }
-      if (pdfPath == null && buildPdfIfMissing && pages.isNotEmpty) {
-        pdfPath = await _buildPdf(folder, pages, title: docTitle);
       }
 
       if (pages.isEmpty && pdfPath == null) {
@@ -573,7 +453,7 @@ class StorageService {
         filter: filter,
       );
 
-      await _mutateIndex((docs) => docs.insert(0, doc));
+      await _insert(doc);
       return doc;
     } catch (_) {
       // Don't leave orphaned half-written folders behind.
@@ -627,7 +507,7 @@ class StorageService {
     String? title,
   }) async {
     final now = DateTime.now();
-    final id = now.millisecondsSinceEpoch.toString();
+    final id = _newId();
     final folder = await _docFolder(id);
     await folder.create(recursive: true);
     try {
@@ -657,7 +537,7 @@ class StorageService {
         filter: filter,
         pendingPages: copies,
       );
-      await _mutateIndex((docs) => docs.insert(0, doc));
+      await _insert(doc);
       return doc;
     } catch (_) {
       try {
@@ -707,12 +587,9 @@ class StorageService {
     // other code assigned.
     final newOriginal = destOriginal, newPage = destPage;
     var accepted = false;
-    await _mutateIndex((docs) {
-      final i = docs.indexWhere((d) => d.id == docId);
-      if (i == -1) return;
-      final d = docs[i];
+    await _update(docId, (d) {
       final at = d.imagePaths.indexOf(pending);
-      if (at == -1 || !d.pendingPages.contains(pending)) return;
+      if (at == -1 || !d.pendingPages.contains(pending)) return d;
       accepted = true;
 
       final left = [
@@ -720,15 +597,14 @@ class StorageService {
           if (p != pending) p,
       ];
       if (newOriginal == null || newPage == null) {
-        docs[i] = d.copyWith(pendingPages: left);
-        return;
+        return d.copyWith(pendingPages: left);
       }
       final pages = List<String>.of(d.imagePaths)..[at] = newPage;
       final originals = List<String>.of(d.originalPaths)..[at] = newOriginal;
       final sources = _alignedSources(d);
       final quad = processed!.quad;
       if (quad != null) sources[at] = PageSource.fromQuad(pending, quad);
-      docs[i] = d.copyWith(
+      return d.copyWith(
         imagePaths: pages,
         originalPaths: originals,
         sources: _compact(sources),
@@ -748,10 +624,8 @@ class StorageService {
   }
 
   /// Documents with pages that still need processing (after a restart).
-  Future<List<ScannedDocument>> pendingDocuments() async => [
-    for (final d in await loadDocuments())
-      if (d.isProcessing) d,
-  ];
+  Future<List<ScannedDocument>> pendingDocuments() async =>
+      (await _store()).pending();
 
   /// Saves pages that [ScanPipeline] already cropped and enhanced (camera and
   /// gallery imports). Originals are kept so the filter can be changed later.
@@ -761,7 +635,7 @@ class StorageService {
     String? title,
   }) async {
     final now = DateTime.now();
-    final id = now.millisecondsSinceEpoch.toString();
+    final id = _newId();
     final folder = await _docFolder(id);
     await folder.create(recursive: true);
     try {
@@ -799,7 +673,7 @@ class StorageService {
         pdfPath: null,
         filter: filter,
       );
-      await _mutateIndex((docs) => docs.insert(0, doc));
+      await _insert(doc);
       for (final p in pages) {
         await _tryDelete(p.original);
         if (p.page != p.original) await _tryDelete(p.page);
@@ -820,12 +694,11 @@ class StorageService {
   }) async {
     if (refs.isEmpty) throw StateError('Nothing to add to the document.');
     final now = DateTime.now();
-    final id = now.millisecondsSinceEpoch.toString();
+    final id = _newId();
     final folder = await _docFolder(id);
     await folder.create(recursive: true);
     try {
       final mat = await _materialize(folder, refs);
-      final pdf = await _buildPdf(folder, mat.pages, title: title);
       final carried = <String, PageEdit>{
         for (var i = 0; i < mat.pages.length; i++)
           if (mat.edits[i] != null) mat.pages[i]: mat.edits[i]!,
@@ -837,12 +710,11 @@ class StorageService {
         imagePaths: mat.pages,
         originalPaths: mat.originals,
         sources: _compact(mat.sources),
-        pdfPath: pdf,
         // Pages that carry edits do not share one filter.
         filter: carried.isEmpty ? filter : 'custom',
         edits: carried,
       );
-      await _mutateIndex((docs) => docs.insert(0, doc));
+      await _insert(doc);
       return doc;
     } catch (_) {
       try {
@@ -878,7 +750,7 @@ class StorageService {
       edits: const {}, // every page was re-rendered from its original
       updatedAt: DateTime.now(),
     );
-    await _replaceInIndex(updated);
+    await _replace(updated);
 
     // Old files go only after the index no longer points at them.
     final keep = {
@@ -985,7 +857,7 @@ class StorageService {
       pdfPath: pdf,
       updatedAt: DateTime.now(),
     );
-    await _replaceInIndex(updated);
+    await _replace(updated);
     // Old files go only after the index no longer points at them.
     final keep = {...pages, ...originals, for (final s in sources) ?s?.path};
     for (final old in {oldPage, ?oldOriginal}) {
@@ -1181,7 +1053,7 @@ class StorageService {
       ocrText: clearOcr ? null : doc.ocrText,
       updatedAt: DateTime.now(),
     );
-    await _replaceInIndex(updated);
+    await _replace(updated);
 
     // Old files go only after the index no longer points at them.
     final keep = {
@@ -1280,7 +1152,7 @@ class StorageService {
       ocrText: null, // text no longer matches the pages
       updatedAt: DateTime.now(),
     );
-    await _replaceInIndex(updated);
+    await _replace(updated);
     return updated;
   }
 
@@ -1311,7 +1183,7 @@ class StorageService {
       },
       updatedAt: DateTime.now(),
     );
-    await _replaceInIndex(updated);
+    await _replace(updated);
 
     // Old files go only after the index no longer points at them.
     // Sources that stay in this folder were reused in place: don't delete them.
@@ -1405,14 +1277,7 @@ class StorageService {
     final folder = await _docFolder(doc.id);
     if (await folder.exists()) await folder.delete(recursive: true);
     await _copyDirectory(backup, folder);
-    await _mutateIndex((docs) {
-      final i = docs.indexWhere((d) => d.id == doc.id);
-      if (i == -1) {
-        docs.insert(0, doc);
-      } else {
-        docs[i] = doc;
-      }
-    });
+    await _insert(doc);
     await discardBackup(backup);
   }
 
@@ -1438,7 +1303,8 @@ class StorageService {
   }
 
   Future<void> deleteDocument(ScannedDocument doc) async {
-    await _mutateIndex((docs) => docs.removeWhere((d) => d.id == doc.id));
+    await (await _store()).delete(doc.id);
+    _notify(doc.id, null);
 
     // Delete the whole per-document folder (works for PDF-only documents too).
     final folder = await _docFolder(doc.id);
@@ -1462,14 +1328,5 @@ class StorageService {
   Future<ScannedDocument?> _patch(
     String docId,
     ScannedDocument Function(ScannedDocument) change,
-  ) async {
-    ScannedDocument? result;
-    await _mutateIndex((docs) {
-      final index = docs.indexWhere((d) => d.id == docId);
-      if (index == -1) return;
-      result = change(docs[index]).copyWith(updatedAt: DateTime.now());
-      docs[index] = result!;
-    });
-    return result;
-  }
+  ) => _update(docId, (d) => change(d).copyWith(updatedAt: DateTime.now()));
 }
