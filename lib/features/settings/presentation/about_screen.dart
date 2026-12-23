@@ -315,7 +315,7 @@ class _FeatureRow extends StatelessWidget {
 }
 
 /// The app icon in a gradient ring (as on the sister apps' About screens).
-/// Uses `assets/icons/icon_rounded_1024.png` (list it under `flutter: assets:`
+/// Uses `assets/icons/sp_rounded_256.png` (list it under `flutter: assets:`
 /// in pubspec.yaml); a scanner icon is shown if the asset is missing.
 class _AppIconBadge extends StatelessWidget {
   const _AppIconBadge();
@@ -358,7 +358,7 @@ class _AppIconBadge extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: Image.asset(
-              'assets/icons/sp_rounded_1024.png',
+              'assets/icons/sp_rounded_256.png',
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => fallback,
             ),
