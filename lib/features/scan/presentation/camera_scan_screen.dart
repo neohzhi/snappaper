@@ -613,7 +613,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
 
   Future<void> _toggleAuto() async {
     final on = !_autoOn;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     setState(() {
       _autoOn = on;
       _auto.reset();
@@ -665,7 +665,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       final quadIsLive = _live != null;
       await _stopStream();
       final file = await c.takePicture();
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       final shot = _shots.add(file.path);
       shot.job = _process(shot, quad: candidateQuad, quadIsLive: quadIsLive);
       _tracker.reset();

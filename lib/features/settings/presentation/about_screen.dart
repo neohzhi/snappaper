@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +24,7 @@ class AboutScreen extends ConsumerWidget {
   Future<void> _onUnlock(BuildContext context, WidgetRef ref) async {
     final dev = ref.read(developerSettingsProvider);
     final notifier = ref.read(developerSettingsProvider.notifier);
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     if (dev.developerMode) {
       notifier.disable();
       AppSnack.show(
@@ -174,7 +176,7 @@ class AboutScreen extends ConsumerWidget {
                   icon: Icons.privacy_tip_outlined,
                   title: 'Privacy Policy',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const PrivacyPolicyScreen(),
                     ),
                   ),
@@ -184,7 +186,7 @@ class AboutScreen extends ConsumerWidget {
                   icon: Icons.description_outlined,
                   title: 'Terms of Service',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const TermsOfServiceScreen(),
                     ),
                   ),
@@ -194,7 +196,7 @@ class AboutScreen extends ConsumerWidget {
                   icon: Icons.slideshow_rounded,
                   title: 'Replay intro',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const OnboardingScreen(replay: true),
                     ),
                   ),
@@ -204,7 +206,9 @@ class AboutScreen extends ConsumerWidget {
                   icon: Icons.code_rounded,
                   title: 'Open-source licences',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LicensesScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LicensesScreen(),
+                    ),
                   ),
                 ),
               ],

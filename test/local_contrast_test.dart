@@ -15,7 +15,7 @@ void main() {
       }
       final out = LocalContrast.clahe(src, w, h);
       expect(out.length, src.length);
-      final row = h ~/ 2 * w;
+      const row = h ~/ 2 * w;
       // Amplification is limited by the clip limit (that is the point of CLAHE:
       // noise is not blown up), so at the default the 9-level step grows a little...
       expect(out[row + w - 1] - out[row], greaterThan(10));

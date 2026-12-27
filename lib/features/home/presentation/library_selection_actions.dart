@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -165,7 +166,7 @@ class LibrarySelectionActions {
         if (_host.mounted) _clearSelection();
         _setStatus(null);
         if (!_host.mounted) return;
-        _open(merged);
+        unawaited(_open(merged));
       } catch (e) {
         _showMessage('Merge failed: ${friendlyError(e)}');
       } finally {

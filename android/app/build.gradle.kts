@@ -6,21 +6,45 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Load release signing credentials from the local, untracked key.properties file.
+// Load release signing credentials from the local, untracked android/key.properties file.
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
 
+val isCi = providers.environmentVariable("CI")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+val allowDebugReleaseSigning = providers.gradleProperty("allowDebugReleaseSigning")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+
 if (hasReleaseSigning) {
     keyPropertiesFile.inputStream().use { keyProperties.load(it) }
-    val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
-    val missing = required.filter { keyProperties.getProperty(it).isNullOrBlank() }
-    if (missing.isNotEmpty()) {
+    val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missingKeys = requiredKeys.filter { keyProperties.getProperty(it).isNullOrBlank() }
+    if (missingKeys.isNotEmpty()) {
         throw GradleException(
-            "android/key.properties is missing required keys: ${missing.joinToString(", ")}"
+            "android/key.properties is missing required keys: ${missingKeys.joinToString(", ")}"
         )
     }
+    val keystoreFile = file(keyProperties.getProperty("storeFile"))
+    if (!keystoreFile.exists()) {
+        throw GradleException("Keystore file not found: ${keystoreFile.path}")
+    }
 } else {
+    val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
+    val isBundleRelease = taskNames.any { it.contains("bundle") && it.contains("release") }
+    val isAssembleRelease = taskNames.any { it.contains("assemble") && it.contains("release") }
+
+    if (isBundleRelease || (isAssembleRelease && (isCi || !allowDebugReleaseSigning))) {
+        throw GradleException(
+            "Release signing requires android/key.properties. " +
+                "For local testing with assembleRelease, pass -PallowDebugReleaseSigning=true."
+        )
+    }
+
     // Keep the fallback visible so an unsigned release build is not mistaken
     // for a production-ready build.
     logger.warn(
@@ -28,19 +52,6 @@ if (hasReleaseSigning) {
             "fall back to DEBUG signing. This build is NOT suitable for " +
             "Google Play or real distribution."
     )
-}
-
-// Fail CI only when a Release task is actually in the task graph (debug and
-// unit-test CI jobs run without signing credentials).
-gradle.taskGraph.whenReady {
-    if (System.getenv("CI") != null &&
-        !hasReleaseSigning &&
-        allTasks.any { it.name.contains("Release", ignoreCase = true) }
-    ) {
-        throw GradleException(
-            "Release build in CI requires android/key.properties signing credentials."
-        )
-    }
 }
 
 android {

@@ -4,6 +4,7 @@ import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:snappaper/core/geometry/quad.dart';
@@ -365,7 +366,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
         tempImagePaths: [composed],
         title: title,
       );
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       if (mounted) Navigator.pop(context, doc);
     } catch (e) {
       _snack('Could not create the page: ${friendlyError(e)}');

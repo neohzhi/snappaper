@@ -189,10 +189,10 @@ class LibraryImporter {
     _setStatus('Saving…');
     try {
       final doc = await _storageService.persistProcessedScan(pages: pages);
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       if (!_host.mounted) return;
       _setStatus(null);
-      _open(doc); // not awaited: unlock the Scan button right away
+      unawaited(_open(doc)); // not awaited: unlock the Scan button right away
     } finally {
       _setStatus(null);
     }
@@ -224,11 +224,13 @@ class LibraryImporter {
     _setStatus('Opening $total ${total == 1 ? 'photo' : 'photos'}…');
     try {
       final doc = await _storageService.createPendingScan(rawPaths: rawPaths);
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       _ref.read(importQueueProvider.notifier).enqueue(doc);
       if (!_host.mounted) return;
       _setStatus(null);
-      if (open) _open(doc); // not awaited: unlock the buttons right away
+      if (open) {
+        unawaited(_open(doc)); // not awaited: unlock the buttons right away
+      }
     } finally {
       _setStatus(null);
     }
@@ -245,7 +247,7 @@ class LibraryImporter {
         MaterialPageRoute(builder: (_) => const IdCardScreen()),
       );
       if (doc == null) return;
-      if (_host.mounted) _open(doc);
+      if (_host.mounted) unawaited(_open(doc));
     } finally {
       _idCardOpen = false;
     }
@@ -369,9 +371,9 @@ class LibraryImporter {
         displayName: name,
         onStatus: _setStatus,
       );
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       _setStatus(null);
-      if (open && _host.mounted) _open(doc, action: thenAction);
+      if (open && _host.mounted) unawaited(_open(doc, action: thenAction));
       return true;
     } catch (e) {
       _showMessage('Import failed: ${friendlyError(e)}');

@@ -39,7 +39,7 @@ void main() {
       final prefs = c.read(sharedPreferencesProvider);
       expect(prefs.getKeys(), {ConsentNotifier.recordKey});
       // A new container (a restart) reads the same record back.
-      final again = ConsentNotifier.recordKey;
+      const again = ConsentNotifier.recordKey;
       expect(prefs.getString(again), contains('"age":true'));
     },
   );

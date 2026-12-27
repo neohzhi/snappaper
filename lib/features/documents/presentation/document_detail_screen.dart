@@ -7,6 +7,7 @@ import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -466,51 +467,53 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       token: token,
     );
     _pendingPageUndo = pending;
-    HapticFeedback.mediumImpact();
-    AppSnack.show(
-      context,
-      pending.count == 1
-          ? 'Page ${index + 1} deleted'
-          : '${pending.count} pages deleted',
-      duration: const Duration(seconds: 5),
-      actionLabel: 'Undo',
-      protect: true,
-    ).closed.then((reason) async {
-      // Ignore superseded snackbars replaced by a coalesced page delete.
-      if (_pendingPageUndo?.token != token) return;
-      _pendingPageUndo = null;
-      if (reason == SnackBarClosedReason.action) {
-        try {
-          final latest = await storage.getDocument(pending.before.id);
-          if (latest == null ||
-              !listEquals(latest.imagePaths, pending.expectedImagePaths)) {
+    unawaited(HapticFeedback.mediumImpact());
+    unawaited(
+      AppSnack.show(
+        context,
+        pending.count == 1
+            ? 'Page ${index + 1} deleted'
+            : '${pending.count} pages deleted',
+        duration: const Duration(seconds: 5),
+        actionLabel: 'Undo',
+        protect: true,
+      ).closed.then((reason) async {
+        // Ignore superseded snackbars replaced by a coalesced page delete.
+        if (_pendingPageUndo?.token != token) return;
+        _pendingPageUndo = null;
+        if (reason == SnackBarClosedReason.action) {
+          try {
+            final latest = await storage.getDocument(pending.before.id);
+            if (latest == null ||
+                !listEquals(latest.imagePaths, pending.expectedImagePaths)) {
+              await storage.discardBackup(pending.backup);
+              if (mounted) {
+                _snack('Document changed; could not undo page delete.');
+              }
+              return;
+            }
+            final restored = pending.before.copyWith(
+              title: latest.title,
+              favorite: latest.favorite,
+            );
+            await storage.restoreDocument(restored, pending.backup);
+            if (mounted) _showPage(pending.restoreIndex);
+          } catch (e) {
             await storage.discardBackup(pending.backup);
             if (mounted) {
-              _snack('Document changed; could not undo page delete.');
+              _snack('Could not restore page: ${friendlyError(e)}');
             }
-            return;
           }
-          final restored = pending.before.copyWith(
-            title: latest.title,
-            favorite: latest.favorite,
-          );
-          await storage.restoreDocument(restored, pending.backup);
-          if (mounted) _showPage(pending.restoreIndex);
-        } catch (e) {
+        } else {
           await storage.discardBackup(pending.backup);
-          if (mounted) {
-            _snack('Could not restore page: ${friendlyError(e)}');
-          }
         }
-      } else {
-        await storage.discardBackup(pending.backup);
-      }
-    });
+      }),
+    );
   }
 
   Future<void> _toggleFavorite() async {
     if (_busy) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final saved = await _library.toggleFavorite(_doc);
     if (!saved && mounted) _snack('Could not update favorites');
   }
@@ -554,23 +557,25 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
         // Hide it at once and delete for real when the Undo notice goes away,
         // coalescing consecutive deletes with the library controller.
-        HapticFeedback.mediumImpact();
+        unawaited(HapticFeedback.mediumImpact());
         final doc = _doc;
         final library = _library;
-        library.hide({doc.id});
+        unawaited(library.hide({doc.id}));
         final staged = library.stageUndoDelete([doc]);
-        AppSnack.show(
-          context,
-          staged.count == 1
-              ? 'Deleted "${doc.title}"'
-              : 'Deleted ${staged.count} documents',
-          duration: const Duration(seconds: 5),
-          actionLabel: 'Undo',
-          protect: true,
-        ).closed.then(
-          (reason) => library.resolveUndoDelete(
-            staged.token,
-            undo: reason == SnackBarClosedReason.action,
+        unawaited(
+          AppSnack.show(
+            context,
+            staged.count == 1
+                ? 'Deleted "${doc.title}"'
+                : 'Deleted ${staged.count} documents',
+            duration: const Duration(seconds: 5),
+            actionLabel: 'Undo',
+            protect: true,
+          ).closed.then(
+            (reason) => library.resolveUndoDelete(
+              staged.token,
+              undo: reason == SnackBarClosedReason.action,
+            ),
           ),
         );
         Navigator.pop(context);

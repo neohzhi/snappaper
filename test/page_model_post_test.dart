@@ -6,7 +6,7 @@ import 'package:snappaper/core/imaging/detection/page_model_post.dart';
 
 /// Fills a rotated rectangle into a [PageModelPost.size] x [PageModelPost.size] map.
 Float32List _rect(double cx, double cy, double w, double h, double deg) {
-  final s = PageModelPost.size;
+  const s = PageModelPost.size;
   final p = Float32List(s * s);
   final a = deg * math.pi / 180, c = math.cos(a), sn = math.sin(a);
   for (var y = 0; y < s; y++) {

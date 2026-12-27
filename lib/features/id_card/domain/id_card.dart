@@ -282,7 +282,7 @@ class _WatermarkMask {
   /// Rotates the band by [IdWatermark.angleDeg] around ([cx], [cy]) and blends
   /// it onto [canvas]. Inverse-mapped, so the edges stay smooth.
   void stamp(img.Image canvas, double cx, double cy) {
-    final th = IdWatermark.angleDeg * math.pi / 180;
+    const th = IdWatermark.angleDeg * math.pi / 180;
     final c = math.cos(th), s = math.sin(th);
     final hw = w / 2, hh = h / 2;
     final ex = (hw * c + hh * s).ceil() + 2;
