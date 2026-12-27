@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
 import 'package:image/image.dart' as img;
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// A card type: real-world size and which sides to capture.
 class IdTemplate {
@@ -36,6 +37,28 @@ class IdTemplate {
   String get hint =>
       '${widthMm.toStringAsFixed(widthMm % 1 == 0 ? 0 : 1)} × ${heightMm.toStringAsFixed(0)} mm'
       ' · ${sides.length == 1 ? 'one side' : 'front & back'}';
+
+  String localizedName(AppLocalizations l10n) => switch (id) {
+    'id_card' => l10n.idTemplateIdCard,
+    'driver' => l10n.idTemplateDrivers,
+    'passport' => l10n.idTemplatePassport,
+    'bank' => l10n.idTemplateBankCard,
+    'business' => l10n.idTemplateBusinessCard,
+    _ => name,
+  };
+
+  List<String> localizedSides(AppLocalizations l10n) => switch (id) {
+    'passport' => [l10n.idSidePhotoPage],
+    _ => [l10n.idSideFront, l10n.idSideBack],
+  };
+
+  String localizedHint(AppLocalizations l10n) {
+    final w = widthMm.round();
+    final h = heightMm.round();
+    return sides.length == 1
+        ? l10n.idHintOneSide(w, h)
+        : l10n.idHintTwoSides(w, h);
+  }
 
   static const all = <IdTemplate>[
     IdTemplate(

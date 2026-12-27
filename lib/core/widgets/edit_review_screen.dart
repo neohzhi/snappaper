@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Full-screen "check the result" step shown before an edit is applied to a
 /// page: the result at a size where mistakes are visible, pinch to zoom, and
@@ -37,7 +38,7 @@ class _EditReviewScreenState extends State<EditReviewScreen> {
   Widget build(BuildContext context) {
     return EditorScaffold(
       title: widget.title,
-      confirmLabel: 'Apply',
+      confirmLabel: AppLocalizations.of(context).commonApply,
       onConfirm: () => Navigator.pop(context, true),
       trailing: [
         EditorCompareButton(

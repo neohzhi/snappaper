@@ -5,11 +5,15 @@ import 'package:snappaper/core/widgets/highlighted_text.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/home/domain/document_match.dart';
 import 'package:snappaper/features/home/presentation/widgets/info_badge.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// "6 pages", or "Enhancing 2/6" while the pages are still being finished.
-String pagesLabelFor(ScannedDocument d) => d.isProcessing
-    ? 'Enhancing ${d.readyCount}/${d.pageCount}'
-    : pluralPages(d.pageCount);
+String pagesLabelFor(ScannedDocument d, {AppLocalizations? l10n}) =>
+    d.isProcessing
+    ? (l10n == null
+          ? 'Enhancing ${d.readyCount}/${d.pageCount}'
+          : l10n.homeEnhancingBadge(d.readyCount, d.pageCount))
+    : pluralPages(d.pageCount, l10n: l10n);
 
 /// The outline of a document card; a selected card gets a thick accent edge.
 ShapeBorder documentCardShape(BuildContext context, bool selected) {
@@ -41,17 +45,24 @@ class DocumentSubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     if (!match.inText) {
-      return Text(formatDocDate(doc.createdAt), maxLines: 1, style: muted);
+      return Text(
+        formatDocDate(doc.createdAt, l10n: l10n, locale: locale),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: muted,
+      );
     }
     final snippet = match.snippet;
     if (snippet == null) {
       return Text(
-        'Found in scanned text',
+        l10n.homeFoundInText,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: muted?.copyWith(color: theme.colorScheme.primary),
@@ -89,6 +100,7 @@ class DocumentListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
       shape: documentCardShape(context, selected),
@@ -129,10 +141,14 @@ class DocumentListCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
+                      runSpacing: 4,
                       children: [
-                        InfoBadge(label: pagesLabelFor(doc), tonal: true),
+                        InfoBadge(
+                          label: pagesLabelFor(doc, l10n: l10n),
+                          tonal: true,
+                        ),
                         if (doc.hasText)
-                          const InfoBadge(label: 'Text', tonal: true),
+                          InfoBadge(label: l10n.homeBadgeText, tonal: true),
                       ],
                     ),
                   ],

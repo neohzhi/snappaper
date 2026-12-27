@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 class FavoriteButton extends StatelessWidget {
   const FavoriteButton({
@@ -13,9 +14,10 @@ class FavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final icon = IconButton(
-      tooltip: favorite ? 'Remove from favorites' : 'Add to favorites',
+      tooltip: favorite ? l10n.homeFavRemove : l10n.homeFavAdd,
       onPressed: onPressed,
       icon: Icon(
         favorite ? Icons.star_rounded : Icons.star_outline_rounded,

@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:snappaper/app/app.dart';
 import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +20,8 @@ Future<void> main() async {
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   final prefs = await SharedPreferences.getInstance();
+  // Validate persisted locale before frame 1 (zero-flicker cold boot).
+  readStoredLocale(prefs);
 
   // Developer options (unlocked in About) are applied here, before the first
   // scan. The benchmark's 'photo-fused-model' detector uses the model

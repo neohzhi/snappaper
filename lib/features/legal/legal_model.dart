@@ -30,12 +30,12 @@ class LegalDocument {
 
   /// The whole document as plain text, for copying. `**` bold markers are
   /// removed and bullets keep their "• ".
-  String toPlainText({required String lastUpdated}) {
+  String toPlainText({required String lastUpdated, String? lastUpdatedLine}) {
     String clean(String s) => s.replaceAll('**', '');
 
     final out = StringBuffer()
       ..writeln(title)
-      ..writeln('Last Updated: $lastUpdated')
+      ..writeln(lastUpdatedLine ?? 'Last Updated: $lastUpdated')
       ..writeln()
       ..writeln(clean(intro));
 

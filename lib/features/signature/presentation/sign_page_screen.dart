@@ -11,6 +11,7 @@ import 'package:snappaper/core/imaging/processing/signature_stamper.dart';
 import 'package:snappaper/features/signature/data/signature_store.dart';
 import 'package:snappaper/features/signature/presentation/signature_pad_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Place a saved signature on a page: drag to move, pinch (or drag the corner
 /// handle) to resize and rotate. Pops with a list of [SignaturePlacement]s (one per
@@ -170,10 +171,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
   Future<void> _createNew({bool first = false}) async {
     if (_modalOpen) return;
     if (_sigs.length >= SignatureStore.maxSignatures) {
-      AppSnack.show(
-        context,
-        'You can keep up to 6 signatures. Delete one first.',
-      );
+      AppSnack.show(context, AppLocalizations.of(context).sigMaxLimitSnack);
       return;
     }
     _modalOpen = true;
@@ -202,23 +200,23 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
     try {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Delete this signature?'),
-          content: const Text(
-            'It is removed from this phone, and from this page if you placed '
-            'it. Pages you already signed keep it.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete'),
-            ),
-          ],
-        ),
+        builder: (ctx) {
+          final l10n = AppLocalizations.of(ctx);
+          return AlertDialog(
+            title: Text(l10n.sigDeleteTitle),
+            content: Text(l10n.sigDeleteBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.commonDelete),
+              ),
+            ],
+          );
+        },
       );
       if (ok != true) return;
       await _store.delete(s);
@@ -312,6 +310,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final active = _active;
     if (_loading) {
@@ -322,15 +321,15 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
     }
     return EditorScaffold(
       title: _placed.length > 1
-          ? 'Signatures (${_placed.length})'
-          : 'Signature',
+          ? l10n.sigPageTitleCount(_placed.length)
+          : l10n.sigPageTitle,
       dirty: _edited && _placed.isNotEmpty,
-      discardMessage: 'The signatures you placed will not be added.',
+      discardMessage: l10n.sigDiscardPlacedMsg,
       onConfirm: _placed.isEmpty ? null : _done,
       leading: [
         EditorActionPill(
           icon: Icons.straighten,
-          label: 'Straighten',
+          label: l10n.sigStraighten,
           onTap: active != null && active.rotation != 0
               ? () => setState(() {
                   active.rotation = 0;
@@ -342,7 +341,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
       trailing: [
         EditorActionPill(
           icon: Icons.delete_outline,
-          label: 'Remove',
+          label: l10n.commonRemove,
           onTap: active == null ? null : () => _removePlacement(active),
         ),
       ],
@@ -375,15 +374,15 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
             // signature gets selected / deselected).
             EditorStageHint(
               text: active == null
-                  ? 'Tap a signature to edit it'
-                  : 'Drag to move · pinch or use the corner dot to resize',
+                  ? l10n.sigHintTapToEdit
+                  : l10n.sigHintDragResize,
             ),
           ],
         ),
       ),
       sheet: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 0),
           child: SizedBox(
             height: math.max(
               64.0,
@@ -405,17 +404,17 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
           ),
         ),
         EditorSliderHeader(
-          label: 'Size',
+          label: l10n.sigSizeLabel,
           value: '${(((active?.width ?? 0.34)) * 100).round()}%',
         ),
         Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsetsDirectional.only(bottom: 4),
           child: Slider(
             value: (active?.width ?? 0.34).clamp(_minWidth, _maxWidth),
             min: _minWidth,
             max: _maxWidth,
             semanticFormatterCallback: (v) =>
-                'Signature size ${(v * 100).round()} percent of page width',
+                l10n.sigSizeSemantics((v * 100).round()),
             // Disabled until a signature is selected.
             onChanged: active == null
                 ? null
@@ -532,7 +531,8 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
                 height: handleBox,
                 child: Semantics(
                   button: true,
-                  label: 'Delete this signature from the page',
+                  label: AppLocalizations.of(context)
+                      .sigDeleteFromPageSemantics,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _removePlacement(p),
@@ -562,7 +562,7 @@ class _SignPageScreenState extends ConsumerState<SignPageScreen> {
                 width: handleBox,
                 height: handleBox,
                 child: Semantics(
-                  label: 'Resize and rotate signature',
+                  label: AppLocalizations.of(context).sigResizeRotateSemantics,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onPanStart: (d) => _onHandleStart(p, d.globalPosition),
@@ -600,17 +600,19 @@ class _NewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsetsDirectional.only(end: 10),
       child: Semantics(
         button: true,
-        label: 'Draw a new signature',
+        label: l10n.sigDrawNewSemantics,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
           child: Container(
             width: 84,
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: scheme.outline),
@@ -620,10 +622,15 @@ class _NewTile extends StatelessWidget {
               children: [
                 Icon(Icons.draw_outlined, color: scheme.primary),
                 const SizedBox(height: 2),
-                Text(
-                  'New',
-                  style: Theme.of(context).textTheme.labelMedium
-                      ?.copyWith(color: scheme.primary),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.commonNew,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: scheme.primary),
+                  ),
                 ),
               ],
             ),
@@ -649,13 +656,14 @@ class _SignatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsetsDirectional.only(end: 10),
       child: Semantics(
         button: true,
         selected: selected,
-        label: 'Saved signature',
+        label: l10n.sigSavedSemantics,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
@@ -687,7 +695,7 @@ class _SignatureTile extends StatelessWidget {
                   onTap: onDelete,
                   radius: 24,
                   child: Tooltip(
-                    message: 'Delete signature',
+                    message: l10n.sigDeleteTooltip,
                     child: SizedBox(
                       width: 48,
                       height: 48,

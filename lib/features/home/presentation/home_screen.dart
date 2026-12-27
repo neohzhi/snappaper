@@ -45,6 +45,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/core/platform/keyboard_focus.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -234,7 +235,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final docs = await ref.read(documentsProvider.future);
     if (!mounted) return;
     if (docs.isEmpty) {
-      _showMessage('There are no documents to search yet.');
+      _showMessage(AppLocalizations.of(context).homeNoDocsToSearch);
       return;
     }
     await WidgetsBinding.instance.endOfFrame;
@@ -256,7 +257,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       }
     }
     if (doc == null) {
-      _showMessage('That document is no longer available.');
+      _showMessage(AppLocalizations.of(context).homeDocUnavailable);
       return;
     }
     await _open(doc);
@@ -422,7 +423,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (action == null) return;
     final choice = await ChooseDocumentScreen.open(
       context,
-      title: tool.label,
+      title: tool.localizedLabel(AppLocalizations.of(context)),
       minPages: action.minPages,
     );
     if (!mounted) return;
@@ -438,7 +439,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// search, and not while documents are being selected.
   Future<void> _focusSearchTool() async {
     if (_documents.isEmpty) {
-      _showMessage('There are no documents to search yet.');
+      _showMessage(AppLocalizations.of(context).homeNoDocsToSearch);
       return;
     }
     if (_selecting) _selection.clear();
@@ -448,13 +449,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// "Merge documents": pick them in a sheet, then the same confirmation and
   /// merge as the selection-mode button.
   Future<void> _mergeFromTools() async {
+    final l10n = AppLocalizations.of(context);
     if (_documents.length < 2) {
-      _showMessage('You need at least two documents to merge.');
+      _showMessage(l10n.homeNeedTwoToMerge);
       return;
     }
     final choice = await ChooseDocumentScreen.open(
       context,
-      title: 'Merge documents',
+      title: l10n.homeMergeDocuments,
       mode: ChooseMode.merge,
     );
     if (!mounted || choice is! MergeDocuments || choice.ids.length < 2) return;
@@ -535,7 +537,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   /// "6 pages", or "Enhancing 2/6" while the pages are still being finished.
-  String _pagesLabel(ScannedDocument d) => pagesLabelFor(d);
+  String _pagesLabel(ScannedDocument d, AppLocalizations l10n) =>
+      pagesLabelFor(d, l10n: l10n);
 
   Widget _buildToolsStrip() {
     return ToolsGrid(
@@ -559,7 +562,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Future<void> _toggleFavorite(ScannedDocument doc) async {
     unawaited(HapticFeedback.selectionClick());
     final saved = await _library.toggleFavorite(doc);
-    if (!saved && mounted) _showMessage('Could not update favorites');
+    if (!saved && mounted) {
+      _showMessage(AppLocalizations.of(context).homeUpdateFavFailed);
+    }
   }
 
   @override
@@ -702,10 +707,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   bool get _showFabs => !_selecting && (_isLoading || _documents.isNotEmpty);
 
   Widget _buildLoadError() {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsetsDirectional.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -716,14 +722,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             const SizedBox(height: 16),
             Text(
-              'Could not load your documents',
+              l10n.homeLoadError,
+              textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: _library.retry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try again'),
+              label: Text(l10n.commonTryAgain),
             ),
           ],
         ),
@@ -732,6 +739,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Widget _buildFabs() {
+    final l10n = AppLocalizations.of(context);
     return FloatingActionButton.extended(
       heroTag: 'scan',
       onPressed: _isScanning ? null : _importer.scan,
@@ -742,7 +750,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: CircularProgressIndicator(strokeWidth: 2.5),
             )
           : const Icon(Icons.document_scanner_outlined),
-      label: Text(_isScanning ? 'Working…' : 'Scan'),
+      label: Text(_isScanning ? l10n.commonWorking : l10n.commonScan),
     );
   }
 
@@ -815,17 +823,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (docs.isEmpty) return;
     _confirmingDelete = true;
     try {
+      final l10n = AppLocalizations.of(context);
       final single = docs.length == 1 ? docs.first : null;
       final ok = await showConfirmDeleteDialog(
         context,
-        title: single != null
-            ? 'Delete document?'
-            : 'Delete ${docs.length} documents?',
-        message: single != null
-            ? 'It will be removed from this device. '
-                  'You can still undo right after.'
-            : 'They will be removed from this device. '
-                  'You can still undo right after.',
+        title: l10n.homeDeleteDocTitle(docs.length),
+        message: l10n.homeDeleteDocMessage(docs.length),
         preview: single == null
             ? null
             : DeletePreview(
@@ -836,7 +839,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   cacheWidth: 200,
                 ),
                 title: single.title,
-                subtitle: pluralPages(single.pageCount),
+                subtitle: pluralPages(single.pageCount, l10n: l10n),
               ),
       );
       if (ok && mounted) _actions.deleteWithUndo(docs);
@@ -846,36 +849,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Widget _buildAppBar() {
+    final l10n = AppLocalizations.of(context);
     if (_selecting) {
       return SliverAppBar(
         pinned: true,
         leading: IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Cancel selection',
+          tooltip: l10n.homeCancelSelection,
           onPressed: _clearSelection,
         ),
-        title: Text('${_selectedIds.length} selected'),
+        title: Text(
+          l10n.commonSelectedCount(_selectedIds.length),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.select_all),
-            tooltip: 'Select all',
+            tooltip: l10n.commonSelectAll,
             onPressed: _selectAll,
           ),
           IconButton(
             icon: const Icon(Icons.ios_share),
-            tooltip: 'Share PDFs',
+            tooltip: l10n.homeSharePdfs,
             onPressed: _isScanning ? null : _actions.share,
           ),
           IconButton(
             icon: const Icon(Icons.merge_type),
-            tooltip: 'Merge into one document',
+            tooltip: l10n.homeMergeTooltip,
             onPressed: _selectedIds.length >= 2 && !_isScanning
                 ? _actions.merge
                 : null,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete',
+            tooltip: l10n.commonDelete,
             onPressed: _isScanning ? null : _confirmDeleteSelected,
           ),
         ],
@@ -883,20 +891,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     return SliverAppBar(
       pinned: true,
-      title: const Text('Documents'),
+      title: Text(
+        l10n.homeDocumentsTitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       actions: [
         IconButton(
           icon: Icon(_grid ? Icons.view_list_rounded : Icons.grid_view_rounded),
-          tooltip: _grid ? 'List view' : 'Grid view',
+          tooltip: _grid ? l10n.homeListView : l10n.homeGridView,
           onPressed: ref.read(libraryViewProvider.notifier).toggleGrid,
         ),
         AppMenuButton<LibrarySort>(
           icon: Icons.sort_rounded,
-          tooltip: 'Sort',
+          tooltip: l10n.homeSortTooltip,
           initialValue: _sort,
           onSelected: ref.read(libraryViewProvider.notifier).setSort,
           itemBuilder: (_) => [
-            appMenuHeader<LibrarySort>('Sort by'),
+            appMenuHeader<LibrarySort>(l10n.homeSortByHeader),
             for (final s in LibrarySort.menuOrder)
               appMenuItem<LibrarySort>(
                 value: s,
@@ -908,7 +920,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   LibrarySort.pages => Icons.layers_outlined,
                   LibrarySort.fewestPages => Icons.layers_outlined,
                 },
-                label: s.label,
+                label: s.localizedLabel(l10n),
                 selected: s == _sort,
               ),
           ],
@@ -917,7 +929,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         // the settings.
         IconButton(
           icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Settings',
+          tooltip: l10n.settingsTitle,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
           ),
@@ -927,6 +939,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Widget _buildSearchArea() {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final favCount = _favCountCache;
@@ -935,7 +948,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Padding(
       key: _searchKey,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4),
       child: Column(
         children: [
           LibrarySearchField(
@@ -953,12 +966,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             children: [
               Expanded(
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
                     spacing: 8,
+                    runSpacing: 6,
                     children: [
                       FilterChip(
-                        label: Text('All (${_documents.length})'),
+                        label: Text(l10n.homeFilterAll(_documents.length)),
                         selected: !_favoritesOnly,
                         onSelected: (_) => ref
                             .read(libraryViewProvider.notifier)
@@ -967,7 +981,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                       FilterChip(
                         avatar: const Icon(Icons.star_rounded, size: 18),
-                        label: Text('Favorites ($favCount)'),
+                        label: Text(l10n.homeFilterFavorites(favCount)),
                         selected: _favoritesOnly,
                         onSelected: (_) => ref
                             .read(libraryViewProvider.notifier)
@@ -979,12 +993,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ),
               if (searching)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Text(
-                    '$found ${found == 1 ? 'result' : 'results'}',
-                    style: text.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 8),
+                    child: Text(
+                      l10n.resultCount(found),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -1037,10 +1055,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         : null,
                     cacheWidth: 420,
                   ),
-                  Positioned(
-                    left: 8,
+                  PositionedDirectional(
+                    start: 8,
+                    end: 8,
                     bottom: 8,
-                    child: InfoBadge(label: _pagesLabel(doc)),
+                    child: Align(
+                      alignment: AlignmentDirectional.bottomStart,
+                      child: InfoBadge(
+                        label: _pagesLabel(doc, AppLocalizations.of(context)),
+                      ),
+                    ),
                   ),
                   Positioned(
                     top: 4,
@@ -1119,21 +1143,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
       // Asks first, so a stray swipe never removes a document. Cancel slides
       // the card back. Undo still follows for a few seconds.
-      confirmDismiss: (_) => showConfirmDeleteDialog(
-        context,
-        title: 'Delete document?',
-        message:
-            'It will be removed from this device. '
-            'You can still undo right after.',
-        preview: DeletePreview(
-          thumbnail: DocThumbnail(
-            path: doc.imagePaths.isNotEmpty ? doc.imagePaths.first : null,
-            cacheWidth: 200,
+      confirmDismiss: (_) {
+        final l10n = AppLocalizations.of(context);
+        return showConfirmDeleteDialog(
+          context,
+          title: l10n.homeDeleteDocTitle(1),
+          message: l10n.homeDeleteDocMessage(1),
+          preview: DeletePreview(
+            thumbnail: DocThumbnail(
+              path: doc.imagePaths.isNotEmpty ? doc.imagePaths.first : null,
+              cacheWidth: 200,
+            ),
+            title: doc.title,
+            subtitle: pluralPages(doc.pageCount, l10n: l10n),
           ),
-          title: doc.title,
-          subtitle: pluralPages(doc.pageCount),
-        ),
-      ),
+        );
+      },
       onDismissed: (_) => _actions.deleteWithUndo([doc]),
       child: card,
     );

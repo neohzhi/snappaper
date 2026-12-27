@@ -3,6 +3,7 @@ import 'package:snappaper/core/widgets/section_header.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/manage_shortcuts_screen.dart';
 import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Every tool in the app, grouped by what it is for (Scan, Import, Convert,
 /// Edit, Utilities) as rows of round icons. Picking one closes the screen and
@@ -24,6 +25,7 @@ class MoreToolsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final sections = [
       for (final s in ToolSection.values)
         if (AppTools.inSection(s).isNotEmpty) s,
@@ -31,10 +33,10 @@ class MoreToolsScreen extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('More tools'),
+        title: Text(l10n.toolsMoreTools),
         actions: [
           IconButton(
-            tooltip: 'Edit Quick tools',
+            tooltip: l10n.toolsEditQuickTools,
             icon: const Icon(Icons.tune_rounded),
             onPressed: () => ManageShortcutsScreen.open(context),
           ),
@@ -47,10 +49,10 @@ class MoreToolsScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 24),
               children: [
                 for (final section in sections) ...[
-                  SectionHeader(section.label),
+                  SectionHeader(section.localizedLabel(l10n)),
                   LayoutBuilder(
                     builder: (context, c) {
                       final cols = columnsFor(c.maxWidth, textScale);
@@ -63,7 +65,7 @@ class MoreToolsScreen extends StatelessWidget {
                               child: ToolIconTile(
                                 key: ValueKey('more-${tool.id.name}'),
                                 icon: tool.icon,
-                                label: tool.label,
+                                label: tool.localizedLabel(l10n),
                                 onTap: () => Navigator.of(context).pop(tool.id),
                               ),
                             ),

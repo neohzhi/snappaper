@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/providers/shared_preferences_provider.dart';
 import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
@@ -25,7 +26,13 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           homeWidgetBridgeProvider.overrideWithValue(_Bridge()),
         ],
-        child: const MaterialApp(home: SettingsScreen()),
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: kAppLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          localeListResolutionCallback: resolveAppLocaleList,
+          home: SettingsScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

@@ -10,6 +10,7 @@ import 'package:snappaper/features/adjust/presentation/page_select_screen.dart';
 import 'package:snappaper/features/adjust/presentation/widgets/enhance_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// What the Adjust screen hands back when the user taps the tick.
 class AdjustResult {
@@ -23,62 +24,40 @@ class AdjustResult {
 }
 
 class _ToolSpec {
-  const _ToolSpec(
-    this.tool,
-    this.label,
-    this.icon,
-    this.hint, {
-    this.bipolar = false,
-  });
+  const _ToolSpec(this.tool, this.icon, {this.bipolar = false});
 
   final AdjustTool tool;
-  final String label;
   final IconData icon;
-  final String hint;
 
   /// Runs from -100 to +100 (centre = untouched) instead of 0 to 100.
   final bool bipolar;
+
+  String label(AppLocalizations l10n) => switch (tool) {
+    AdjustTool.brightness => l10n.adjustBrightness,
+    AdjustTool.contrast => l10n.adjustContrast,
+    AdjustTool.sharpness => l10n.adjustSharpness,
+    AdjustTool.shadow => l10n.adjustShadows,
+    AdjustTool.glare => l10n.adjustGlare,
+    AdjustTool.showThrough => l10n.adjustShowThrough,
+  };
+
+  String hint(AppLocalizations l10n) => switch (tool) {
+    AdjustTool.brightness => l10n.adjustBrightnessDesc,
+    AdjustTool.contrast => l10n.adjustContrastDesc,
+    AdjustTool.sharpness => l10n.adjustSharpnessDesc,
+    AdjustTool.shadow => l10n.adjustShadowsDesc,
+    AdjustTool.glare => l10n.adjustGlareDesc,
+    AdjustTool.showThrough => l10n.adjustShowThroughDesc,
+  };
 }
 
 const _specs = <_ToolSpec>[
-  _ToolSpec(
-    AdjustTool.brightness,
-    'Brightness',
-    Icons.light_mode_outlined,
-    'Lighter or darker overall.',
-    bipolar: true,
-  ),
-  _ToolSpec(
-    AdjustTool.contrast,
-    'Contrast',
-    Icons.contrast,
-    'Separates text from the paper.',
-    bipolar: true,
-  ),
-  _ToolSpec(
-    AdjustTool.sharpness,
-    'Sharpness',
-    Icons.deblur,
-    'Crisper text and line edges.',
-  ),
-  _ToolSpec(
-    AdjustTool.shadow,
-    'Shadows',
-    Icons.tonality,
-    'Evens out shadows and uneven lighting across the page.',
-  ),
-  _ToolSpec(
-    AdjustTool.glare,
-    'Glare',
-    Icons.flare,
-    'Brings back text washed out by a bright reflection.',
-  ),
-  _ToolSpec(
-    AdjustTool.showThrough,
-    'Show-through',
-    Icons.layers_outlined,
-    'Hides the text printed on the other side of thin paper.',
-  ),
+  _ToolSpec(AdjustTool.brightness, Icons.light_mode_outlined, bipolar: true),
+  _ToolSpec(AdjustTool.contrast, Icons.contrast, bipolar: true),
+  _ToolSpec(AdjustTool.sharpness, Icons.deblur),
+  _ToolSpec(AdjustTool.shadow, Icons.tonality),
+  _ToolSpec(AdjustTool.glare, Icons.flare),
+  _ToolSpec(AdjustTool.showThrough, Icons.layers_outlined),
 ];
 
 /// Tone sliders for the chosen pages: brightness, contrast, sharpness and
@@ -196,13 +175,15 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final spec = _spec;
+    final specLabel = spec.label(l10n);
     final value = _valueOf(_tool);
 
     return EnhanceScaffold(
-      title: 'Adjust',
+      title: l10n.commonAdjust,
       preview: _previewKey,
       pageIndex: _index,
       pageCount: widget.pages.length,
@@ -213,7 +194,7 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
       pageIncluded: _scope.contains(_index),
       dirty: _moved.isNotEmpty,
       // What the selected adjustment does: shown briefly, then fades away.
-      hint: spec.hint,
+      hint: spec.hint(l10n),
       hintKey: _tool,
       onConfirm: () =>
           Navigator.pop(context, AdjustResult(AdjustChange(_moved), _scope)),
@@ -221,7 +202,7 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
           ? null
           : EditorActionPill(
               icon: Icons.restart_alt,
-              label: 'Reset',
+              label: l10n.commonReset,
               onTap: _resetAll,
             ),
       panel: [
@@ -229,11 +210,12 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
           height: 78,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
             children: [
               for (final s in _specs)
                 _ToolChip(
                   spec: s,
+                  label: s.label(l10n),
                   selected: s.tool == _tool,
                   changed: _moved.containsKey(s.tool),
                   onTap: () => setState(() => _tool = s.tool),
@@ -242,10 +224,17 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 0),
           child: Row(
             children: [
-              Text(spec.label, style: text.labelLarge),
+              Flexible(
+                child: Text(
+                  specLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.labelLarge,
+                ),
+              ),
               const Spacer(),
               Text(
                 _label(spec, value),
@@ -256,7 +245,7 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Reset ${spec.label}',
+                tooltip: l10n.adjustResetToolTooltip(specLabel),
                 icon: const Icon(Icons.restart_alt, size: 20),
                 onPressed: value == _defaultOf(_tool)
                     ? null
@@ -269,7 +258,7 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
           value: value.clamp(spec.bipolar ? -1.0 : 0.0, 1.0),
           min: spec.bipolar ? -1 : 0,
           max: 1,
-          semanticFormatterCallback: (v) => '${spec.label} ${_label(spec, v)}',
+          semanticFormatterCallback: (v) => '$specLabel ${_label(spec, v)}',
           onChanged: (v) => _set(_tool, v),
         ),
       ],
@@ -280,12 +269,14 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
 class _ToolChip extends StatelessWidget {
   const _ToolChip({
     required this.spec,
+    required this.label,
     required this.selected,
     required this.changed,
     required this.onTap,
   });
 
   final _ToolSpec spec;
+  final String label;
   final bool selected;
   final bool changed;
   final VoidCallback onTap;
@@ -296,62 +287,70 @@ class _ToolChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: spec.label,
+      label: label,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          width: 78,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 46,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? scheme.primaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Icon(
-                      spec.icon,
-                      size: 22,
-                      color: selected
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (changed)
-                    Positioned(
-                      right: 4,
-                      top: 2,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: scheme.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: scheme.surface, width: 1.5),
-                        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 84, maxWidth: 120),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? scheme.primaryContainer
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Icon(
+                        spec.icon,
+                        size: 22,
+                        color: selected
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                spec.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                    if (changed)
+                      PositionedDirectional(
+                        end: 4,
+                        top: 2,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: scheme.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: scheme.surface,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: selected
+                        ? scheme.onSurface
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

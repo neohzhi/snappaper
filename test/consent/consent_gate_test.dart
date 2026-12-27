@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/providers/shared_preferences_provider.dart';
 import 'package:snappaper/features/consent/consent_gate.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
@@ -23,6 +24,10 @@ Future<SharedPreferences> _pump(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         theme: AppTheme.light(),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -135,6 +140,10 @@ void main() {
       ProviderScope(
         overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
         child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: kAppLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          localeListResolutionCallback: resolveAppLocaleList,
           theme: AppTheme.light(),
           home: const ConsentScreen(reconsent: true, showAgeCheck: false),
         ),

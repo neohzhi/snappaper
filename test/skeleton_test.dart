@@ -1,9 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/widgets/skeleton.dart';
 import 'package:snappaper/features/home/presentation/widgets/library_skeleton.dart';
 
 Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
+  locale: const Locale('en'),
+  localizationsDelegates: kAppLocalizationsDelegates,
+  supportedLocales: kSupportedLocales,
+  localeListResolutionCallback: resolveAppLocaleList,
   builder: (context, home) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
     child: home!,

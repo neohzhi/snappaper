@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/manage_shortcuts_screen.dart';
@@ -129,6 +130,10 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: kAppLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
+            localeListResolutionCallback: resolveAppLocaleList,
             theme: AppTheme.light(),
             home: const ManageShortcutsScreen(),
           ),

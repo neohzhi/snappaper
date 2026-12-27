@@ -8,6 +8,7 @@ import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Grid of a document's pages. Select pages, then split them into a new
 /// document or delete them. Pops `true` when the document was changed.
@@ -44,14 +45,18 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       setState(() => _busy = false);
-      AppSnack.show(context, '$errorPrefix: ${friendlyError(e)}');
+      AppSnack.show(
+        context,
+        '$errorPrefix: ${friendlyErrorFor(e, l10n: l10n)}',
+      );
     }
   }
 
   Future<void> _split() => _run(
     () => _storage.splitPages(widget.document, Set.of(_selected)),
-    'Split failed',
+    AppLocalizations.of(context).pageManagerSplitFailed,
   );
 
   Future<void> _delete() async {
@@ -60,29 +65,32 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
     try {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.delete_outline),
-          title: Text('Delete ${_selected.length} page(s)?'),
-          content: const Text('This cannot be undone.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(ctx).colorScheme.error,
+        builder: (ctx) {
+          final l10n = AppLocalizations.of(ctx);
+          return AlertDialog(
+            icon: const Icon(Icons.delete_outline),
+            title: Text(l10n.pageManagerDeleteTitle(_selected.length)),
+            content: Text(l10n.pageManagerCannotUndo),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.commonCancel),
               ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete'),
-            ),
-          ],
-        ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(ctx).colorScheme.error,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.commonDelete),
+              ),
+            ],
+          );
+        },
       );
       if (ok != true || !mounted) return;
       await _run(
         () => _storage.deletePages(widget.document, Set.of(_selected)),
-        'Delete failed',
+        AppLocalizations.of(context).pageManagerDeleteFailed,
       );
     } finally {
       _deleting = false;
@@ -94,6 +102,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
       DiscardGuard(dirty: false, busy: _busy, child: _buildScreen(context));
 
   Widget _buildScreen(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final paths = widget.document.imagePaths;
@@ -101,7 +110,11 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _selected.isEmpty ? 'Manage pages' : '${_selected.length} selected',
+          _selected.isEmpty
+              ? l10n.pageManagerTitle
+              : l10n.commonSelectedCount(_selected.length),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           TextButton(
@@ -116,7 +129,11 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                         ..addAll(List.generate(_total, (i) => i));
                     }
                   }),
-            child: Text(_selected.length == _total ? 'Clear' : 'Select all'),
+            child: Text(
+              _selected.length == _total
+                  ? l10n.commonClear
+                  : l10n.commonSelectAll,
+            ),
           ),
         ],
       ),
@@ -124,11 +141,11 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
         children: [
           if (_busy) const LinearProgressIndicator(minHeight: 3),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
-                'Tap pages to select them, then split or delete.',
+                l10n.pageManagerHint,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -137,7 +154,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
           ),
           Expanded(
             child: GridView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsetsDirectional.all(16),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 140,
                 mainAxisSpacing: 12,
@@ -150,7 +167,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                 return Semantics(
                   button: true,
                   selected: selected,
-                  label: 'Page ${i + 1}',
+                  label: l10n.commonPageNumber(i + 1),
                   excludeSemantics: true,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
@@ -236,7 +253,10 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                 child: FilledButton.tonalIcon(
                   onPressed: _canAct ? _split : null,
                   icon: const Icon(Icons.call_split),
-                  label: const Text('Split to new'),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(l10n.pageManagerSplitToNew, maxLines: 1),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -248,7 +268,10 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                   ),
                   onPressed: _canAct ? _delete : null,
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Delete'),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(l10n.commonDelete, maxLines: 1),
+                  ),
                 ),
               ),
             ],

@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 
 import 'package:snappaper/features/signature/data/signature_store.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// One pen stroke: smoothed points plus a width per point (thinner when the
 /// pen moves fast, like a real pen).
@@ -111,17 +112,18 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
       if (png == null) {
         if (!mounted) return;
         setState(() => _saving = false);
-        AppSnack.show(context, 'Draw your whole signature first.');
+        AppSnack.show(context, AppLocalizations.of(context).sigDrawFirstSnack);
         return;
       }
       final saved = await _store.save(png);
       if (mounted) Navigator.pop(context, saved);
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       setState(() => _saving = false);
       AppSnack.show(
         context,
-        'Could not save the signature: ${friendlyError(e)}',
+        l10n.sigSaveFailed(friendlyErrorFor(e, l10n: l10n)),
       );
     }
   }
@@ -155,47 +157,53 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
     return data?.buffer.asUint8List();
   }
 
+  String _inkName(AppLocalizations l10n, String key) => switch (key) {
+    'Blue' => l10n.sigInkBlue,
+    'Red' => l10n.sigInkRed,
+    _ => l10n.sigInkBlack,
+  };
+
   @override
   Widget build(BuildContext context) => DiscardGuard(
     dirty: _hasInk,
     busy: _saving,
-    message: 'The signature you drew will not be saved.',
+    message: AppLocalizations.of(context).sigDiscardDrawMsg,
     child: _buildScreen(context),
   );
 
   Widget _buildScreen(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Close',
+          tooltip: l10n.commonClose,
           onPressed: _saving ? null : () => Navigator.maybePop(context),
         ),
-        title: const Text('Draw signature'),
+        title: Text(l10n.sigDrawTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.undo),
-            tooltip: 'Undo last stroke',
+            tooltip: l10n.sigUndoStrokeTooltip,
             onPressed: _hasInk && !_saving ? _undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Clear',
+            tooltip: l10n.commonClear,
             onPressed: _hasInk && !_saving ? _clear : null,
           ),
         ],
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Sign inside the box with your finger or a stylus. '
-                'You only do this once: it is saved on this phone for every page.',
+                l10n.sigDrawHint,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -217,13 +225,15 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
                       onPointerUp: _up,
                       onPointerCancel: _up,
                       child: Semantics(
-                        label: 'Signature drawing area',
+                        label: l10n.sigDrawingAreaSemantics,
                         child: CustomPaint(
                           painter: _InkPainter(
                             strokes: _strokes,
                             color: _ink,
                             revision: _revision,
                             showGuide: !_hasInk,
+                            guideText: l10n.sigSignHere,
+                            textDirection: Directionality.of(context),
                           ),
                           child: const SizedBox.expand(),
                         ),
@@ -235,13 +245,13 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Text('Ink', style: text.labelLarge),
+                  Text(l10n.sigInkLabel, style: text.labelLarge),
                   const SizedBox(width: 12),
                   for (final (name, color) in _inks)
                     Padding(
-                      padding: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsetsDirectional.only(end: 10),
                       child: Semantics(
-                        label: '$name ink',
+                        label: l10n.sigInkColorSemantics(_inkName(l10n, name)),
                         selected: _ink == color,
                         button: true,
                         child: InkResponse(
@@ -292,7 +302,7 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.check),
-                label: const Text('Save signature'),
+                label: Text(l10n.sigSaveButton),
               ),
             ],
           ),
@@ -308,12 +318,16 @@ class _InkPainter extends CustomPainter {
     required this.color,
     required this.revision,
     this.showGuide = false,
+    required this.guideText,
+    required this.textDirection,
   });
 
   final List<_Stroke> strokes;
   final Color color;
   final int revision;
   final bool showGuide;
+  final String guideText;
+  final TextDirection textDirection;
 
   /// Draws [strokes] as smooth curves: each point is a control point and the
   /// curve runs through the midpoints between neighbours.
@@ -357,14 +371,14 @@ class _InkPainter extends CustomPainter {
     canvas.drawLine(Offset(24, y), Offset(size.width - 24, y), guide);
     final tp = TextPainter(
       text: TextSpan(
-        text: showGuide ? '×  Sign here' : '×',
+        text: showGuide ? guideText : '×',
         style: const TextStyle(
           color: Color(0xFFBDBDBD),
           fontSize: 18,
           fontWeight: FontWeight.w500,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: textDirection,
     )..layout();
     tp.paint(canvas, Offset(24, y - tp.height - 6));
 

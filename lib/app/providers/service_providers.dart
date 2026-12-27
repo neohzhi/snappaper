@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/core/l10n/locale_controller.dart';
 import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/features/documents/data/export/export_service.dart';
 import 'package:snappaper/features/documents/data/import/import_service.dart';
@@ -15,7 +16,9 @@ export 'package:snappaper/core/providers/shared_preferences_provider.dart';
 // ProviderScope swaps the implementation for the whole app.
 
 final storageServiceProvider = Provider<StorageService>(
-  (ref) => StorageService(),
+  (ref) => StorageService(
+    localeResolver: () => ref.read(localeProvider).resolvedLocale,
+  ),
 );
 
 /// Files opened or shared from other apps ("Open with" / "Share to").
@@ -36,11 +39,17 @@ final ocrServiceProvider = Provider<OcrService>(
 );
 
 final exportServiceProvider = Provider<ExportService>(
-  (ref) => ExportService(ocr: ref.watch(ocrServiceProvider)),
+  (ref) => ExportService(
+    ocr: ref.watch(ocrServiceProvider),
+    localeResolver: () => ref.read(localeProvider).resolvedLocale,
+  ),
 );
 
 final importServiceProvider = Provider<ImportService>(
-  (ref) => ImportService(storage: ref.watch(storageServiceProvider)),
+  (ref) => ImportService(
+    storage: ref.watch(storageServiceProvider),
+    localeResolver: () => ref.read(localeProvider).resolvedLocale,
+  ),
 );
 
 final signatureStoreProvider = Provider<SignatureStore>(

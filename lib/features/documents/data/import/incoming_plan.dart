@@ -1,5 +1,8 @@
+import 'package:snappaper/core/config/app_constants.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/features/documents/data/import/import_service.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// What to do with the files from one "Open with" / "Share to".
 class IncomingPlan {
@@ -23,7 +26,8 @@ class IncomingPlan {
 
 const _pictureExtensions = {'jpg', 'jpeg', 'png'};
 
-IncomingPlan planIncoming(IncomingBatch batch) {
+IncomingPlan planIncoming(IncomingBatch batch, {AppLocalizations? l10n}) {
+  final resolved = l10n ?? lookupSafeAppLocalizations(null);
   final documents = <IncomingFile>[];
   final pictures = <IncomingFile>[];
   final problems = <String>[...batch.notices];
@@ -32,9 +36,8 @@ IncomingPlan planIncoming(IncomingBatch batch) {
     if (ext == null || !ImportService.supported.contains(ext)) {
       problems.add(
         ext != null && ImportService.legacyOffice.contains(ext)
-            ? '“${file.name}” is an old .$ext file. Save it as .${ext}x '
-                  'first, then open it again.'
-            : '“${file.name}” is not a file type Snappaper can open.',
+            ? resolved.incomingOldOffice(file.name, ext, '${ext}x')
+            : resolved.incomingUnsupportedType(file.name, kAppName),
       );
     } else if (_pictureExtensions.contains(ext)) {
       pictures.add(file);

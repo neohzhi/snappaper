@@ -23,6 +23,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:snappaper/core/utils/format.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Step 1: pick a card type. Pops the finished [ScannedDocument].
 class IdCardScreen extends StatefulWidget {
@@ -37,16 +39,16 @@ class _IdCardScreenState extends State<IdCardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('ID card & passport')),
+      appBar: AppBar(title: Text(l10n.idCardScreenTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
         children: [
           Text(
-            'Scan each side and get both on one A4 page, at the real card size, '
-            'ready to print or send as a PDF.',
+            l10n.idCardScreenIntro,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -54,10 +56,10 @@ class _IdCardScreenState extends State<IdCardScreen> {
           const SizedBox(height: 16),
           for (final t in IdTemplate.all)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsetsDirectional.only(bottom: 10),
               child: Card(
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
+                  contentPadding: const EdgeInsetsDirectional.symmetric(
                     horizontal: 14,
                     vertical: 8,
                   ),
@@ -71,10 +73,20 @@ class _IdCardScreenState extends State<IdCardScreen> {
                     child: Icon(t.icon, color: scheme.onPrimaryContainer),
                   ),
                   title: Text(
-                    t.name,
+                    t.localizedName(l10n),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(t.hint),
+                  subtitle: Text(
+                    t.sides.length == 1
+                        ? l10n.idHintOneSide(
+                            t.widthMm.round(),
+                            t.heightMm.round(),
+                          )
+                        : l10n.idHintTwoSides(
+                            t.widthMm.round(),
+                            t.heightMm.round(),
+                          ),
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _opening
                       ? null
@@ -137,6 +149,8 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   String? _busyLabel;
 
   IdTemplate get _t => widget.template;
+  AppLocalizations get _l10n => AppLocalizations.of(context);
+  List<String> _sidesLoc(AppLocalizations l10n) => _t.localizedSides(l10n);
   bool get _complete => _sides.every((s) => s != null);
 
   void _snack(String m) {
@@ -150,6 +164,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
     if (_busy || _modalOpen) return;
     _modalOpen = true;
     Object? result;
+    final sides = _sidesLoc(_l10n);
     try {
       result = await Navigator.of(context).push<Object?>(
         MaterialPageRoute(
@@ -157,7 +172,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
           builder: (_) => CameraScanScreen(
             mode: ScanMode.idCard,
             pageLimit: sideIndexes.length,
-            sideLabels: [for (final i in sideIndexes) _t.sides[i]],
+            sideLabels: [for (final i in sideIndexes) sides[i]],
             guideAspect: _t.widthMm / _t.heightMm,
           ),
         ),
@@ -179,12 +194,10 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
         }
       });
       if (pages.any((p) => p.quad == null)) {
-        _snack(
-          "Couldn't crop a side automatically. Tap the picture to set the corners.",
-        );
+        _snack(_l10n.idCropAutoFailed);
       }
       if (result.length < sideIndexes.length) {
-        _snack('Only ${result.length} side captured. Scan the other below.');
+        _snack(_l10n.idOnlyOneSideCaptured(result.length));
       }
     } else if (result == CameraScanExit.gallery) {
       await _gallery(sideIndexes.first);
@@ -206,7 +219,9 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
       // can still fine-tune by tapping the picture.
       await _cropAndStore(i, paths.first);
     } catch (e) {
-      _snack('Could not open the gallery: ${friendlyError(e)}');
+      if (mounted) {
+        _snack(_l10n.idOpenGalleryFailed(friendlyErrorFor(e, l10n: _l10n)));
+      }
     } finally {
       _modalOpen = false;
     }
@@ -243,9 +258,10 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   /// Crops [raw] for side [i] and stores the result plus the untouched photo
   /// and the frame used. Without [quad] the card is found automatically.
   Future<void> _cropAndStore(int i, String raw, {Quad? quad}) async {
+    final l10n = _l10n;
     setState(() {
       _busy = true;
-      _busyLabel = 'Cropping ${_t.sides[i]}…';
+      _busyLabel = l10n.idCroppingSide(_sidesLoc(l10n)[i]);
     });
     try {
       final tmp = await getTemporaryDirectory();
@@ -269,12 +285,12 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
         _quads[i] = r.quad;
       });
       if (quad == null && !r.detected) {
-        _snack(
-          "Couldn't find the card edges. Tap the picture to adjust the crop.",
-        );
+        _snack(l10n.idEdgesNotFound);
       }
     } catch (e) {
-      _snack('Could not crop side: ${friendlyError(e)}');
+      if (mounted) {
+        _snack(l10n.idCropSideFailed(friendlyErrorFor(e, l10n: l10n)));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -322,7 +338,9 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
         });
       }
     } catch (e) {
-      _snack('Could not rotate: ${friendlyError(e)}');
+      if (mounted) {
+        _snack(_l10n.idRotateFailed(friendlyErrorFor(e, l10n: _l10n)));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -330,9 +348,11 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
 
   Future<void> _create() async {
     if (!_complete || _busy) return;
+    final l10n = _l10n;
+    final locale = Localizations.localeOf(context);
     setState(() {
       _busy = true;
-      _busyLabel = 'Building your page…';
+      _busyLabel = l10n.idBuildingPage;
     });
     final tmp = await getTemporaryDirectory();
     final work = Directory(
@@ -360,8 +380,11 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
         outPath: '${work.path}/composed.jpg',
         watermarkText: _watermark ? _watermarkText : null,
       );
+      final dateTag = safeDateLocale(locale);
       final title =
-          '${_t.name} ${DateFormat('d MMM, HH:mm').format(DateTime.now())}';
+          '${_t.localizedName(l10n)} '
+          '${DateFormat.MMMd(dateTag).format(DateTime.now())}, '
+          '${DateFormat.Hm(dateTag).format(DateTime.now())}';
       final doc = await _storage.persistNewScan(
         tempImagePaths: [composed],
         title: title,
@@ -369,7 +392,9 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
       unawaited(HapticFeedback.mediumImpact());
       if (mounted) Navigator.pop(context, doc);
     } catch (e) {
-      _snack('Could not create the page: ${friendlyError(e)}');
+      if (mounted) {
+        _snack(l10n.idCreatePageFailed(friendlyErrorFor(e, l10n: l10n)));
+      }
       if (mounted) {
         setState(() {
           _busy = false;
@@ -416,40 +441,44 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   Widget build(BuildContext context) => DiscardGuard(
     dirty: _sides.any((s) => s != null),
     busy: _busy,
-    message: 'The sides you captured will be discarded.',
+    message: AppLocalizations.of(context).idDiscardMessage,
     child: _buildScreen(context),
   );
 
   Widget _buildScreen(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final remaining = _sides.where((s) => s == null).length;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_t.name)),
+      appBar: AppBar(title: Text(_t.localizedName(l10n))),
       body: Column(
         children: [
           if (_busy)
             LinearProgressIndicator(minHeight: 3, semanticsLabel: _busyLabel),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
               children: [
                 if (_t.sides.length > 1 && _sides.every((x) => x == null))
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsetsDirectional.only(bottom: 12),
                     child: FilledButton.icon(
                       onPressed: _busy ? null : _scanBoth,
                       icon: const Icon(Icons.flip_outlined),
-                      label: const Text('Scan both sides in one go'),
+                      label: Text(l10n.idScanBothSides),
                     ),
                   ),
-                for (var i = 0; i < _t.sides.length; i++) _sideCard(i),
+                for (var i = 0; i < _t.sides.length; i++) _sideCard(l10n, i),
                 SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  contentPadding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 4,
+                  ),
                   value: _enhance,
                   onChanged: _busy ? null : (v) => setState(() => _enhance = v),
-                  title: const Text('Enhance colours'),
-                  subtitle: const Text('Removes shadows and glare'),
+                  title: Text(l10n.idEnhanceColors),
+                  subtitle: Text(l10n.idEnhanceColorsDesc),
                 ),
                 const SizedBox(height: 8),
                 WatermarkCard(
@@ -461,13 +490,13 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Preview of the PDF page',
+                  l10n.idPreviewLabel,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Center(child: SizedBox(width: 250, child: _preview())),
+                Center(child: SizedBox(width: 250, child: _preview(l10n))),
               ],
             ),
           ),
@@ -475,15 +504,14 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsetsDirectional.all(12),
           child: FilledButton.icon(
             onPressed: _complete && !_busy ? _create : null,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: Text(
-              _complete
-                  ? 'Create PDF'
-                  : 'Capture ${_sides.where((s) => s == null).length} more '
-                        '${_sides.where((s) => s == null).length == 1 ? 'side' : 'sides'}',
+              _complete ? l10n.idCreatePdf : l10n.idCaptureMoreSides(remaining),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
@@ -491,15 +519,16 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
     );
   }
 
-  Widget _sideCard(int i) {
+  Widget _sideCard(AppLocalizations l10n, int i) {
+    final sides = _sidesLoc(l10n);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final path = _sides[i];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsetsDirectional.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -517,7 +546,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      _t.sides[i],
+                      sides[i],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
@@ -541,7 +570,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                         if (path == null)
                           Container(
                             color: scheme.surfaceContainerHighest,
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsetsDirectional.all(12),
                             child: Center(
                               child: SingleChildScrollView(
                                 child: Column(
@@ -555,7 +584,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      'Place the card on a flat, dark surface',
+                                      l10n.idPlaceCardPlaceholder,
                                       textAlign: TextAlign.center,
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
@@ -582,35 +611,43 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                                 ),
                               ),
                             ),
-                          Positioned(
-                            right: 8,
+                          PositionedDirectional(
+                            start: 8,
+                            end: 8,
                             bottom: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.crop,
-                                    size: 14,
-                                    color: Colors.white,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Tap to crop',
-                                    style: TextStyle(
+                            child: Align(
+                              alignment: AlignmentDirectional.bottomEnd,
+                              child: Container(
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.crop,
+                                      size: 14,
                                       color: Colors.white,
-                                      fontSize: 11,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        l10n.idTapToCrop,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -634,7 +671,7 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                       label: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          path == null ? 'Scan' : 'Retake',
+                          path == null ? l10n.commonScan : l10n.commonRetake,
                           maxLines: 1,
                         ),
                       ),
@@ -645,16 +682,16 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _busy ? null : () => _gallery(i),
                       icon: const Icon(Icons.photo_library_outlined),
-                      label: const FittedBox(
+                      label: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Gallery', maxLines: 1),
+                        child: Text(l10n.commonGallery, maxLines: 1),
                       ),
                     ),
                   ),
                   if (path != null) ...[
                     const SizedBox(width: 4),
                     IconButton(
-                      tooltip: 'Turn upside down',
+                      tooltip: l10n.idTurnUpsideDown,
                       onPressed: _busy ? null : () => _rotate(i),
                       icon: const Icon(Icons.rotate_right_rounded),
                     ),
@@ -669,7 +706,8 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
   }
 
   /// A4 mock-up built from the same slots the real composition uses.
-  Widget _preview() {
+  Widget _preview(AppLocalizations l10n) {
+    final sides = _sidesLoc(l10n);
     final scheme = Theme.of(context).colorScheme;
     final slots = IdLayout.slots(_t);
     return AspectRatio(
@@ -704,15 +742,21 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                       child: _sides[i] == null
                           ? Container(
                               alignment: Alignment.center,
+                              padding: const EdgeInsetsDirectional.all(4),
                               decoration: BoxDecoration(
                                 color: scheme.surfaceContainerHighest,
                                 border: Border.all(
                                   color: scheme.outlineVariant,
                                 ),
                               ),
-                              child: Text(
-                                _t.sides[i],
-                                style: const TextStyle(fontSize: 10),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  sides[i],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 10),
+                                ),
                               ),
                             )
                           : _CardPreview(

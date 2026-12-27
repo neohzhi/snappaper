@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/widgets/app_menu.dart';
 
 void main() {
@@ -9,6 +10,10 @@ void main() {
     final picked = <int>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         theme: ThemeData(
           popupMenuTheme: const PopupMenuThemeData(
             position: PopupMenuPosition.under,
@@ -54,6 +59,10 @@ void main() {
   testWidgets('does nothing while disabled', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         home: Scaffold(
           appBar: AppBar(
             actions: [

@@ -11,6 +11,7 @@ import 'package:snappaper/core/imaging/processing/finger_remover.dart';
 import 'package:snappaper/core/imaging/processing/image_eraser.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/core/widgets/edit_review_screen.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Eraser and finger removal.
@@ -157,22 +158,23 @@ class _EraserScreenState extends State<EraserScreen> {
     if (_strokes.isEmpty) return;
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Clear all erasing?'),
-        content: const Text(
-          'Everything you have erased so far will be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear all'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          title: Text(l10n.eraserClearTitle),
+          content: Text(l10n.eraserClearBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.eraserClearAll),
+            ),
+          ],
+        );
+      },
     );
     if (confirm == true && mounted) {
       unawaited(HapticFeedback.mediumImpact());
@@ -187,9 +189,10 @@ class _EraserScreenState extends State<EraserScreen> {
   /// erased is applied first so it is not lost.
   Future<void> _autoRemoveFingers() async {
     if (_busy) return;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
-      _busyLabel = 'Looking for fingers…';
+      _busyLabel = l10n.eraserLookingFingers;
     });
     try {
       final tmp = await getTemporaryDirectory();
@@ -215,13 +218,16 @@ class _EraserScreenState extends State<EraserScreen> {
           _redoStack.clear();
         });
         _resolveSize();
-        AppSnack.show(context, 'Removed ${res.fingerCount} finger(s)');
+        AppSnack.show(context, l10n.eraserRemovedFingers(res.fingerCount));
       } else {
-        AppSnack.show(context, 'No fingers found along the page borders');
+        AppSnack.show(context, l10n.eraserNoFingersBorders);
       }
     } catch (e) {
       if (mounted) {
-        AppSnack.show(context, 'Could not remove fingers: ${friendlyError(e)}');
+        AppSnack.show(
+          context,
+          l10n.eraserRemoveFingersFailed(friendlyErrorFor(e, l10n: l10n)),
+        );
       }
     } finally {
       if (mounted) {
@@ -238,9 +244,10 @@ class _EraserScreenState extends State<EraserScreen> {
   /// applied in the same pass.
   Future<void> _applyInk() async {
     if (_busy || !_strokes.any((s) => s.inkOnly)) return;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
-      _busyLabel = 'Removing pen…';
+      _busyLabel = l10n.eraserRemovingPen;
     });
     try {
       final tmp = await getTemporaryDirectory();
@@ -253,10 +260,7 @@ class _EraserScreenState extends State<EraserScreen> {
       );
       if (!mounted) return;
       if (share <= 0) {
-        AppSnack.show(
-          context,
-          'No pen found under the brush. Brush right over the writing.',
-        );
+        AppSnack.show(context, l10n.eraserNoPenUnderBrush);
         return;
       }
       unawaited(HapticFeedback.mediumImpact());
@@ -270,7 +274,10 @@ class _EraserScreenState extends State<EraserScreen> {
       _resolveSize();
     } catch (e) {
       if (mounted) {
-        AppSnack.show(context, 'Could not remove pen: ${friendlyError(e)}');
+        AppSnack.show(
+          context,
+          l10n.eraserRemovePenFailed(friendlyErrorFor(e, l10n: l10n)),
+        );
       }
     } finally {
       if (mounted) {
@@ -287,9 +294,10 @@ class _EraserScreenState extends State<EraserScreen> {
       Navigator.pop(context, null);
       return;
     }
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
-      _busyLabel = 'Applying…';
+      _busyLabel = l10n.commonApplying;
     });
     try {
       final tmp = await getTemporaryDirectory();
@@ -305,7 +313,7 @@ class _EraserScreenState extends State<EraserScreen> {
       // The real result, not the brush overlay, before it touches the page.
       final apply = await showEditReview(
         context,
-        title: 'Review',
+        title: l10n.commonReview,
         beforePath: widget.imagePath,
         afterPath: dest,
       );
@@ -313,7 +321,10 @@ class _EraserScreenState extends State<EraserScreen> {
       if (apply) Navigator.pop(context, dest);
     } catch (e) {
       if (mounted) {
-        AppSnack.show(context, 'Could not save: ${friendlyError(e)}');
+        AppSnack.show(
+          context,
+          l10n.eraserSaveFailed(friendlyErrorFor(e, l10n: l10n)),
+        );
       }
     } finally {
       if (mounted) {
@@ -407,24 +418,25 @@ class _EraserScreenState extends State<EraserScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return EditorScaffold(
-      title: 'Eraser',
+      title: l10n.toolEraser,
       dirty: _dirty,
       busy: _busy,
       busyLabel: _busyLabel,
       onConfirm: _dirty && !_busy ? _save : null,
-      stage: _buildStage(),
+      stage: _buildStage(l10n),
       leading: [
         EditorPillGroup(
           children: [
             EditorGroupButton(
-              tooltip: 'Undo',
+              tooltip: l10n.commonUndo,
               icon: Icons.undo_rounded,
               onPressed: _canUndo && !_busy ? _undo : null,
             ),
             EditorGroupButton(
-              tooltip: 'Redo',
+              tooltip: l10n.commonRedo,
               icon: Icons.redo_rounded,
               onPressed: _canRedo && !_busy ? _redo : null,
             ),
@@ -434,8 +446,8 @@ class _EraserScreenState extends State<EraserScreen> {
       trailing: [
         EditorTogglePill(
           tooltip: _panZoomMode
-              ? 'Move and zoom is on. Tap to draw again'
-              : 'Move and zoom the page',
+              ? l10n.eraserPanOnTooltip
+              : l10n.eraserPanOffTooltip,
           active: _panZoomMode,
           icon: _panZoomMode
               ? Icons.brush_rounded
@@ -452,8 +464,8 @@ class _EraserScreenState extends State<EraserScreen> {
       ],
       sheet: [
         EditorSliderHeader(
-          label: 'Brush size',
-          value: '${_brushDiameter.round()} px',
+          label: l10n.eraserBrushSize,
+          value: l10n.eraserBrushPx(_brushDiameter.round()),
           leading: Container(
             width: 24,
             height: 24,
@@ -477,14 +489,15 @@ class _EraserScreenState extends State<EraserScreen> {
           value: _brushDiameter,
           min: 10,
           max: 64,
-          semanticFormatterCallback: (v) => 'Brush size ${v.round()} pixels',
+          semanticFormatterCallback: (v) =>
+              l10n.eraserBrushSemantics(v.round()),
           onChanged: (v) => setState(() => _brushDiameter = v),
         ),
         if (_inkOnly)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 2),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 2),
             child: Text(
-              'Paint over the writing, then tap Remove pen. Table lines and print outside the brush stay.',
+              l10n.eraserPenHint,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
@@ -493,7 +506,7 @@ class _EraserScreenState extends State<EraserScreen> {
           children: [
             EditorToolAction(
               icon: Icons.edit_off_outlined,
-              label: 'Pen only',
+              label: l10n.eraserPenOnly,
               selected: _inkOnly,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -503,7 +516,7 @@ class _EraserScreenState extends State<EraserScreen> {
             if (_inkOnly)
               EditorToolAction(
                 icon: Icons.auto_fix_high_rounded,
-                label: 'Remove pen',
+                label: l10n.eraserRemovePen,
                 onTap: !_busy && _strokes.any((s) => s.inkOnly)
                     ? _applyInk
                     : null,
@@ -513,7 +526,9 @@ class _EraserScreenState extends State<EraserScreen> {
                 icon: _smartPaperMatch
                     ? Icons.palette_outlined
                     : Icons.format_color_reset_outlined,
-                label: _smartPaperMatch ? 'Match paper' : 'Pure white',
+                label: _smartPaperMatch
+                    ? l10n.eraserMatchPaper
+                    : l10n.eraserPureWhite,
                 selected: _smartPaperMatch,
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -522,12 +537,12 @@ class _EraserScreenState extends State<EraserScreen> {
               ),
             EditorToolAction(
               icon: Icons.back_hand_outlined,
-              label: 'Remove fingers',
+              label: l10n.toolRemoveFingers,
               onTap: _busy ? null : _autoRemoveFingers,
             ),
             EditorToolAction(
               icon: Icons.delete_sweep_outlined,
-              label: 'Clear all',
+              label: l10n.eraserClearAll,
               onTap: _strokes.isNotEmpty && !_busy ? _clearAll : null,
             ),
           ],
@@ -536,7 +551,7 @@ class _EraserScreenState extends State<EraserScreen> {
     );
   }
 
-  Widget _buildStage() {
+  Widget _buildStage(AppLocalizations l10n) {
     final size = _imageSize;
     if (size == null) {
       return const Center(child: CircularProgressIndicator());
@@ -575,14 +590,14 @@ class _EraserScreenState extends State<EraserScreen> {
           ),
         ),
         if (_panZoomMode)
-          const EditorStageHint(
-            key: ValueKey('eraser-hint-move'),
-            text: 'Drag to move · pinch to zoom',
+          EditorStageHint(
+            key: const ValueKey('eraser-hint-move'),
+            text: l10n.eraserHintPan,
           )
         else if (_strokes.isEmpty && _cursor == null)
-          const EditorStageHint(
-            key: ValueKey('eraser-hint-draw'),
-            text: 'Draw over what you want to erase',
+          EditorStageHint(
+            key: const ValueKey('eraser-hint-draw'),
+            text: l10n.eraserHintDraw,
           ),
       ],
     );

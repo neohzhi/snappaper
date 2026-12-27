@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 class ToolButton extends StatelessWidget {
   const ToolButton({
@@ -26,7 +27,9 @@ class ToolButton extends StatelessWidget {
         button: true,
         enabled: enabled,
         selected: highlight || dot,
-        label: dot ? '$label, active' : label,
+        label: dot
+            ? AppLocalizations.of(context).commonActiveLabel(label)
+            : label,
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,

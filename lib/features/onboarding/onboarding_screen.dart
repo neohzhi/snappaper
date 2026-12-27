@@ -8,6 +8,7 @@ import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
 import 'package:snappaper/features/onboarding/sample_preview.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The short intro: what the app does, how a scan goes, and what happens to
 /// your data.
@@ -73,12 +74,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _busy = true);
     final saved = await ref.read(consentProvider.notifier).completeOnboarding();
     if (saved || !mounted) return; // the gate swaps this screen for the app
-    AppSnack.show(context, 'Could not save your choice. Please try again.');
+    AppSnack.show(context, AppLocalizations.of(context).consentSaveError);
     setState(() => _busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final consent = ref.watch(consentProvider);
 
@@ -99,33 +101,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   controller: _pages,
                   onPageChanged: (i) => setState(() => _index = i),
                   children: [
-                    const _Slide(
-                      title: 'Scan a page in seconds',
-                      body:
-                          '$kAppName finds the edges of a page in the camera '
-                          'view and straightens it for you.',
-                      preview: _ScanPreview(),
-                    ),
-                    const _Slide(
-                      title: 'Clean it up, then share',
-                      body:
-                          'Adjust the page, read its text, sign it, and '
-                          'export it as a PDF when you are ready.',
-                      preview: _LibraryPreview(),
+                    _Slide(
+                      title: l10n.onboardingSlide1Title,
+                      body: l10n.onboardingSlide1Body(kAppName),
+                      preview: const _ScanPreview(),
                     ),
                     _Slide(
-                      title: 'Your scans stay with you',
+                      title: l10n.onboardingSlide2Title,
+                      body: l10n.onboardingSlide2Body,
+                      preview: const _LibraryPreview(),
+                    ),
+                    _Slide(
+                      title: l10n.onboardingSlide3Title,
                       body: null,
                       preview: const ExcludeSemantics(
                         child: Icon(Icons.lock_outline_rounded, size: 56),
                       ),
-                      points: const [
-                        'Your scans are stored on this device. The app has no '
-                            'server to upload them to.',
-                        'The camera is used when you scan, and your photo '
-                            'library only when you pick or save a photo.',
-                        'A file leaves the app only when you share, export or '
-                            'save it.',
+                      points: [
+                        l10n.onboardingSlide3Point1,
+                        l10n.onboardingSlide3Point2,
+                        l10n.onboardingSlide3Point3,
                       ],
                       footer: widget.replay
                           ? _ConsentLine(state: consent)
@@ -258,14 +253,18 @@ class _ConsentLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
     final scheme = Theme.of(context).colorScheme;
     final at = state.acceptedAt;
     final accepted = state.acceptedVersion >= kTermsVersion;
     final message = accepted
-        ? 'You accepted the Terms of Service and Privacy Policy'
-              '${at == null ? '' : ' (${formatDocDate(at.toLocal())})'}.'
-        : 'You have not accepted the current Terms of Service and Privacy '
-              'Policy.';
+        ? (at == null
+              ? l10n.onboardingConsentAccepted
+              : l10n.onboardingConsentAcceptedAt(
+                  formatDocDate(at.toLocal(), l10n: l10n, locale: locale),
+                ))
+        : l10n.onboardingConsentNotAccepted;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -304,15 +303,16 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final instant = MediaQuery.disableAnimationsOf(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
-            label: 'Page ${index + 1} of $count',
+            label: l10n.commonPageIndexOfTotal(index + 1, count),
             excludeSemantics: true,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -349,10 +349,13 @@ class _Controls extends StatelessWidget {
                     minHeight: 48,
                   ),
                   child: last
-                      ? TextButton(onPressed: onBack, child: const Text('Back'))
+                      ? TextButton(
+                          onPressed: onBack,
+                          child: Text(l10n.commonBack),
+                        )
                       : TextButton(
                           onPressed: busy ? null : onSkip,
-                          child: const Text('Skip'),
+                          child: Text(l10n.commonSkip),
                         ),
                 ),
                 ConstrainedBox(
@@ -369,7 +372,11 @@ class _Controls extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(
-                            last ? (replay ? 'Done' : 'Get started') : 'Next',
+                            last
+                                ? (replay
+                                      ? l10n.commonDone
+                                      : l10n.onboardingGetStarted)
+                                : l10n.commonNext,
                           ),
                   ),
                 ),
@@ -389,9 +396,10 @@ class _ScanPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return SamplePreview(
-      label: 'Sample: a page outlined by the scanner',
+      label: l10n.onboardingScanPreviewLabel,
       child: Stack(
         children: [
           const SamplePaper(height: 200),
@@ -414,10 +422,11 @@ class _LibraryPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return SamplePreview(
-      label: 'Sample: a document in the library with PDF and share actions',
+      label: l10n.onboardingLibraryPreviewLabel,
       child: Row(
         children: [
           const SizedBox(width: 64, child: SamplePaper(rows: 3)),
@@ -427,7 +436,7 @@ class _LibraryPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Sample document',
+                  l10n.onboardingSampleDocument,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),

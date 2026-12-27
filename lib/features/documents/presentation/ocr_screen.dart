@@ -12,6 +12,7 @@ import 'package:snappaper/core/widgets/skeleton.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Shows (and lets the user edit) the text recognised in a document.
 /// Pops `true` when text was saved so the caller can refresh.
@@ -82,22 +83,23 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
     if (!_dirty) return true;
     final ok = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: const Text('Discard your edits?'),
-        content: const Text(
-          'Scanning again replaces the text you edited on this screen.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep editing'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Scan again'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return AlertDialog.adaptive(
+          title: Text(l10n.ocrDiscardTitle),
+          content: Text(l10n.ocrDiscardBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonKeepEditing),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.ocrScanAgain),
+            ),
+          ],
+        );
+      },
     );
     return ok == true;
   }
@@ -145,9 +147,10 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       });
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       setState(() {
         _running = false;
-        _error = 'Text recognition failed. ${friendlyError(e)}';
+        _error = l10n.ocrFailed(friendlyErrorFor(e, l10n: l10n));
       });
     }
   }
@@ -159,7 +162,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       await _storage.saveOcrText(widget.document.id, _controller.text);
     } catch (e) {
       if (mounted) {
-        AppSnack.show(context, 'Could not save the text. Please try again.');
+        AppSnack.show(context, AppLocalizations.of(context).ocrSaveFailed);
       }
       return false;
     }
@@ -170,23 +173,25 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: _controller.text));
     if (!mounted) return;
-    AppSnack.show(context, 'Text copied');
+    AppSnack.show(context, AppLocalizations.of(context).ocrTextCopied);
   }
 
   Future<void> _share() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final ok = await FileShare.shareText(
         _controller.text,
         subject: widget.document.title,
       );
-      if (!ok && mounted) AppSnack.show(context, 'There is no text to share');
+      if (!ok && mounted) AppSnack.show(context, l10n.ocrNoTextToShare);
     } catch (e) {
-      if (mounted) AppSnack.show(context, 'Could not share the text');
+      if (mounted) AppSnack.show(context, l10n.ocrShareFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     ref.watch(ocrLanguageProvider); // rebuild when the language changes
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -200,12 +205,12 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Extracted text'),
+          title: Text(l10n.ocrTitle),
           leading: BackButton(onPressed: _popSafely),
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              tooltip: 'Scan text again',
+              tooltip: l10n.ocrRescanTooltip,
               onPressed: _running ? null : () => _run(confirm: true),
             ),
           ],
@@ -217,12 +222,18 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
                 child: SegmentedButton<OcrLanguage>(
                   showSelectedIcon: false,
                   segments: [
                     for (final l in OcrLanguage.values)
-                      ButtonSegment(value: l, label: Text(l.label)),
+                      ButtonSegment(
+                        value: l,
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(l.localizedLabel(l10n), maxLines: 1),
+                        ),
+                      ),
                   ],
                   selected: {_language},
                   onSelectionChanged: _running
@@ -236,21 +247,24 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                         },
                 ),
               ),
-              Expanded(child: _buildBody(theme, scheme, hasText)),
+              Expanded(child: _buildBody(l10n, theme, scheme, hasText)),
             ],
           ),
         ),
         bottomNavigationBar: hasText && !_running
             ? SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
                   child: Row(
                     children: [
                       Expanded(
                         child: FilledButton.tonalIcon(
                           onPressed: _copy,
                           icon: const Icon(Icons.copy_rounded),
-                          label: const Text('Copy'),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(l10n.commonCopy, maxLines: 1),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -258,7 +272,10 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                         child: FilledButton.icon(
                           onPressed: _share,
                           icon: const Icon(Icons.ios_share),
-                          label: const Text('Share text'),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(l10n.ocrShareTextButton, maxLines: 1),
+                          ),
                         ),
                       ),
                     ],
@@ -270,58 +287,64 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
     );
   }
 
-  Widget _buildBody(ThemeData theme, ColorScheme scheme, bool hasText) {
+  Widget _buildBody(
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme scheme,
+    bool hasText,
+  ) {
     if (_running) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 28, 24, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _total > 1 ? 'Reading page $_page of $_total…' : 'Reading text…',
+              _total > 1
+                  ? l10n.shareReadingPage(_page, _total)
+                  : l10n.ocrReadingText,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 4),
             Text(
-              'Done on your device, nothing is uploaded.',
+              l10n.ocrReadingDeviceNote,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 24),
-            const SkeletonGroup(
+            SkeletonGroup(
               delay: Duration.zero,
-              semanticsLabel: 'Reading text',
-              child: SkeletonLines(count: 8),
+              semanticsLabel: l10n.ocrReadingSemantics,
+              child: const SkeletonLines(count: 8),
             ),
           ],
         ),
       );
     }
     if (_error != null) {
-      return _message(Icons.error_outline, 'Could not read text', _error!);
+      return _message(l10n, Icons.error_outline, l10n.ocrCouldNotRead, _error!);
     }
     if (!hasText && !_dirty) {
       return _message(
+        l10n,
         Icons.text_fields,
-        'No text found',
-        'Try the Black & white filter or a sharper, better-lit scan. If the '
-            'page is in Chinese, switch the language above. Handwriting is '
-            'not supported.',
+        l10n.ocrNoTextFound,
+        l10n.ocrNoTextHint,
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
       child: Column(
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsetsDirectional.only(bottom: 8),
               child: ValueListenableBuilder<({int words, int chars})>(
                 valueListenable: _counts,
                 builder: (_, c, _) => Text(
-                  '${c.words} words · ${c.chars} characters · tap to edit',
+                  l10n.ocrStats(c.words, c.chars),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -353,11 +376,16 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
     );
   }
 
-  Widget _message(IconData icon, String title, String body) {
+  Widget _message(
+    AppLocalizations l10n,
+    IconData icon,
+    String title,
+    String body,
+  ) {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsetsDirectional.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -381,7 +409,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
             OutlinedButton.icon(
               onPressed: _run,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(l10n.commonTryAgain),
             ),
           ],
         ),

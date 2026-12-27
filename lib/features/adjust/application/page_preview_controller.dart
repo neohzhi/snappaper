@@ -32,6 +32,7 @@ class PagePreviewState {
     this.shownIndex = -1,
     this.wantIndex = -1,
     this.error,
+    this.errorObject,
   });
 
   final ui.Image? preview;
@@ -43,6 +44,7 @@ class PagePreviewState {
   final int shownIndex;
   final int wantIndex;
   final String? error;
+  final Object? errorObject;
 
   /// A different page than the one on screen is being prepared.
   bool get switching => shownIndex != wantIndex;
@@ -53,6 +55,7 @@ class PagePreviewState {
     int? shownIndex,
     int? wantIndex,
     String? error,
+    Object? errorObject,
     bool clearError = false,
   }) => PagePreviewState(
     preview: preview ?? this.preview,
@@ -60,6 +63,7 @@ class PagePreviewState {
     shownIndex: shownIndex ?? this.shownIndex,
     wantIndex: wantIndex ?? this.wantIndex,
     error: clearError ? null : (error ?? this.error),
+    errorObject: clearError ? null : (errorObject ?? this.errorObject),
   );
 
   // Equality keeps `request()` on a slider drag from rebuilding the stage:
@@ -198,9 +202,7 @@ class PagePreviewController extends Notifier<PagePreviewState> {
       }
     } catch (e) {
       if (ref.mounted) {
-        state = state.copyWith(
-          error: 'Could not open this page: ${friendlyError(e)}',
-        );
+        state = state.copyWith(error: friendlyError(e), errorObject: e);
       }
     } finally {
       _running = false;

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The Images / Markup / Page switch above the edit tools.
 class DocumentEditTabs extends StatelessWidget {
@@ -15,16 +16,22 @@ class DocumentEditTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tabLabels = [
+      l10n.docEditTabImages,
+      l10n.docEditTabMarkup,
+      l10n.docEditTabPage,
+    ];
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(20, 4, 16, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 16, 0),
       child: Row(
         children: [
-          for (var i = 0; i < labels.length; i++)
+          for (var i = 0; i < tabLabels.length; i++)
             Padding(
-              padding: const EdgeInsets.only(right: 20),
+              padding: const EdgeInsetsDirectional.only(end: 20),
               child: Semantics(
                 button: true,
                 selected: selected == i,
@@ -33,7 +40,7 @@ class DocumentEditTabs extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
+                      padding: const EdgeInsetsDirectional.symmetric(
                         horizontal: 4,
                         vertical: 8,
                       ),
@@ -42,7 +49,7 @@ class DocumentEditTabs extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            labels[i],
+                            tabLabels[i],
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: selected == i

@@ -22,6 +22,7 @@ import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/documents/presentation/widgets/ink_removal_sheet.dart';
 import 'package:snappaper/features/eraser/presentation/eraser_screen.dart';
 import 'package:snappaper/features/signature/presentation/sign_page_screen.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Everything that changes the picture on a page: crop, filter, adjust,
 /// signature, eraser and clean-up, on behalf of the screen showing it.
@@ -56,21 +57,23 @@ class DocumentPageEditor {
   final void Function(int page) _showPage;
 
   ScannedDocument get _doc => _document();
+  AppLocalizations get _l10n => AppLocalizations.of(_host.context);
+
   Future<void> crop() async {
     if (_doc.imagePaths.isEmpty) return;
+    final l10n = _l10n;
     final index = _page();
     final edit = _doc.editOf(index);
     if (edit != null &&
         (edit.losesOnRebuild || !(edit.adjust?.isDefault ?? true))) {
       final ok = await _confirm(
-        'Crop this page?',
-        'Cropping rebuilds the page from the original photo, so its '
-            '${edit.isSigned
-                ? 'signature'
-                : edit.retouched
-                ? 'erased or cleaned areas'
-                : 'filter adjustments'} will be removed.',
-        'Crop anyway',
+        l10n.docCropConfirmTitle,
+        edit.isSigned
+            ? l10n.docCropConfirmSignature
+            : edit.retouched
+            ? l10n.docCropConfirmRetouched
+            : l10n.docCropConfirmFilter,
+        l10n.docCropAnyway,
       );
       if (!ok || !_host.mounted) return;
     }
@@ -95,10 +98,11 @@ class DocumentPageEditor {
       ),
     );
     if (quad == null || !_host.mounted) return;
+    final t = _l10n;
     await _run(
       () => _storage.cropPage(_doc, index, quad),
-      'Cropping…',
-      'Could not crop',
+      t.docCroppingBusy,
+      t.docCropFailedPrefix,
     );
   }
 
@@ -129,7 +133,7 @@ class DocumentPageEditor {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(ctx).commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -165,9 +169,7 @@ class DocumentPageEditor {
   Future<void> filter() async {
     if (_doc.imagePaths.isEmpty) return;
     if (!_doc.hasOriginals) {
-      _snack(
-        'Filters need the original photo, which this document does not have. Use Adjust instead.',
-      );
+      _snack(_l10n.docFilterNeedsOriginal);
       return;
     }
     final result = await Navigator.of(_host.context).push<FilterResult>(
@@ -220,36 +222,36 @@ class DocumentPageEditor {
     final affected = asDocumentFilter
         ? [for (var i = 0; i < _doc.pageCount; i++) i]
         : changed.keys.toList();
+    final l10n = _l10n;
     final signed = hasOriginal
         ? affected.where((i) => _doc.editOf(i)?.losesOnRebuild ?? false).length
         : 0;
     if (signed > 0) {
       final ok = await _confirm(
-        'Discard page edits?',
-        signed == 1
-            ? 'This rebuilds a page from its original, which removes its signature or erased areas.'
-            : 'This rebuilds the pages from their originals, which removes the signatures or erased areas on $signed of them.',
-        'Apply anyway',
+        l10n.docDiscardEditsTitle,
+        l10n.docDiscardEditsBody(signed),
+        l10n.docApplyAnyway,
       );
       if (!ok || !_host.mounted) return;
     }
 
-    void progress(int p, int t) {
-      _setBusy('Applying to page $p of $t…');
+    final t = _l10n;
+    void progress(int p, int total) {
+      _setBusy(t.docApplyingPage(p, total));
     }
 
     if (asDocumentFilter) {
       await _run(
         () => _storage.setFilter(_doc, firstLook, onProgress: progress),
-        'Applying…',
-        'Could not apply the filter',
+        t.commonApplying,
+        t.docFilterFailedPrefix,
       );
       return;
     }
     await _run(
       () => _storage.adjustPages(_doc, changed, onProgress: progress),
-      'Applying…',
-      'Could not apply the changes',
+      t.commonApplying,
+      t.docAdjustFailedPrefix,
     );
   }
 
@@ -265,18 +267,18 @@ class DocumentPageEditor {
           ),
         );
     if (placements == null || placements.isEmpty || !_host.mounted) return;
+    final l10n = _l10n;
     final ok = await _run(
       () => _storage.signPage(_doc, index, placements),
-      'Adding signature…',
-      'Could not add the signature',
+      l10n.docAddingSigBusy,
+      l10n.docAddSigFailedPrefix,
     );
     if (!ok || !_host.mounted) return;
+    final t = _l10n;
     AppSnack.show(
       _host.context,
-      placements.length == 1
-          ? 'Signature added'
-          : '${placements.length} signatures added',
-      actionLabel: _doc.hasOriginals ? 'Remove' : null,
+      t.docSigAddedCount(placements.length),
+      actionLabel: _doc.hasOriginals ? t.commonRemove : null,
       onAction: () {
         if (!_host.mounted ||
             index < 0 ||
@@ -303,35 +305,35 @@ class DocumentPageEditor {
     }
     _removingSignatures = true;
     try {
+      final l10n = _l10n;
       final ok = await showDialog<bool>(
         context: _host.context,
         builder: (ctx) => AlertDialog(
           icon: const Icon(Icons.gesture),
-          title: const Text('Remove signatures?'),
+          title: Text(l10n.docRemoveSigTitle),
           content: Text(
             (_doc.editOf(index)?.retouched ?? false)
-                ? 'Every signature on page ${index + 1} will be removed. Areas '
-                      'you erased or cleaned on this page will also come back.'
-                : 'Every signature on page ${index + 1} will be removed. The '
-                      'rest of the page stays as it is.',
+                ? l10n.docRemoveSigRetouched(index + 1)
+                : l10n.docRemoveSigPlain(index + 1),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Remove'),
+              child: Text(l10n.commonRemove),
             ),
           ],
         ),
       );
       if (ok != true || !_host.mounted) return;
+      final t = _l10n;
       await _run(
         () => _storage.clearSignatures(_doc, index),
-        'Removing signature…',
-        'Could not remove the signature',
+        t.docRemovingSigBusy,
+        t.docRemoveSigFailedPrefix,
       );
     } finally {
       _removingSignatures = false;
@@ -375,13 +377,14 @@ class DocumentPageEditor {
     }
     final applied = _doc.imagePaths[index];
     final storage = _storage;
+    final undoLabel = _l10n.commonUndo;
     unawaited(HapticFeedback.mediumImpact());
     unawaited(
       AppSnack.show(
         _host.context,
         done,
         duration: const Duration(seconds: 6),
-        actionLabel: 'Undo',
+        actionLabel: undoLabel,
         protect: true,
       ).closed.then((reason) async {
         if (reason == SnackBarClosedReason.action) {
@@ -389,7 +392,7 @@ class DocumentPageEditor {
           if (!_host.mounted ||
               index >= _doc.imagePaths.length ||
               _doc.imagePaths[index] != applied) {
-            _snack('The page has changed since, so this cannot be undone.');
+            if (_host.mounted) _snack(_l10n.docUndoPageChanged);
           } else {
             try {
               await storage.restorePageImage(
@@ -400,9 +403,12 @@ class DocumentPageEditor {
                 ocrText: before.ocrText,
               );
               _showPage(index);
-              _snack('Edit undone');
+              if (_host.mounted) _snack(_l10n.docEditUndone);
             } catch (e) {
-              _snack('Could not undo: ${friendlyError(e)}');
+              if (_host.mounted) {
+                final t = _l10n;
+                _snack(t.docUndoFailed(friendlyErrorFor(e, l10n: t)));
+              }
             }
           }
         }
@@ -427,19 +433,20 @@ class DocumentPageEditor {
       ),
     );
     if (editedPath == null || !_host.mounted) return;
+    final t = _l10n;
     await _applyPageEdit(
       index,
       editedPath,
-      busy: 'Applying eraser…',
-      error: 'Could not apply eraser',
-      done: 'Page erased',
+      busy: t.docApplyingEraserBusy,
+      error: t.docApplyEraserFailedPrefix,
+      done: t.docPageErased,
     );
   }
 
   Future<void> removeFingers() async {
     if (_doc.imagePaths.isEmpty) return;
     final index = _page();
-    _setBusy('Scanning for fingers on borders…');
+    _setBusy(_l10n.docScanningFingersBusy);
     try {
       final tmp = await getTemporaryDirectory();
       final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -452,34 +459,36 @@ class DocumentPageEditor {
         detectFrom: _doc.hasOriginals ? _doc.originalPaths[index] : null,
       );
       if (!_host.mounted) return;
+      final t = _l10n;
       if (res.detected) {
         _setBusy(null);
         // Colour alone cannot tell a finger from every skin-coloured thing on a
         // page, so the person checks the result before the page is changed.
         final apply = await showEditReview(
           _host.context,
-          title: res.fingerCount == 1
-              ? 'Finger removed'
-              : '${res.fingerCount} fingers removed',
+          title: t.docFingerRemovedTitle(res.fingerCount),
           beforePath: _doc.imagePaths[index],
           afterPath: dest,
         );
         if (!apply || !_host.mounted) {
-          _snack('Kept the page as it was');
+          if (_host.mounted) _snack(t.docKeptPageAsWas);
           return;
         }
         await _applyPageEdit(
           index,
           dest,
-          busy: 'Removing fingers…',
-          error: 'Could not remove fingers',
-          done: 'Removed ${res.fingerCount} finger(s)',
+          busy: t.docRemovingFingersBusy,
+          error: t.docRemoveFingersFailedPrefix,
+          done: t.eraserRemovedFingers(res.fingerCount),
         );
       } else {
-        _snack('No fingers detected on page borders');
+        _snack(t.eraserNoFingersDetected);
       }
     } catch (e) {
-      _snack('Could not remove fingers: ${friendlyError(e)}');
+      if (_host.mounted) {
+        final t = _l10n;
+        _snack(t.eraserRemoveFingersFailed(friendlyErrorFor(e, l10n: t)));
+      }
     } finally {
       _setBusy(null);
     }
@@ -498,7 +507,7 @@ class DocumentPageEditor {
     }
     final coloured = choice == InkRemoval.coloured;
     final index = _page();
-    _setBusy('Removing ink…');
+    _setBusy(_l10n.docRemovingInkBusy);
     try {
       final tmp = await getTemporaryDirectory();
       final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -509,34 +518,34 @@ class DocumentPageEditor {
         coloured: coloured,
       );
       if (!_host.mounted) return;
+      final t = _l10n;
       if (!res.detected) {
-        _snack(
-          coloured
-              ? 'No coloured ink found on this page'
-              : 'No dark ink found on this page',
-        );
+        _snack(coloured ? t.docNoColoredInk : t.docNoDarkInk);
         return;
       }
       _setBusy(null);
       final apply = await showEditReview(
         _host.context,
-        title: 'Ink removed',
+        title: t.docInkRemoved,
         beforePath: _doc.imagePaths[index],
         afterPath: dest,
       );
       if (!apply || !_host.mounted) {
-        _snack('Kept the page as it was');
+        if (_host.mounted) _snack(t.docKeptPageAsWas);
         return;
       }
       await _applyPageEdit(
         index,
         dest,
-        busy: 'Removing ink…',
-        error: 'Could not remove ink',
-        done: 'Ink removed',
+        busy: t.docRemovingInkBusy,
+        error: t.docRemoveInkFailedPrefix,
+        done: t.docInkRemoved,
       );
     } catch (e) {
-      _snack('Could not remove ink: ${friendlyError(e)}');
+      if (_host.mounted) {
+        final t = _l10n;
+        _snack(t.docRemoveInkFailed(friendlyErrorFor(e, l10n: t)));
+      }
     } finally {
       _setBusy(null);
     }

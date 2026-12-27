@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The app's "are you sure you want to delete this?" dialog. It takes its
 /// shape and surface from the dialog theme and uses the error colours for the
@@ -11,11 +12,12 @@ Future<bool> showConfirmDeleteDialog(
   required String title,
   required String message,
   Widget? preview,
-  String confirmLabel = 'Delete',
+  String? confirmLabel,
 }) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) {
+      final l10n = AppLocalizations.of(ctx);
       final scheme = Theme.of(ctx).colorScheme;
       final text = Theme.of(ctx).textTheme;
       return AlertDialog(
@@ -50,14 +52,17 @@ Future<bool> showConfirmDeleteDialog(
           ],
         ),
         actionsAlignment: MainAxisAlignment.center,
-        actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        actionsPadding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
         actions: [
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel'),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(l10n.commonCancel, maxLines: 1),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -71,7 +76,10 @@ Future<bool> showConfirmDeleteDialog(
                     HapticFeedback.selectionClick();
                     Navigator.pop(ctx, true);
                   },
-                  child: Text(confirmLabel),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(confirmLabel ?? l10n.commonDelete, maxLines: 1),
+                  ),
                 ),
               ),
             ],

@@ -10,6 +10,7 @@ import 'package:snappaper/features/adjust/presentation/widgets/enhance_scaffold.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// What the Filter screen hands back when the user taps the tick.
 class FilterResult {
@@ -21,12 +22,19 @@ class FilterResult {
   final Set<int> pages;
 }
 
-const _looks = <(String, String)>[
-  (ImageFilters.original, 'Original'),
-  (ImageFilters.auto, 'No shadow'),
-  (ImageFilters.bw, 'B&W'),
-  (ImageFilters.gray, 'Grayscale'),
+const _looks = <String>[
+  ImageFilters.original,
+  ImageFilters.auto,
+  ImageFilters.bw,
+  ImageFilters.gray,
 ];
+
+String _lookLabel(AppLocalizations l10n, String id) => switch (id) {
+  ImageFilters.auto => l10n.filterNoShadow,
+  ImageFilters.bw => l10n.filterBwShort,
+  ImageFilters.gray => l10n.filterGrayscale,
+  _ => l10n.filterOriginal,
+};
 
 /// Pick a look (Original, No shadow, B&W, Grayscale) and the pages it goes
 /// on. Every look is drawn on the page you are viewing, so you choose by
@@ -108,7 +116,7 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
         maxSide: 320,
       );
       final next = <String, ui.Image>{};
-      for (final (id, _) in _looks) {
+      for (final id in _looks) {
         if (!mounted || token != _thumbToken) throw const _Stale();
         final rgba = await PageAdjuster.previewRgba(
           base,
@@ -173,19 +181,18 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
     _refresh();
   }
 
-  String? get _notice {
+  String? _notice(AppLocalizations l10n) {
     if (_picked == null) return null;
     final signed = _scope.where((i) => widget.pages[i].signed).length;
     if (signed == 0) return null;
-    return signed == 1
-        ? 'One chosen page is signed. Changing its filter removes the signature.'
-        : '$signed chosen pages are signed. Changing their filter removes the signatures.';
+    return l10n.filterSignedWarning(signed);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return EnhanceScaffold(
-      title: 'Filter',
+      title: l10n.commonFilter,
       preview: _previewKey,
       pageIndex: _index,
       pageCount: widget.pages.length,
@@ -194,7 +201,7 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
       onSelectAll: _selectAll,
       onPickPages: _pickPages,
       pageIncluded: _scope.contains(_index),
-      notice: _notice,
+      notice: _notice(l10n),
       dirty: _picked != null,
       onConfirm: () => Navigator.pop(context, FilterResult(_picked!, _scope)),
       panel: [
@@ -202,11 +209,11 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
           height: 118 + MediaQuery.textScalerOf(context).scale(22),
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 8),
             children: [
-              for (final (id, name) in _looks)
+              for (final id in _looks)
                 _LookTile(
-                  label: name,
+                  label: _lookLabel(l10n, id),
                   image: _thumbs[id],
                   selected: _shownLook == id,
                   onTap: () => _pick(id),
@@ -247,47 +254,50 @@ class _LookTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
-          width: 84,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: 72,
-                height: 92,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: selected ? scheme.primary : scheme.outlineVariant,
-                    width: selected ? 3 : 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 84, maxWidth: 120),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 72,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: selected ? scheme.primary : scheme.outlineVariant,
+                      width: selected ? 3 : 1,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: image == null
+                      ? null
+                      // The whole page, as in the big preview (not a zoomed crop).
+                      : ColoredBox(
+                          color: Colors.white,
+                          child: RawImage(
+                            image: image,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.medium,
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: image == null
-                    ? null
-                    // The whole page, as in the big preview (not a zoomed crop).
-                    : ColoredBox(
-                        color: Colors.white,
-                        child: RawImage(
-                          image: image,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

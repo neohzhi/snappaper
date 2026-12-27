@@ -1,6 +1,7 @@
 import 'dart:ui' show Rect;
 
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Script the recogniser reads. Latin is bundled with the plugin; Chinese
 /// needs the extra Gradle dependency already added to build.gradle.kts (the
@@ -11,6 +12,12 @@ enum OcrLanguage {
 
   const OcrLanguage(this.label);
   final String label;
+
+  /// Localized display label (keeps Chinese endonym untouched).
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    OcrLanguage.latin => l10n.ocrLangLatin,
+    OcrLanguage.chinese => label,
+  };
 }
 
 /// One recognised line of text and where it sits on the page (pixels).
@@ -62,12 +69,16 @@ class OcrService {
     return joinPages(pages);
   }
 
-  static String joinPages(List<OcrPage> pages) {
+  static String joinPages(
+    List<OcrPage> pages, {
+    String Function(int number)? pageHeader,
+  }) {
     final parts = <String>[];
     for (var i = 0; i < pages.length; i++) {
       final text = pages[i].text;
       if (text.isEmpty) continue;
-      parts.add(pages.length > 1 ? '— Page ${i + 1} —\n$text' : text);
+      final header = pageHeader?.call(i + 1) ?? '— Page ${i + 1} —';
+      parts.add(pages.length > 1 ? '$header\n$text' : text);
     }
     return parts.join('\n\n');
   }

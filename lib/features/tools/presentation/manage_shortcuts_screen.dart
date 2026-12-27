@@ -6,6 +6,7 @@ import 'package:snappaper/core/widgets/sheet_tile.dart';
 import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/tools_grid.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Choose which tools sit on the library's shortcut row, and in what order.
 /// A preview at the top shows the row as it will look. Rows can be reordered
@@ -21,6 +22,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final pins = ref.watch(toolPinsProvider);
     final controller = ref.read(toolPinsProvider.notifier);
     final full = pins.length >= AppTools.maxPinned;
@@ -28,16 +30,17 @@ class ManageShortcutsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     void add(AppTool tool) {
+      final label = tool.localizedLabel(l10n);
       if (controller.add(tool.id)) {
         AppSnack.show(
           context,
-          '${tool.label} added to Quick tools',
+          l10n.toolsAddedToQuick(label),
           duration: const Duration(seconds: 2),
         );
       } else {
         AppSnack.show(
           context,
-          'Quick tools is full. Remove one first.',
+          l10n.toolsQuickToolsFullSnack,
           duration: const Duration(seconds: 3),
         );
       }
@@ -47,7 +50,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
       controller.remove(tool.id);
       AppSnack.show(
         context,
-        '${tool.label} removed from Quick tools',
+        l10n.toolsRemovedFromQuick(tool.localizedLabel(l10n)),
         duration: const Duration(seconds: 2),
       );
     }
@@ -55,11 +58,11 @@ class ManageShortcutsScreen extends ConsumerWidget {
     final pinnedTools = AppTools.toolsFor(pins);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quick tools'),
+        title: Text(l10n.toolsQuickTools),
         actions: [
           TextButton(
             onPressed: isDefault ? null : controller.reset,
-            child: const Text('Reset'),
+            child: Text(l10n.commonReset),
           ),
         ],
       ),
@@ -70,9 +73,9 @@ class ManageShortcutsScreen extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 24),
               children: [
-                const SectionHeader('Preview'),
+                SectionHeader(l10n.toolsPreviewHeader),
                 // A picture of the row, not controls: no taps, no focus, and
                 // the lists below say the same thing to a screen reader.
                 ExcludeSemantics(
@@ -85,13 +88,13 @@ class ManageShortcutsScreen extends ConsumerWidget {
                   ),
                 ),
                 SectionHeader(
-                  'In Quick tools (${pins.length} of ${AppTools.maxPinned})',
+                  l10n.toolsInQuickToolsHeader(pins.length, AppTools.maxPinned),
                 ),
                 if (pinnedTools.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 8),
                     child: Text(
-                      'Only More tools is shown.',
+                      l10n.toolsOnlyMoreShown,
                       style: theme.textTheme.bodyMedium,
                     ),
                   )
@@ -106,15 +109,16 @@ class ManageShortcutsScreen extends ConsumerWidget {
                         SheetTile(
                           key: ValueKey('pinned-${pinnedTools[i].id.name}'),
                           icon: pinnedTools[i].icon,
-                          title: pinnedTools[i].label,
+                          title: pinnedTools[i].localizedLabel(l10n),
                           // Only the buttons act, so a slip on the row does
                           // not remove anything.
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                tooltip:
-                                    'Remove ${pinnedTools[i].label} from Quick tools',
+                                tooltip: l10n.toolsRemoveTooltip(
+                                  pinnedTools[i].localizedLabel(l10n),
+                                ),
                                 icon: const Icon(Icons.remove_circle_outline),
                                 onPressed: () => remove(pinnedTools[i]),
                               ),
@@ -133,20 +137,20 @@ class ManageShortcutsScreen extends ConsumerWidget {
                         ),
                     ],
                   ),
-                const SectionHeader('Add to Quick tools'),
+                SectionHeader(l10n.toolsAddToQuickTools),
                 if (full)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 8),
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        'Quick tools is full. Remove one to add another.',
+                        l10n.toolsQuickToolsFullNote,
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
                   ),
                 for (final section in ToolSection.values)
-                  ..._section(context, section, pins, full, add),
+                  ..._section(context, l10n, section, pins, full, add),
               ],
             ),
           ),
@@ -157,6 +161,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
 
   List<Widget> _section(
     BuildContext context,
+    AppLocalizations l10n,
     ToolSection section,
     List<ToolId> pins,
     bool full,
@@ -170,11 +175,11 @@ class ManageShortcutsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 4),
         child: Semantics(
           header: true,
           child: Text(
-            section.label,
+            section.localizedLabel(l10n),
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -185,10 +190,10 @@ class ManageShortcutsScreen extends ConsumerWidget {
         SheetTile(
           key: ValueKey('add-${tool.id.name}'),
           icon: tool.icon,
-          title: tool.label,
+          title: tool.localizedLabel(l10n),
           onTap: () => add(tool),
           trailing: IconButton(
-            tooltip: 'Add ${tool.label} to Quick tools',
+            tooltip: l10n.toolsAddTooltip(tool.localizedLabel(l10n)),
             icon: Icon(
               Icons.add_circle_outline,
               color: full ? theme.colorScheme.outline : null,

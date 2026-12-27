@@ -12,6 +12,7 @@ import 'package:snappaper/features/legal/privacy_policy_screen.dart';
 import 'package:snappaper/features/legal/terms_of_service_screen.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// What the app is, its version and what it does.
 ///
@@ -22,6 +23,7 @@ class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
   Future<void> _onUnlock(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final dev = ref.read(developerSettingsProvider);
     final notifier = ref.read(developerSettingsProvider.notifier);
     unawaited(HapticFeedback.mediumImpact());
@@ -29,7 +31,7 @@ class AboutScreen extends ConsumerWidget {
       notifier.disable();
       AppSnack.show(
         context,
-        'Developer options turned off.',
+        l10n.aboutDevOffSnack,
         duration: const Duration(seconds: 2),
       );
       return;
@@ -38,39 +40,36 @@ class AboutScreen extends ConsumerWidget {
     if (!dev.warningAcknowledged) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.developer_mode_rounded),
-          title: const Text('Turn on developer options?'),
-          content: const Text(
-            'These options are for testing the scanner. Changing them can make '
-            'scanning slower or less accurate. You can turn them off again at '
-            'any time.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Turn on'),
-            ),
-          ],
-        ),
+        builder: (ctx) {
+          final dl10n = AppLocalizations.of(ctx);
+          return AlertDialog(
+            icon: const Icon(Icons.developer_mode_rounded),
+            title: Text(dl10n.aboutDevEnableTitle),
+            content: Text(dl10n.aboutDevEnableBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(dl10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(dl10n.aboutDevEnableConfirm),
+              ),
+            ],
+          );
+        },
       );
       if (ok != true || !context.mounted) return;
     }
     notifier.enableAfterWarning();
     if (context.mounted) {
-      AppSnack.show(
-        context,
-        'Developer options turned on. Find them in Settings.',
-      );
+      AppSnack.show(context, l10n.aboutDevOnSnack);
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final info = ref.watch(packageInfoProvider);
@@ -78,9 +77,9 @@ class AboutScreen extends ConsumerWidget {
     final muted = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('About'), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.aboutTitle), centerTitle: true),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 28 + bottom),
+        padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 28 + bottom),
         children: [
           Center(
             child: Column(
@@ -90,7 +89,7 @@ class AboutScreen extends ConsumerWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Snappaper',
+                    l10n.appTitle,
                     style: text.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -103,9 +102,10 @@ class AboutScreen extends ConsumerWidget {
                     width: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  error: (_, _) => Text('Version unavailable', style: muted),
+                  error: (_, _) =>
+                      Text(l10n.aboutVersionUnavailable, style: muted),
                   data: (i) => VersionTapUnlock(
-                    label: 'Version ${i.version}+${i.buildNumber}',
+                    label: l10n.aboutVersion(i.version, i.buildNumber),
                     style: muted,
                     onUnlock: () => _onUnlock(context, ref),
                   ),
@@ -119,62 +119,62 @@ class AboutScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Your pocket scanner',
+                  l10n.aboutTaglineTitle,
                   style: text.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Photos of paper become clean, flat PDF pages.',
+                  l10n.aboutTaglineBody,
                   style: muted?.copyWith(height: 1.5),
                 ),
               ],
             ),
           ),
-          const SettingsSectionHeader('Features'),
-          const _AboutCard(
+          SettingsSectionHeader(l10n.aboutSectionFeatures),
+          _AboutCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 _FeatureRow(
                   icon: Icons.crop_free_rounded,
-                  color: Color(0xFF4F8DF7),
-                  title: 'Auto-crop scanning',
-                  description: 'Edges found and straightened, even on a pile or in shadow.',
+                  color: const Color(0xFF4F8DF7),
+                  title: l10n.aboutFeatureCropTitle,
+                  description: l10n.aboutFeatureCropDesc,
                 ),
-                _FeatureDivider(),
+                const _FeatureDivider(),
                 _FeatureRow(
                   icon: Icons.auto_fix_high_rounded,
-                  color: Color(0xFF43A047),
-                  title: 'Clean-up filters',
-                  description: 'No shadow, black and white, grayscale.',
+                  color: const Color(0xFF43A047),
+                  title: l10n.aboutFeatureFiltersTitle,
+                  description: l10n.aboutFeatureFiltersDesc,
                 ),
-                _FeatureDivider(),
+                const _FeatureDivider(),
                 _FeatureRow(
                   icon: Icons.text_snippet_outlined,
-                  color: Color(0xFFF9A825),
-                  title: 'Text recognition',
-                  description: 'Read the text on a page and send it to Word.',
+                  color: const Color(0xFFF9A825),
+                  title: l10n.aboutFeatureOcrTitle,
+                  description: l10n.aboutFeatureOcrDesc,
                 ),
-                _FeatureDivider(),
+                const _FeatureDivider(),
                 _FeatureRow(
                   icon: Icons.picture_as_pdf_outlined,
-                  color: Color(0xFF8E63CE),
-                  title: 'PDF, sign and share',
-                  description: 'Combine pages, sign and share.',
+                  color: const Color(0xFF8E63CE),
+                  title: l10n.aboutFeaturePdfTitle,
+                  description: l10n.aboutFeaturePdfDesc,
                 ),
               ],
             ),
           ),
-          const SettingsSectionHeader('Legal'),
+          SettingsSectionHeader(l10n.aboutSectionLegal),
           _AboutCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 SettingsNavRow(
                   icon: Icons.privacy_tip_outlined,
-                  title: 'Privacy Policy',
+                  title: l10n.aboutPrivacyPolicy,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PrivacyPolicyScreen(),
@@ -184,7 +184,7 @@ class AboutScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsNavRow(
                   icon: Icons.description_outlined,
-                  title: 'Terms of Service',
+                  title: l10n.aboutTermsOfService,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const TermsOfServiceScreen(),
@@ -194,7 +194,7 @@ class AboutScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsNavRow(
                   icon: Icons.slideshow_rounded,
-                  title: 'Replay intro',
+                  title: l10n.aboutReplayIntro,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const OnboardingScreen(replay: true),
@@ -204,7 +204,7 @@ class AboutScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsNavRow(
                   icon: Icons.code_rounded,
-                  title: 'Open-source licences',
+                  title: l10n.aboutOpenSourceLicenses,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const LicensesScreen(),

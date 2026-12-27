@@ -20,6 +20,7 @@ import 'package:snappaper/features/home/application/home_providers.dart';
 import 'package:snappaper/features/id_card/presentation/id_card_screen.dart';
 import 'package:snappaper/features/scan/data/capture_service.dart';
 import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Every way a document gets into the library (camera, gallery, files, ID
 /// card, other apps), on behalf of the library screen.
@@ -55,6 +56,7 @@ class LibraryImporter {
   ImportService get _importService => _ref.read(importServiceProvider);
   LibraryJobController get _job => _ref.read(libraryJobProvider.notifier);
   bool get _isScanning => _ref.read(libraryJobProvider).running;
+  AppLocalizations get _l10n => AppLocalizations.of(_host.context);
 
   void _setStatus(String? message, {double? progress}) {
     if (!_host.mounted) return;
@@ -77,7 +79,7 @@ class LibraryImporter {
   }
 
   Future<void> _processIncoming(IncomingBatch batch) async {
-    final plan = planIncoming(batch);
+    final plan = planIncoming(batch, l10n: _l10n);
     if (plan.problems.isNotEmpty) _showMessage(plan.problems.join('\n'));
     if (plan.jobCount == 0) return;
 
@@ -107,11 +109,7 @@ class LibraryImporter {
       if (ok) imported++;
     }
     if (_host.mounted && imported > 0 && !open) {
-      _showMessage(
-        imported == 1
-            ? 'Imported 1 file.'
-            : 'Imported $imported files. Find them in the library.',
-      );
+      _showMessage(_l10n.homeImportedCount(imported));
     }
   }
 
@@ -128,7 +126,7 @@ class LibraryImporter {
       await _processAndSave(paths, open: open);
       return true;
     } catch (e) {
-      _showMessage('Import failed: ${friendlyError(e)}');
+      _showMessage(_l10n.homeImportFailed(friendlyErrorFor(e, l10n: _l10n)));
       return false;
     } finally {
       if (_host.mounted) _job.finish();
@@ -174,7 +172,9 @@ class LibraryImporter {
       try {
         await _saveProcessed(result);
       } catch (e) {
-        _showMessage('Could not save the scan: ${friendlyError(e)}');
+        _showMessage(
+          _l10n.homeSaveScanFailed(friendlyErrorFor(e, l10n: _l10n)),
+        );
       } finally {
         if (_host.mounted) _job.finish();
       }
@@ -186,7 +186,7 @@ class LibraryImporter {
   /// Saves pages that were already cropped and enhanced, and opens them.
   Future<void> _saveProcessed(List<ProcessedPage> pages) async {
     if (pages.isEmpty) return;
-    _setStatus('Saving…');
+    _setStatus(_l10n.commonSaving);
     try {
       final doc = await _storageService.persistProcessedScan(pages: pages);
       unawaited(HapticFeedback.mediumImpact());
@@ -206,7 +206,7 @@ class LibraryImporter {
       if (paths.isEmpty) return;
       await _processAndSave(paths);
     } catch (e) {
-      _showMessage('Import failed: ${friendlyError(e)}');
+      _showMessage(_l10n.homeImportFailed(friendlyErrorFor(e, l10n: _l10n)));
     } finally {
       if (_host.mounted) _job.finish();
     }
@@ -221,7 +221,7 @@ class LibraryImporter {
     bool open = true,
   }) async {
     final total = rawPaths.length;
-    _setStatus('Opening $total ${total == 1 ? 'photo' : 'photos'}…');
+    _setStatus(_l10n.homeOpeningPhotos(total));
     try {
       final doc = await _storageService.createPendingScan(rawPaths: rawPaths);
       unawaited(HapticFeedback.mediumImpact());
@@ -274,7 +274,9 @@ class LibraryImporter {
           allowedExtensions: allowed,
         );
       } catch (e) {
-        _showMessage('Could not open the file picker: ${friendlyError(e)}');
+        _showMessage(
+          _l10n.homeOpenFilePickerFailed(friendlyErrorFor(e, l10n: _l10n)),
+        );
         return;
       }
       if (file == null || !_host.mounted) return;
@@ -282,8 +284,8 @@ class LibraryImporter {
       if (ext == null || !allowed.contains(ext)) {
         _showMessage(
           extensions == null
-              ? 'That file type is not supported.'
-              : 'Please choose a .${allowed.join(' or .')} file.',
+              ? _l10n.homeFileTypeUnsupported
+              : _l10n.homeFileTypeAllowed(allowed.join(' / .')),
         );
         return;
       }
@@ -295,11 +297,11 @@ class LibraryImporter {
         try {
           final size = await file.length();
           if (size != null && size == 0) {
-            _showMessage('“${file.name}” is empty.');
+            _showMessage(_l10n.homeFileEmpty(file.name));
             return;
           }
           if (size != null && size > 100 * 1024 * 1024) {
-            _showMessage('This file is larger than 100 MB.');
+            _showMessage(_l10n.homeFileTooLarge);
             return;
           }
           final tmp = await getTemporaryDirectory();
@@ -316,7 +318,7 @@ class LibraryImporter {
             await for (final chunk in file.readAsByteStream()) {
               written += chunk.length;
               if (written > 100 * 1024 * 1024) {
-                throw StateError('This file is larger than 100 MB.');
+                throw StateError(_l10n.homeFileTooLarge);
               }
               out.add(chunk);
             }
@@ -326,7 +328,9 @@ class LibraryImporter {
           }
           path = copy.path;
         } catch (e) {
-          _showMessage('Could not read that file: ${friendlyError(e)}');
+          _showMessage(
+            _l10n.homeCouldNotReadFile(friendlyErrorFor(e, l10n: _l10n)),
+          );
           return;
         }
       }
@@ -354,17 +358,19 @@ class LibraryImporter {
     // Not every picker version reports a size, so measure the file itself.
     try {
       if (await File(path).length() == 0) {
-        _showMessage('“$name” is empty.');
+        _showMessage(_l10n.homeFileEmpty(name));
         return false;
       }
     } catch (e) {
-      _showMessage('Could not read that file: ${friendlyError(e)}');
+      _showMessage(
+        _l10n.homeCouldNotReadFile(friendlyErrorFor(e, l10n: _l10n)),
+      );
       return false;
     }
     if (!_host.mounted) return false;
 
     _job.start();
-    _setStatus('Importing $name…');
+    _setStatus(_l10n.homeImportingFile(name));
     try {
       final doc = await _importService.importFile(
         path,
@@ -376,7 +382,7 @@ class LibraryImporter {
       if (open && _host.mounted) unawaited(_open(doc, action: thenAction));
       return true;
     } catch (e) {
-      _showMessage('Import failed: ${friendlyError(e)}');
+      _showMessage(_l10n.homeImportFailed(friendlyErrorFor(e, l10n: _l10n)));
       return false;
     } finally {
       _setStatus(null);

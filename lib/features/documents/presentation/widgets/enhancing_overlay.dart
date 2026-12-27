@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Shown over a page that is still being found, cut and enhanced: the photo
 /// underneath is already viewable and zoomable, the pill says what is going on.
@@ -29,7 +30,7 @@ class EnhancingOverlay extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    'Enhancing…',
+                    AppLocalizations.of(context).docEnhancingPill,
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/widgets/double_tap_zoom_viewer.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
 
@@ -11,6 +12,10 @@ Future<void> _openGuarded(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: kAppLocalizationsDelegates,
+      supportedLocales: kSupportedLocales,
+      localeListResolutionCallback: resolveAppLocaleList,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -78,6 +83,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         home: Center(
           child: SizedBox(
             width: 400,
@@ -119,6 +128,10 @@ void main() {
       var compared = false;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: kAppLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          localeListResolutionCallback: resolveAppLocaleList,
           home: EditorScaffold(
             title: 'Adjust',
             stage: const SizedBox.expand(),
@@ -151,6 +164,10 @@ void main() {
     var value = false;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => EditorCompareButton(

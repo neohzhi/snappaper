@@ -5,10 +5,12 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/core/config/app_constants.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Settings > Home screen: one row per widget with its state (add, confirming,
 /// added). Where the launcher cannot be asked, a single hint line.
@@ -26,10 +28,17 @@ class HomeWidgetsCard extends ConsumerStatefulWidget {
 
 class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
     with WidgetsBindingObserver {
-  static const _rows = <(HomeWidgetKind, IconData, String)>[
-    (HomeWidgetKind.quick, Icons.bolt_outlined, 'Quick scan'),
-    (HomeWidgetKind.library, Icons.dashboard_outlined, 'Library'),
-    (HomeWidgetKind.recent, Icons.history, 'Recent scans'),
+  static String _rowTitle(AppLocalizations l10n, HomeWidgetKind kind) =>
+      switch (kind) {
+        HomeWidgetKind.quick => l10n.widgetQuickScan,
+        HomeWidgetKind.library => l10n.widgetLibrary,
+        HomeWidgetKind.recent => l10n.widgetRecentScans,
+      };
+
+  static const _rows = <(HomeWidgetKind, IconData)>[
+    (HomeWidgetKind.quick, Icons.bolt_outlined),
+    (HomeWidgetKind.library, Icons.dashboard_outlined),
+    (HomeWidgetKind.recent, Icons.history),
   ];
 
   /// Unknown (`null`) until the launcher answers, and again if it cannot say.
@@ -106,8 +115,7 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
       _settle(kind);
       AppSnack.show(
         context,
-        'Could not open the launcher prompt. Long-press your home screen, '
-        'choose Widgets, then Snappaper.',
+        AppLocalizations.of(context).widgetPinFailed(kAppName),
       );
       return;
     }
@@ -120,24 +128,37 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
     });
   }
 
-  Widget _trailing(HomeWidgetKind kind, ColorScheme scheme) {
+  Widget _trailing(
+    AppLocalizations l10n,
+    HomeWidgetKind kind,
+    ColorScheme scheme,
+  ) {
     if (_placed?.contains(kind) ?? false) {
       return Semantics(
-        label: 'On your home screen',
+        label: l10n.widgetOnHomeScreen,
         excludeSemantics: true,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.check_circle_rounded, size: 18, color: scheme.primary),
-            const SizedBox(width: 6),
-            const Text('Added'),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 112),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.check_circle_rounded, size: 18, color: scheme.primary),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  l10n.widgetAdded,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
     if (_awaiting.contains(kind)) {
       return Semantics(
-        label: 'Confirming',
+        label: l10n.widgetConfirming,
         excludeSemantics: true,
         child: const SizedBox(
           width: 20,
@@ -147,7 +168,7 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
       );
     }
     return Semantics(
-      label: 'Add to home screen',
+      label: l10n.widgetAddToHome,
       excludeSemantics: true,
       child: const Icon(Icons.add_circle_outline),
     );
@@ -155,15 +176,14 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final canPin = ref.watch(widgetPinSupportedProvider).value ?? false;
     if (!canPin) {
       // iOS never lets an app add its own widget; older Android launchers may not either.
       return SettingsNote(
         defaultTargetPlatform == TargetPlatform.iOS
-            ? 'To add a widget, touch and hold your home screen, tap +, '
-                  'then choose Snappaper.'
-            : 'To add a widget, long-press your home screen, choose Widgets, '
-                  'then Snappaper.',
+            ? l10n.widgetIosNote(kAppName)
+            : l10n.widgetAndroidNote(kAppName),
       );
     }
     final scheme = Theme.of(context).colorScheme;
@@ -174,8 +194,8 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
             if (i > 0) const SettingsDivider(),
             SettingsNavRow(
               icon: _rows[i].$2,
-              title: _rows[i].$3,
-              trailing: _trailing(_rows[i].$1, scheme),
+              title: _rowTitle(l10n, _rows[i].$1),
+              trailing: _trailing(l10n, _rows[i].$1, scheme),
               onTap: () => _add(_rows[i].$1),
             ),
           ],

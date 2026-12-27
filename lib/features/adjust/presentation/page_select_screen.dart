@@ -2,6 +2,7 @@ import 'package:snappaper/core/widgets/editor_components.dart';
 import 'package:snappaper/core/widgets/doc_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Pick which pages a filter or adjustment is applied to.
 /// Returns the chosen page indices, or null when dismissed.
@@ -57,23 +58,34 @@ class _PageSelectScreenState extends State<PageSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         centerTitle: true,
-        title: Text(_sel.isEmpty ? 'Select pages' : '${_sel.length} selected'),
+        title: Text(
+          _sel.isEmpty
+              ? l10n.pageSelectTitle
+              : l10n.commonSelectedCount(_sel.length),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           TextButton(
             onPressed: _toggleAll,
-            child: Text(_all ? 'Deselect all' : 'Select all'),
+            child: Text(
+              _all ? l10n.commonDeselectAll : l10n.commonSelectAll,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(width: 4),
         ],
       ),
       body: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 150,
           mainAxisSpacing: 12,
@@ -86,7 +98,7 @@ class _PageSelectScreenState extends State<PageSelectScreen> {
           return Semantics(
             button: true,
             selected: selected,
-            label: 'Page ${i + 1}',
+            label: l10n.commonPageNumber(i + 1),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _toggle(i),
@@ -156,8 +168,8 @@ class _PageSelectScreenState extends State<PageSelectScreen> {
         child: SafeArea(
           top: false,
           child: EditorBottomBar(
-            title: 'Apply to pages',
-            confirmLabel: 'Done',
+            title: l10n.pageSelectApplyTitle,
+            confirmLabel: l10n.commonDone,
             onClose: () => Navigator.pop(context),
             onConfirm: _sel.isEmpty
                 ? null

@@ -12,6 +12,7 @@ import 'package:snappaper/features/documents/data/export/zip_images.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/documents/presentation/widgets/sheet_tile.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 enum DocumentExport { wordText, wordPictures, excel, text }
 
@@ -44,6 +45,7 @@ class DocumentShareFlow {
   ScannedDocument get _doc => _document();
   BuildContext get context => _host.context;
   bool get mounted => _host.mounted;
+  AppLocalizations get _l10n => AppLocalizations.of(context);
 
   String _safeName(String name) => FileShare.safeBaseName(name);
 
@@ -62,18 +64,19 @@ class DocumentShareFlow {
   /// copy on this device. Null when dismissed.
   Future<_Delivery?> _askDelivery(String what, {bool gallery = false}) {
     final theme = Theme.of(context);
+    final l10n = _l10n;
     return showModalBottomSheet<_Delivery>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     what,
                     style: theme.textTheme.labelLarge?.copyWith(
@@ -84,21 +87,21 @@ class DocumentShareFlow {
               ),
               SheetTile(
                 icon: Icons.ios_share_rounded,
-                title: 'Share',
+                title: l10n.commonShare,
                 onTap: () => Navigator.pop(ctx, _Delivery.share),
               ),
               // Pictures go to the gallery instead of a file on the device.
               if (!gallery)
                 SheetTile(
                   icon: Icons.save_alt_rounded,
-                  title: 'Save to device',
+                  title: l10n.commonSaveToDevice,
                   onTap: () => Navigator.pop(ctx, _Delivery.save),
                 ),
               // Pictures only: straight into the phone's photo gallery.
               if (gallery)
                 SheetTile(
                   icon: Icons.photo_library_outlined,
-                  title: 'Save to gallery',
+                  title: l10n.shareSaveToGallery,
                   onTap: () => Navigator.pop(ctx, _Delivery.gallery),
                 ),
             ],
@@ -118,18 +121,23 @@ class DocumentShareFlow {
     Uint8List? bytes,
   }) async {
     if (DeviceSaver.busy) return;
+    final l10n = _l10n;
     try {
       final outcome = await DeviceSaver.save(
         path: path,
         bytes: bytes,
         name: name,
         mime: mime,
+        l10n: l10n,
       );
-      if (outcome == SaveOutcome.saved) _snack('Saved $name');
+      if (outcome == SaveOutcome.saved && mounted) {
+        _snack(_l10n.shareSavedFile(name));
+      }
     } catch (e) {
-      _snack(
-        'Could not save the file (${friendlyError(e)}). Try Share instead.',
-      );
+      if (mounted) {
+        final t = _l10n;
+        _snack(t.shareSaveFailed(friendlyErrorFor(e, l10n: t)));
+      }
     }
   }
 
@@ -143,7 +151,10 @@ class DocumentShareFlow {
       try {
         await FileShare.share([ShareItem(path, name, mime)], text: _doc.title);
       } catch (e) {
-        _snack('Could not share the file (${friendlyError(e)}).');
+        if (mounted) {
+          final t = _l10n;
+          _snack(t.shareFileFailed(friendlyErrorFor(e, l10n: t)));
+        }
       }
       return;
     }
@@ -151,7 +162,8 @@ class DocumentShareFlow {
   }
 
   Future<void> _sharePdf() async {
-    final how = await _askDelivery('PDF');
+    final l10n = _l10n;
+    final how = await _askDelivery(l10n.sharePdfLabel);
     if (how == null || !mounted) return;
     final ok = await _ensurePdf();
     if (!mounted) return;
@@ -164,13 +176,13 @@ class DocumentShareFlow {
         how,
       );
     } else {
-      _snack('Could not prepare the PDF. Please try again.');
+      _snack(_l10n.sharePdfPrepareRetry);
     }
   }
 
   Future<void> shareImages() async {
     if (_doc.imagePaths.isEmpty) return;
-    final how = await _askDelivery('Images', gallery: true);
+    final how = await _askDelivery(_l10n.shareImagesLabel, gallery: true);
     if (how == null || !mounted) return;
     await _deliverImages(how);
   }
@@ -179,11 +191,11 @@ class DocumentShareFlow {
   /// page is copied to a temporary file with a readable name first, because the
   /// gallery keeps the file's name.
   Future<void> _saveToGallery(List<String> paths) async {
-    _setBusy('Saving…');
+    _setBusy(_l10n.commonSaving);
     Directory? temp;
     try {
       if (!await Gal.hasPermission() && !await Gal.requestPermission()) {
-        _snack('Allow photo access to save pages to the gallery.');
+        if (mounted) _snack(_l10n.sharePhotoPermission);
         return;
       }
       temp = await Directory.systemTemp.createTemp('gallery_');
@@ -198,19 +210,21 @@ class DocumentShareFlow {
         final copy = await File(paths[i]).copy('${temp.path}/$name');
         await Gal.putImage(copy.path);
       }
-      _snack(
-        paths.length == 1
-            ? 'Saved to gallery'
-            : 'Saved ${paths.length} pages to gallery',
-      );
+      if (mounted) _snack(_l10n.shareSavedToGallery(paths.length));
     } on GalException catch (e) {
-      _snack(
-        e.type == GalExceptionType.permissionDenied
-            ? 'Allow photo access to save pages to the gallery.'
-            : 'Could not save to the gallery: ${e.type.message}',
-      );
+      if (mounted) {
+        final t = _l10n;
+        _snack(
+          e.type == GalExceptionType.permissionDenied
+              ? t.sharePhotoPermission
+              : t.shareGalleryFailed(e.type.message),
+        );
+      }
     } catch (e) {
-      _snack('Could not save to the gallery: ${friendlyError(e)}');
+      if (mounted) {
+        final t = _l10n;
+        _snack(t.shareGalleryFailed(friendlyErrorFor(e, l10n: t)));
+      }
     } finally {
       try {
         await temp?.delete(recursive: true);
@@ -237,7 +251,10 @@ class DocumentShareFlow {
             ),
         ], text: _doc.title);
       } catch (e) {
-        _snack('Could not share the pictures (${friendlyError(e)}).');
+        if (mounted) {
+          final t = _l10n;
+          _snack(t.sharePicturesFailed(friendlyErrorFor(e, l10n: t)));
+        }
       }
       return;
     }
@@ -253,7 +270,7 @@ class DocumentShareFlow {
       );
       return;
     }
-    _setBusy('Preparing…');
+    _setBusy(_l10n.commonPreparing);
     File? tempZip;
     try {
       final tmp = await getTemporaryDirectory();
@@ -269,7 +286,10 @@ class DocumentShareFlow {
       _setBusy(null);
       await _saveToDevice('$base.zip', 'application/zip', path: tempZip.path);
     } catch (e) {
-      _snack('Could not prepare the images: ${friendlyError(e)}');
+      if (mounted) {
+        final t = _l10n;
+        _snack(t.sharePrepareImagesFailed(friendlyErrorFor(e, l10n: t)));
+      }
     } finally {
       _setBusy(null);
       try {
@@ -280,17 +300,19 @@ class DocumentShareFlow {
 
   /// Converts the document (OCR where needed), then shares or saves the file.
   Future<void> export(DocumentExport kind) async {
+    final l10n = _l10n;
     final how = await _askDelivery(switch (kind) {
-      DocumentExport.wordText => 'Word document',
-      DocumentExport.wordPictures => 'Word document (pictures)',
-      DocumentExport.excel => 'Excel table',
-      DocumentExport.text => 'Text file',
+      DocumentExport.wordText => l10n.shareWordDoc,
+      DocumentExport.wordPictures => l10n.shareWordPictures,
+      DocumentExport.excel => l10n.shareExcelTable,
+      DocumentExport.text => l10n.shareTextFile,
     });
     if (how == null || !mounted) return;
-    _setBusy('Preparing…');
+    final t = _l10n;
+    _setBusy(t.commonPreparing);
     try {
       void progress(int page, int total) {
-        _setBusy('Reading page $page of $total…');
+        _setBusy(t.shareReadingPage(page, total));
       }
 
       final ExportResult result = switch (kind) {
@@ -323,7 +345,10 @@ class DocumentShareFlow {
         how,
       );
     } catch (e) {
-      _snack('Export failed: ${friendlyError(e)}');
+      if (mounted) {
+        final errL10n = _l10n;
+        _snack(errL10n.shareExportFailed(friendlyErrorFor(e, l10n: errL10n)));
+      }
     } finally {
       _setBusy(null);
     }
@@ -331,10 +356,11 @@ class DocumentShareFlow {
 
   void showSheet() {
     final theme = Theme.of(context);
+    final l10n = _l10n;
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Text(
           text,
           style: theme.textTheme.labelLarge?.copyWith(
@@ -349,15 +375,15 @@ class DocumentShareFlow {
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              label('Share'),
+              label(l10n.commonShare),
               if (_doc.pageCount > 0)
                 SheetTile(
                   icon: Icons.picture_as_pdf_rounded,
-                  title: 'PDF',
+                  title: l10n.sharePdfLabel,
                   onTap: () {
                     Navigator.pop(ctx);
                     _sharePdf();
@@ -365,16 +391,16 @@ class DocumentShareFlow {
                 ),
               SheetTile(
                 icon: Icons.image_outlined,
-                title: 'Images',
+                title: l10n.shareImagesLabel,
                 onTap: () {
                   Navigator.pop(ctx);
                   shareImages();
                 },
               ),
-              label('Convert to'),
+              label(l10n.shareConvertToHeader),
               SheetTile(
                 icon: Icons.description_outlined,
-                title: 'Word, editable text (.docx)',
+                title: l10n.shareWordEditableRow,
                 onTap: () {
                   Navigator.pop(ctx);
                   export(DocumentExport.wordText);
@@ -382,7 +408,7 @@ class DocumentShareFlow {
               ),
               SheetTile(
                 icon: Icons.image_search_outlined,
-                title: 'Word, page pictures (.docx)',
+                title: l10n.shareWordPicturesRow,
                 onTap: () {
                   Navigator.pop(ctx);
                   export(DocumentExport.wordPictures);
@@ -390,7 +416,7 @@ class DocumentShareFlow {
               ),
               SheetTile(
                 icon: Icons.table_chart_outlined,
-                title: 'Excel table (.xlsx), beta',
+                title: l10n.shareExcelRow,
                 onTap: () {
                   Navigator.pop(ctx);
                   export(DocumentExport.excel);
@@ -398,7 +424,7 @@ class DocumentShareFlow {
               ),
               SheetTile(
                 icon: Icons.text_snippet_outlined,
-                title: 'Text file (.txt)',
+                title: l10n.shareTextRow,
                 onTap: () {
                   Navigator.pop(ctx);
                   export(DocumentExport.text);

@@ -1,11 +1,14 @@
 import 'dart:io';
+import 'dart:ui' show Locale;
 
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/features/documents/data/export/docx_builder.dart';
 import 'package:snappaper/features/documents/data/export/pdf_text_layer.dart';
 import 'package:snappaper/features/documents/data/export/table_export.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/ocr/data/ocr_service.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 
 class ExportResult {
@@ -28,9 +31,14 @@ class ExportService {
   static const _xlsxMime =
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-  ExportService({OcrService? ocr}) : _ocr = ocr ?? OcrService();
+  ExportService({OcrService? ocr, this.localeResolver})
+    : _ocr = ocr ?? OcrService();
 
   final OcrService _ocr;
+  final Locale Function()? localeResolver;
+
+  AppLocalizations get _l10n =>
+      lookupSafeAppLocalizations(localeResolver?.call());
 
   Future<File> _target(ScannedDocument doc, String ext) async {
     final base = await getTemporaryDirectory();
@@ -59,8 +67,12 @@ class ExportService {
     return _ocr.recognizeStructured(doc.imagePaths, onProgress: onProgress);
   }
 
-  String? _newText(ScannedDocument doc, List<OcrPage> pages) =>
-      doc.hasText ? null : OcrService.joinPages(pages);
+  String? _newText(ScannedDocument doc, List<OcrPage> pages) => doc.hasText
+      ? null
+      : OcrService.joinPages(
+          pages,
+          pageHeader: (n) => _l10n.ocrJoinPageHeader(n),
+        );
 
   /// Word. With [asPictures] each page is embedded as an image (looks like the
   /// scan); otherwise the text is recognised and written as editable
@@ -77,10 +89,7 @@ class ExportService {
     }
     final pages = await _pages(doc, onProgress: onProgress);
     if (pages.every((p) => p.paragraphs.isEmpty)) {
-      throw StateError(
-        'No text was found. Try the Black & white filter, or use '
-        '"Word (page pictures)".',
-      );
+      throw StateError(_l10n.exportNoTextWord);
     }
     final bytes = await DocxBuilder.fromText([
       for (final p in pages) p.paragraphs,
@@ -98,10 +107,12 @@ class ExportService {
     final sheets = <SheetData>[];
     for (var i = 0; i < pages.length; i++) {
       final rows = TableExtractor.rows(pages[i].lines);
-      if (rows.isNotEmpty) sheets.add(SheetData('Page ${i + 1}', rows));
+      if (rows.isNotEmpty) {
+        sheets.add(SheetData(_l10n.exportExcelSheetName(i + 1), rows));
+      }
     }
     if (sheets.isEmpty) {
-      throw StateError('No table or text was found on these pages.');
+      throw StateError(_l10n.exportNoTextExcel);
     }
     final file = await _target(doc, 'xlsx');
     await file.writeAsBytes(await XlsxBuilder.build(sheets), flush: true);
@@ -119,10 +130,13 @@ class ExportService {
       text = doc.ocrText!;
     } else {
       final pages = await _pages(doc, onProgress: onProgress);
-      text = OcrService.joinPages(pages);
+      text = OcrService.joinPages(
+        pages,
+        pageHeader: (n) => _l10n.ocrJoinPageHeader(n),
+      );
       fresh = text;
     }
-    if (text.trim().isEmpty) throw StateError('No text was found.');
+    if (text.trim().isEmpty) throw StateError(_l10n.exportNoTextPlain);
     final file = await _target(doc, 'txt');
     await file.writeAsString(text, flush: true);
     return ExportResult(file, 'text/plain', newOcrText: fresh);

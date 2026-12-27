@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/skeleton.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// One page in the viewer: pinch to zoom, double-tap to toggle 2.5x.
 /// Reports whether it is zoomed so the PageView can stop swiping meanwhile.
@@ -179,10 +180,13 @@ class _PagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SkeletonGroup(
-      delay: Duration(milliseconds: 150),
-      semanticsLabel: 'Loading page',
-      child: AspectRatio(aspectRatio: 0.72, child: SkeletonBox(radius: 0)),
+    return SkeletonGroup(
+      delay: const Duration(milliseconds: 150),
+      semanticsLabel: AppLocalizations.of(context).docLoadingPage,
+      child: const AspectRatio(
+        aspectRatio: 0.72,
+        child: SkeletonBox(radius: 0),
+      ),
     );
   }
 }

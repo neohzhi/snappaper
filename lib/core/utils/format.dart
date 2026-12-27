@@ -1,16 +1,52 @@
-import 'package:intl/intl.dart';
+import 'dart:ui' show Locale;
 
-/// "Today, 3:45 PM" / "Yesterday, 9:10 AM" / "Mar 4, 1:20 PM" / "Mar 4, 2025".
-String formatDocDate(DateTime d) {
+import 'package:intl/intl.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
+
+/// Resolves a [Locale] into a date-formatting tag accepted by `package:intl`.
+///
+/// Maps `zh-Hant` to `zh_TW` (when available) so Traditional Chinese dates use
+/// Traditional characters, and falls back safely to `'en_US'` in bare unit
+/// tests where `dateTimeSymbols` has not been initialized.
+String safeDateLocale(Locale locale) {
+  final canonical = resolveAppLocaleList(<Locale>[locale], kSupportedLocales);
+  try {
+    if (canonical.languageCode == 'zh' &&
+        canonical.scriptCode == 'Hant' &&
+        DateFormat.localeExists('zh_TW')) {
+      return 'zh_TW';
+    }
+    final underscored = canonical.toLanguageTag().replaceAll('-', '_');
+    if (DateFormat.localeExists(underscored)) return canonical.toLanguageTag();
+    if (DateFormat.localeExists(canonical.languageCode)) {
+      return canonical.languageCode;
+    }
+  } catch (_) {
+    // dateTimeSymbols is uninitialized in bare unit tests; fall back to en_US.
+  }
+  return 'en_US';
+}
+
+/// Localized relative date + time label ("Today, 3:45 PM" / "Yesterday, ..." /
+/// "Mar 4, 1:20 PM" / "Mar 4, 2025").
+String formatDocDate(DateTime d, {AppLocalizations? l10n, Locale? locale}) {
+  final resolvedL10n = l10n ?? lookupSafeAppLocalizations(locale);
+  final resolvedLocale = locale ?? Locale(resolvedL10n.localeName);
+  final tag = safeDateLocale(resolvedLocale);
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(d.year, d.month, d.day);
   final diff = today.difference(day).inDays;
-  final time = DateFormat.jm().format(d);
-  if (diff == 0) return 'Today, $time';
-  if (diff == 1) return 'Yesterday, $time';
-  if (d.year == now.year) return '${DateFormat('MMM d').format(d)}, $time';
-  return DateFormat('MMM d, yyyy').format(d);
+  final time = DateFormat.jm(tag).format(d);
+  if (diff == 0) return resolvedL10n.dateToday(time);
+  if (diff == 1) return resolvedL10n.dateYesterday(time);
+  if (d.year == now.year) {
+    return resolvedL10n.dateMonthDayTime(DateFormat.MMMd(tag).format(d), time);
+  }
+  return DateFormat.yMMMd(tag).format(d);
 }
 
-String pluralPages(int n) => '$n ${n == 1 ? 'page' : 'pages'}';
+/// Localized plural page count ("1 page" / "3 pages").
+String pluralPages(int n, {AppLocalizations? l10n}) =>
+    (l10n ?? lookupSafeAppLocalizations(null)).pageCount(n);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Colours every edit screen shares. The stage is the soft tone the signing
 /// screen always had; it follows the app's light / dark theme.
@@ -58,8 +59,8 @@ class EditorScaffold extends StatelessWidget {
     this.dirty = false,
     this.busy = false,
     this.busyLabel,
-    this.confirmLabel = 'Done',
-    this.discardMessage = 'Your changes have not been applied.',
+    this.confirmLabel,
+    this.discardMessage,
     this.onClose,
     this.showClose = true,
     this.overlapStage = true,
@@ -80,7 +81,7 @@ class EditorScaffold extends StatelessWidget {
 
   /// Null disables the tick.
   final VoidCallback? onConfirm;
-  final String confirmLabel;
+  final String? confirmLabel;
 
   /// Closing asks first while true.
   final bool dirty;
@@ -88,7 +89,7 @@ class EditorScaffold extends StatelessWidget {
   /// Dims the screen and blocks touches while something is processing.
   final bool busy;
   final String? busyLabel;
-  final String discardMessage;
+  final String? discardMessage;
 
   /// For a mode that lives inside another screen (document edit mode):
   /// ✕ and the system back gesture call this instead of leaving the route.
@@ -109,24 +110,27 @@ class EditorScaffold extends StatelessWidget {
   /// Asks "Discard changes?". True when the person chooses to discard.
   static Future<bool> askDiscard(
     BuildContext context, {
-    String message = 'Your changes have not been applied.',
+    String? message,
   }) async {
     final discard = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Discard changes?'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep editing'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          title: Text(l10n.commonDiscardChangesTitle),
+          content: Text(message ?? l10n.commonDiscardChangesMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonKeepEditing),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonDiscard),
+            ),
+          ],
+        );
+      },
     );
     return discard == true;
   }
@@ -327,7 +331,7 @@ class _BusyOverlay extends StatelessWidget {
                       Semantics(
                         liveRegion: true,
                         child: Text(
-                          label ?? 'Working…',
+                          label ?? AppLocalizations.of(context).commonWorking,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
@@ -515,13 +519,14 @@ class EditorCompareButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final colors = EditorColors.of(context);
     return Semantics(
       button: true,
       toggled: active,
       excludeSemantics: true,
-      label: 'Compare with original',
+      label: l10n.commonCompareOriginal,
       onTap: () => onChanged(!active),
       child: FocusableActionDetector(
         actions: {
@@ -559,7 +564,8 @@ class EditorCompareButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Compare',
+                  l10n.commonCompare,
+                  maxLines: 1,
                   style: TextStyle(
                     color: active ? scheme.onPrimaryContainer : colors.onPill,
                     fontWeight: FontWeight.w600,
@@ -589,11 +595,12 @@ class EditorPager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = EditorColors.of(context);
     return EditorPillGroup(
       children: [
         EditorGroupButton(
-          tooltip: 'Previous page',
+          tooltip: l10n.commonPreviousPage,
           icon: Icons.chevron_left_rounded,
           onPressed: index > 0 ? () => onChanged(index - 1) : null,
         ),
@@ -606,7 +613,7 @@ class EditorPager extends StatelessWidget {
           ),
         ),
         EditorGroupButton(
-          tooltip: 'Next page',
+          tooltip: l10n.commonNextPage,
           icon: Icons.chevron_right_rounded,
           onPressed: index < count - 1 ? () => onChanged(index + 1) : null,
         ),
@@ -892,6 +899,7 @@ class EditorToolAction extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
+                    maxLines: 1,
                     style: TextStyle(color: labelColor, fontSize: 12),
                   ),
                 ),
@@ -956,7 +964,7 @@ class EditorBottomBar extends StatelessWidget {
     required this.onClose,
     this.closeEnabled = true,
     required this.onConfirm,
-    this.confirmLabel = 'Apply',
+    this.confirmLabel,
   });
 
   final String title;
@@ -969,19 +977,20 @@ class EditorBottomBar extends StatelessWidget {
 
   /// Null disables the tick.
   final VoidCallback? onConfirm;
-  final String confirmLabel;
+  final String? confirmLabel;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return SizedBox(
-      height: 56,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
           if (onClose != null)
             IconButton(
-              tooltip: 'Close',
+              tooltip: l10n.commonClose,
               icon: const Icon(Icons.close_rounded),
               onPressed: closeEnabled ? onClose : null,
             )
@@ -991,6 +1000,7 @@ class EditorBottomBar extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -998,7 +1008,7 @@ class EditorBottomBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: confirmLabel,
+            tooltip: confirmLabel ?? l10n.commonApply,
             icon: Icon(
               Icons.check_rounded,
               color: onConfirm == null ? null : scheme.primary,
@@ -1019,12 +1029,12 @@ class DiscardGuard extends StatelessWidget {
     required this.dirty,
     required this.child,
     this.busy = false,
-    this.message = 'Your changes have not been saved.',
+    this.message,
   });
 
   final bool dirty;
   final bool busy;
-  final String message;
+  final String? message;
   final Widget child;
 
   @override
@@ -1035,7 +1045,9 @@ class DiscardGuard extends StatelessWidget {
         if (didPop || busy) return;
         final discard = await EditorScaffold.askDiscard(
           context,
-          message: message,
+          message:
+              message ??
+              AppLocalizations.of(context).commonDiscardUnsavedMessage,
         );
         if (discard && context.mounted) Navigator.pop(context);
       },

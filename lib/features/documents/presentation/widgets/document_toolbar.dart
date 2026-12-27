@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/features/documents/presentation/widgets/tool_button.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Document view: the everyday actions. Everything that changes a page lives
 /// under Edit.
@@ -30,37 +31,38 @@ class DocumentToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 8, 6),
         child: Row(
           children: [
             ToolButton(
               icon: Icons.add_a_photo_outlined,
-              label: 'Add',
+              label: l10n.docToolbarAdd,
               onTap: enabled ? onAdd : null,
             ),
             ToolButton(
               icon: Icons.edit_outlined,
-              label: 'Edit',
+              label: l10n.commonEdit,
               dot: edited,
               onTap: enabled && hasPages ? onEdit : null,
             ),
             ToolButton(
               icon: Icons.ios_share,
-              label: 'Share',
+              label: l10n.commonShare,
               highlight: true,
               onTap: enabled ? onShare : null,
             ),
             ToolButton(
               icon: Icons.description_outlined,
-              label: 'To Word',
+              label: l10n.docToolbarToWord,
               onTap: enabled ? onWord : null,
             ),
             ToolButton(
               icon: Icons.draw_outlined,
-              label: 'Sign',
+              label: l10n.toolSign,
               dot: signed,
               onTap: enabled && hasPages ? onSign : null,
             ),

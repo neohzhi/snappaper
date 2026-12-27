@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Shown when the camera cannot be opened, with the ways forward.
 class CameraErrorView extends StatelessWidget {
@@ -26,12 +27,13 @@ class CameraErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Theme(
       data: AppTheme.dark(),
       child: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsetsDirectional.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -50,23 +52,23 @@ class CameraErrorView extends StatelessWidget {
                 if (canOpenSettings) ...[
                   FilledButton(
                     onPressed: onOpenSettings,
-                    child: const Text('Open Settings'),
+                    child: Text(l10n.cameraOpenSettings),
                   ),
                   TextButton(
                     onPressed: onRetry,
-                    child: const Text('Try again'),
+                    child: Text(l10n.commonTryAgain),
                   ),
                 ] else
                   FilledButton(
                     onPressed: onRetry,
-                    child: const Text('Try again'),
+                    child: Text(l10n.commonTryAgain),
                   ),
                 if (allowGallery)
                   TextButton(
                     onPressed: onGallery,
-                    child: const Text('Import from gallery'),
+                    child: Text(l10n.homeEmptyImportGallery),
                   ),
-                TextButton(onPressed: onClose, child: const Text('Close')),
+                TextButton(onPressed: onClose, child: Text(l10n.commonClose)),
               ],
             ),
           ),

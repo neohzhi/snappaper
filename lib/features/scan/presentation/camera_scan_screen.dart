@@ -1,6 +1,8 @@
+import 'package:snappaper/core/config/app_constants.dart';
 import 'package:snappaper/core/utils/app_settings.dart';
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 import 'dart:async';
 
@@ -98,9 +100,11 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   bool _watchSpeed = false;
 
   CameraController? _controller;
-  String? _error;
+  CameraProblem? _cameraProblem;
+  Object? _openError;
+  bool _noCamera = false;
 
-  /// True when [_error] is a turned-off permission the person can fix in Settings.
+  /// True when [_cameraProblem] is a turned-off permission the person can fix in Settings.
   bool _canOpenSettings = false;
   bool _initializing = true;
   FlashMode _flash = FlashMode.off;
@@ -215,7 +219,9 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     final token = ++_initToken;
     setState(() {
       _initializing = true;
-      _error = null;
+      _cameraProblem = null;
+      _openError = null;
+      _noCamera = false;
       _canOpenSettings = false;
       _tracker.reset();
       _lastRaw = null; // never verify an outline from before the reset
@@ -235,10 +241,13 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       final cameras = await availableCameras();
       if (!mounted || !_lifecycleActive || token != _initToken) return;
       if (cameras.isEmpty) {
-        throw CameraException(
-          'noCamera',
-          'No camera was found on this device.',
-        );
+        if (mounted && token == _initToken) {
+          setState(() {
+            _initializing = false;
+            _noCamera = true;
+          });
+        }
+        return;
       }
       final back = cameras.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.back,
@@ -279,7 +288,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
         final problem = CameraProblem.from(e);
         setState(() {
           _initializing = false;
-          _error = problem.message;
+          _cameraProblem = problem;
           _canOpenSettings = problem.canOpenSettings;
         });
       }
@@ -288,7 +297,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
       if (mounted && token == _initToken) {
         setState(() {
           _initializing = false;
-          _error = 'Could not open the camera: ${friendlyError(e)}';
+          _openError = e;
         });
       }
     }
@@ -354,13 +363,14 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     _steppingDown = true;
     try {
       ref.read(cameraSettingsProvider.notifier).capQuality(next);
-      _snack(
-        next == CameraQuality.standard
-            ? 'Switched to 1080p so the outline stays smooth. '
-                  'Change it in the camera menu.'
-            : 'Switched to HD (4K) so the outline stays smooth. '
-                  'Change it in the camera menu.',
-      );
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        _snack(
+          next == CameraQuality.standard
+              ? l10n.cameraSteppedDown1080
+              : l10n.cameraSteppedDown4k,
+        );
+      }
       await _restartCamera();
     } finally {
       _steppingDown = false;
@@ -684,7 +694,10 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
         return;
       }
     } catch (e) {
-      _snack('Could not take the photo: ${friendlyError(e)}');
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        _snack(l10n.cameraCaptureFailed(friendlyErrorFor(e, l10n: l10n)));
+      }
     } finally {
       if (mounted) {
         setState(() => _capturing = false);
@@ -794,7 +807,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     Navigator.of(context).pop(result);
   }
 
-  String get _hint => cameraHint(
+  String _hint(AppLocalizations l10n) => cameraHint(
     isId: _isId,
     sideLabels: widget.sideLabels,
     shotCount: _shots.length,
@@ -804,27 +817,25 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     autoHolding: _autoHolding,
     detectorUnavailable: _detector.unavailable,
     misses: _misses,
+    l10n: l10n,
   );
 
   Future<bool> _confirmDiscard() async {
     if (_shots.isEmpty) return true;
+    final l10n = AppLocalizations.of(context);
     final discard = await showAdaptiveDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
-        title: const Text('Discard captured pages?'),
-        content: Text(
-          _shots.length == 1
-              ? 'The page you captured will be lost.'
-              : 'The ${_shots.length} pages you captured will be lost.',
-        ),
+        title: Text(l10n.cameraDiscardTitle),
+        content: Text(l10n.cameraDiscardMessage(_shots.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep scanning'),
+            child: Text(l10n.cameraKeepScanning),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
+            child: Text(l10n.commonDiscard),
           ),
         ],
       ),
@@ -850,7 +861,16 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
   }
 
   Widget _body() {
-    final error = _error;
+    final l10n = AppLocalizations.of(context);
+    final String? error = _noCamera
+        ? l10n.cameraNoCameraFound
+        : _cameraProblem != null
+        ? _cameraProblem!.localizedMessage(l10n)
+        : _openError != null
+        ? l10n.cameraProblemOpenFailed(
+            friendlyErrorFor(_openError!, l10n: l10n),
+          )
+        : null;
     if (error != null) {
       return CameraErrorView(
         message: error,
@@ -915,7 +935,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
               ),
               const SizedBox(height: 8),
               CameraStatusChip(
-                text: _hint,
+                text: _hint(l10n),
                 found: _live != null && _stable >= 3,
               ),
               const Spacer(),
@@ -959,7 +979,7 @@ class _CameraScanScreenState extends ConsumerState<CameraScanScreen>
     if (opened || !mounted) return;
     AppSnack.show(
       context,
-      'Could not open Settings. Open it yourself and allow the camera for Snappaper.',
+      AppLocalizations.of(context).cameraOpenSettingsFailed(kAppName),
     );
   }
 }

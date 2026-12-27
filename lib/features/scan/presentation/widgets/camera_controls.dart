@@ -7,6 +7,7 @@ import 'package:snappaper/core/widgets/app_menu.dart';
 import 'package:snappaper/features/scan/application/captured_shots.dart';
 import 'package:snappaper/features/scan/presentation/widgets/shutter_button.dart';
 import 'package:snappaper/features/settings/application/camera_quality.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The guidance line; green once a page is locked on.
 class CameraStatusChip extends StatelessWidget {
@@ -17,14 +18,26 @@ class CameraStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color: found ? Colors.green.withValues(alpha: 0.85) : Colors.black54,
-        borderRadius: BorderRadius.circular(20),
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 14,
+          vertical: 7,
+        ),
+        decoration: BoxDecoration(
+          color: found ? Colors.green.withValues(alpha: 0.85) : Colors.black54,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Colors.white),
+        ),
       ),
-      child: Text(text, style: const TextStyle(color: Colors.white)),
     );
   }
 }
@@ -56,14 +69,15 @@ class CameraTopBar extends StatelessWidget {
 
   /// "Auto" pill in the top bar: auto-capture on/off.
   Widget _autoSwitch(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final on = autoOn;
     return Semantics(
       button: true,
       toggled: on,
-      label: 'Auto-capture',
+      label: l10n.cameraAutoCapture,
       child: Tooltip(
-        message: on ? 'Auto-capture on' : 'Auto-capture off',
+        message: on ? l10n.cameraAutoOn : l10n.cameraAutoOff,
         child: SizedBox(
           height: 48,
           child: Center(
@@ -74,7 +88,7 @@ class CameraTopBar extends StatelessWidget {
                 customBorder: const StadiumBorder(),
                 onTap: onToggleAuto,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
+                  padding: const EdgeInsetsDirectional.symmetric(
                     horizontal: 12,
                     vertical: 7,
                   ),
@@ -87,12 +101,16 @@ class CameraTopBar extends StatelessWidget {
                         color: on ? scheme.onPrimary : Colors.white,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Auto',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: on ? scheme.onPrimary : Colors.white,
+                      Flexible(
+                        child: Text(
+                          l10n.commonAuto,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: on ? scheme.onPrimary : Colors.white,
+                          ),
                         ),
                       ),
                     ],
@@ -108,33 +126,34 @@ class CameraTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final flashIcon = switch (flash) {
       FlashMode.off => Icons.flash_off,
       FlashMode.auto => Icons.flash_auto,
       _ => Icons.flashlight_on,
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
       child: Row(
         children: [
           IconButton(
             color: Colors.white,
             icon: const Icon(Icons.close),
-            tooltip: 'Close',
+            tooltip: l10n.commonClose,
             onPressed: onClose,
           ),
           const Spacer(),
-          _autoSwitch(context),
+          Flexible(child: _autoSwitch(context)),
           IconButton(
             color: Colors.white,
             icon: Icon(flashIcon),
-            tooltip: 'Flash',
+            tooltip: l10n.cameraFlashTooltip,
             onPressed: onFlash,
           ),
           AppMenuButton<String>(
             dark: true,
             iconColor: Colors.white,
-            tooltip: 'Camera options',
+            tooltip: l10n.cameraOptionsTooltip,
             onSelected: (v) {
               switch (v) {
                 case 'q_standard':
@@ -148,24 +167,24 @@ class CameraTopBar extends StatelessWidget {
               }
             },
             itemBuilder: (_) => [
-              appMenuHeader<String>('Camera quality'),
+              appMenuHeader<String>(l10n.settingsCameraQuality),
               appMenuItem<String>(
                 value: 'q_standard',
                 icon: Icons.speed_outlined,
-                label: 'Fast (1080p)',
+                label: l10n.settingsQualityFastName,
                 selected: quality == CameraQuality.standard,
               ),
               appMenuItem<String>(
                 value: 'q_hd',
                 icon: Icons.hd_outlined,
-                label: 'HD (4K)',
+                label: l10n.settingsQualityHdName,
                 selected: quality == CameraQuality.hd,
               ),
               appMenuItem<String>(
                 value: 'q_max',
                 icon: Icons.high_quality_outlined,
-                label: 'Maximum',
-                subtitle: 'Sharpest, slower outline',
+                label: l10n.settingsQualityMaxName,
+                subtitle: l10n.cameraQualityMaxSubtitle,
                 selected: quality == CameraQuality.max,
               ),
               if (allowGallery) ...[
@@ -173,7 +192,7 @@ class CameraTopBar extends StatelessWidget {
                 appMenuItem<String>(
                   value: 'gallery',
                   icon: Icons.photo_library_outlined,
-                  label: 'Import from gallery',
+                  label: l10n.homeEmptyImportGallery,
                 ),
               ],
             ],
@@ -207,14 +226,15 @@ class CameraBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: _thumb(context),
             ),
           ),
@@ -226,13 +246,20 @@ class CameraBottomBar extends StatelessWidget {
           ),
           Expanded(
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: shots.isEmpty
                   ? const SizedBox(width: 56)
                   : FilledButton.icon(
                       onPressed: finishing ? null : onDone,
                       icon: const Icon(Icons.check),
-                      label: const Text('Done'),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          l10n.commonDone,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
             ),
           ),
@@ -248,7 +275,7 @@ class CameraBottomBar extends StatelessWidget {
     final count = shots.length;
     return Semantics(
       button: true,
-      label: 'Review $count captured ${count == 1 ? 'page' : 'pages'}',
+      label: AppLocalizations.of(context).cameraReviewPagesSemantics(count),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onReview,
@@ -312,12 +339,16 @@ class FinishingOverlay extends StatelessWidget {
     return Container(
       color: Colors.black54,
       alignment: Alignment.center,
-      child: const Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 12),
-          Text('Finishing your pages…', style: TextStyle(color: Colors.white)),
+          const CircularProgressIndicator(),
+          const SizedBox(height: 12),
+          Text(
+            AppLocalizations.of(context).cameraFinishingPages,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white),
+          ),
         ],
       ),
     );

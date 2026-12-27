@@ -1,3 +1,6 @@
+import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
+
 /// The line of guidance shown over the camera.
 String cameraHint({
   required bool isId,
@@ -9,31 +12,27 @@ String cameraHint({
   required bool autoHolding,
   required bool detectorUnavailable,
   required int misses,
+  AppLocalizations? l10n,
 }) {
+  final t = l10n ?? lookupSafeAppLocalizations(null);
   if (isId && sideLabels.isNotEmpty) {
     final side = sideLabels[shotCount.clamp(0, sideLabels.length - 1)];
-    if (!found) return '$side: place the card inside the frame';
-    if (autoOn && lowConfidence) return '$side: edges unclear, tap to capture';
+    if (!found) return t.cameraHintIdPlace(side);
+    if (autoOn && lowConfidence) return t.cameraHintIdUnclear(side);
     if (autoOn) {
       return autoHolding
-          ? '$side: hold steady…'
-          : '$side: card detected, hold steady to auto-capture';
+          ? t.cameraHintIdHold(side)
+          : t.cameraHintIdDetectedAuto(side);
     }
-    return '$side: card detected, tap to capture';
+    return t.cameraHintIdDetectedManual(side);
   }
-  if (detectorUnavailable) {
-    return 'Auto-detect is off: frame the page and tap the shutter';
-  }
+  if (detectorUnavailable) return t.cameraHintDetectorOff;
   if (!found) {
-    return misses >= 15
-        ? 'No page edges found: try a plain, contrasting background'
-        : 'Looking for the page…';
+    return misses >= 15 ? t.cameraHintNoEdges : t.cameraHintLooking;
   }
-  if (autoOn && lowConfidence) return 'Edges unclear: tap to capture';
+  if (autoOn && lowConfidence) return t.cameraHintUnclear;
   if (autoOn) {
-    return autoHolding
-        ? 'Hold steady…'
-        : 'Page found: hold steady to auto-capture';
+    return autoHolding ? t.cameraHintHoldSteady : t.cameraHintFoundAuto;
   }
-  return 'Page found: tap to capture';
+  return t.cameraHintFoundManual;
 }

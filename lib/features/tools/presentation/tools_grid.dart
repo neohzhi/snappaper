@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/tool_icon_tile.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The shortcuts at the top of the library: round icons in rows of
 /// [AppTools.gridColumns], the last one always More tools. With the default
@@ -24,6 +25,7 @@ class ToolsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // More tools always fits: tools beyond the free slots are left out of the
     // row (they are all on the More tools screen).
     final shown = tools.take(AppTools.maxPinned).toList();
@@ -32,7 +34,7 @@ class ToolsGrid extends StatelessWidget {
         ToolIconTile(
           key: ValueKey('tool-${t.id.name}'),
           icon: t.icon,
-          label: t.label,
+          label: t.localizedLabel(l10n),
           enabled: enabled,
           onTap: () => onTool(t.id),
         ),
@@ -40,7 +42,7 @@ class ToolsGrid extends StatelessWidget {
       ToolIconTile(
         key: const ValueKey('tool-more'),
         icon: Icons.apps_rounded,
-        label: 'More tools',
+        label: l10n.toolsMoreTools,
         onTap: onMore,
       ),
     ];
@@ -64,9 +66,9 @@ class ToolsGrid extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: 'Quick tools',
+      label: l10n.toolsQuickTools,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 4),
         child: Column(children: rows),
       ),
     );

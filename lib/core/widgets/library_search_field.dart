@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The rounded "search" field used on the library and on the document
 /// pickers, so they look and behave the same: a search icon that takes the
@@ -12,7 +13,7 @@ class LibrarySearchField extends StatelessWidget {
     required this.onChanged,
     required this.onSubmitted,
     required this.onClear,
-    this.hintText = 'Search titles and scanned text',
+    this.hintText,
   });
 
   final TextEditingController controller;
@@ -20,10 +21,11 @@ class LibrarySearchField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
   final VoidCallback onClear;
-  final String hintText;
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
@@ -56,7 +58,7 @@ class LibrarySearchField extends StatelessWidget {
           onTapOutside: (_) => focusNode.unfocus(),
           style: text.bodyLarge,
           decoration: InputDecoration(
-            hintText: hintText,
+            hintText: hintText ?? l10n.commonSearchHint,
             prefixIcon: Icon(
               Icons.search_rounded,
               color: focused ? scheme.primary : scheme.onSurfaceVariant,
@@ -69,7 +71,7 @@ class LibrarySearchField extends StatelessWidget {
                   ? IconButton(
                       key: const ValueKey('clear'),
                       icon: const Icon(Icons.close_rounded),
-                      tooltip: 'Clear search',
+                      tooltip: l10n.commonClearSearch,
                       onPressed: onClear,
                     )
                   : const SizedBox.shrink(key: ValueKey('empty')),

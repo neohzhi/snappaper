@@ -9,6 +9,7 @@ import 'package:snappaper/features/consent/start_destination.dart';
 import 'package:snappaper/features/legal/privacy_policy_screen.dart';
 import 'package:snappaper/features/legal/terms_of_service_screen.dart';
 import 'package:snappaper/features/onboarding/onboarding_screen.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Shows [child] once the current Terms and Privacy Policy are accepted and
 /// the first-run intro is done, and the consent screen (then the intro) until
@@ -95,12 +96,13 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         .accept(ageConfirmed: widget.showAgeCheck && _ageOk);
     if (saved) return; // the gate swaps this screen for the app
     if (!mounted) return;
-    AppSnack.show(context, 'Could not save your choice. Please try again.');
+    AppSnack.show(context, AppLocalizations.of(context).consentSaveError);
     setState(() => _busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final link = TextStyle(
@@ -116,7 +118,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 32, 24, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -132,8 +134,8 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                       header: true,
                       child: Text(
                         widget.reconsent
-                            ? 'We updated our terms'
-                            : 'Before you start',
+                            ? l10n.consentTitleReconsent
+                            : l10n.consentTitleFirst,
                         style: text.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -142,44 +144,38 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                     const SizedBox(height: 8),
                     Text(
                       widget.reconsent
-                          ? 'Please review the updated documents to keep using '
-                                '$kAppName.'
-                          : '$kAppName scans and stores your documents on '
-                                'this phone. Here is what that means:',
+                          ? l10n.consentIntroReconsent(kAppName)
+                          : l10n.consentIntroFirst(kAppName),
                       style: text.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                         height: 1.45,
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const _Point(
+                    _Point(
                       icon: Icons.phone_android_rounded,
-                      text:
-                          'Your scans stay on this device. They are not '
-                          'uploaded anywhere.',
+                      text: l10n.consentPointLocal,
                     ),
-                    const _Point(
+                    _Point(
                       icon: Icons.block_rounded,
-                      text: 'No accounts, ads, analytics or tracking.',
+                      text: l10n.consentPointNoTracking,
                     ),
-                    const _Point(
+                    _Point(
                       icon: Icons.ios_share_rounded,
-                      text:
-                          'There is no backup. Export or share copies of '
-                          'anything you need to keep.',
+                      text: l10n.consentPointNoBackup,
                     ),
                     const SizedBox(height: 12),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.description_outlined),
-                      title: const Text('Terms of Service'),
+                      title: Text(l10n.aboutTermsOfService),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openTerms,
                     ),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.privacy_tip_outlined),
-                      title: const Text('Privacy Policy'),
+                      title: Text(l10n.aboutPrivacyPolicy),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openPrivacy,
                     ),
@@ -202,19 +198,19 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                                   TextSpan(
                                     style: text.bodyMedium,
                                     children: [
-                                      const TextSpan(text: 'I agree to the '),
+                                      TextSpan(text: l10n.consentAgreePrefix),
                                       TextSpan(
-                                        text: 'Terms of Service',
+                                        text: l10n.aboutTermsOfService,
                                         style: link,
                                         recognizer: _termsTap,
                                       ),
-                                      const TextSpan(text: ' and '),
+                                      TextSpan(text: l10n.consentAgreeMiddle),
                                       TextSpan(
-                                        text: 'Privacy Policy',
+                                        text: l10n.aboutPrivacyPolicy,
                                         style: link,
                                         recognizer: _privacyTap,
                                       ),
-                                      const TextSpan(text: '.'),
+                                      TextSpan(text: l10n.consentAgreeSuffix),
                                     ],
                                   ),
                                 ),
@@ -240,7 +236,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                                 ),
                                 Expanded(
                                   child: Text(
-                                    'I am 13 or older.',
+                                    l10n.consentAgeConfirm,
                                     style: text.bodyMedium,
                                   ),
                                 ),
@@ -254,7 +250,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 16),
               child: Column(
                 children: [
                   ConstrainedBox(
@@ -270,12 +266,16 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Agree and continue'),
+                          : Text(
+                              l10n.consentContinue,
+                              textAlign: TextAlign.center,
+                            ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'If you do not agree, please close the app.',
+                    l10n.consentDeclineNote,
+                    textAlign: TextAlign.center,
                     style: text.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

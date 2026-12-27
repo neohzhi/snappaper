@@ -1,3 +1,5 @@
+import 'package:snappaper/l10n/app_localizations.dart';
+
 /// When the crop screen should ask the person to check the auto outline.
 ///
 /// The learned page model is wrong mostly on stacks and on sheets lying on other
@@ -23,4 +25,9 @@ class OutlineReview {
   static String message({required bool found}) => found
       ? 'Check the outline. Drag the corners onto the page edge.'
       : 'No page found. Drag the corners onto the page edge.';
+
+  static String localizedMessage(
+    AppLocalizations l10n, {
+    required bool found,
+  }) => found ? l10n.cropOutlineCheck : l10n.cropOutlineNotFound;
 }

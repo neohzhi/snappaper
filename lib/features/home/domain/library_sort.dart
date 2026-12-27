@@ -1,4 +1,5 @@
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// How the document library can be ordered.
 ///
@@ -15,6 +16,16 @@ enum LibrarySort {
 
   /// Text shown in the sort menu.
   final String label;
+
+  /// Localized text shown in the sort menu.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    LibrarySort.newest => l10n.sortNewest,
+    LibrarySort.oldest => l10n.sortOldest,
+    LibrarySort.name => l10n.sortNameAsc,
+    LibrarySort.nameDescending => l10n.sortNameDesc,
+    LibrarySort.pages => l10n.sortMostPages,
+    LibrarySort.fewestPages => l10n.sortFewestPages,
+  };
 
   /// Order of the rows in the sort menu.
   static const List<LibrarySort> menuOrder = [

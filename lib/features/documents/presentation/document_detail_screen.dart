@@ -38,6 +38,7 @@ import 'package:flutter/services.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/features/documents/application/import_queue.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 enum _Menu { addPages, openPdf, removeSignature, deletePage, rename, delete }
 
@@ -163,17 +164,18 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   Future<void> _runInitialAction() async {
     final action = widget.initialAction;
     if (!mounted || action == null) return;
+    final l10n = AppLocalizations.of(context);
     if (_doc.pageCount < action.minPages) {
       _snack(
         action.minPages > 1
-            ? 'This document needs at least ${action.minPages} pages.'
-            : 'This document has no pages.',
+            ? l10n.docNeedsMinPages(action.minPages)
+            : l10n.docNoPages,
       );
       return;
     }
     // Renaming stays available while pages are being enhanced.
     if (_working && action != DocumentAction.rename) {
-      _snack('Pages are still being prepared. Try again in a moment.');
+      _snack(l10n.docStillPreparing);
       return;
     }
     if (action.opensEditor) setState(() => _editing = true);
@@ -227,12 +229,12 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     AppSnack.show(context, message);
   }
 
-  String get _filterLabel => switch (_doc.filter) {
-    ImageFilters.auto => 'No shadow',
-    ImageFilters.bw => 'Black & white',
-    ImageFilters.gray => 'Grayscale',
-    'custom' => 'Custom',
-    _ => 'Original',
+  String _filterLabel(AppLocalizations l10n) => switch (_doc.filter) {
+    ImageFilters.auto => l10n.filterNoShadow,
+    ImageFilters.bw => l10n.filterBw,
+    ImageFilters.gray => l10n.filterGrayscale,
+    'custom' => l10n.filterCustom,
+    _ => l10n.filterOriginal,
   };
 
   /// Runs a storage operation that returns the updated document.
@@ -246,7 +248,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       await op();
       return true;
     } catch (e) {
-      _snack('$errorPrefix: ${friendlyError(e)}');
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        _snack('$errorPrefix: ${friendlyErrorFor(e, l10n: l10n)}');
+      }
       return false;
     } finally {
       _setBusy(null);
@@ -274,10 +279,11 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     final p = _doc.pdfPath;
     if (p != null && await File(p).exists()) return true;
     if (!mounted) return false;
+    final l10n = AppLocalizations.of(context);
     final ok = await _run(
       () => _storage.ensurePdf(_doc),
-      'Preparing PDF…',
-      'Could not build the PDF',
+      l10n.homePreparingPdf,
+      l10n.docBuildPdfFailed,
     );
     if (!ok) return false;
     final updated = _doc.pdfPath;
@@ -286,6 +292,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   Future<void> _openPdf() => _guardModal(() async {
     if (!await _ensurePdf() || !mounted) return;
+    final l10n = AppLocalizations.of(context);
     final path = _doc.pdfPath;
     if (path != null && await File(path).exists()) {
       // Viewers show (and re-share) the file's name, so open a copy that
@@ -297,11 +304,11 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       );
       final result = await OpenFilex.open(named);
       if (result.type != ResultType.done) {
-        _snack('Could not open PDF: ${result.message}');
+        _snack(l10n.docOpenPdfFailed(result.message));
       }
       return;
     }
-    _snack('No PDF file available for this document.');
+    _snack(l10n.docNoPdfAvailable);
   });
 
   Future<void> _openOcr() => _guardModal(() async {
@@ -313,7 +320,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   /// Reorder pages: its own screen, straight from the Page tab.
   Future<void> _reorderPages() => _guardModal(() async {
     if (_doc.imagePaths.length < 2) {
-      _snack('Reordering needs at least 2 pages.');
+      _snack(AppLocalizations.of(context).docReorderMinPages);
       return;
     }
     final changed = await Navigator.of(context).push<bool>(
@@ -325,7 +332,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   /// Manage pages: select several, then split them out or delete them.
   Future<void> _managePages() => _guardModal(() async {
     if (_doc.imagePaths.length < 2) {
-      _snack('Managing pages needs at least 2 pages.');
+      _snack(AppLocalizations.of(context).docManageMinPages);
       return;
     }
     final changed = await Navigator.of(context).push<bool>(
@@ -335,22 +342,23 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   });
 
   Future<void> _addPages() => _guardModal(() async {
+    final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<_AddSource>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SheetTile(
                 icon: Icons.document_scanner_outlined,
-                title: 'Scan more pages',
+                title: l10n.docScanMorePages,
                 onTap: () => Navigator.pop(ctx, _AddSource.scan),
               ),
               SheetTile(
                 icon: Icons.photo_library_outlined,
-                title: 'Import from gallery',
+                title: l10n.homeEmptyImportGallery,
                 onTap: () => Navigator.pop(ctx, _AddSource.gallery),
               ),
             ],
@@ -388,23 +396,27 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         paths = await _capture.pickFromGallery();
       }
     } catch (e) {
-      _snack('Could not add pages: ${friendlyError(e)}');
+      if (mounted) {
+        final t = AppLocalizations.of(context);
+        _snack(t.docAddPagesFailed(friendlyErrorFor(e, l10n: t)));
+      }
       return;
     }
     if (paths.isEmpty || !mounted) return;
 
     final before = _doc.pageCount;
+    final t = AppLocalizations.of(context);
     final ok = await _run(
       () => _storage.appendPages(
         _doc,
         paths,
         tempSources: sources,
-        onProgress: (p, t) {
-          _setBusy('Filtering page $p of $t…');
+        onProgress: (p, total) {
+          _setBusy(t.docFilteringPage(p, total));
         },
       ),
-      'Adding pages…',
-      'Could not add pages',
+      t.docAddingPages,
+      t.docAddPagesFailedPrefix,
     );
     if (ok && mounted && _pageController.hasClients) {
       _pageController.animateToPage(
@@ -412,7 +424,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
-      _snack('Added ${_doc.pageCount - before} page(s)');
+      _snack(t.docAddedPagesCount(_doc.pageCount - before));
     }
   });
 
@@ -431,7 +443,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         active != null &&
         active.before.id == before.id &&
         listEquals(active.expectedImagePaths, before.imagePaths);
-    _setBusy('Deleting page…');
+    final l10n = AppLocalizations.of(context);
+    _setBusy(l10n.docDeletingPage);
     Directory? backup;
     List<String>? afterPaths;
     try {
@@ -444,7 +457,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     } catch (e) {
       await storage.discardBackup(backup);
       backup = null;
-      _snack('Could not delete page: ${friendlyError(e)}');
+      if (mounted) {
+        final t = AppLocalizations.of(context);
+        _snack(t.docDeletePageFailed(friendlyErrorFor(e, l10n: t)));
+      }
     } finally {
       _setBusy(null);
     }
@@ -467,15 +483,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       token: token,
     );
     _pendingPageUndo = pending;
+    final snackL10n = AppLocalizations.of(context);
     unawaited(HapticFeedback.mediumImpact());
     unawaited(
       AppSnack.show(
         context,
         pending.count == 1
-            ? 'Page ${index + 1} deleted'
-            : '${pending.count} pages deleted',
+            ? snackL10n.docPageDeletedSingle(index + 1)
+            : snackL10n.docPagesDeletedMulti(pending.count),
         duration: const Duration(seconds: 5),
-        actionLabel: 'Undo',
+        actionLabel: snackL10n.commonUndo,
         protect: true,
       ).closed.then((reason) async {
         // Ignore superseded snackbars replaced by a coalesced page delete.
@@ -488,7 +505,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 !listEquals(latest.imagePaths, pending.expectedImagePaths)) {
               await storage.discardBackup(pending.backup);
               if (mounted) {
-                _snack('Document changed; could not undo page delete.');
+                _snack(AppLocalizations.of(context).docUndoDeleteChanged);
               }
               return;
             }
@@ -501,7 +518,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           } catch (e) {
             await storage.discardBackup(pending.backup);
             if (mounted) {
-              _snack('Could not restore page: ${friendlyError(e)}');
+              final t = AppLocalizations.of(context);
+              _snack(t.docRestorePageFailed(friendlyErrorFor(e, l10n: t)));
             }
           }
         } else {
@@ -515,7 +533,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     if (_busy) return;
     unawaited(HapticFeedback.selectionClick());
     final saved = await _library.toggleFavorite(_doc);
-    if (!saved && mounted) _snack('Could not update favorites');
+    if (!saved && mounted) {
+      _snack(AppLocalizations.of(context).homeUpdateFavFailed);
+    }
   }
 
   Future<void> _renameDocument() => _guardModal(() async {
@@ -528,7 +548,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       try {
         await _storage.updateDocumentTitle(_doc.id, newTitle);
       } catch (e) {
-        _snack('Could not rename: ${friendlyError(e)}');
+        if (mounted) {
+          final t = AppLocalizations.of(context);
+          _snack(t.docRenameFailed(friendlyErrorFor(e, l10n: t)));
+        }
       }
     }
   });
@@ -536,27 +559,29 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   /// Asks first, then hides the document and offers Undo for a few seconds.
   Future<void> _deleteDocument({bool onlyPage = false}) =>
       _guardModal(() async {
+        final l10n = AppLocalizations.of(context);
         final confirm = await showConfirmDeleteDialog(
           context,
-          title: onlyPage ? 'Delete the only page?' : 'Delete document?',
+          title: onlyPage
+              ? l10n.docDeleteOnlyPageTitle
+              : l10n.docDeleteDocumentTitle,
           message: onlyPage
-              ? 'This is the only page, so the whole document will be deleted. '
-                    'You can still undo right after.'
-              : 'The document and its PDF will be removed from this device. '
-                    'You can still undo right after.',
+              ? l10n.docDeleteOnlyPageMsg
+              : l10n.docDeleteDocumentMsg,
           preview: DeletePreview(
             thumbnail: DocThumbnail(
               path: _doc.imagePaths.isNotEmpty ? _doc.imagePaths.first : null,
               cacheWidth: 200,
             ),
             title: _doc.title,
-            subtitle: pluralPages(_doc.pageCount),
+            subtitle: pluralPages(_doc.pageCount, l10n: l10n),
           ),
         );
         if (!confirm || !mounted) return;
 
         // Hide it at once and delete for real when the Undo notice goes away,
         // coalescing consecutive deletes with the library controller.
+        final snackL10n = AppLocalizations.of(context);
         unawaited(HapticFeedback.mediumImpact());
         final doc = _doc;
         final library = _library;
@@ -566,10 +591,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           AppSnack.show(
             context,
             staged.count == 1
-                ? 'Deleted "${doc.title}"'
-                : 'Deleted ${staged.count} documents',
+                ? snackL10n.homeDeletedSingleSnack(doc.title)
+                : snackL10n.homeDeletedMultiSnack(staged.count),
             duration: const Duration(seconds: 5),
-            actionLabel: 'Undo',
+            actionLabel: snackL10n.commonUndo,
             protect: true,
           ).closed.then(
             (reason) => library.resolveUndoDelete(
@@ -583,6 +608,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -595,7 +622,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       }
     });
 
-    if (_editing) return _buildEditMode(scheme);
+    if (_editing) return _buildEditMode(scheme, l10n);
 
     // One tint used for both the Scaffold and the body, so no straight seam
     // shows behind the bars' rounded corners.
@@ -631,8 +658,11 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 ),
                 Text(
                   _working
-                      ? 'Enhancing ${_doc.readyCount} of ${_doc.pageCount} pages'
-                      : '${pluralPages(_doc.pageCount)} · $_filterLabel · ${formatDocDate(_doc.createdAt)}',
+                      ? l10n.docEnhancingSubtitle(
+                          _doc.readyCount,
+                          _doc.pageCount,
+                        )
+                      : '${pluralPages(_doc.pageCount, l10n: l10n)} · ${_filterLabel(l10n)} · ${formatDocDate(_doc.createdAt, l10n: l10n, locale: locale)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -645,9 +675,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: _doc.favorite
-                ? 'Remove from favorites'
-                : 'Add to favorites',
+            tooltip: _doc.favorite ? l10n.homeFavRemove : l10n.homeFavAdd,
             onPressed: _busy ? null : _toggleFavorite,
             icon: Icon(
               _doc.favorite ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -655,7 +683,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             ),
           ),
           AppMenuButton<_Menu>(
-            tooltip: 'More options',
+            tooltip: l10n.commonMoreOptions,
             enabled: !_busy,
             onSelected: (m) {
               switch (m) {
@@ -678,13 +706,13 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 appMenuItem<_Menu>(
                   value: _Menu.addPages,
                   icon: Icons.add_photo_alternate_outlined,
-                  label: 'Add pages',
+                  label: l10n.docAddPages,
                 ),
               if (_doc.pageCount > 0 && !_working)
                 appMenuItem<_Menu>(
                   value: _Menu.openPdf,
                   icon: Icons.open_in_new_rounded,
-                  label: 'Open PDF',
+                  label: l10n.docOpenPdf,
                 ),
               if (!_working &&
                   _doc.hasOriginals &&
@@ -692,25 +720,25 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 appMenuItem<_Menu>(
                   value: _Menu.removeSignature,
                   icon: Icons.gesture,
-                  label: 'Remove signature',
+                  label: l10n.docRemoveSignature,
                 ),
               appMenuItem<_Menu>(
                 value: _Menu.rename,
                 icon: Icons.edit_outlined,
-                label: 'Rename',
+                label: l10n.commonRename,
               ),
               appMenuDivider,
               if (_doc.pageCount > 1 && !_working)
                 appMenuItem<_Menu>(
                   value: _Menu.deletePage,
                   icon: Icons.layers_clear_outlined,
-                  label: 'Delete this page',
+                  label: l10n.docDeleteThisPage,
                   destructive: true,
                 ),
               appMenuItem<_Menu>(
                 value: _Menu.delete,
                 icon: Icons.delete_outline_rounded,
-                label: 'Delete document',
+                label: l10n.docDeleteDocument,
                 destructive: true,
               ),
             ],
@@ -729,7 +757,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             LinearProgressIndicator(
               minHeight: 3,
               value: _doc.readyCount / _doc.pageCount,
-              semanticsLabel: 'Enhancing pages',
+              semanticsLabel: l10n.docEnhancingSemantics,
             ),
           Expanded(
             child: Container(color: stageColor, child: _buildPageStage()),
@@ -796,7 +824,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   /// Edit mode, built from the same [EditorScaffold] as Crop, Filter, Adjust,
   /// Sign and Eraser: page on the stage, pager pill, tools sheet, ✕ Edit ✓.
-  Widget _buildEditMode(ColorScheme scheme) {
+  Widget _buildEditMode(ColorScheme scheme, AppLocalizations l10n) {
     final hasPages = _doc.imagePaths.isNotEmpty;
     final edit = _doc.editOf(_currentPage);
 
@@ -804,23 +832,23 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       0 => [
         EditorToolAction(
           icon: Icons.crop_rounded,
-          label: 'Crop',
+          label: l10n.commonCrop,
           onTap: _busy || !hasPages ? null : _editor.crop,
         ),
         EditorToolAction(
           icon: Icons.auto_fix_high,
-          label: 'Filter',
+          label: l10n.commonFilter,
           onTap: _busy || !hasPages ? null : _editor.filter,
         ),
         EditorToolAction(
           icon: Icons.tune_rounded,
-          label: 'Adjust',
+          label: l10n.commonAdjust,
           dot: !(edit?.adjust?.isDefault ?? true),
           onTap: _busy || !hasPages ? null : _editor.adjust,
         ),
         EditorToolAction(
           icon: Icons.text_fields_rounded,
-          label: 'Edit Text',
+          label: l10n.toolEditText,
           dot: _doc.hasText,
           onTap: _busy ? null : _openOcr,
         ),
@@ -828,57 +856,53 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       1 => [
         EditorToolAction(
           icon: Icons.draw_outlined,
-          label: 'Sign',
+          label: l10n.toolSign,
           dot: edit?.isSigned ?? false,
           onTap: _busy || !hasPages ? null : _editor.sign,
         ),
         EditorToolAction(
           icon: Icons.auto_fix_normal_outlined,
-          label: 'Eraser',
+          label: l10n.toolEraser,
           onTap: _busy || !hasPages ? null : () => _editor.erase(),
         ),
         EditorToolAction(
           icon: Icons.back_hand_outlined,
-          label: 'No Fingers',
+          label: l10n.toolRemoveFingers,
           onTap: _busy || !hasPages ? null : _editor.removeFingers,
         ),
         EditorToolAction(
           icon: Icons.edit_off_outlined,
-          label: 'Remove Ink',
+          label: l10n.toolRemoveInk,
           onTap: _busy || !hasPages ? null : _editor.removeHandwriting,
         ),
         if (_doc.hasOriginals && (edit?.isSigned ?? false))
           EditorToolAction(
             icon: Icons.gesture,
-            label: 'Remove Sign',
+            label: l10n.docEditRemoveSign,
             onTap: _busy ? null : () => _editor.removeSignatures(_currentPage),
           ),
       ],
       _ => [
         EditorToolAction(
           icon: Icons.swap_vert_rounded,
-          label: 'Reorder',
+          label: l10n.docEditReorder,
           onTap: _busy || _doc.pageCount < 2 ? null : _reorderPages,
-          onDisabledTap: _busy
-              ? null
-              : () => _snack('Add a second page to reorder pages.'),
+          onDisabledTap: _busy ? null : () => _snack(l10n.docReorderHintSnack),
         ),
         EditorToolAction(
           icon: Icons.grid_view_rounded,
-          label: 'Manage',
+          label: l10n.docEditManage,
           onTap: _busy || _doc.pageCount < 2 ? null : _managePages,
-          onDisabledTap: _busy
-              ? null
-              : () => _snack('Add a second page to manage pages.'),
+          onDisabledTap: _busy ? null : () => _snack(l10n.docManageHintSnack),
         ),
         EditorToolAction(
           icon: Icons.delete_outline,
-          label: 'Delete Page',
+          label: l10n.docEditDeletePage,
           onTap: _busy || !hasPages ? null : _deleteCurrentPage,
         ),
         EditorToolAction(
           icon: Icons.drive_file_rename_outline,
-          label: 'Rename',
+          label: l10n.commonRename,
           onTap: _busy ? null : _renameDocument,
         ),
       ],
@@ -887,7 +911,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     void leave() => setState(() => _editing = false);
 
     return EditorScaffold(
-      title: 'Edit',
+      title: l10n.commonEdit,
       busy: _busy,
       busyLabel: _busyLabel,
       onClose: leave, // system back

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
     show LicenseEntry, LicenseParagraph, LicenseRegistry, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 final RegExp _licenseHeading = RegExp(
   r'^(apache license|version\s*\d|mit license|bsd\b|gnu\b|the (mit|bsd|apache)|'
@@ -77,13 +78,11 @@ class _LicensesScreenState extends State<LicensesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Open-source licences'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(l10n.licensesTitle), centerTitle: true),
       body: SafeArea(
         child: FutureBuilder<GroupedLicenses>(
           future: _future,
@@ -101,12 +100,12 @@ class _LicensesScreenState extends State<LicensesScreen> {
                         color: scheme.error,
                       ),
                       const SizedBox(height: 12),
-                      const Text('Could not load open-source licences.'),
+                      Text(l10n.licensesLoadError, textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         onPressed: () => setState(() => _future = _load()),
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Try again'),
+                        label: Text(l10n.commonTryAgain),
                       ),
                     ],
                   ),
@@ -119,7 +118,7 @@ class _LicensesScreenState extends State<LicensesScreen> {
             }
             final rows = <(String, List<LicenseEntry>)>[
               for (final e in data.byPackage.entries) (e.key, e.value),
-              if (data.other.isNotEmpty) ('Other', data.other),
+              if (data.other.isNotEmpty) (l10n.licensesOtherGroup, data.other),
             ];
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),

@@ -11,6 +11,7 @@ import 'package:snappaper/features/home/presentation/widgets/document_card.dart'
 import 'package:snappaper/features/home/presentation/widgets/info_badge.dart';
 import 'package:snappaper/features/home/presentation/widgets/selection_mark.dart';
 import 'package:snappaper/features/tools/domain/document_choice.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// One document (an edit tool) or several (merge).
 enum ChooseMode { single, merge }
@@ -149,6 +150,7 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
   @override
   Widget build(BuildContext context) {
     _syncIndex();
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final merge = widget.mode == ChooseMode.merge;
     final searching = normalizeSearchText(_query).isNotEmpty;
@@ -160,14 +162,14 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
       body = const Center(child: CircularProgressIndicator());
     } else if (shown.isEmpty) {
       final message = widget.documents.isEmpty
-          ? 'No documents yet'
+          ? l10n.chooseDocEmpty
           : _eligible.isEmpty
-          ? 'No documents with ${widget.minPages} or more pages'
-          : 'No matching documents';
+          ? l10n.chooseDocEmptyMinPages(widget.minPages)
+          : l10n.chooseDocNoMatch;
       body = _EmptyState(message: message);
     } else {
       body = ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
         itemCount: shown.length,
         itemBuilder: (context, i) {
           final doc = shown[i];
@@ -185,9 +187,9 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
                     children: [
                       if (selected)
                         Padding(
-                          padding: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsetsDirectional.only(end: 6),
                           child: Semantics(
-                            label: 'Merge position ${order + 1}',
+                            label: l10n.chooseDocMergePosition(order + 1),
                             excludeSemantics: true,
                             child: InfoBadge(label: '${order + 1}'),
                           ),
@@ -214,7 +216,7 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
           children: [
             if (_eligible.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
                 child: LibrarySearchField(
                   controller: _controller,
                   focusNode: _focus,
@@ -225,13 +227,15 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
               ),
             if (searching && shown.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 4),
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
-                      '${shown.length} ${shown.length == 1 ? 'result' : 'results'}',
+                      l10n.resultCount(shown.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -249,7 +253,7 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
                 child: merge
                     ? FilledButton.icon(
                         key: const ValueKey('choose-merge'),
@@ -259,8 +263,10 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
                         icon: const Icon(Icons.merge_type),
                         label: Text(
                           _picked.length >= 2
-                              ? 'Merge ${_picked.length} documents'
-                              : 'Pick two or more',
+                              ? l10n.chooseDocMergeAction(_picked.length)
+                              : l10n.chooseDocPickTwoOrMore,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         onPressed: _picked.length >= 2
                             ? () =>
@@ -274,7 +280,11 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
                           minimumSize: const Size.fromHeight(52),
                         ),
                         icon: const Icon(Icons.folder_open_rounded),
-                        label: const Text('Choose file from device'),
+                        label: Text(
+                          l10n.chooseDocFromDevice,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         onPressed: () =>
                             Navigator.of(context).pop(const DeviceFile()),
                       ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Frame for the small static example screens on the intro slides.
 ///
@@ -58,8 +59,10 @@ class SamplePreview extends StatelessWidget {
                               vertical: 2,
                             ),
                             child: Text(
-                              'SAMPLE',
+                              AppLocalizations.of(context)
+                                  .onboardingSampleBadge,
                               maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: text.labelSmall?.copyWith(
                                 color: scheme.onTertiaryContainer,
                                 fontWeight: FontWeight.w800,

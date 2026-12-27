@@ -1,12 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/tools/domain/app_tool.dart';
 import 'package:snappaper/features/tools/presentation/more_tools_screen.dart';
 import 'package:snappaper/features/tools/presentation/tools_grid.dart';
 
 Widget _host(Widget child, {double textScale = 1, Brightness? dark}) {
   return MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: kAppLocalizationsDelegates,
+    supportedLocales: kSupportedLocales,
+    localeListResolutionCallback: resolveAppLocaleList,
     theme: dark == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
     builder: (context, c) => MediaQuery(
       data: MediaQuery.of(context)
@@ -140,6 +145,10 @@ void main() {
     ToolId? result;
     await t.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         theme: AppTheme.light(),
         home: Builder(
           builder: (context) => Scaffold(

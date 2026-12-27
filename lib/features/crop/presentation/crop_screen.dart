@@ -12,6 +12,7 @@ import 'package:snappaper/features/crop/presentation/widgets/crop_painter.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Full-screen "crop to paper" editor: 4 corner handles + 4 edge handles,
 /// magnifier while dragging, auto-detect. Pops with the chosen [Quad]
@@ -292,16 +293,17 @@ class _CropScreenState extends State<CropScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final ok = PerspectiveCrop.isUsable(_q);
     return EditorScaffold(
-      title: 'Crop',
+      title: l10n.commonCrop,
       // Crop handles sit at the photo's edge, so the pills keep their own row.
       overlapStage: false,
       // Backing out after edits asks first, so a stray tap can't throw away a
       // carefully placed frame. The photo itself is never modified.
       dirty: _touched,
-      discardMessage: 'The crop you just adjusted will not be applied.',
+      discardMessage: l10n.cropDiscardMessage,
       onConfirm: !ok || _detecting || _loadError
           ? null
           : () =>
@@ -311,12 +313,12 @@ class _CropScreenState extends State<CropScreen> {
           children: [
             EditorGroupButton(
               icon: Icons.rotate_left_rounded,
-              tooltip: 'Rotate left',
+              tooltip: l10n.commonRotateLeft,
               onPressed: () => _rotate(clockwise: false),
             ),
             EditorGroupButton(
               icon: Icons.rotate_right_rounded,
-              tooltip: 'Rotate right',
+              tooltip: l10n.commonRotateRight,
               onPressed: () => _rotate(clockwise: true),
             ),
           ],
@@ -326,14 +328,14 @@ class _CropScreenState extends State<CropScreen> {
         if (_saved != null)
           EditorActionPill(
             icon: Icons.restart_alt,
-            label: 'Reset',
+            label: l10n.commonReset,
             onTap: _resetToSaved,
           ),
       ],
       stage: _loadError
           ? Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsetsDirectional.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -343,10 +345,7 @@ class _CropScreenState extends State<CropScreen> {
                       color: scheme.error,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Could not load this image for cropping.',
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(l10n.cropLoadError, textAlign: TextAlign.center),
                   ],
                 ),
               ),
@@ -425,7 +424,7 @@ class _CropScreenState extends State<CropScreen> {
           children: [
             EditorToolAction(
               icon: Icons.auto_awesome,
-              label: 'Auto detect',
+              label: l10n.cropAutoDetect,
               onTap: _detecting
                   ? null
                   : () async {
@@ -435,7 +434,7 @@ class _CropScreenState extends State<CropScreen> {
             ),
             EditorToolAction(
               icon: Icons.crop_free,
-              label: 'Full image',
+              label: l10n.cropFullImage,
               onTap: () => setState(() {
                 _q = PerspectiveCrop.full();
                 _touched = true;
@@ -477,7 +476,10 @@ class _ReviewHint extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  OutlineReview.message(found: found),
+                  OutlineReview.localizedMessage(
+                    AppLocalizations.of(context),
+                    found: found,
+                  ),
                   style: TextStyle(
                     fontSize: 13,
                     color: scheme.onInverseSurface,

@@ -4,6 +4,7 @@ import 'package:snappaper/features/id_card/domain/id_card.dart';
 import 'package:snappaper/features/id_card/presentation/widgets/watermark_band.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Bottom sheet to write the stamp text with a live preview of the result.
 /// Returns the normalised text, or null if dismissed.
@@ -102,6 +103,7 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final canAddDate =
@@ -112,21 +114,20 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Watermark text',
+              l10n.watermarkSheetTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Say who the copy is for and why. A copy marked this way is '
-              'much harder to reuse for anything else.',
+              l10n.watermarkSheetDesc,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -149,13 +150,13 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _apply(),
               decoration: InputDecoration(
-                labelText: 'Stamp text',
+                labelText: l10n.watermarkFieldLabel,
                 hintText: 'FOR VERIFICATION PURPOSE',
                 border: const OutlineInputBorder(),
                 suffixIcon: _controller.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear',
+                        tooltip: l10n.commonClear,
                         icon: const Icon(Icons.cancel_rounded),
                         onPressed: () => _set(''),
                       ),
@@ -170,7 +171,7 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
                   ActionChip(label: Text(s), onPressed: () => _set(s)),
                 ActionChip(
                   avatar: const Icon(Icons.event_outlined, size: 18),
-                  label: const Text('Add today\u2019s date'),
+                  label: Text(l10n.watermarkAddDate),
                   onPressed: canAddDate ? _addDate : null,
                 ),
               ],
@@ -181,7 +182,10 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.commonCancel, maxLines: 1),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -190,7 +194,10 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
                   child: FilledButton.icon(
                     onPressed: _valid ? _apply : null,
                     icon: const Icon(Icons.check_rounded),
-                    label: const Text('Apply watermark'),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.watermarkApply, maxLines: 1),
+                    ),
                   ),
                 ),
               ],

@@ -1,0 +1,3933 @@
+{
+  "@@locale": "en",
+  "appTitle": "Snappaper",
+  "@appTitle": {
+    "description": "App title"
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Cancel button"
+  },
+  "commonDone": "Done",
+  "@commonDone": {
+    "description": "Done button"
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Save button"
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Delete button"
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "Undo action"
+  },
+  "commonRedo": "Redo",
+  "@commonRedo": {
+    "description": "Redo action"
+  },
+  "commonReset": "Reset",
+  "@commonReset": {
+    "description": "Reset action"
+  },
+  "commonApply": "Apply",
+  "@commonApply": {
+    "description": "Apply button"
+  },
+  "commonClose": "Close",
+  "@commonClose": {
+    "description": "Close tooltip"
+  },
+  "commonClear": "Clear",
+  "@commonClear": {
+    "description": "Clear button/tooltip"
+  },
+  "commonBack": "Back",
+  "@commonBack": {
+    "description": "Back button"
+  },
+  "commonNext": "Next",
+  "@commonNext": {
+    "description": "Next button"
+  },
+  "commonSkip": "Skip",
+  "@commonSkip": {
+    "description": "Skip button"
+  },
+  "commonTryAgain": "Try again",
+  "@commonTryAgain": {
+    "description": "Retry button"
+  },
+  "commonMoreOptions": "More options",
+  "@commonMoreOptions": {
+    "description": "More options menu tooltip"
+  },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "Generic loading label"
+  },
+  "commonWorking": "Working…",
+  "@commonWorking": {
+    "description": "Generic working overlay label"
+  },
+  "commonSaving": "Saving…",
+  "@commonSaving": {
+    "description": "Saving status label"
+  },
+  "commonPreparing": "Preparing…",
+  "@commonPreparing": {
+    "description": "Preparing status label"
+  },
+  "commonApplying": "Applying…",
+  "@commonApplying": {
+    "description": "Applying status label"
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Edit action"
+  },
+  "commonShare": "Share",
+  "@commonShare": {
+    "description": "Share action"
+  },
+  "commonCopy": "Copy",
+  "@commonCopy": {
+    "description": "Copy action"
+  },
+  "commonRemove": "Remove",
+  "@commonRemove": {
+    "description": "Remove action"
+  },
+  "commonNew": "New",
+  "@commonNew": {
+    "description": "New item action"
+  },
+  "commonKeepEditing": "Keep editing",
+  "@commonKeepEditing": {
+    "description": "Keep editing button"
+  },
+  "commonDiscard": "Discard",
+  "@commonDiscard": {
+    "description": "Discard button"
+  },
+  "commonDiscardChangesTitle": "Discard changes?",
+  "@commonDiscardChangesTitle": {
+    "description": "Discard dialog title"
+  },
+  "commonDiscardChangesMessage": "Your changes have not been applied.",
+  "@commonDiscardChangesMessage": {
+    "description": "Default discard dialog body"
+  },
+  "commonDiscardUnsavedMessage": "Your changes have not been saved.",
+  "@commonDiscardUnsavedMessage": {
+    "description": "Default unsaved discard body"
+  },
+  "commonCopiedToClipboard": "Copied to clipboard",
+  "@commonCopiedToClipboard": {
+    "description": "Copied snackbar"
+  },
+  "commonSelectAll": "Select all",
+  "@commonSelectAll": {
+    "description": "Select all action"
+  },
+  "commonDeselectAll": "Deselect all",
+  "@commonDeselectAll": {
+    "description": "Deselect all action"
+  },
+  "commonSelectedCount": "{count} selected",
+  "@commonSelectedCount": {
+    "description": "Count of selected items",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonPageIndexOfTotal": "Page {current} of {total}",
+  "@commonPageIndexOfTotal": {
+    "description": "Page X of Y label",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "commonPageNumber": "Page {number}",
+  "@commonPageNumber": {
+    "description": "Page number label",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "commonWasPageNumber": "was page {number}",
+  "@commonWasPageNumber": {
+    "description": "Previous page index label",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "commonActiveLabel": "{label}, active",
+  "@commonActiveLabel": {
+    "description": "Semantics suffix when control is active",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "commonPreviousPage": "Previous page",
+  "@commonPreviousPage": {
+    "description": "Previous page tooltip"
+  },
+  "commonNextPage": "Next page",
+  "@commonNextPage": {
+    "description": "Next page tooltip"
+  },
+  "commonCompare": "Compare",
+  "@commonCompare": {
+    "description": "Compare button label"
+  },
+  "commonCompareOriginal": "Compare with original",
+  "@commonCompareOriginal": {
+    "description": "Compare semantics label"
+  },
+  "commonReview": "Review",
+  "@commonReview": {
+    "description": "Review screen title"
+  },
+  "commonAll": "All",
+  "@commonAll": {
+    "description": "All filter chip"
+  },
+  "commonPages": "Pages",
+  "@commonPages": {
+    "description": "Pages label"
+  },
+  "commonOfTotal": "{selected} of {total}",
+  "@commonOfTotal": {
+    "description": "X of Y short counter",
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "commonScan": "Scan",
+  "@commonScan": {
+    "description": "Scan verb label"
+  },
+  "commonGallery": "Gallery",
+  "@commonGallery": {
+    "description": "Gallery button label"
+  },
+  "commonAuto": "Auto",
+  "@commonAuto": {
+    "description": "Auto compact label"
+  },
+  "commonCrop": "Crop",
+  "@commonCrop": {
+    "description": "Crop verb label"
+  },
+  "commonFilter": "Filter",
+  "@commonFilter": {
+    "description": "Filter label"
+  },
+  "commonAdjust": "Adjust",
+  "@commonAdjust": {
+    "description": "Adjust label"
+  },
+  "commonRetake": "Retake",
+  "@commonRetake": {
+    "description": "Retake verb label"
+  },
+  "commonRotateLeft": "Rotate left",
+  "@commonRotateLeft": {
+    "description": "Rotate left tooltip"
+  },
+  "commonRotateRight": "Rotate right",
+  "@commonRotateRight": {
+    "description": "Rotate right tooltip"
+  },
+  "commonRename": "Rename",
+  "@commonRename": {
+    "description": "Rename action"
+  },
+  "commonSearchHint": "Search titles and scanned text",
+  "@commonSearchHint": {
+    "description": "Search field placeholder"
+  },
+  "commonClearSearch": "Clear search",
+  "@commonClearSearch": {
+    "description": "Clear search tooltip"
+  },
+  "commonSaveToDevice": "Save to device",
+  "@commonSaveToDevice": {
+    "description": "Save to device title/action"
+  },
+  "commonSaveInProgress": "A save is already in progress.",
+  "@commonSaveInProgress": {
+    "description": "Error when save already running"
+  },
+  "pageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@pageCount": {
+    "description": "Plural page count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@resultCount": {
+    "description": "Plural search result count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateToday": "Today, {time}",
+  "@dateToday": {
+    "description": "Today with formatted time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateYesterday": "Yesterday, {time}",
+  "@dateYesterday": {
+    "description": "Yesterday with formatted time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateMonthDayTime": "{date}, {time}",
+  "@dateMonthDayTime": {
+    "description": "Month day with formatted time",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSystem": "a system error occurred",
+  "@errorSystem": {
+    "description": "Generic platform error"
+  },
+  "errorFileIo": "the file could not be read or written",
+  "@errorFileIo": {
+    "description": "File read/write error"
+  },
+  "errorUnsupportedFormat": "the file is not in a supported format",
+  "@errorUnsupportedFormat": {
+    "description": "Unsupported format error"
+  },
+  "errorOutOfMemory": "the device ran out of memory",
+  "@errorOutOfMemory": {
+    "description": "Out of memory error"
+  },
+  "errorTimeout": "it took too long",
+  "@errorTimeout": {
+    "description": "Timeout error"
+  },
+  "errorUnexpected": "an unexpected error occurred",
+  "@errorUnexpected": {
+    "description": "Unexpected error"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+  "settingsSectionAppearance": "Appearance",
+  "@settingsSectionAppearance": {
+    "description": "Appearance section header"
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Theme setting label"
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "System theme segment"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Light theme segment"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Dark theme segment"
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Language setting row title"
+  },
+  "settingsLanguageSystemSummary": "System default ({language})",
+  "@settingsLanguageSystemSummary": {
+    "description": "Language row subtitle when system default is active",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languagePickerTitle": "Language",
+  "@languagePickerTitle": {
+    "description": "Language picker bottom sheet title"
+  },
+  "languageSystemDefault": "System default",
+  "@languageSystemDefault": {
+    "description": "System default language card title"
+  },
+  "languageSystemSubtitle": "Matches your device ({language})",
+  "@languageSystemSubtitle": {
+    "description": "System default card subtitle showing resolved OS language",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "Localized name for English"
+  },
+  "languageNameMs": "Malay",
+  "@languageNameMs": {
+    "description": "Localized name for Malay"
+  },
+  "languageNameTa": "Tamil",
+  "@languageNameTa": {
+    "description": "Localized name for Tamil"
+  },
+  "languageNameZhHans": "Simplified Chinese",
+  "@languageNameZhHans": {
+    "description": "Localized name for Simplified Chinese"
+  },
+  "languageNameZhHant": "Traditional Chinese",
+  "@languageNameZhHant": {
+    "description": "Localized name for Traditional Chinese"
+  },
+  "settingsSectionCamera": "Camera",
+  "@settingsSectionCamera": {
+    "description": "Camera section header"
+  },
+  "settingsAutoCapture": "Auto-capture",
+  "@settingsAutoCapture": {
+    "description": "Auto-capture switch title"
+  },
+  "settingsCameraQuality": "Camera quality",
+  "@settingsCameraQuality": {
+    "description": "Camera quality row title"
+  },
+  "settingsQualityFast": "Fast",
+  "@settingsQualityFast": {
+    "description": "Fast quality segment"
+  },
+  "settingsQualityHd": "HD",
+  "@settingsQualityHd": {
+    "description": "HD quality segment"
+  },
+  "settingsQualityMax": "Max",
+  "@settingsQualityMax": {
+    "description": "Max quality segment"
+  },
+  "settingsQualityFastName": "Fast (1080p)",
+  "@settingsQualityFastName": {
+    "description": "Fast quality full name"
+  },
+  "settingsQualityHdName": "HD (4K)",
+  "@settingsQualityHdName": {
+    "description": "HD quality full name"
+  },
+  "settingsQualityMaxName": "Maximum",
+  "@settingsQualityMaxName": {
+    "description": "Maximum quality full name"
+  },
+  "settingsQualityFastDesc": "1080p. The smoothest live outline; small print is a little softer.",
+  "@settingsQualityFastDesc": {
+    "description": "Fast quality description"
+  },
+  "settingsQualityHdDesc": "4K. Sharp text on a full page with a smooth outline. Recommended.",
+  "@settingsQualityHdDesc": {
+    "description": "HD quality description"
+  },
+  "settingsQualityMaxDesc": "The camera's maximum. Sharpest for small or distant pages; the outline can lag on some phones.",
+  "@settingsQualityMaxDesc": {
+    "description": "Max quality description"
+  },
+  "settingsQualityReducedNote": "{chosen} ran slowly on this phone, so the camera is using {active}. Pick {chosen} again to retry.",
+  "@settingsQualityReducedNote": {
+    "description": "Notice when camera quality was automatically stepped down",
+    "placeholders": {
+      "chosen": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAutoAdjustQuality": "Auto-adjust quality",
+  "@settingsAutoAdjustQuality": {
+    "description": "Auto-adjust quality switch title"
+  },
+  "settingsAutoAdjustQualitySubtitle": "Lowers the quality if this phone can't keep up",
+  "@settingsAutoAdjustQualitySubtitle": {
+    "description": "Auto-adjust quality subtitle"
+  },
+  "settingsSectionMore": "More",
+  "@settingsSectionMore": {
+    "description": "More section header"
+  },
+  "settingsHomeWidgets": "Home screen widgets",
+  "@settingsHomeWidgets": {
+    "description": "Home screen widgets row title"
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "About row title"
+  },
+  "settingsDeveloperOptions": "Developer options",
+  "@settingsDeveloperOptions": {
+    "description": "Developer options row title"
+  },
+  "settingsSectionYourData": "Your data",
+  "@settingsSectionYourData": {
+    "description": "Your data section header"
+  },
+  "settingsDeleteAllData": "Delete all my data",
+  "@settingsDeleteAllData": {
+    "description": "Delete all data row title"
+  },
+  "settingsDeleteAllDataTitle": "Delete all my data?",
+  "@settingsDeleteAllDataTitle": {
+    "description": "Delete all data dialog title"
+  },
+  "settingsDeleteAllDataMessage": "This removes every document, signature and setting from this device, including your acceptance of the Terms and Privacy Policy. It cannot be undone, and there is no backup.",
+  "@settingsDeleteAllDataMessage": {
+    "description": "Delete all data dialog body"
+  },
+  "settingsDeleteAllDataConfirm": "Delete everything",
+  "@settingsDeleteAllDataConfirm": {
+    "description": "Delete all data confirm button"
+  },
+  "settingsDeletingAllData": "Deleting all data…",
+  "@settingsDeletingAllData": {
+    "description": "Deleting all data progress label"
+  },
+  "settingsDeleteAllDataError": "Some data could not be removed. Please try again.",
+  "@settingsDeleteAllDataError": {
+    "description": "Delete all data error snackbar"
+  },
+  "aboutTitle": "About",
+  "@aboutTitle": {
+    "description": "About screen title"
+  },
+  "aboutVersion": "Version {version}+{build}",
+  "@aboutVersion": {
+    "description": "App version label",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersionUnavailable": "Version unavailable",
+  "@aboutVersionUnavailable": {
+    "description": "Version unavailable fallback"
+  },
+  "aboutTaglineTitle": "Your pocket scanner",
+  "@aboutTaglineTitle": {
+    "description": "About tagline title"
+  },
+  "aboutTaglineBody": "Photos of paper become clean, flat PDF pages.",
+  "@aboutTaglineBody": {
+    "description": "About tagline body"
+  },
+  "aboutSectionFeatures": "Features",
+  "@aboutSectionFeatures": {
+    "description": "Features section header"
+  },
+  "aboutFeatureCropTitle": "Auto-crop scanning",
+  "@aboutFeatureCropTitle": {
+    "description": "Feature 1 title"
+  },
+  "aboutFeatureCropDesc": "Edges found and straightened, even on a pile or in shadow.",
+  "@aboutFeatureCropDesc": {
+    "description": "Feature 1 description"
+  },
+  "aboutFeatureFiltersTitle": "Clean-up filters",
+  "@aboutFeatureFiltersTitle": {
+    "description": "Feature 2 title"
+  },
+  "aboutFeatureFiltersDesc": "No shadow, black and white, grayscale.",
+  "@aboutFeatureFiltersDesc": {
+    "description": "Feature 2 description"
+  },
+  "aboutFeatureOcrTitle": "Text recognition",
+  "@aboutFeatureOcrTitle": {
+    "description": "Feature 3 title"
+  },
+  "aboutFeatureOcrDesc": "Read the text on a page and send it to Word.",
+  "@aboutFeatureOcrDesc": {
+    "description": "Feature 3 description"
+  },
+  "aboutFeaturePdfTitle": "PDF, sign and share",
+  "@aboutFeaturePdfTitle": {
+    "description": "Feature 4 title"
+  },
+  "aboutFeaturePdfDesc": "Combine pages, sign and share.",
+  "@aboutFeaturePdfDesc": {
+    "description": "Feature 4 description"
+  },
+  "aboutSectionLegal": "Legal",
+  "@aboutSectionLegal": {
+    "description": "Legal section header"
+  },
+  "aboutPrivacyPolicy": "Privacy Policy",
+  "@aboutPrivacyPolicy": {
+    "description": "Privacy policy link"
+  },
+  "aboutTermsOfService": "Terms of Service",
+  "@aboutTermsOfService": {
+    "description": "Terms of service link"
+  },
+  "aboutReplayIntro": "Replay intro",
+  "@aboutReplayIntro": {
+    "description": "Replay intro link"
+  },
+  "aboutOpenSourceLicenses": "Open-source licences",
+  "@aboutOpenSourceLicenses": {
+    "description": "Open-source licenses link"
+  },
+  "aboutDevOffSnack": "Developer options turned off.",
+  "@aboutDevOffSnack": {
+    "description": "Developer options disabled snack"
+  },
+  "aboutDevOnSnack": "Developer options turned on. Find them in Settings.",
+  "@aboutDevOnSnack": {
+    "description": "Developer options enabled snack"
+  },
+  "aboutDevEnableTitle": "Turn on developer options?",
+  "@aboutDevEnableTitle": {
+    "description": "Developer options confirm dialog title"
+  },
+  "aboutDevEnableBody": "These options are for testing the scanner. Changing them can make scanning slower or less accurate. You can turn them off again at any time.",
+  "@aboutDevEnableBody": {
+    "description": "Developer options confirm dialog body"
+  },
+  "aboutDevEnableConfirm": "Turn on",
+  "@aboutDevEnableConfirm": {
+    "description": "Developer options confirm button"
+  },
+  "consentSaveError": "Could not save your choice. Please try again.",
+  "@consentSaveError": {
+    "description": "Failed to save consent choice"
+  },
+  "consentTitleReconsent": "We updated our terms",
+  "@consentTitleReconsent": {
+    "description": "Reconsent screen heading"
+  },
+  "consentTitleFirst": "Before you start",
+  "@consentTitleFirst": {
+    "description": "First-run consent heading"
+  },
+  "consentIntroReconsent": "Please review the updated documents to keep using {appName}.",
+  "@consentIntroReconsent": {
+    "description": "Reconsent intro body",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "consentIntroFirst": "{appName} scans and stores your documents on this phone. Here is what that means:",
+  "@consentIntroFirst": {
+    "description": "First-run consent intro body",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "consentPointLocal": "Your scans stay on this device. They are not uploaded anywhere.",
+  "@consentPointLocal": {
+    "description": "Consent bullet 1"
+  },
+  "consentPointNoTracking": "No accounts, ads, analytics or tracking.",
+  "@consentPointNoTracking": {
+    "description": "Consent bullet 2"
+  },
+  "consentPointNoBackup": "There is no backup. Export or share copies of anything you need to keep.",
+  "@consentPointNoBackup": {
+    "description": "Consent bullet 3"
+  },
+  "consentAgreePrefix": "I agree to the ",
+  "@consentAgreePrefix": {
+    "description": "Checkbox text before Terms link"
+  },
+  "consentAgreeMiddle": " and ",
+  "@consentAgreeMiddle": {
+    "description": "Checkbox text between Terms and Privacy links"
+  },
+  "consentAgreeSuffix": ".",
+  "@consentAgreeSuffix": {
+    "description": "Checkbox text after Privacy link"
+  },
+  "consentAgeConfirm": "I am 13 or older.",
+  "@consentAgeConfirm": {
+    "description": "Age confirmation checkbox"
+  },
+  "consentContinue": "Agree and continue",
+  "@consentContinue": {
+    "description": "Agree and continue button"
+  },
+  "consentDeclineNote": "If you do not agree, please close the app.",
+  "@consentDeclineNote": {
+    "description": "Note below continue button"
+  },
+  "onboardingSlide1Title": "Scan a page in seconds",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding slide 1 title"
+  },
+  "onboardingSlide1Body": "{appName} finds the edges of a page in the camera view and straightens it for you.",
+  "@onboardingSlide1Body": {
+    "description": "Onboarding slide 1 body",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSlide2Title": "Clean it up, then share",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding slide 2 title"
+  },
+  "onboardingSlide2Body": "Adjust the page, read its text, sign it, and export it as a PDF when you are ready.",
+  "@onboardingSlide2Body": {
+    "description": "Onboarding slide 2 body"
+  },
+  "onboardingSlide3Title": "Your scans stay with you",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding slide 3 title"
+  },
+  "onboardingSlide3Point1": "Your scans are stored on this device. The app has no server to upload them to.",
+  "@onboardingSlide3Point1": {
+    "description": "Onboarding slide 3 bullet 1"
+  },
+  "onboardingSlide3Point2": "The camera is used when you scan, and your photo library only when you pick or save a photo.",
+  "@onboardingSlide3Point2": {
+    "description": "Onboarding slide 3 bullet 2"
+  },
+  "onboardingSlide3Point3": "A file leaves the app only when you share, export or save it.",
+  "@onboardingSlide3Point3": {
+    "description": "Onboarding slide 3 bullet 3"
+  },
+  "onboardingConsentAccepted": "You accepted the Terms of Service and Privacy Policy.",
+  "@onboardingConsentAccepted": {
+    "description": "Replay consent accepted without date"
+  },
+  "onboardingConsentAcceptedAt": "You accepted the Terms of Service and Privacy Policy ({date}).",
+  "@onboardingConsentAcceptedAt": {
+    "description": "Replay consent accepted with date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingConsentNotAccepted": "You have not accepted the current Terms of Service and Privacy Policy.",
+  "@onboardingConsentNotAccepted": {
+    "description": "Replay consent not accepted"
+  },
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": {
+    "description": "Onboarding final CTA"
+  },
+  "onboardingSampleBadge": "SAMPLE",
+  "@onboardingSampleBadge": {
+    "description": "Sample preview badge text"
+  },
+  "onboardingScanPreviewLabel": "Sample: a page outlined by the scanner",
+  "@onboardingScanPreviewLabel": {
+    "description": "Scan preview semantics label"
+  },
+  "onboardingLibraryPreviewLabel": "Sample: a document in the library with PDF and share actions",
+  "@onboardingLibraryPreviewLabel": {
+    "description": "Library preview semantics label"
+  },
+  "onboardingSampleDocument": "Sample document",
+  "@onboardingSampleDocument": {
+    "description": "Sample document title"
+  },
+  "legalLastUpdated": "Last Updated: {date}",
+  "@legalLastUpdated": {
+    "description": "Last updated header label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalCopyTooltip": "Copy text",
+  "@legalCopyTooltip": {
+    "description": "Copy legal document tooltip"
+  },
+  "legalEmailTooltip": "Email the developer",
+  "@legalEmailTooltip": {
+    "description": "Email developer tooltip"
+  },
+  "legalNoEmailApp": "No email app found. Address copied: {email}",
+  "@legalNoEmailApp": {
+    "description": "Fallback when no email client installed",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "licensesTitle": "Open-source licences",
+  "@licensesTitle": {
+    "description": "Licenses screen title"
+  },
+  "licensesLoadError": "Could not load open-source licences.",
+  "@licensesLoadError": {
+    "description": "Licenses load error"
+  },
+  "licensesOtherGroup": "Other",
+  "@licensesOtherGroup": {
+    "description": "Fallback package group name"
+  },
+  "homeDocumentsTitle": "Documents",
+  "@homeDocumentsTitle": {
+    "description": "Home screen title"
+  },
+  "homeNoDocsToSearch": "There are no documents to search yet.",
+  "@homeNoDocsToSearch": {
+    "description": "Snack when searching empty library"
+  },
+  "homeDocUnavailable": "That document is no longer available.",
+  "@homeDocUnavailable": {
+    "description": "Snack when widget opens missing doc"
+  },
+  "homeNeedTwoToMerge": "You need at least two documents to merge.",
+  "@homeNeedTwoToMerge": {
+    "description": "Snack when merging fewer than 2 docs"
+  },
+  "homeMergeDocuments": "Merge documents",
+  "@homeMergeDocuments": {
+    "description": "Merge picker title"
+  },
+  "homeUpdateFavFailed": "Could not update favorites",
+  "@homeUpdateFavFailed": {
+    "description": "Favorite update error snack"
+  },
+  "homeLoadError": "Could not load your documents",
+  "@homeLoadError": {
+    "description": "Library load error title"
+  },
+  "homeCancelSelection": "Cancel selection",
+  "@homeCancelSelection": {
+    "description": "Cancel selection tooltip"
+  },
+  "homeSharePdfs": "Share PDFs",
+  "@homeSharePdfs": {
+    "description": "Share PDFs tooltip"
+  },
+  "homeMergeTooltip": "Merge into one document",
+  "@homeMergeTooltip": {
+    "description": "Merge tooltip"
+  },
+  "homeListView": "List view",
+  "@homeListView": {
+    "description": "List view tooltip"
+  },
+  "homeGridView": "Grid view",
+  "@homeGridView": {
+    "description": "Grid view tooltip"
+  },
+  "homeSortTooltip": "Sort",
+  "@homeSortTooltip": {
+    "description": "Sort tooltip"
+  },
+  "homeSortByHeader": "Sort by",
+  "@homeSortByHeader": {
+    "description": "Sort menu header"
+  },
+  "sortNewest": "Newest first",
+  "@sortNewest": {
+    "description": "Sort option newest"
+  },
+  "sortOldest": "Oldest first",
+  "@sortOldest": {
+    "description": "Sort option oldest"
+  },
+  "sortNameAsc": "Name (A–Z)",
+  "@sortNameAsc": {
+    "description": "Sort option A-Z"
+  },
+  "sortNameDesc": "Name (Z–A)",
+  "@sortNameDesc": {
+    "description": "Sort option Z-A"
+  },
+  "sortMostPages": "Most pages",
+  "@sortMostPages": {
+    "description": "Sort option most pages"
+  },
+  "sortFewestPages": "Fewest pages",
+  "@sortFewestPages": {
+    "description": "Sort option fewest pages"
+  },
+  "homeFilterAll": "All ({count})",
+  "@homeFilterAll": {
+    "description": "All filter chip with count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFilterFavorites": "Favorites ({count})",
+  "@homeFilterFavorites": {
+    "description": "Favorites filter chip with count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFavAdd": "Add to favorites",
+  "@homeFavAdd": {
+    "description": "Add to favorites tooltip"
+  },
+  "homeFavRemove": "Remove from favorites",
+  "@homeFavRemove": {
+    "description": "Remove from favorites tooltip"
+  },
+  "homeBadgeText": "Text",
+  "@homeBadgeText": {
+    "description": "OCR badge label"
+  },
+  "homeEnhancingBadge": "Enhancing {ready}/{total}",
+  "@homeEnhancingBadge": {
+    "description": "Short enhancing badge",
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFoundInText": "Found in scanned text",
+  "@homeFoundInText": {
+    "description": "Search match in OCR subtitle"
+  },
+  "homeEmptyTitle": "Scan your first document",
+  "@homeEmptyTitle": {
+    "description": "Empty library title"
+  },
+  "homeEmptySubtitle": "Everything stays on your phone.",
+  "@homeEmptySubtitle": {
+    "description": "Empty library subtitle"
+  },
+  "homeEmptyStartScan": "Start scanning",
+  "@homeEmptyStartScan": {
+    "description": "Empty library primary button"
+  },
+  "homeEmptyImportGallery": "Import from gallery",
+  "@homeEmptyImportGallery": {
+    "description": "Empty library secondary button"
+  },
+  "homeNoFavoritesTitle": "No favorites yet",
+  "@homeNoFavoritesTitle": {
+    "description": "No favorites title"
+  },
+  "homeNoFavoritesBody": "Tap the star on a document to pin it here.",
+  "@homeNoFavoritesBody": {
+    "description": "No favorites body"
+  },
+  "homeNoResultsFor": "No results for “{query}”",
+  "@homeNoResultsFor": {
+    "description": "No search results title",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoMatchesTitle": "No matches",
+  "@homeNoMatchesTitle": {
+    "description": "Generic no matches title"
+  },
+  "homeOnlyFavoritesSearched": "Only your favorites were searched.",
+  "@homeOnlyFavoritesSearched": {
+    "description": "Only favorites searched body"
+  },
+  "homeNoResultsBody": "Check the spelling or try fewer words. Search also looks inside text you have extracted.",
+  "@homeNoResultsBody": {
+    "description": "Search no results suggestion"
+  },
+  "homeSearchAllDocs": "Search all documents",
+  "@homeSearchAllDocs": {
+    "description": "Search all documents button"
+  },
+  "homeLoadingDocs": "Loading your documents",
+  "@homeLoadingDocs": {
+    "description": "Library skeleton semantics label"
+  },
+  "homeDeleteDocTitle": "{count, plural, =1{Delete document?} other{Delete {count} documents?}}",
+  "@homeDeleteDocTitle": {
+    "description": "Delete doc(s) dialog title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDeleteDocMessage": "{count, plural, =1{It will be removed from this device. You can still undo right after.} other{They will be removed from this device. You can still undo right after.}}",
+  "@homeDeleteDocMessage": {
+    "description": "Delete doc(s) dialog message",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDeletedSingleSnack": "Deleted “{title}”",
+  "@homeDeletedSingleSnack": {
+    "description": "Deleted single document undo snack",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDeletedMultiSnack": "Deleted {count} documents",
+  "@homeDeletedMultiSnack": {
+    "description": "Deleted multiple documents undo snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeImportedCount": "{count, plural, =1{Imported 1 file.} other{Imported {count} files. Find them in the library.}}",
+  "@homeImportedCount": {
+    "description": "Imported files snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeImportFailed": "Import failed: {error}",
+  "@homeImportFailed": {
+    "description": "Import failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSaveScanFailed": "Could not save the scan: {error}",
+  "@homeSaveScanFailed": {
+    "description": "Could not save scan snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOpeningPhotos": "{count, plural, =1{Opening 1 photo…} other{Opening {count} photos…}}",
+  "@homeOpeningPhotos": {
+    "description": "Opening photos overlay",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOpenFilePickerFailed": "Could not open the file picker: {error}",
+  "@homeOpenFilePickerFailed": {
+    "description": "File picker failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeFileTypeUnsupported": "That file type is not supported.",
+  "@homeFileTypeUnsupported": {
+    "description": "Unsupported file type snack"
+  },
+  "homeFileTypeAllowed": "Please choose a .{extensions} file.",
+  "@homeFileTypeAllowed": {
+    "description": "Allowed file extensions snack",
+    "placeholders": {
+      "extensions": {
+        "type": "String"
+      }
+    }
+  },
+  "homeFileEmpty": "“{name}” is empty.",
+  "@homeFileEmpty": {
+    "description": "Empty file snack",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeFileTooLarge": "This file is larger than 100 MB.",
+  "@homeFileTooLarge": {
+    "description": "File over 100MB error"
+  },
+  "homeCouldNotReadFile": "Could not read that file: {error}",
+  "@homeCouldNotReadFile": {
+    "description": "Read file error snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeImportingFile": "Importing {name}…",
+  "@homeImportingFile": {
+    "description": "Importing named file overlay",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBusySingleDoc": "“{title}” is still being enhanced.",
+  "@homeBusySingleDoc": {
+    "description": "Single doc still enhancing",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBusyMultiDocs": "{count} documents are still being enhanced.",
+  "@homeBusyMultiDocs": {
+    "description": "Multiple docs still enhancing",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePreparingPdf": "Preparing PDF…",
+  "@homePreparingPdf": {
+    "description": "Preparing PDF message"
+  },
+  "homePreparePdfFailed": "Could not prepare the PDF ({error}).",
+  "@homePreparePdfFailed": {
+    "description": "Could not prepare PDF snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoPdfToShare": "The selected documents have no PDF to share.",
+  "@homeNoPdfToShare": {
+    "description": "No PDF available to share"
+  },
+  "homeShareFailed": "Could not share ({error}).",
+  "@homeShareFailed": {
+    "description": "Share failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMergeDialogTitle": "Merge {count} documents?",
+  "@homeMergeDialogTitle": {
+    "description": "Merge dialog title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMergeDialogBody": "Their pages are combined, in the order you selected them, into one new document and PDF.",
+  "@homeMergeDialogBody": {
+    "description": "Merge dialog body"
+  },
+  "homeMergeKeepOriginals": "Keep originals",
+  "@homeMergeKeepOriginals": {
+    "description": "Merge keep originals button"
+  },
+  "homeMergeReplaceOriginals": "Replace originals",
+  "@homeMergeReplaceOriginals": {
+    "description": "Merge replace originals button"
+  },
+  "homeMergingOverlay": "Merging documents…",
+  "@homeMergingOverlay": {
+    "description": "Merging overlay"
+  },
+  "homeMergeFailed": "Merge failed: {error}",
+  "@homeMergeFailed": {
+    "description": "Merge failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolSectionScan": "Scan",
+  "@toolSectionScan": {
+    "description": "Tools section Scan"
+  },
+  "toolSectionImport": "Import",
+  "@toolSectionImport": {
+    "description": "Tools section Import"
+  },
+  "toolSectionConvert": "Convert",
+  "@toolSectionConvert": {
+    "description": "Tools section Convert"
+  },
+  "toolSectionEdit": "Edit",
+  "@toolSectionEdit": {
+    "description": "Tools section Edit"
+  },
+  "toolSectionUtilities": "Utilities",
+  "@toolSectionUtilities": {
+    "description": "Tools section Utilities"
+  },
+  "toolScanDocument": "Scan document",
+  "@toolScanDocument": {
+    "description": "Tool label"
+  },
+  "toolIdCard": "ID card",
+  "@toolIdCard": {
+    "description": "Tool label"
+  },
+  "toolImportImages": "Import images",
+  "@toolImportImages": {
+    "description": "Tool label"
+  },
+  "toolImportFile": "Import file",
+  "@toolImportFile": {
+    "description": "Tool label"
+  },
+  "toolWordToPdf": "Word to PDF",
+  "@toolWordToPdf": {
+    "description": "Tool label"
+  },
+  "toolPowerpointToPdf": "PowerPoint to PDF",
+  "@toolPowerpointToPdf": {
+    "description": "Tool label"
+  },
+  "toolExcelToPdf": "Excel to PDF",
+  "@toolExcelToPdf": {
+    "description": "Tool label"
+  },
+  "toolTextToPdf": "Text to PDF",
+  "@toolTextToPdf": {
+    "description": "Tool label"
+  },
+  "toolPdfToWord": "PDF to Word",
+  "@toolPdfToWord": {
+    "description": "Tool label"
+  },
+  "toolPdfToExcel": "PDF to Excel",
+  "@toolPdfToExcel": {
+    "description": "Tool label"
+  },
+  "toolPdfToText": "PDF to text",
+  "@toolPdfToText": {
+    "description": "Tool label"
+  },
+  "toolPdfToImages": "PDF to images",
+  "@toolPdfToImages": {
+    "description": "Tool label"
+  },
+  "toolSearchDocuments": "Search documents",
+  "@toolSearchDocuments": {
+    "description": "Tool label"
+  },
+  "toolMergeDocuments": "Merge documents",
+  "@toolMergeDocuments": {
+    "description": "Tool label"
+  },
+  "toolSign": "Sign",
+  "@toolSign": {
+    "description": "Tool label"
+  },
+  "toolEraser": "Eraser",
+  "@toolEraser": {
+    "description": "Tool label"
+  },
+  "toolRemoveInk": "Remove ink",
+  "@toolRemoveInk": {
+    "description": "Tool label"
+  },
+  "toolRemoveFingers": "No fingers",
+  "@toolRemoveFingers": {
+    "description": "Tool label"
+  },
+  "toolCrop": "Crop",
+  "@toolCrop": {
+    "description": "Tool label"
+  },
+  "toolFilter": "Filter",
+  "@toolFilter": {
+    "description": "Tool label"
+  },
+  "toolAdjust": "Adjust",
+  "@toolAdjust": {
+    "description": "Tool label"
+  },
+  "toolEditText": "Edit text",
+  "@toolEditText": {
+    "description": "Tool label"
+  },
+  "toolReorderPages": "Reorder pages",
+  "@toolReorderPages": {
+    "description": "Tool label"
+  },
+  "toolManagePages": "Manage pages",
+  "@toolManagePages": {
+    "description": "Tool label"
+  },
+  "toolRename": "Rename",
+  "@toolRename": {
+    "description": "Tool label"
+  },
+  "toolsMoreTools": "More tools",
+  "@toolsMoreTools": {
+    "description": "More tools tile/title"
+  },
+  "toolsQuickTools": "Quick tools",
+  "@toolsQuickTools": {
+    "description": "Quick tools title"
+  },
+  "toolsEditQuickTools": "Edit Quick tools",
+  "@toolsEditQuickTools": {
+    "description": "Edit quick tools tooltip"
+  },
+  "toolsPreviewHeader": "Preview",
+  "@toolsPreviewHeader": {
+    "description": "Quick tools preview header"
+  },
+  "toolsInQuickToolsHeader": "In Quick tools ({count} of {max})",
+  "@toolsInQuickToolsHeader": {
+    "description": "In quick tools section header",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsOnlyMoreShown": "Only More tools is shown.",
+  "@toolsOnlyMoreShown": {
+    "description": "Note when no pinned tools"
+  },
+  "toolsAddToQuickTools": "Add to Quick tools",
+  "@toolsAddToQuickTools": {
+    "description": "Add to quick tools header"
+  },
+  "toolsQuickToolsFullNote": "Quick tools is full. Remove one to add another.",
+  "@toolsQuickToolsFullNote": {
+    "description": "Note when quick tools full"
+  },
+  "toolsQuickToolsFullSnack": "Quick tools is full. Remove one first.",
+  "@toolsQuickToolsFullSnack": {
+    "description": "Snack when quick tools full"
+  },
+  "toolsAddedToQuick": "{label} added to Quick tools",
+  "@toolsAddedToQuick": {
+    "description": "Added tool snack",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsRemovedFromQuick": "{label} removed from Quick tools",
+  "@toolsRemovedFromQuick": {
+    "description": "Removed tool snack",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsAddTooltip": "Add {label} to Quick tools",
+  "@toolsAddTooltip": {
+    "description": "Add tool tooltip",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsRemoveTooltip": "Remove {label} from Quick tools",
+  "@toolsRemoveTooltip": {
+    "description": "Remove tool tooltip",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseDocEmpty": "No documents yet",
+  "@chooseDocEmpty": {
+    "description": "No docs empty state"
+  },
+  "chooseDocEmptyMinPages": "No documents with {minPages} or more pages",
+  "@chooseDocEmptyMinPages": {
+    "description": "No docs with min pages",
+    "placeholders": {
+      "minPages": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseDocNoMatch": "No matching documents",
+  "@chooseDocNoMatch": {
+    "description": "No matching docs"
+  },
+  "chooseDocMergePosition": "Merge position {position}",
+  "@chooseDocMergePosition": {
+    "description": "Merge order badge semantics",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseDocMergeAction": "Merge {count} documents",
+  "@chooseDocMergeAction": {
+    "description": "Merge CTA with count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseDocPickTwoOrMore": "Pick two or more",
+  "@chooseDocPickTwoOrMore": {
+    "description": "Merge CTA disabled label"
+  },
+  "chooseDocFromDevice": "Choose file from device",
+  "@chooseDocFromDevice": {
+    "description": "Pick file from device CTA"
+  },
+  "widgetUntitledScan": "Untitled scan",
+  "@widgetUntitledScan": {
+    "description": "Fallback title for untitled doc in widget"
+  },
+  "widgetsScreenTitle": "Home screen widgets",
+  "@widgetsScreenTitle": {
+    "description": "Home widgets screen title"
+  },
+  "widgetQuickScan": "Quick scan",
+  "@widgetQuickScan": {
+    "description": "Quick scan widget title"
+  },
+  "widgetLibrary": "Library",
+  "@widgetLibrary": {
+    "description": "Library widget title"
+  },
+  "widgetRecentScans": "Recent scans",
+  "@widgetRecentScans": {
+    "description": "Recent scans widget title"
+  },
+  "widgetPinFailed": "Could not open the launcher prompt. Long-press your home screen, choose Widgets, then {appName}.",
+  "@widgetPinFailed": {
+    "description": "Pin widget failed snack",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetOnHomeScreen": "On your home screen",
+  "@widgetOnHomeScreen": {
+    "description": "Widget already added semantics"
+  },
+  "widgetAdded": "Added",
+  "@widgetAdded": {
+    "description": "Widget added badge"
+  },
+  "widgetConfirming": "Confirming",
+  "@widgetConfirming": {
+    "description": "Widget pinning in progress"
+  },
+  "widgetAddToHome": "Add to home screen",
+  "@widgetAddToHome": {
+    "description": "Add widget semantics"
+  },
+  "widgetIosNote": "To add a widget, touch and hold your home screen, tap +, then choose {appName}.",
+  "@widgetIosNote": {
+    "description": "iOS manual add widget instructions",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetAndroidNote": "To add a widget, long-press your home screen, choose Widgets, then {appName}.",
+  "@widgetAndroidNote": {
+    "description": "Android manual add widget instructions",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraAutoCapture": "Auto-capture",
+  "@cameraAutoCapture": {
+    "description": "Auto-capture semantics"
+  },
+  "cameraAutoOn": "Auto-capture on",
+  "@cameraAutoOn": {
+    "description": "Auto-capture on tooltip"
+  },
+  "cameraAutoOff": "Auto-capture off",
+  "@cameraAutoOff": {
+    "description": "Auto-capture off tooltip"
+  },
+  "cameraFlashTooltip": "Flash",
+  "@cameraFlashTooltip": {
+    "description": "Flash tooltip"
+  },
+  "cameraOptionsTooltip": "Camera options",
+  "@cameraOptionsTooltip": {
+    "description": "Camera options tooltip"
+  },
+  "cameraQualityMaxSubtitle": "Sharpest, slower outline",
+  "@cameraQualityMaxSubtitle": {
+    "description": "Max quality menu subtitle"
+  },
+  "cameraReviewPagesSemantics": "{count, plural, =1{Review 1 captured page} other{Review {count} captured pages}}",
+  "@cameraReviewPagesSemantics": {
+    "description": "Review captured pages semantics",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraFinishingPages": "Finishing your pages…",
+  "@cameraFinishingPages": {
+    "description": "Finishing pages overlay"
+  },
+  "cameraTakePhoto": "Take photo",
+  "@cameraTakePhoto": {
+    "description": "Shutter semantics"
+  },
+  "cameraNoCameraFound": "No camera was found on this device.",
+  "@cameraNoCameraFound": {
+    "description": "No camera found message"
+  },
+  "cameraProblemDenied": "Camera access is turned off for {appName}. Allow it in Settings, then come back to scan.",
+  "@cameraProblemDenied": {
+    "description": "Camera permission denied",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraProblemRestricted": "Camera access is restricted on this device, for example by Screen Time or a work profile. Ask whoever manages the device to allow it.",
+  "@cameraProblemRestricted": {
+    "description": "Camera restricted"
+  },
+  "cameraProblemOpenFailed": "Could not open the camera: {detail}",
+  "@cameraProblemOpenFailed": {
+    "description": "Camera open failed",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraOpenSettings": "Open Settings",
+  "@cameraOpenSettings": {
+    "description": "Open Settings button"
+  },
+  "cameraOpenSettingsFailed": "Could not open Settings. Open it yourself and allow the camera for {appName}.",
+  "@cameraOpenSettingsFailed": {
+    "description": "Could not open settings snack",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraSteppedDown1080": "Switched to 1080p so the outline stays smooth. Change it in the camera menu.",
+  "@cameraSteppedDown1080": {
+    "description": "Stepped down to 1080p snack"
+  },
+  "cameraSteppedDown4k": "Switched to HD (4K) so the outline stays smooth. Change it in the camera menu.",
+  "@cameraSteppedDown4k": {
+    "description": "Stepped down to 4K snack"
+  },
+  "cameraCaptureFailed": "Could not take the photo: {error}",
+  "@cameraCaptureFailed": {
+    "description": "Capture photo failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraDiscardTitle": "Discard captured pages?",
+  "@cameraDiscardTitle": {
+    "description": "Discard captured pages title"
+  },
+  "cameraDiscardMessage": "{count, plural, =1{The page you captured will be lost.} other{The {count} pages you captured will be lost.}}",
+  "@cameraDiscardMessage": {
+    "description": "Discard captured pages body",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraKeepScanning": "Keep scanning",
+  "@cameraKeepScanning": {
+    "description": "Keep scanning button"
+  },
+  "cameraHintIdPlace": "{side}: place the card inside the frame",
+  "@cameraHintIdPlace": {
+    "description": "ID hint place card",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraHintIdUnclear": "{side}: edges unclear, tap to capture",
+  "@cameraHintIdUnclear": {
+    "description": "ID hint unclear edges",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraHintIdHold": "{side}: hold steady…",
+  "@cameraHintIdHold": {
+    "description": "ID hint hold steady",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraHintIdDetectedAuto": "{side}: card detected, hold steady to auto-capture",
+  "@cameraHintIdDetectedAuto": {
+    "description": "ID hint detected auto",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraHintIdDetectedManual": "{side}: card detected, tap to capture",
+  "@cameraHintIdDetectedManual": {
+    "description": "ID hint detected manual",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraHintDetectorOff": "Auto-detect is off: frame the page and tap the shutter",
+  "@cameraHintDetectorOff": {
+    "description": "Auto-detect off hint"
+  },
+  "cameraHintNoEdges": "No page edges found: try a plain, contrasting background",
+  "@cameraHintNoEdges": {
+    "description": "No edges found hint"
+  },
+  "cameraHintLooking": "Looking for the page…",
+  "@cameraHintLooking": {
+    "description": "Looking for page hint"
+  },
+  "cameraHintUnclear": "Edges unclear: tap to capture",
+  "@cameraHintUnclear": {
+    "description": "Unclear edges hint"
+  },
+  "cameraHintHoldSteady": "Hold steady…",
+  "@cameraHintHoldSteady": {
+    "description": "Hold steady hint"
+  },
+  "cameraHintFoundAuto": "Page found: hold steady to auto-capture",
+  "@cameraHintFoundAuto": {
+    "description": "Page found auto hint"
+  },
+  "cameraHintFoundManual": "Page found: tap to capture",
+  "@cameraHintFoundManual": {
+    "description": "Page found manual hint"
+  },
+  "shotReviewPageRemoved": "Page removed",
+  "@shotReviewPageRemoved": {
+    "description": "Shot removed snack"
+  },
+  "shotReviewEmpty": "No pages yet",
+  "@shotReviewEmpty": {
+    "description": "No pages yet"
+  },
+  "shotReviewNotCropped": "Not cropped",
+  "@shotReviewNotCropped": {
+    "description": "Not cropped chip"
+  },
+  "shotReviewDeletePage": "Delete page {number}",
+  "@shotReviewDeletePage": {
+    "description": "Delete shot tooltip",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "cropDiscardMessage": "The crop you just adjusted will not be applied.",
+  "@cropDiscardMessage": {
+    "description": "Crop discard dialog body"
+  },
+  "cropLoadError": "Could not load this image for cropping.",
+  "@cropLoadError": {
+    "description": "Crop image load error"
+  },
+  "cropAutoDetect": "Auto detect",
+  "@cropAutoDetect": {
+    "description": "Auto detect button"
+  },
+  "cropFullImage": "Full image",
+  "@cropFullImage": {
+    "description": "Full image button"
+  },
+  "cropOutlineCheck": "Check the outline. Drag the corners onto the page edge.",
+  "@cropOutlineCheck": {
+    "description": "Check outline hint"
+  },
+  "cropOutlineNotFound": "No page found. Drag the corners onto the page edge.",
+  "@cropOutlineNotFound": {
+    "description": "No page found hint"
+  },
+  "filterOriginal": "Original",
+  "@filterOriginal": {
+    "description": "Original filter label"
+  },
+  "filterNoShadow": "No shadow",
+  "@filterNoShadow": {
+    "description": "No shadow filter label"
+  },
+  "filterBwShort": "B&W",
+  "@filterBwShort": {
+    "description": "B&W compact filter label"
+  },
+  "filterBw": "Black & white",
+  "@filterBw": {
+    "description": "Black & white full label"
+  },
+  "filterGrayscale": "Grayscale",
+  "@filterGrayscale": {
+    "description": "Grayscale filter label"
+  },
+  "filterCustom": "Custom",
+  "@filterCustom": {
+    "description": "Custom mixed filter label"
+  },
+  "adjustBrightness": "Brightness",
+  "@adjustBrightness": {
+    "description": "Brightness tool"
+  },
+  "adjustBrightnessDesc": "Lighter or darker overall.",
+  "@adjustBrightnessDesc": {
+    "description": "Brightness desc"
+  },
+  "adjustContrast": "Contrast",
+  "@adjustContrast": {
+    "description": "Contrast tool"
+  },
+  "adjustContrastDesc": "Separates text from the paper.",
+  "@adjustContrastDesc": {
+    "description": "Contrast desc"
+  },
+  "adjustSharpness": "Sharpness",
+  "@adjustSharpness": {
+    "description": "Sharpness tool"
+  },
+  "adjustSharpnessDesc": "Crisper text and line edges.",
+  "@adjustSharpnessDesc": {
+    "description": "Sharpness desc"
+  },
+  "adjustShadows": "Shadows",
+  "@adjustShadows": {
+    "description": "Shadows tool"
+  },
+  "adjustShadowsDesc": "Evens out shadows and uneven lighting across the page.",
+  "@adjustShadowsDesc": {
+    "description": "Shadows desc"
+  },
+  "adjustGlare": "Glare",
+  "@adjustGlare": {
+    "description": "Glare tool"
+  },
+  "adjustGlareDesc": "Brings back text washed out by a bright reflection.",
+  "@adjustGlareDesc": {
+    "description": "Glare desc"
+  },
+  "adjustShowThrough": "Show-through",
+  "@adjustShowThrough": {
+    "description": "Show-through tool"
+  },
+  "adjustShowThroughDesc": "Hides the text printed on the other side of thin paper.",
+  "@adjustShowThroughDesc": {
+    "description": "Show-through desc"
+  },
+  "adjustResetToolTooltip": "Reset {tool}",
+  "@adjustResetToolTooltip": {
+    "description": "Reset single adjust slider tooltip",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "filterSignedWarning": "{count, plural, =1{One chosen page is signed. Changing its filter removes the signature.} other{{count} chosen pages are signed. Changing their filter removes the signatures.}}",
+  "@filterSignedWarning": {
+    "description": "Warning when applying filter to signed pages",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageSelectTitle": "Select pages",
+  "@pageSelectTitle": {
+    "description": "Page select screen title"
+  },
+  "pageSelectApplyTitle": "Apply to pages",
+  "@pageSelectApplyTitle": {
+    "description": "Page select bottom title"
+  },
+  "enhanceNotInChosen": "Not in the chosen pages",
+  "@enhanceNotInChosen": {
+    "description": "Enhance stage hint"
+  },
+  "enhancePagesToApply": "Pages to apply",
+  "@enhancePagesToApply": {
+    "description": "Page scope bar label"
+  },
+  "enhanceOpenPageFailed": "Could not open this page: {error}",
+  "@enhanceOpenPageFailed": {
+    "description": "Preview open page error",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "eraserClearTitle": "Clear all erasing?",
+  "@eraserClearTitle": {
+    "description": "Clear eraser dialog title"
+  },
+  "eraserClearBody": "Everything you have erased so far will be undone.",
+  "@eraserClearBody": {
+    "description": "Clear eraser dialog body"
+  },
+  "eraserClearAll": "Clear all",
+  "@eraserClearAll": {
+    "description": "Clear all action"
+  },
+  "eraserLookingFingers": "Looking for fingers…",
+  "@eraserLookingFingers": {
+    "description": "Looking for fingers busy"
+  },
+  "eraserRemovedFingers": "{count, plural, =1{Removed 1 finger} other{Removed {count} fingers}}",
+  "@eraserRemovedFingers": {
+    "description": "Removed fingers snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eraserNoFingersBorders": "No fingers found along the page borders",
+  "@eraserNoFingersBorders": {
+    "description": "No fingers along borders snack"
+  },
+  "eraserNoFingersDetected": "No fingers detected on page borders",
+  "@eraserNoFingersDetected": {
+    "description": "No fingers detected snack"
+  },
+  "eraserRemoveFingersFailed": "Could not remove fingers: {error}",
+  "@eraserRemoveFingersFailed": {
+    "description": "Remove fingers failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "eraserRemovingPen": "Removing pen…",
+  "@eraserRemovingPen": {
+    "description": "Removing pen busy"
+  },
+  "eraserNoPenUnderBrush": "No pen found under the brush. Brush right over the writing.",
+  "@eraserNoPenUnderBrush": {
+    "description": "No pen under brush snack"
+  },
+  "eraserRemovePenFailed": "Could not remove pen: {error}",
+  "@eraserRemovePenFailed": {
+    "description": "Remove pen failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "eraserSaveFailed": "Could not save: {error}",
+  "@eraserSaveFailed": {
+    "description": "Eraser save failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "eraserPanOnTooltip": "Move and zoom is on. Tap to draw again",
+  "@eraserPanOnTooltip": {
+    "description": "Pan/zoom on tooltip"
+  },
+  "eraserPanOffTooltip": "Move and zoom the page",
+  "@eraserPanOffTooltip": {
+    "description": "Pan/zoom off tooltip"
+  },
+  "eraserBrushSize": "Brush size",
+  "@eraserBrushSize": {
+    "description": "Brush size label"
+  },
+  "eraserBrushPx": "{px} px",
+  "@eraserBrushPx": {
+    "description": "Brush size pixels",
+    "placeholders": {
+      "px": {
+        "type": "int"
+      }
+    }
+  },
+  "eraserBrushSemantics": "Brush size {px} pixels",
+  "@eraserBrushSemantics": {
+    "description": "Brush size semantics",
+    "placeholders": {
+      "px": {
+        "type": "int"
+      }
+    }
+  },
+  "eraserPenHint": "Paint over the writing, then tap Remove pen. Table lines and print outside the brush stay.",
+  "@eraserPenHint": {
+    "description": "Pen removal instruction"
+  },
+  "eraserPenOnly": "Pen only",
+  "@eraserPenOnly": {
+    "description": "Pen only tool"
+  },
+  "eraserRemovePen": "Remove pen",
+  "@eraserRemovePen": {
+    "description": "Remove pen tool"
+  },
+  "eraserMatchPaper": "Match paper",
+  "@eraserMatchPaper": {
+    "description": "Match paper tool"
+  },
+  "eraserPureWhite": "Pure white",
+  "@eraserPureWhite": {
+    "description": "Pure white tool"
+  },
+  "eraserHintPan": "Drag to move · pinch to zoom",
+  "@eraserHintPan": {
+    "description": "Pan hint"
+  },
+  "eraserHintDraw": "Draw over what you want to erase",
+  "@eraserHintDraw": {
+    "description": "Draw hint"
+  },
+  "docNeedsMinPages": "This document needs at least {count} pages.",
+  "@docNeedsMinPages": {
+    "description": "Doc needs min pages snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docNoPages": "This document has no pages.",
+  "@docNoPages": {
+    "description": "Doc has no pages snack"
+  },
+  "docStillPreparing": "Pages are still being prepared. Try again in a moment.",
+  "@docStillPreparing": {
+    "description": "Doc still preparing snack"
+  },
+  "docOpenPdf": "Open PDF",
+  "@docOpenPdf": {
+    "description": "Open PDF menu item"
+  },
+  "docOpenPdfFailed": "Could not open PDF: {message}",
+  "@docOpenPdfFailed": {
+    "description": "Open PDF failed snack",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "docNoPdfAvailable": "No PDF file available for this document.",
+  "@docNoPdfAvailable": {
+    "description": "No PDF file available"
+  },
+  "docBuildPdfFailed": "Could not build the PDF",
+  "@docBuildPdfFailed": {
+    "description": "Build PDF error prefix"
+  },
+  "docReorderMinPages": "Reordering needs at least 2 pages.",
+  "@docReorderMinPages": {
+    "description": "Reorder min pages snack"
+  },
+  "docManageMinPages": "Managing pages needs at least 2 pages.",
+  "@docManageMinPages": {
+    "description": "Manage min pages snack"
+  },
+  "docAddPages": "Add pages",
+  "@docAddPages": {
+    "description": "Add pages menu item"
+  },
+  "docScanMorePages": "Scan more pages",
+  "@docScanMorePages": {
+    "description": "Scan more pages sheet tile"
+  },
+  "docAddPagesFailed": "Could not add pages: {error}",
+  "@docAddPagesFailed": {
+    "description": "Add pages failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "docAddPagesFailedPrefix": "Could not add pages",
+  "@docAddPagesFailedPrefix": {
+    "description": "Add pages error prefix"
+  },
+  "docFilteringPage": "Filtering page {current} of {total}…",
+  "@docFilteringPage": {
+    "description": "Filtering page X of Y",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "docAddingPages": "Adding pages…",
+  "@docAddingPages": {
+    "description": "Adding pages busy"
+  },
+  "docAddedPagesCount": "{count, plural, =1{Added 1 page} other{Added {count} pages}}",
+  "@docAddedPagesCount": {
+    "description": "Added pages count snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docDeletingPage": "Deleting page…",
+  "@docDeletingPage": {
+    "description": "Deleting page busy"
+  },
+  "docDeletePageFailed": "Could not delete page: {error}",
+  "@docDeletePageFailed": {
+    "description": "Delete page failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "docPageDeletedSingle": "Page {number} deleted",
+  "@docPageDeletedSingle": {
+    "description": "Single page deleted snack",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "docPagesDeletedMulti": "{count} pages deleted",
+  "@docPagesDeletedMulti": {
+    "description": "Multiple pages deleted snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docUndoDeleteChanged": "Document changed; could not undo page delete.",
+  "@docUndoDeleteChanged": {
+    "description": "Cannot undo page delete snack"
+  },
+  "docRestorePageFailed": "Could not restore page: {error}",
+  "@docRestorePageFailed": {
+    "description": "Restore page failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "docRenameFailed": "Could not rename: {error}",
+  "@docRenameFailed": {
+    "description": "Rename failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "docDeleteOnlyPageTitle": "Delete the only page?",
+  "@docDeleteOnlyPageTitle": {
+    "description": "Delete only page title"
+  },
+  "docDeleteOnlyPageMsg": "This is the only page, so the whole document will be deleted. You can still undo right after.",
+  "@docDeleteOnlyPageMsg": {
+    "description": "Delete only page body"
+  },
+  "docDeleteDocumentTitle": "Delete document?",
+  "@docDeleteDocumentTitle": {
+    "description": "Delete document title"
+  },
+  "docDeleteDocumentMsg": "The document and its PDF will be removed from this device. You can still undo right after.",
+  "@docDeleteDocumentMsg": {
+    "description": "Delete document body"
+  },
+  "docEnhancingSubtitle": "Enhancing {ready} of {total} pages",
+  "@docEnhancingSubtitle": {
+    "description": "Enhancing pages subtitle",
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "docEnhancingSemantics": "Enhancing pages",
+  "@docEnhancingSemantics": {
+    "description": "Enhancing progress semantics"
+  },
+  "docEnhancingPill": "Enhancing…",
+  "@docEnhancingPill": {
+    "description": "Enhancing overlay pill"
+  },
+  "docRemoveSignature": "Remove signature",
+  "@docRemoveSignature": {
+    "description": "Remove signature menu item"
+  },
+  "docDeleteThisPage": "Delete this page",
+  "@docDeleteThisPage": {
+    "description": "Delete this page menu item"
+  },
+  "docDeleteDocument": "Delete document",
+  "@docDeleteDocument": {
+    "description": "Delete document menu item"
+  },
+  "docToolbarAdd": "Add",
+  "@docToolbarAdd": {
+    "description": "Toolbar Add"
+  },
+  "docToolbarToWord": "To Word",
+  "@docToolbarToWord": {
+    "description": "Toolbar To Word"
+  },
+  "docEditTabImages": "Images",
+  "@docEditTabImages": {
+    "description": "Edit tab Images"
+  },
+  "docEditTabMarkup": "Markup",
+  "@docEditTabMarkup": {
+    "description": "Edit tab Markup"
+  },
+  "docEditTabPage": "Page",
+  "@docEditTabPage": {
+    "description": "Edit tab Page"
+  },
+  "docEditRemoveSign": "Remove Sign",
+  "@docEditRemoveSign": {
+    "description": "Compact Remove Sign label"
+  },
+  "docEditReorder": "Reorder",
+  "@docEditReorder": {
+    "description": "Compact Reorder label"
+  },
+  "docEditManage": "Manage",
+  "@docEditManage": {
+    "description": "Compact Manage label"
+  },
+  "docEditDeletePage": "Delete Page",
+  "@docEditDeletePage": {
+    "description": "Compact Delete Page label"
+  },
+  "docReorderHintSnack": "Add a second page to reorder pages.",
+  "@docReorderHintSnack": {
+    "description": "Disabled reorder hint snack"
+  },
+  "docManageHintSnack": "Add a second page to manage pages.",
+  "@docManageHintSnack": {
+    "description": "Disabled manage hint snack"
+  },
+  "docNoImagesFound": "No images found",
+  "@docNoImagesFound": {
+    "description": "No images stage fallback"
+  },
+  "docLoadingPage": "Loading page",
+  "@docLoadingPage": {
+    "description": "Loading page skeleton semantics"
+  },
+  "docRenameTitle": "Rename document",
+  "@docRenameTitle": {
+    "description": "Rename dialog title"
+  },
+  "docRenameFieldLabel": "Document name",
+  "@docRenameFieldLabel": {
+    "description": "Rename field label"
+  },
+  "docCropConfirmTitle": "Crop this page?",
+  "@docCropConfirmTitle": {
+    "description": "Crop confirm title"
+  },
+  "docCropConfirmSignature": "Cropping rebuilds the page from the original photo, so its signature will be removed.",
+  "@docCropConfirmSignature": {
+    "description": "Crop warning for signature"
+  },
+  "docCropConfirmRetouched": "Cropping rebuilds the page from the original photo, so its erased or cleaned areas will be removed.",
+  "@docCropConfirmRetouched": {
+    "description": "Crop warning for retouched page"
+  },
+  "docCropConfirmFilter": "Cropping rebuilds the page from the original photo, so its filter adjustments will be removed.",
+  "@docCropConfirmFilter": {
+    "description": "Crop warning for adjusted page"
+  },
+  "docCropAnyway": "Crop anyway",
+  "@docCropAnyway": {
+    "description": "Crop anyway button"
+  },
+  "docCroppingBusy": "Cropping…",
+  "@docCroppingBusy": {
+    "description": "Cropping busy"
+  },
+  "docCropFailedPrefix": "Could not crop",
+  "@docCropFailedPrefix": {
+    "description": "Crop failed prefix"
+  },
+  "docFilterNeedsOriginal": "Filters need the original photo, which this document does not have. Use Adjust instead.",
+  "@docFilterNeedsOriginal": {
+    "description": "Filter needs original snack"
+  },
+  "docDiscardEditsTitle": "Discard page edits?",
+  "@docDiscardEditsTitle": {
+    "description": "Discard edits title"
+  },
+  "docDiscardEditsBody": "{count, plural, =1{This rebuilds a page from its original, which removes its signature or erased areas.} other{This rebuilds the pages from their originals, which removes the signatures or erased areas on {count} of them.}}",
+  "@docDiscardEditsBody": {
+    "description": "Discard edits body",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docApplyAnyway": "Apply anyway",
+  "@docApplyAnyway": {
+    "description": "Apply anyway button"
+  },
+  "docApplyingPage": "Applying to page {current} of {total}…",
+  "@docApplyingPage": {
+    "description": "Applying to page X of Y",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "docFilterFailedPrefix": "Could not apply the filter",
+  "@docFilterFailedPrefix": {
+    "description": "Filter failed prefix"
+  },
+  "docAdjustFailedPrefix": "Could not apply the changes",
+  "@docAdjustFailedPrefix": {
+    "description": "Adjust failed prefix"
+  },
+  "docAddingSigBusy": "Adding signature…",
+  "@docAddingSigBusy": {
+    "description": "Adding signature busy"
+  },
+  "docAddSigFailedPrefix": "Could not add the signature",
+  "@docAddSigFailedPrefix": {
+    "description": "Add signature failed prefix"
+  },
+  "docSigAddedCount": "{count, plural, =1{Signature added} other{{count} signatures added}}",
+  "@docSigAddedCount": {
+    "description": "Signature(s) added snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docRemoveSigTitle": "Remove signatures?",
+  "@docRemoveSigTitle": {
+    "description": "Remove signatures dialog title"
+  },
+  "docRemoveSigRetouched": "Every signature on page {number} will be removed. Areas you erased or cleaned on this page will also come back.",
+  "@docRemoveSigRetouched": {
+    "description": "Remove sig warning retouched",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "docRemoveSigPlain": "Every signature on page {number} will be removed. The rest of the page stays as it is.",
+  "@docRemoveSigPlain": {
+    "description": "Remove sig warning plain",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "docRemovingSigBusy": "Removing signature…",
+  "@docRemovingSigBusy": {
+    "description": "Removing signature busy"
+  },
+  "docRemoveSigFailedPrefix": "Could not remove the signature",
+  "@docRemoveSigFailedPrefix": {
+    "description": "Remove sig failed prefix"
+  },
+  "docUndoPageChanged": "The page has changed since, so this cannot be undone.",
+  "@docUndoPageChanged": {
+    "description": "Cannot undo edit snack"
+  },
+  "docEditUndone": "Edit undone",
+  "@docEditUndone": {
+    "description": "Edit undone snack"
+  },
+  "docUndoFailed": "Could not undo: {error}",
+  "@docUndoFailed": {
+    "description": "Undo failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "docApplyingEraserBusy": "Applying eraser…",
+  "@docApplyingEraserBusy": {
+    "description": "Applying eraser busy"
+  },
+  "docApplyEraserFailedPrefix": "Could not apply eraser",
+  "@docApplyEraserFailedPrefix": {
+    "description": "Apply eraser failed prefix"
+  },
+  "docPageErased": "Page erased",
+  "@docPageErased": {
+    "description": "Page erased snack"
+  },
+  "docScanningFingersBusy": "Scanning for fingers on borders…",
+  "@docScanningFingersBusy": {
+    "description": "Scanning fingers busy"
+  },
+  "docFingerRemovedTitle": "{count, plural, =1{Finger removed} other{{count} fingers removed}}",
+  "@docFingerRemovedTitle": {
+    "description": "Finger removed review title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docKeptPageAsWas": "Kept the page as it was",
+  "@docKeptPageAsWas": {
+    "description": "Kept page unchanged snack"
+  },
+  "docRemovingFingersBusy": "Removing fingers…",
+  "@docRemovingFingersBusy": {
+    "description": "Removing fingers busy"
+  },
+  "docRemoveFingersFailedPrefix": "Could not remove fingers",
+  "@docRemoveFingersFailedPrefix": {
+    "description": "Remove fingers failed prefix"
+  },
+  "docRemovingInkBusy": "Removing ink…",
+  "@docRemovingInkBusy": {
+    "description": "Removing ink busy"
+  },
+  "docNoColoredInk": "No coloured ink found on this page",
+  "@docNoColoredInk": {
+    "description": "No coloured ink snack"
+  },
+  "docNoDarkInk": "No dark ink found on this page",
+  "@docNoDarkInk": {
+    "description": "No dark ink snack"
+  },
+  "docInkRemoved": "Ink removed",
+  "@docInkRemoved": {
+    "description": "Ink removed label"
+  },
+  "docRemoveInkFailedPrefix": "Could not remove ink",
+  "@docRemoveInkFailedPrefix": {
+    "description": "Remove ink failed prefix"
+  },
+  "docRemoveInkFailed": "Could not remove ink: {error}",
+  "@docRemoveInkFailed": {
+    "description": "Remove ink failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "inkSheetBrushTitle": "Brush over the writing",
+  "@inkSheetBrushTitle": {
+    "description": "Ink sheet brush option title"
+  },
+  "inkSheetBrushDesc": "Pen or pencil under the brush only; print stays.",
+  "@inkSheetBrushDesc": {
+    "description": "Ink sheet brush option desc"
+  },
+  "inkSheetColorTitle": "Coloured pen, automatic",
+  "@inkSheetColorTitle": {
+    "description": "Ink sheet colour option title"
+  },
+  "inkSheetColorDesc": "Blue, red, green or purple ink on the whole page.",
+  "@inkSheetColorDesc": {
+    "description": "Ink sheet colour option desc"
+  },
+  "inkSheetDarkTitle": "All dark ink, automatic",
+  "@inkSheetDarkTitle": {
+    "description": "Ink sheet dark option title"
+  },
+  "inkSheetDarkDesc": "Every dark mark on the page, print included. Notebook pages only.",
+  "@inkSheetDarkDesc": {
+    "description": "Ink sheet dark option desc"
+  },
+  "shareSaveToGallery": "Save to gallery",
+  "@shareSaveToGallery": {
+    "description": "Save to gallery option"
+  },
+  "shareSavedFile": "Saved {name}",
+  "@shareSavedFile": {
+    "description": "Saved file snack",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSaveFailed": "Could not save the file ({error}). Try Share instead.",
+  "@shareSaveFailed": {
+    "description": "Save failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFileFailed": "Could not share the file ({error}).",
+  "@shareFileFailed": {
+    "description": "Share file failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePdfLabel": "PDF",
+  "@sharePdfLabel": {
+    "description": "PDF share label"
+  },
+  "sharePdfPrepareRetry": "Could not prepare the PDF. Please try again.",
+  "@sharePdfPrepareRetry": {
+    "description": "Prepare PDF retry snack"
+  },
+  "shareImagesLabel": "Images",
+  "@shareImagesLabel": {
+    "description": "Images share label"
+  },
+  "sharePhotoPermission": "Allow photo access to save pages to the gallery.",
+  "@sharePhotoPermission": {
+    "description": "Photo access needed snack"
+  },
+  "shareSavedToGallery": "{count, plural, =1{Saved to gallery} other{Saved {count} pages to gallery}}",
+  "@shareSavedToGallery": {
+    "description": "Saved to gallery snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareGalleryFailed": "Could not save to the gallery: {error}",
+  "@shareGalleryFailed": {
+    "description": "Save to gallery failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePicturesFailed": "Could not share the pictures ({error}).",
+  "@sharePicturesFailed": {
+    "description": "Share pictures failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePrepareImagesFailed": "Could not prepare the images: {error}",
+  "@sharePrepareImagesFailed": {
+    "description": "Prepare images failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareWordDoc": "Word document",
+  "@shareWordDoc": {
+    "description": "Word document header"
+  },
+  "shareWordPictures": "Word document (pictures)",
+  "@shareWordPictures": {
+    "description": "Word pictures header"
+  },
+  "shareExcelTable": "Excel table",
+  "@shareExcelTable": {
+    "description": "Excel table header"
+  },
+  "shareTextFile": "Text file",
+  "@shareTextFile": {
+    "description": "Text file header"
+  },
+  "shareReadingPage": "Reading page {page} of {total}…",
+  "@shareReadingPage": {
+    "description": "Reading page X of Y busy",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareExportFailed": "Export failed: {error}",
+  "@shareExportFailed": {
+    "description": "Export failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareConvertToHeader": "Convert to",
+  "@shareConvertToHeader": {
+    "description": "Convert to section header"
+  },
+  "shareWordEditableRow": "Word, editable text (.docx)",
+  "@shareWordEditableRow": {
+    "description": "Word editable tile"
+  },
+  "shareWordPicturesRow": "Word, page pictures (.docx)",
+  "@shareWordPicturesRow": {
+    "description": "Word pictures tile"
+  },
+  "shareExcelRow": "Excel table (.xlsx), beta",
+  "@shareExcelRow": {
+    "description": "Excel tile"
+  },
+  "shareTextRow": "Text file (.txt)",
+  "@shareTextRow": {
+    "description": "Text file tile"
+  },
+  "ocrLangLatin": "English / Latin",
+  "@ocrLangLatin": {
+    "description": "OCR Latin language label"
+  },
+  "ocrJoinPageHeader": "— Page {number} —",
+  "@ocrJoinPageHeader": {
+    "description": "OCR page separator",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrTitle": "Extracted text",
+  "@ocrTitle": {
+    "description": "OCR screen title"
+  },
+  "ocrRescanTooltip": "Scan text again",
+  "@ocrRescanTooltip": {
+    "description": "Rescan tooltip"
+  },
+  "ocrDiscardTitle": "Discard your edits?",
+  "@ocrDiscardTitle": {
+    "description": "Discard OCR edits title"
+  },
+  "ocrDiscardBody": "Scanning again replaces the text you edited on this screen.",
+  "@ocrDiscardBody": {
+    "description": "Discard OCR edits body"
+  },
+  "ocrScanAgain": "Scan again",
+  "@ocrScanAgain": {
+    "description": "Scan again button"
+  },
+  "ocrFailed": "Text recognition failed. {error}",
+  "@ocrFailed": {
+    "description": "OCR failed message",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrSaveFailed": "Could not save the text. Please try again.",
+  "@ocrSaveFailed": {
+    "description": "OCR save failed snack"
+  },
+  "ocrTextCopied": "Text copied",
+  "@ocrTextCopied": {
+    "description": "OCR copied snack"
+  },
+  "ocrNoTextToShare": "There is no text to share",
+  "@ocrNoTextToShare": {
+    "description": "No OCR text to share"
+  },
+  "ocrShareFailed": "Could not share the text",
+  "@ocrShareFailed": {
+    "description": "OCR share failed snack"
+  },
+  "ocrShareTextButton": "Share text",
+  "@ocrShareTextButton": {
+    "description": "Share text button"
+  },
+  "ocrReadingText": "Reading text…",
+  "@ocrReadingText": {
+    "description": "Reading text status"
+  },
+  "ocrReadingDeviceNote": "Done on your device, nothing is uploaded.",
+  "@ocrReadingDeviceNote": {
+    "description": "Offline OCR note"
+  },
+  "ocrReadingSemantics": "Reading text",
+  "@ocrReadingSemantics": {
+    "description": "OCR skeleton semantics"
+  },
+  "ocrCouldNotRead": "Could not read text",
+  "@ocrCouldNotRead": {
+    "description": "OCR error title"
+  },
+  "ocrNoTextFound": "No text found",
+  "@ocrNoTextFound": {
+    "description": "OCR empty title"
+  },
+  "ocrNoTextHint": "Try the Black & white filter or a sharper, better-lit scan. If the page is in Chinese, switch the language above. Handwriting is not supported.",
+  "@ocrNoTextHint": {
+    "description": "OCR empty hint"
+  },
+  "ocrStats": "{words, plural, =1{1 word} other{{words} words}} · {chars, plural, =1{1 character} other{{chars} characters}} · tap to edit",
+  "@ocrStats": {
+    "description": "OCR word and character count",
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "chars": {
+        "type": "int"
+      }
+    }
+  },
+  "pageManagerTitle": "Manage pages",
+  "@pageManagerTitle": {
+    "description": "Page manager title"
+  },
+  "pageManagerHint": "Tap pages to select them, then split or delete.",
+  "@pageManagerHint": {
+    "description": "Page manager hint"
+  },
+  "pageManagerSplitToNew": "Split to new",
+  "@pageManagerSplitToNew": {
+    "description": "Split to new button"
+  },
+  "pageManagerSplitFailed": "Split failed",
+  "@pageManagerSplitFailed": {
+    "description": "Split failed prefix"
+  },
+  "pageManagerDeleteFailed": "Delete failed",
+  "@pageManagerDeleteFailed": {
+    "description": "Delete failed prefix"
+  },
+  "pageManagerDeleteTitle": "{count, plural, =1{Delete 1 page?} other{Delete {count} pages?}}",
+  "@pageManagerDeleteTitle": {
+    "description": "Delete selected pages dialog title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageManagerCannotUndo": "This cannot be undone.",
+  "@pageManagerCannotUndo": {
+    "description": "Delete pages irreversible message"
+  },
+  "pageReorderTitle": "Reorder pages",
+  "@pageReorderTitle": {
+    "description": "Reorder pages title"
+  },
+  "pageReorderHint": "Press and drag a page to move it.",
+  "@pageReorderHint": {
+    "description": "Reorder pages hint"
+  },
+  "pageReorderSaveFailed": "Could not save order: {error}",
+  "@pageReorderSaveFailed": {
+    "description": "Reorder save failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pageReorderDiscardMsg": "The new page order will not be saved.",
+  "@pageReorderDiscardMsg": {
+    "description": "Reorder discard dialog body"
+  },
+  "idCardScreenTitle": "ID card & passport",
+  "@idCardScreenTitle": {
+    "description": "ID card screen title"
+  },
+  "idCardScreenIntro": "Scan each side and get both on one A4 page, at the real card size, ready to print or send as a PDF.",
+  "@idCardScreenIntro": {
+    "description": "ID card screen intro"
+  },
+  "idTemplateIdCard": "ID card",
+  "@idTemplateIdCard": {
+    "description": "Template ID card"
+  },
+  "idTemplateDrivers": "Driver's licence",
+  "@idTemplateDrivers": {
+    "description": "Template driver's licence"
+  },
+  "idTemplatePassport": "Passport",
+  "@idTemplatePassport": {
+    "description": "Template passport"
+  },
+  "idTemplateBankCard": "Bank card",
+  "@idTemplateBankCard": {
+    "description": "Template bank card"
+  },
+  "idTemplateBusinessCard": "Business card",
+  "@idTemplateBusinessCard": {
+    "description": "Template business card"
+  },
+  "idSideFront": "Front",
+  "@idSideFront": {
+    "description": "Card front side"
+  },
+  "idSideBack": "Back",
+  "@idSideBack": {
+    "description": "Card back side"
+  },
+  "idSidePhotoPage": "Photo page",
+  "@idSidePhotoPage": {
+    "description": "Passport photo page"
+  },
+  "idHintOneSide": "{width} × {height} mm · one side",
+  "@idHintOneSide": {
+    "description": "ID template hint one side",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "idHintTwoSides": "{width} × {height} mm · front & back",
+  "@idHintTwoSides": {
+    "description": "ID template hint two sides",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "idCropAutoFailed": "Couldn't crop a side automatically. Tap the picture to set the corners.",
+  "@idCropAutoFailed": {
+    "description": "ID auto crop failed snack"
+  },
+  "idOnlyOneSideCaptured": "Only {count} side captured. Scan the other below.",
+  "@idOnlyOneSideCaptured": {
+    "description": "Only partial side captured snack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "idOpenGalleryFailed": "Could not open the gallery: {error}",
+  "@idOpenGalleryFailed": {
+    "description": "ID gallery failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "idEdgesNotFound": "Couldn't find the card edges. Tap the picture to adjust the crop.",
+  "@idEdgesNotFound": {
+    "description": "ID edges not found snack"
+  },
+  "idCropSideFailed": "Could not crop side: {error}",
+  "@idCropSideFailed": {
+    "description": "ID crop side failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "idRotateFailed": "Could not rotate: {error}",
+  "@idRotateFailed": {
+    "description": "ID rotate failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "idCreatePageFailed": "Could not create the page: {error}",
+  "@idCreatePageFailed": {
+    "description": "ID create page failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "idCroppingSide": "Cropping {side}…",
+  "@idCroppingSide": {
+    "description": "Cropping side busy label",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "idBuildingPage": "Building your page…",
+  "@idBuildingPage": {
+    "description": "Building page busy label"
+  },
+  "idDiscardMessage": "The sides you captured will be discarded.",
+  "@idDiscardMessage": {
+    "description": "ID discard dialog body"
+  },
+  "idScanBothSides": "Scan both sides in one go",
+  "@idScanBothSides": {
+    "description": "Scan both sides button"
+  },
+  "idEnhanceColors": "Enhance colours",
+  "@idEnhanceColors": {
+    "description": "Enhance colours switch"
+  },
+  "idEnhanceColorsDesc": "Removes shadows and glare",
+  "@idEnhanceColorsDesc": {
+    "description": "Enhance colours subtitle"
+  },
+  "idPreviewLabel": "Preview of the PDF page",
+  "@idPreviewLabel": {
+    "description": "A4 preview label"
+  },
+  "idCreatePdf": "Create PDF",
+  "@idCreatePdf": {
+    "description": "Create PDF button"
+  },
+  "idCaptureMoreSides": "{count, plural, =1{Capture 1 more side} other{Capture {count} more sides}}",
+  "@idCaptureMoreSides": {
+    "description": "Disabled Create PDF label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "idPlaceCardPlaceholder": "Place the card on a flat, dark surface",
+  "@idPlaceCardPlaceholder": {
+    "description": "Card slot placeholder"
+  },
+  "idTapToCrop": "Tap to crop",
+  "@idTapToCrop": {
+    "description": "Tap to crop badge"
+  },
+  "idTurnUpsideDown": "Turn upside down",
+  "@idTurnUpsideDown": {
+    "description": "Rotate 180 tooltip"
+  },
+  "watermarkTitle": "Anti-theft watermark",
+  "@watermarkTitle": {
+    "description": "Watermark card title"
+  },
+  "watermarkSubtitleOn": "Stamped across every card",
+  "@watermarkSubtitleOn": {
+    "description": "Watermark card subtitle on"
+  },
+  "watermarkSubtitleOff": "Stops your ID copy being reused",
+  "@watermarkSubtitleOff": {
+    "description": "Watermark card subtitle off"
+  },
+  "watermarkEditSemantics": "Edit watermark text: {text}",
+  "@watermarkEditSemantics": {
+    "description": "Watermark edit semantics",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "watermarkSheetTitle": "Watermark text",
+  "@watermarkSheetTitle": {
+    "description": "Watermark sheet title"
+  },
+  "watermarkSheetDesc": "Say who the copy is for and why. A copy marked this way is much harder to reuse for anything else.",
+  "@watermarkSheetDesc": {
+    "description": "Watermark sheet desc"
+  },
+  "watermarkFieldLabel": "Stamp text",
+  "@watermarkFieldLabel": {
+    "description": "Watermark field label"
+  },
+  "watermarkAddDate": "Add today’s date",
+  "@watermarkAddDate": {
+    "description": "Add today's date chip"
+  },
+  "watermarkApply": "Apply watermark",
+  "@watermarkApply": {
+    "description": "Apply watermark button"
+  },
+  "sigDrawTitle": "Draw signature",
+  "@sigDrawTitle": {
+    "description": "Signature pad title"
+  },
+  "sigDrawHint": "Sign inside the box with your finger or a stylus. You only do this once: it is saved on this phone for every page.",
+  "@sigDrawHint": {
+    "description": "Signature pad instructions"
+  },
+  "sigDrawingAreaSemantics": "Signature drawing area",
+  "@sigDrawingAreaSemantics": {
+    "description": "Signature canvas semantics"
+  },
+  "sigSignHere": "×  Sign here",
+  "@sigSignHere": {
+    "description": "Canvas guide text"
+  },
+  "sigInkLabel": "Ink",
+  "@sigInkLabel": {
+    "description": "Ink color label"
+  },
+  "sigInkColorSemantics": "{color} ink",
+  "@sigInkColorSemantics": {
+    "description": "Ink color semantics",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sigInkBlack": "Black",
+  "@sigInkBlack": {
+    "description": "Black ink name"
+  },
+  "sigInkBlue": "Blue",
+  "@sigInkBlue": {
+    "description": "Blue ink name"
+  },
+  "sigInkRed": "Red",
+  "@sigInkRed": {
+    "description": "Red ink name"
+  },
+  "sigUndoStrokeTooltip": "Undo last stroke",
+  "@sigUndoStrokeTooltip": {
+    "description": "Undo stroke tooltip"
+  },
+  "sigSaveButton": "Save signature",
+  "@sigSaveButton": {
+    "description": "Save signature button"
+  },
+  "sigDrawFirstSnack": "Draw your whole signature first.",
+  "@sigDrawFirstSnack": {
+    "description": "Empty signature snack"
+  },
+  "sigSaveFailed": "Could not save the signature: {error}",
+  "@sigSaveFailed": {
+    "description": "Save signature failed snack",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sigDiscardDrawMsg": "The signature you drew will not be saved.",
+  "@sigDiscardDrawMsg": {
+    "description": "Discard signature draw body"
+  },
+  "sigMaxLimitSnack": "You can keep up to 6 signatures. Delete one first.",
+  "@sigMaxLimitSnack": {
+    "description": "Max 6 signatures snack"
+  },
+  "sigDeleteTitle": "Delete this signature?",
+  "@sigDeleteTitle": {
+    "description": "Delete signature dialog title"
+  },
+  "sigDeleteBody": "It is removed from this phone, and from this page if you placed it. Pages you already signed keep it.",
+  "@sigDeleteBody": {
+    "description": "Delete signature dialog body"
+  },
+  "sigPageTitle": "Signature",
+  "@sigPageTitle": {
+    "description": "Signature page title"
+  },
+  "sigPageTitleCount": "Signatures ({count})",
+  "@sigPageTitleCount": {
+    "description": "Signature page title with count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sigDiscardPlacedMsg": "The signatures you placed will not be added.",
+  "@sigDiscardPlacedMsg": {
+    "description": "Discard placed signatures body"
+  },
+  "sigStraighten": "Straighten",
+  "@sigStraighten": {
+    "description": "Straighten pill label"
+  },
+  "sigHintTapToEdit": "Tap a signature to edit it",
+  "@sigHintTapToEdit": {
+    "description": "Signature hint tap"
+  },
+  "sigHintDragResize": "Drag to move · pinch or use the corner dot to resize",
+  "@sigHintDragResize": {
+    "description": "Signature hint drag resize"
+  },
+  "sigSizeLabel": "Size",
+  "@sigSizeLabel": {
+    "description": "Signature size slider label"
+  },
+  "sigSizeSemantics": "Signature size {percent} percent of page width",
+  "@sigSizeSemantics": {
+    "description": "Signature size semantics",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "sigDeleteFromPageSemantics": "Delete this signature from the page",
+  "@sigDeleteFromPageSemantics": {
+    "description": "Delete placed signature semantics"
+  },
+  "sigResizeRotateSemantics": "Resize and rotate signature",
+  "@sigResizeRotateSemantics": {
+    "description": "Resize rotate handle semantics"
+  },
+  "sigDrawNewSemantics": "Draw a new signature",
+  "@sigDrawNewSemantics": {
+    "description": "Draw new signature tile semantics"
+  },
+  "sigSavedSemantics": "Saved signature",
+  "@sigSavedSemantics": {
+    "description": "Saved signature semantics"
+  },
+  "sigDeleteTooltip": "Delete signature",
+  "@sigDeleteTooltip": {
+    "description": "Delete saved signature tooltip"
+  },
+  "serviceDefaultScanTitle": "Scan {timestamp}",
+  "@serviceDefaultScanTitle": {
+    "description": "Default scan document title",
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDefaultMergedTitle": "Merged {timestamp}",
+  "@serviceDefaultMergedTitle": {
+    "description": "Default merged document title",
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDefaultSplitTitle": "{title} (split)",
+  "@serviceDefaultSplitTitle": {
+    "description": "Default split document title",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceStillProcessing": "Pages are still being enhanced. Try again in a moment.",
+  "@serviceStillProcessing": {
+    "description": "Storage still processing error"
+  },
+  "serviceDocNotFound": "This document no longer exists.",
+  "@serviceDocNotFound": {
+    "description": "Document missing error"
+  },
+  "servicePhotosUnreadable": "The photos could not be read.",
+  "@servicePhotosUnreadable": {
+    "description": "Photos unreadable error"
+  },
+  "serviceNothingToAdd": "Nothing to add to the document.",
+  "@serviceNothingToAdd": {
+    "description": "Nothing to add error"
+  },
+  "serviceNoOriginalsToFilter": "This document has no original pages to re-filter.",
+  "@serviceNoOriginalsToFilter": {
+    "description": "No originals to refilter"
+  },
+  "serviceNoOriginalToRestore": "This page has no original to restore.",
+  "@serviceNoOriginalToRestore": {
+    "description": "No original to restore"
+  },
+  "serviceNoPagesCaptured": "No pages were captured.",
+  "@serviceNoPagesCaptured": {
+    "description": "No pages captured"
+  },
+  "serviceNeedAtLeastOnePage": "A document needs at least one page.",
+  "@serviceNeedAtLeastOnePage": {
+    "description": "Need one page error"
+  },
+  "serviceNothingToMerge": "Nothing to merge.",
+  "@serviceNothingToMerge": {
+    "description": "Nothing to merge error"
+  },
+  "serviceSplitSelectionInvalid": "Select some, but not all, pages to split.",
+  "@serviceSplitSelectionInvalid": {
+    "description": "Split selection error"
+  },
+  "serviceDeleteWholeDocInstead": "Delete the whole document instead.",
+  "@serviceDeleteWholeDocInstead": {
+    "description": "Delete last page error"
+  },
+  "serviceBackupUnavailable": "Backup is no longer available.",
+  "@serviceBackupUnavailable": {
+    "description": "Backup missing error"
+  },
+  "exportNoTextWord": "No text was found. Try the Black & white filter, or use “Word (page pictures)”.",
+  "@exportNoTextWord": {
+    "description": "Export Word no text error"
+  },
+  "exportNoTextExcel": "No table or text was found on these pages.",
+  "@exportNoTextExcel": {
+    "description": "Export Excel no text error"
+  },
+  "exportNoTextPlain": "No text was found.",
+  "@exportNoTextPlain": {
+    "description": "Export plain text no text error"
+  },
+  "exportExcelSheetName": "Page {number}",
+  "@exportExcelSheetName": {
+    "description": "Excel worksheet name",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "importFileNoData": "This file has no data.",
+  "@importFileNoData": {
+    "description": "Import no data"
+  },
+  "importEnhancingImage": "Enhancing image…",
+  "@importEnhancingImage": {
+    "description": "Import enhancing status"
+  },
+  "importOldOfficeUnsupported": "Old .{ext} files cannot be opened here. Open it in its app and save it as .{newExt} first.",
+  "@importOldOfficeUnsupported": {
+    "description": "Old office format error",
+    "placeholders": {
+      "ext": {
+        "type": "String"
+      },
+      "newExt": {
+        "type": "String"
+      }
+    }
+  },
+  "importUnsupportedExt": ".{ext} files are not supported yet.",
+  "@importUnsupportedExt": {
+    "description": "Unsupported extension error",
+    "placeholders": {
+      "ext": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileEmpty": "This file is empty.",
+  "@importFileEmpty": {
+    "description": "Import empty file"
+  },
+  "importConvertingPdf": "Converting to PDF…",
+  "@importConvertingPdf": {
+    "description": "Converting to PDF status"
+  },
+  "importPdfNoPages": "This PDF has no pages.",
+  "@importPdfNoPages": {
+    "description": "PDF has no pages"
+  },
+  "importPdfTooManyPages": "This PDF has {count} pages; the limit is {max}. Split it into smaller files first.",
+  "@importPdfTooManyPages": {
+    "description": "PDF too many pages",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "importReadingPdfPage": "Reading page {current} of {total}…",
+  "@importReadingPdfPage": {
+    "description": "Reading PDF page status",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importPdfPageFailed": "Could not read page {number} of the PDF.",
+  "@importPdfPageFailed": {
+    "description": "Could not read PDF page",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingOldOffice": "“{name}” is an old .{ext} file. Save it as .{newExt} first, then open it again.",
+  "@incomingOldOffice": {
+    "description": "Incoming old office file",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ext": {
+        "type": "String"
+      },
+      "newExt": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingUnsupportedType": "“{name}” is not a file type {appName} can open.",
+  "@incomingUnsupportedType": {
+    "description": "Incoming unsupported type",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "officeEmptySlide": "(no text on this slide)",
+  "@officeEmptySlide": {
+    "description": "Empty PPTX slide note"
+  },
+  "officePartOfTotal": "{name} (part {part} of {total})",
+  "@officePartOfTotal": {
+    "description": "Table block part heading",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "part": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "officeRowsTruncated": "… rows after {max} are not shown",
+  "@officeRowsTruncated": {
+    "description": "Table row limit notice",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "officeDefaultSheetName": "Sheet {number}",
+  "@officeDefaultSheetName": {
+    "description": "Default sheet name",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "officeFileTooLarge": "This file is too large to convert on the device.",
+  "@officeFileTooLarge": {
+    "description": "Office file too large"
+  },
+  "officePartDamaged": "Part of this file is damaged or too large to read.",
+  "@officePartDamaged": {
+    "description": "Office part damaged"
+  },
+  "officePackageEmpty": "This {kind} file is empty or damaged.",
+  "@officePackageEmpty": {
+    "description": "Office empty/damaged",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "officePasswordProtected": "This {kind} file is password-protected or in an old format. Remove the password, or save it in the newer format, then try again.",
+  "@officePasswordProtected": {
+    "description": "Office password protected",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "officeInvalidFile": "This is not a valid {kind} file.",
+  "@officeInvalidFile": {
+    "description": "Office invalid file",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "officeDamagedFile": "This {kind} file is damaged and cannot be read.",
+  "@officeDamagedFile": {
+    "description": "Office damaged file",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "officeNoSlides": "No slides were found in this presentation.",
+  "@officeNoSlides": {
+    "description": "PPTX no slides"
+  },
+  "officeTooManySlides": "This presentation has {count} slides; the limit is {max}.",
+  "@officeTooManySlides": {
+    "description": "PPTX too many slides",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "officeNoSlideText": "No text was found on these slides. They may contain only pictures.",
+  "@officeNoSlideText": {
+    "description": "PPTX no text"
+  },
+  "officeInvalidExcel": "This is not a valid Excel file.",
+  "@officeInvalidExcel": {
+    "description": "Invalid Excel file"
+  },
+  "officeNoWorkbookData": "No data was found in this workbook.",
+  "@officeNoWorkbookData": {
+    "description": "Excel empty workbook"
+  },
+  "privacyTitle": "Privacy Policy for {appName}",
+  "@privacyTitle": {
+    "description": "Privacy Policy title",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyIntro": "{appName} (\"we\", \"our\", or \"the app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia. This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.",
+  "@privacyIntro": {
+    "description": "Privacy Policy intro",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS1Title": "What Stays on Your Device",
+  "@privacyS1Title": {
+    "description": "Privacy S1 title"
+  },
+  "privacyS1L1": "{appName} keeps the following in its private app storage on your phone:",
+  "@privacyS1L1": {
+    "description": "Privacy S1 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS1L2": "• The photos and pages you scan or import, including ID cards, contracts and anything else you choose to scan.",
+  "@privacyS1L2": {
+    "description": "Privacy S1 L2"
+  },
+  "privacyS1L3": "• Text recognised from your pages (OCR) and the search index built from it.",
+  "@privacyS1L3": {
+    "description": "Privacy S1 L3"
+  },
+  "privacyS1L4": "• Signatures you draw.",
+  "@privacyS1L4": {
+    "description": "Privacy S1 L4"
+  },
+  "privacyS1L5": "• Document titles, favourites and your settings, such as theme, camera options and sort order.",
+  "@privacyS1L5": {
+    "description": "Privacy S1 L5"
+  },
+  "privacyS1L6": "• A record of which version of these documents you accepted, and when; that you confirmed you are 13 or older (only that yes, never your age or birthdate); and whether you finished the intro.",
+  "@privacyS1L6": {
+    "description": "Privacy S1 L6"
+  },
+  "privacyS1L7": "The developer cannot see, receive or recover any of this.",
+  "@privacyS1L7": {
+    "description": "Privacy S1 L7"
+  },
+  "privacyS2Title": "Permissions",
+  "@privacyS2Title": {
+    "description": "Privacy S2 title"
+  },
+  "privacyS2L1": "• **Camera:** used only to scan documents. No audio is recorded.",
+  "@privacyS2L1": {
+    "description": "Privacy S2 L1"
+  },
+  "privacyS2L2": "• **Photos and files:** used only when you import a photo or file, and to save a scan to your gallery when you ask the app to. On Android 9 and older, the app asks for storage write access only for that \"save to gallery\" action.",
+  "@privacyS2L2": {
+    "description": "Privacy S2 L2"
+  },
+  "privacyS2L3": "The app does not use your location, contacts or microphone.",
+  "@privacyS2L3": {
+    "description": "Privacy S2 L3"
+  },
+  "privacyS3Title": "No Accounts, Ads, Analytics or Tracking",
+  "@privacyS3Title": {
+    "description": "Privacy S3 title"
+  },
+  "privacyS3L1": "{appName} has no accounts or sign-in, shows no ads, and contains no advertising, analytics, crash-reporting or attribution components. It does not build a profile of you and does not track you across apps or websites.",
+  "@privacyS3L1": {
+    "description": "Privacy S3 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS4Title": "Third-Party Components",
+  "@privacyS4Title": {
+    "description": "Privacy S4 title"
+  },
+  "privacyS4L1": "• **Google ML Kit text recognition** reads the text on your pages on your device, using models bundled in the app. {appName} does not send your images or recognised text to Google or anyone else.",
+  "@privacyS4L1": {
+    "description": "Privacy S4 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS4L2": "• **Diagnostics:** Google documents that the ML Kit SDK may send diagnostic information to Google over HTTPS: device information such as manufacturer, model and operating system version, app information such as package name and version, performance metrics, and per-installation identifiers that are not intended to identify you or your device. This is not your document content.",
+  "@privacyS4L2": {
+    "description": "Privacy S4 L2"
+  },
+  "privacyS4L3": "• **Android:** release builds of {appName} do not request network permission, so this diagnostic traffic cannot be sent.",
+  "@privacyS4L3": {
+    "description": "Privacy S4 L3",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS4L4": "• **iPhone and iPad:** the operating system does not let an app switch its network access off, so ML Kit may send the diagnostics described above. Google describes its practices at developers.google.com/ml-kit/ios-data-disclosure and developers.google.com/ml-kit/android-data-disclosure.",
+  "@privacyS4L4": {
+    "description": "Privacy S4 L4"
+  },
+  "privacyS4L5": "The developer does not receive any of this information.",
+  "@privacyS4L5": {
+    "description": "Privacy S4 L5"
+  },
+  "privacyS5Title": "Home Screen Widgets",
+  "@privacyS5Title": {
+    "description": "Privacy S5 title"
+  },
+  "privacyS5L1": "The widgets show how many documents you have, your favourites and the date of your last scan. The \"Recent scans\" widget also shows the titles and page counts of your latest documents on your home screen, where other people may see them. If a title is sensitive, rename the document or do not add that widget.",
+  "@privacyS5L1": {
+    "description": "Privacy S5 L1"
+  },
+  "privacyS5L2": "Widget data stays on your device and is shared only between {appName} and its own widgets.",
+  "@privacyS5L2": {
+    "description": "Privacy S5 L2",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS6Title": "Sharing and Exporting",
+  "@privacyS6Title": {
+    "description": "Privacy S6 title"
+  },
+  "privacyS6L1": "Nothing leaves your device unless you export or share it. When you share a PDF or image, it goes to the app you pick in the system share sheet, and that app's own privacy policy applies. {appName} does not see where you send it.",
+  "@privacyS6L1": {
+    "description": "Privacy S6 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS6L2": "Tapping the email button in the app opens your email app with a new message to the address in the Contact section. Nothing is sent until you send it yourself.",
+  "@privacyS6L2": {
+    "description": "Privacy S6 L2"
+  },
+  "privacyS7Title": "Backups, Retention and Deletion",
+  "@privacyS7Title": {
+    "description": "Privacy S7 title"
+  },
+  "privacyS7L1": "• Documents are kept until you delete them or uninstall the app. Deleting a document removes its files from the app. A recoverable copy may stay in temporary storage for a few hours so that Undo works, and is then cleaned up automatically.",
+  "@privacyS7L1": {
+    "description": "Privacy S7 L1"
+  },
+  "privacyS7L2": "• Uninstalling the app deletes everything it stored.",
+  "@privacyS7L2": {
+    "description": "Privacy S7 L2"
+  },
+  "privacyS7L3": "• The app's data is excluded from cloud and device backups on both Android and iOS. If you lose, reset or replace your phone, or uninstall the app, your scans cannot be restored. Export or share copies of anything you need to keep.",
+  "@privacyS7L3": {
+    "description": "Privacy S7 L3"
+  },
+  "privacyS7L4": "• Settings, then \"Delete all my data\" removes all documents, signatures and settings from the app at once. That includes the record of your acceptance, so the app asks you to accept these documents again. It cannot be undone.",
+  "@privacyS7L4": {
+    "description": "Privacy S7 L4"
+  },
+  "privacyS7L5": "• Because the developer holds no data about you on any server, there is nothing for the developer to access, correct or delete on your behalf. You can do all of that yourself in the app.",
+  "@privacyS7L5": {
+    "description": "Privacy S7 L5"
+  },
+  "privacyS8Title": "Security",
+  "@privacyS8Title": {
+    "description": "Privacy S8 title"
+  },
+  "privacyS8L1": "Your documents sit in the app's private storage, protected by your phone's operating system and, if you have set one, your screen lock and device encryption. {appName} does not add its own encryption on top.",
+  "@privacyS8L1": {
+    "description": "Privacy S8 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS8L2": "Documents such as IDs are sensitive: use a screen lock and be careful where you share exported copies. No method of storage is completely secure, and we cannot guarantee absolute security.",
+  "@privacyS8L2": {
+    "description": "Privacy S8 L2"
+  },
+  "privacyS9Title": "Children",
+  "@privacyS9Title": {
+    "description": "Privacy S9 title"
+  },
+  "privacyS9L1": "{appName} is not directed at children under 13, and it does not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.",
+  "@privacyS9L1": {
+    "description": "Privacy S9 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS10Title": "Changes to This Policy",
+  "@privacyS10Title": {
+    "description": "Privacy S10 title"
+  },
+  "privacyS10L1": "If the app's behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, the policy will be updated before that version is released and the \"Last Updated\" date will change. If the change matters, the app will ask you to accept the new version before you continue.",
+  "@privacyS10L1": {
+    "description": "Privacy S10 L1"
+  },
+  "privacyS11Title": "Contact Information",
+  "@privacyS11Title": {
+    "description": "Privacy S11 title"
+  },
+  "privacyS11L1": "If you have questions about this Privacy Policy, please contact the developer at:",
+  "@privacyS11L1": {
+    "description": "Privacy S11 L1"
+  },
+  "privacyS11L2": "• **Publisher:** Neoh Kai Zhi (individual developer)",
+  "@privacyS11L2": {
+    "description": "Privacy S11 L2"
+  },
+  "privacyS11L3": "• **Developer Email:** {email}",
+  "@privacyS11L3": {
+    "description": "Privacy S11 L3",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyS11L4": "Please do not email scanned documents or other personal information.",
+  "@privacyS11L4": {
+    "description": "Privacy S11 L4"
+  },
+  "termsTitle": "Terms of Service for {appName}",
+  "@termsTitle": {
+    "description": "Terms title",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsIntro": "Welcome to {appName}. Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using {appName}, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.",
+  "@termsIntro": {
+    "description": "Terms intro",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS1Title": "About the App",
+  "@termsS1Title": {
+    "description": "Terms S1 title"
+  },
+  "termsS1L1": "{appName} is a document scanner. It finds page edges, straightens and enhances photos, recognises text, adds signatures and exports PDFs and other files, all on your device. It has no accounts and no cloud service. It is published by Neoh Kai Zhi, an individual developer.",
+  "@termsS1L1": {
+    "description": "Terms S1 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS2Title": "Eligibility",
+  "@termsS2Title": {
+    "description": "Terms S2 title"
+  },
+  "termsS2L1": "You must be at least 13 years old to use {appName}. The app asks you to confirm this when you first accept these Terms. The answer is self-declared and is not verified, and the app keeps only your yes, not your age or birthdate.",
+  "@termsS2L1": {
+    "description": "Terms S2 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS3Title": "Your Content",
+  "@termsS3Title": {
+    "description": "Terms S3 title"
+  },
+  "termsS3L1": "You own your documents. {appName} does not upload them, the developer receives no copy, and the developer claims no rights over them. You are responsible for the content you scan, store and share.",
+  "@termsS3L1": {
+    "description": "Terms S3 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS4Title": "Acceptable Use",
+  "@termsS4Title": {
+    "description": "Terms S4 title"
+  },
+  "termsS4L1": "You agree not to use {appName} to:",
+  "@termsS4L1": {
+    "description": "Terms S4 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS4L2": "• Scan, copy or alter documents you have no right to copy, or to forge, falsify or tamper with identity documents, certificates or official records.",
+  "@termsS4L2": {
+    "description": "Terms S4 L2"
+  },
+  "termsS4L3": "• Infringe the copyright, privacy or other rights of others.",
+  "@termsS4L3": {
+    "description": "Terms S4 L3"
+  },
+  "termsS4L4": "• Break any law that applies to you.",
+  "@termsS4L4": {
+    "description": "Terms S4 L4"
+  },
+  "termsS4L5": "The ID card mode is meant for making copies you are entitled to make. When you share a copy of an ID, consider adding the watermark option and share it only with the party that needs it.",
+  "@termsS4L5": {
+    "description": "Terms S4 L5"
+  },
+  "termsS5Title": "Your Responsibility for Your Data",
+  "@termsS5Title": {
+    "description": "Terms S5 title"
+  },
+  "termsS5L1": "{appName} stores documents only on your device and excludes them from backups (see the Privacy Policy). If you lose, reset or replace your phone, or uninstall the app, your documents are gone and cannot be recovered. Export or share copies of anything important.",
+  "@termsS5L1": {
+    "description": "Terms S5 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS5L2": "You are also responsible for securing your device, for example with a screen lock.",
+  "@termsS5L2": {
+    "description": "Terms S5 L2"
+  },
+  "termsS6Title": "Accuracy of Scans and Text Recognition",
+  "@termsS6Title": {
+    "description": "Terms S6 title"
+  },
+  "termsS6L1": "Edge detection, image enhancement and text recognition are automatic and can make mistakes. Check scanned pages and recognised text before relying on them for anything important, such as legal, financial or medical purposes.",
+  "@termsS6L1": {
+    "description": "Terms S6 L1"
+  },
+  "termsS6L2": "Whether a scan is accepted as a valid copy is decided by the organisation you give it to, not by {appName}.",
+  "@termsS6L2": {
+    "description": "Terms S6 L2",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS7Title": "Licence and Ownership",
+  "@termsS7Title": {
+    "description": "Terms S7 title"
+  },
+  "termsS7L1": "You may install and use {appName} for your own personal or business use. Do not copy, resell or redistribute the app or remove notices from it, except as applicable law allows.",
+  "@termsS7L1": {
+    "description": "Terms S7 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS7L2": "{appName} includes third-party open-source components under their own licences, listed in the app under Settings, Open-source licences.",
+  "@termsS7L2": {
+    "description": "Terms S7 L2",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS8Title": "Disclaimer of Warranties",
+  "@termsS8Title": {
+    "description": "Terms S8 title"
+  },
+  "termsS8L1": "{appName} is provided on an **\"AS IS\"** and **\"AS AVAILABLE\"** basis, to the maximum extent permitted by applicable law.",
+  "@termsS8L1": {
+    "description": "Terms S8 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS8L2": "The developer does not guarantee that:",
+  "@termsS8L2": {
+    "description": "Terms S8 L2"
+  },
+  "termsS8L3": "• The application will meet your specific requirements.",
+  "@termsS8L3": {
+    "description": "Terms S8 L3"
+  },
+  "termsS8L4": "• The application will always be available, uninterrupted, secure, or error-free.",
+  "@termsS8L4": {
+    "description": "Terms S8 L4"
+  },
+  "termsS8L5": "• Scans, enhancements, exports or recognised text will always be complete, accurate or suitable for a particular purpose.",
+  "@termsS8L5": {
+    "description": "Terms S8 L5"
+  },
+  "termsS9Title": "Limitation of Liability",
+  "@termsS9Title": {
+    "description": "Terms S9 title"
+  },
+  "termsS9L1": "To the maximum extent permitted by applicable law, the developer of {appName} will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.",
+  "@termsS9L1": {
+    "description": "Terms S9 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS9L2": "This includes, to the extent permitted by law, losses or consequences arising from:",
+  "@termsS9L2": {
+    "description": "Terms S9 L2"
+  },
+  "termsS9L3": "• Lost, deleted or unrecoverable documents, including after a device is lost, reset or replaced.",
+  "@termsS9L3": {
+    "description": "Terms S9 L3"
+  },
+  "termsS9L4": "• Reliance on scans or recognised text that turn out to be inaccurate or incomplete.",
+  "@termsS9L4": {
+    "description": "Terms S9 L4"
+  },
+  "termsS9L5": "• Sharing a document with another app or person.",
+  "@termsS9L5": {
+    "description": "Terms S9 L5"
+  },
+  "termsS9L6": "• Device, operating system or storage problems outside the developer's control.",
+  "@termsS9L6": {
+    "description": "Terms S9 L6"
+  },
+  "termsS9L7": "Nothing in these Terms is intended to exclude or limit any liability or legal right that cannot lawfully be excluded or limited under applicable law.",
+  "@termsS9L7": {
+    "description": "Terms S9 L7"
+  },
+  "termsS10Title": "App Modifications & Discontinuation",
+  "@termsS10Title": {
+    "description": "Terms S10 title"
+  },
+  "termsS10L1": "The developer may modify, update, suspend, restrict, or discontinue any feature or functionality of {appName} at any time, and is not obligated to maintain any particular feature indefinitely.",
+  "@termsS10L1": {
+    "description": "Terms S10 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS11Title": "Changes to These Terms",
+  "@termsS11Title": {
+    "description": "Terms S11 title"
+  },
+  "termsS11L1": "We may update these Terms from time to time. When changes are made, the updated Terms will be made available within the app and the \"Last Updated\" date will be revised.",
+  "@termsS11L1": {
+    "description": "Terms S11 L1"
+  },
+  "termsS11L2": "If the Terms change in a way that matters, the app will ask you to accept the new version before you continue, and it keeps a record of the version you accepted.",
+  "@termsS11L2": {
+    "description": "Terms S11 L2"
+  },
+  "termsS11L3": "If you continue to use {appName} after updated Terms have been made available, your use of the application will be subject to the updated Terms, to the extent permitted by applicable law.",
+  "@termsS11L3": {
+    "description": "Terms S11 L3",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS12Title": "Governing Law",
+  "@termsS12Title": {
+    "description": "Terms S12 title"
+  },
+  "termsS12L1": "These Terms shall be governed by and construed in accordance with the laws of **Malaysia**, without regard to its conflict of law principles.",
+  "@termsS12L1": {
+    "description": "Terms S12 L1"
+  },
+  "termsS12L2": "Any rights or obligations that cannot legally be excluded or limited under Malaysian law will remain unaffected by these Terms.",
+  "@termsS12L2": {
+    "description": "Terms S12 L2"
+  },
+  "termsS13Title": "Contact Information",
+  "@termsS13Title": {
+    "description": "Terms S13 title"
+  },
+  "termsS13L1": "If you have questions, concerns, or feedback regarding these Terms of Service or the operation of {appName}, please contact the developer at:",
+  "@termsS13L1": {
+    "description": "Terms S13 L1",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "termsS13L2": "• **Publisher:** Neoh Kai Zhi (individual developer)",
+  "@termsS13L2": {
+    "description": "Terms S13 L2"
+  },
+  "termsS13L3": "• **Developer Email:** {email}",
+  "@termsS13L3": {
+    "description": "Terms S13 L3",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
+}

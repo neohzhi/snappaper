@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 enum SaveOutcome { saved, cancelled }
 
@@ -26,9 +28,11 @@ class DeviceSaver {
     Uint8List? bytes,
     required String name,
     required String mime,
+    AppLocalizations? l10n,
   }) async {
     assert(path != null || bytes != null);
-    if (_busy) throw StateError('A save is already in progress.');
+    final resolved = l10n ?? lookupSafeAppLocalizations(null);
+    if (_busy) throw StateError(resolved.commonSaveInProgress);
     _busy = true;
     File? temp;
     try {
@@ -51,7 +55,7 @@ class DeviceSaver {
       }
       final data = bytes ?? await File(path!).readAsBytes();
       final saved = await FilePicker.saveFile(
-        dialogTitle: 'Save to device',
+        dialogTitle: resolved.commonSaveToDevice,
         fileName: name,
         bytes: data,
         mimeType: mime,

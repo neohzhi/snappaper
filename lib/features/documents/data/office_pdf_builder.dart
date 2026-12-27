@@ -36,22 +36,46 @@ abstract final class OfficePdfBuilder {
     List<SlideText> slides,
     String outputPath, {
     String? title,
+    String emptySlideText = '(no text on this slide)',
   }) async {
     final base = await _asset(_baseFontAsset);
     final cjk = base == null ? null : await _asset(_cjkFontAsset);
     final copy = List<SlideText>.of(slides);
-    await Isolate.run(() => _slides(copy, outputPath, title, base, cjk));
+    await Isolate.run(
+      () => _slides(copy, outputPath, title, base, cjk, emptySlideText),
+    );
   }
 
   static Future<void> buildTables(
     List<TableData> sheets,
     String outputPath, {
     String? title,
+    String Function(String name, int part, int total)? partLabel,
   }) async {
     final base = await _asset(_baseFontAsset);
     final cjk = base == null ? null : await _asset(_cjkFontAsset);
     final copy = List<TableData>.of(sheets);
-    await Isolate.run(() => _tables(copy, outputPath, title, base, cjk));
+    final headings = <List<String>>[
+      for (final sheet in copy)
+        () {
+          final columns = sheet.rows.fold<int>(
+            0,
+            (m, r) => r.length > m ? r.length : m,
+          );
+          final blocks = columnBlocks(columns);
+          return [
+            for (var b = 0; b < blocks.length; b++)
+              blocks.length == 1
+                  ? sheet.name
+                  : (partLabel != null
+                        ? partLabel(sheet.name, b + 1, blocks.length)
+                        : '${sheet.name} (part ${b + 1} of ${blocks.length})'),
+          ];
+        }(),
+    ];
+    await Isolate.run(
+      () => _tables(copy, outputPath, title, base, cjk, headings),
+    );
   }
 
   /// Column blocks of [columnsPerBlock]: (first column, one past the last).
@@ -117,6 +141,7 @@ abstract final class OfficePdfBuilder {
     String? title,
     Uint8List? baseBytes,
     Uint8List? cjkBytes,
+    String emptySlideText,
   ) async {
     const format = PdfPageFormat(842, 474); // 16:9
     final doc = _document(title, baseBytes, cjkBytes, (doc, style, unicode) {
@@ -154,7 +179,7 @@ abstract final class OfficePdfBuilder {
                 ),
               if (slide.isEmpty)
                 pw.Text(
-                  '(no text on this slide)',
+                  c(emptySlideText),
                   style: style.copyWith(fontSize: 12, color: PdfColors.grey600),
                 ),
             ],
@@ -171,6 +196,7 @@ abstract final class OfficePdfBuilder {
     String? title,
     Uint8List? baseBytes,
     Uint8List? cjkBytes,
+    List<List<String>> headings,
   ) async {
     final doc = _document(title, baseBytes, cjkBytes, (doc, style, unicode) {
       String c(String s) {
@@ -180,7 +206,8 @@ abstract final class OfficePdfBuilder {
         return _clean(t, unicode: unicode);
       }
 
-      for (final sheet in sheets) {
+      for (var s = 0; s < sheets.length; s++) {
+        final sheet = sheets[s];
         final columns = sheet.rows.fold<int>(
           0,
           (m, r) => r.length > m ? r.length : m,
@@ -189,9 +216,7 @@ abstract final class OfficePdfBuilder {
         for (var b = 0; b < blocks.length; b++) {
           final (from, to) = blocks[b];
           final width = to - from;
-          final heading = blocks.length == 1
-              ? sheet.name
-              : '${sheet.name} (part ${b + 1} of ${blocks.length})';
+          final heading = headings[s][b];
           final fontSize = width > 6 ? 8.0 : 10.0;
           doc.addPage(
             pw.MultiPage(

@@ -1,13 +1,16 @@
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
+import 'dart:ui' show Locale;
 
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/documents/data/export/docx_builder.dart';
 import 'package:snappaper/features/documents/data/import/office_reader.dart';
 import 'package:snappaper/features/documents/data/office_pdf_builder.dart';
 import 'package:snappaper/features/documents/data/pdf_builder.dart';
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:snappaper/core/imaging/native/native_codec.dart';
@@ -50,10 +53,14 @@ class ImportService {
   /// memory and storage. Refuse them clearly instead of importing half.
   static const maxPdfPages = 150;
 
-  ImportService({StorageService? storage})
+  ImportService({StorageService? storage, this.localeResolver})
     : _storage = storage ?? StorageService();
 
   final StorageService _storage;
+  final Locale Function()? localeResolver;
+
+  AppLocalizations get _l10n =>
+      lookupSafeAppLocalizations(localeResolver?.call());
 
   Future<ScannedDocument> importFile(
     String path, {
@@ -86,25 +93,52 @@ class ImportService {
         });
       case 'pptx':
         return _viaPdf(title, onStatus, (pdf) async {
-          final slides = await PptxReader.read(await File(path).readAsBytes());
-          await OfficePdfBuilder.buildSlides(slides, pdf, title: title);
+          final l10n = _l10n;
+          final messages = OfficeMessages.fromL10n(l10n);
+          final slides = await PptxReader.read(
+            await File(path).readAsBytes(),
+            messages: messages,
+          );
+          await OfficePdfBuilder.buildSlides(
+            slides,
+            pdf,
+            title: title,
+            emptySlideText: l10n.officeEmptySlide,
+          );
         });
       case 'xlsx':
         return _viaPdf(title, onStatus, (pdf) async {
-          final sheets = await XlsxReader.read(await File(path).readAsBytes());
-          await OfficePdfBuilder.buildTables(sheets, pdf, title: title);
+          final l10n = _l10n;
+          final messages = OfficeMessages.fromL10n(l10n);
+          final sheets = await XlsxReader.read(
+            await File(path).readAsBytes(),
+            messages: messages,
+          );
+          await OfficePdfBuilder.buildTables(
+            sheets,
+            pdf,
+            title: title,
+            partLabel: (name, part, total) =>
+                l10n.officePartOfTotal(name, part, total),
+          );
         });
       case 'csv':
         return _viaPdf(title, onStatus, (pdf) async {
+          final l10n = _l10n;
+          final truncated = l10n.officeRowsTruncated(
+            OfficeLimits.maxRowsPerSheet,
+          );
           final rows = await Isolate.run(() async {
             final text = CsvReader.decode(await File(path).readAsBytes());
-            return CsvReader.parse(text);
+            return CsvReader.parse(text, rowsTruncatedMessage: truncated);
           });
-          if (rows.isEmpty) throw StateError('This file has no data.');
+          if (rows.isEmpty) throw StateError(l10n.importFileNoData);
           await OfficePdfBuilder.buildTables(
             [TableData(title, rows)],
             pdf,
             title: title,
+            partLabel: (name, part, total) =>
+                l10n.officePartOfTotal(name, part, total),
           );
         });
       case 'jpg':
@@ -114,25 +148,22 @@ class ImportService {
           tempImagePaths: [path],
           autoEnhance: true,
           title: title,
-          onProgress: (p, t) => onStatus?.call('Enhancing image…'),
+          onProgress: (p, t) => onStatus?.call(_l10n.importEnhancingImage),
         );
       default:
         if (legacyOffice.contains(ext)) {
-          throw StateError(
-            'Old .$ext files cannot be opened here. Open it in its app and '
-            'save it as .${ext}x first.',
-          );
+          throw StateError(_l10n.importOldOfficeUnsupported(ext, '${ext}x'));
         }
-        throw StateError('.$ext files are not supported yet.');
+        throw StateError(_l10n.importUnsupportedExt(ext));
     }
   }
 
   /// Refuses empty files and files too big to read into memory.
   Future<void> _checkSize(String path) async {
     final length = await File(path).length();
-    if (length == 0) throw StateError('This file is empty.');
+    if (length == 0) throw StateError(_l10n.importFileEmpty);
     if (length > OfficeLimits.maxFileBytes) {
-      throw StateError('This file is larger than 100 MB.');
+      throw StateError(_l10n.homeFileTooLarge);
     }
   }
 
@@ -143,7 +174,7 @@ class ImportService {
     void Function(String status)? onStatus,
     Future<void> Function(String pdfPath) build,
   ) async {
-    onStatus?.call('Converting to PDF…');
+    onStatus?.call(_l10n.importConvertingPdf);
     final tmp = await getTemporaryDirectory();
     final pdf =
         '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}.pdf';
@@ -172,12 +203,9 @@ class ImportService {
       final pdf = await PdfDocument.openFile(path);
       try {
         final count = pdf.pages.length;
-        if (count == 0) throw StateError('This PDF has no pages.');
+        if (count == 0) throw StateError(_l10n.importPdfNoPages);
         if (count > maxPdfPages) {
-          throw StateError(
-            'This PDF has $count pages; the limit is $maxPdfPages. '
-            'Split it into smaller files first.',
-          );
+          throw StateError(_l10n.importPdfTooManyPages(count, maxPdfPages));
         }
         final pages = <String>[];
         // Pages are read one at a time (the PDF engine is single-threaded)
@@ -188,7 +216,7 @@ class ImportService {
         (Object, StackTrace)? failure;
         try {
           for (var i = 1; i <= count && failure == null; i++) {
-            onStatus?.call('Reading page $i of $count…');
+            onStatus?.call(_l10n.importReadingPdfPage(i, count));
             final page = pdf.pages[i - 1];
             // ~180 dpi, but never more than 2600 px on the long side.
             final longSide = math.max(page.width, page.height);
@@ -199,7 +227,7 @@ class ImportService {
               backgroundColor: 0xFFFFFFFF,
             );
             if (rendered == null) {
-              throw StateError('Could not read page $i of the PDF.');
+              throw StateError(_l10n.importPdfPageFailed(i));
             }
             final path = '${work.path}/page_$i.jpg';
             pages.add(path);
@@ -233,7 +261,7 @@ class ImportService {
         if (failure case (final error, final stack)) {
           Error.throwWithStackTrace(error, stack);
         }
-        onStatus?.call('Saving…');
+        onStatus?.call(_l10n.commonSaving);
         return await _storage.persistNewScan(
           tempImagePaths: pages,
           tempPdfPath: path,

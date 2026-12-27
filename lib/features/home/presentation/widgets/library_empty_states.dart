@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/utils/text_search.dart';
 import 'package:snappaper/features/home/presentation/widgets/sheet_shape.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Shown before the first document exists.
 class LibraryEmptyState extends StatelessWidget {
@@ -18,11 +19,12 @@ class LibraryEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         32,
         0,
         32,
@@ -58,7 +60,7 @@ class LibraryEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Scan your first document',
+            l10n.homeEmptyTitle,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
             ),
@@ -66,7 +68,7 @@ class LibraryEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Everything stays on your phone.',
+            l10n.homeEmptySubtitle,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -76,13 +78,16 @@ class LibraryEmptyState extends StatelessWidget {
           FilledButton.icon(
             onPressed: busy ? null : onScan,
             icon: const Icon(Icons.document_scanner_outlined),
-            label: const Text('Start scanning'),
+            label: Text(l10n.homeEmptyStartScan, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 8),
           TextButton.icon(
             onPressed: busy ? null : onImport,
             icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Import from gallery'),
+            label: Text(
+              l10n.homeEmptyImportGallery,
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),
@@ -107,6 +112,7 @@ class LibraryNoResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final query = this.query.trim();
@@ -114,19 +120,18 @@ class LibraryNoResults extends StatelessWidget {
     final noFavorites = favoritesOnly && !searching;
 
     final title = noFavorites
-        ? 'No favorites yet'
+        ? l10n.homeNoFavoritesTitle
         : searching
-        ? 'No results for \u201c$query\u201d'
-        : 'No matches';
+        ? l10n.homeNoResultsFor(query)
+        : l10n.homeNoMatchesTitle;
     final body = noFavorites
-        ? 'Tap the star on a document to pin it here.'
+        ? l10n.homeNoFavoritesBody
         : favoritesOnly
-        ? 'Only your favorites were searched.'
-        : 'Check the spelling or try fewer words. Search also looks '
-              'inside text you have extracted.';
+        ? l10n.homeOnlyFavoritesSearched
+        : l10n.homeNoResultsBody;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         32,
         32,
         32,
@@ -168,11 +173,11 @@ class LibraryNoResults extends StatelessWidget {
                 if (favoritesOnly)
                   FilledButton.tonal(
                     onPressed: onSearchAll,
-                    child: const Text('Search all documents'),
+                    child: Text(l10n.homeSearchAllDocs),
                   ),
                 OutlinedButton(
                   onPressed: onClearSearch,
-                  child: const Text('Clear search'),
+                  child: Text(l10n.commonClearSearch),
                 ),
               ],
             ),

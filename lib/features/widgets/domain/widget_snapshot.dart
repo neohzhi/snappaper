@@ -34,6 +34,7 @@ class WidgetSnapshot {
   factory WidgetSnapshot.fromDocuments(
     List<ScannedDocument> docs, {
     bool includeRecent = true,
+    String untitled = WidgetSnapshot.untitled,
   }) {
     DateTime? last;
     var favorites = 0;
@@ -51,7 +52,7 @@ class WidgetSnapshot {
         for (final d in sorted.take(maxRecent))
           WidgetRecent(
             id: d.id,
-            title: cleanTitle(d.title),
+            title: cleanTitle(d.title, untitled: untitled),
             pages: d.pageCount,
             updatedAt: d.updatedAt,
           ),
@@ -67,7 +68,10 @@ class WidgetSnapshot {
 
   /// One line, no stray whitespace, never empty, never longer than
   /// [maxTitleLength] characters (counted in code points, not UTF-16 units).
-  static String cleanTitle(String raw) {
+  static String cleanTitle(
+    String raw, {
+    String untitled = WidgetSnapshot.untitled,
+  }) {
     final flat = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (flat.isEmpty) return untitled;
     final runes = flat.runes.toList();

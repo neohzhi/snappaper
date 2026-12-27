@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/skeleton.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The document list while it loads for the first time: the same cards, empty,
 /// in the same layout (list or grid), so the real ones replace them in place.
@@ -13,9 +14,9 @@ class LibrarySkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SkeletonGroup(
-      semanticsLabel: 'Loading your documents',
+      semanticsLabel: AppLocalizations.of(context).homeLoadingDocs,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
         child: grid ? const _Grid() : const _List(),
       ),
     );

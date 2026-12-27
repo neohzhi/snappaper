@@ -6,6 +6,7 @@ import 'package:snappaper/core/config/app_constants.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/legal/legal_content.dart';
 import 'package:snappaper/features/legal/legal_model.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 export 'package:snappaper/features/legal/legal_model.dart';
 
@@ -17,10 +18,16 @@ class LegalDocumentScreen extends StatelessWidget {
   final LegalDocument document;
 
   Future<void> _copy(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     await Clipboard.setData(
-      ClipboardData(text: document.toPlainText(lastUpdated: kLegalLastUpdated)),
+      ClipboardData(
+        text: document.toPlainText(
+          lastUpdated: kLegalLastUpdated,
+          lastUpdatedLine: l10n.legalLastUpdated(kLegalLastUpdated),
+        ),
+      ),
     );
-    if (context.mounted) AppSnack.show(context, 'Copied to clipboard');
+    if (context.mounted) AppSnack.show(context, l10n.commonCopiedToClipboard);
   }
 
   /// Opens a new message in the person's mail app. Needs no permission: it hands
@@ -44,7 +51,7 @@ class LegalDocumentScreen extends StatelessWidget {
       if (context.mounted) {
         AppSnack.show(
           context,
-          'No email app found. Address copied: $kSupportEmail',
+          AppLocalizations.of(context).legalNoEmailApp(kSupportEmail),
         );
       }
     }
@@ -52,6 +59,7 @@ class LegalDocumentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -62,12 +70,12 @@ class LegalDocumentScreen extends StatelessWidget {
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: 'Copy text',
+            tooltip: l10n.legalCopyTooltip,
             icon: const Icon(Icons.copy_rounded),
             onPressed: () => _copy(context),
           ),
           IconButton(
-            tooltip: 'Email the developer',
+            tooltip: l10n.legalEmailTooltip,
             icon: const Icon(Icons.mail_outline_rounded),
             onPressed: () => _emailSupport(context),
           ),
@@ -76,7 +84,7 @@ class LegalDocumentScreen extends StatelessWidget {
       body: SafeArea(
         child: SelectionArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 32),
             children: [
               Semantics(
                 header: true,
@@ -90,7 +98,7 @@ class LegalDocumentScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Last Updated: $kLegalLastUpdated',
+                l10n.legalLastUpdated(kLegalLastUpdated),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -200,7 +208,7 @@ class _BulletLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6, right: 10),
+          padding: const EdgeInsetsDirectional.only(top: 6, end: 10),
           child: Container(
             width: 5,
             height: 5,

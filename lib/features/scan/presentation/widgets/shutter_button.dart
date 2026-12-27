@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The round shutter button. While auto-capture is holding a steady page, a
 /// ring fills around it and the inner disc shrinks a little, so the person
@@ -24,7 +25,7 @@ class ShutterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Take photo',
+      label: AppLocalizations.of(context).cameraTakePhoto,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

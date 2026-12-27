@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snappaper/core/l10n/locale_controller.dart';
 import 'package:snappaper/core/platform/launch_action.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
 import 'package:snappaper/features/consent/start_destination.dart';
@@ -68,7 +69,11 @@ final widgetSyncProvider = Provider<void>((ref) {
         ? placed.contains(HomeWidgetKind.recent)
         : await bridge.recentWidgetPlaced();
     await bridge.sync(
-      WidgetSnapshot.fromDocuments(docs, includeRecent: includeRecent),
+      WidgetSnapshot.fromDocuments(
+        docs,
+        includeRecent: includeRecent,
+        untitled: ref.read(localeProvider).l10n.widgetUntitledScan,
+      ),
       force: useForce,
       placed: placed,
     );

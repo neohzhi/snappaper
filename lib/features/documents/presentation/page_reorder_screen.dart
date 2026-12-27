@@ -8,6 +8,7 @@ import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Drag pages into a new order. Pops `true` once the new order is saved.
 class PageReorderScreen extends ConsumerStatefulWidget {
@@ -44,8 +45,12 @@ class _PageReorderScreenState extends ConsumerState<PageReorderScreen> {
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       setState(() => _busy = false);
-      AppSnack.show(context, 'Could not save order: ${friendlyError(e)}');
+      AppSnack.show(
+        context,
+        l10n.pageReorderSaveFailed(friendlyErrorFor(e, l10n: l10n)),
+      );
     }
   }
 
@@ -53,25 +58,26 @@ class _PageReorderScreenState extends ConsumerState<PageReorderScreen> {
   Widget build(BuildContext context) => DiscardGuard(
     dirty: _changed,
     busy: _busy,
-    message: 'The new page order will not be saved.',
+    message: AppLocalizations.of(context).pageReorderDiscardMsg,
     child: _buildScreen(context),
   );
 
   Widget _buildScreen(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final paths = widget.document.imagePaths;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reorder pages'),
+        title: Text(l10n.pageReorderTitle),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsetsDirectional.only(end: 12),
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
               onPressed: _changed && !_busy ? _save : null,
-              child: const Text('Save'),
+              child: Text(l10n.commonSave),
             ),
           ),
         ],
@@ -80,11 +86,11 @@ class _PageReorderScreenState extends ConsumerState<PageReorderScreen> {
         children: [
           if (_busy) const LinearProgressIndicator(minHeight: 3),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
-                'Press and drag a page to move it.',
+                l10n.pageReorderHint,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -139,11 +145,11 @@ class _PageReorderScreenState extends ConsumerState<PageReorderScreen> {
                           ),
                         ),
                         title: Text(
-                          'Page ${position + 1}',
+                          l10n.commonPageNumber(position + 1),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: position != original
-                            ? Text('was page ${original + 1}')
+                            ? Text(l10n.commonWasPageNumber(original + 1))
                             : null,
                         trailing: Icon(
                           Icons.drag_indicator,

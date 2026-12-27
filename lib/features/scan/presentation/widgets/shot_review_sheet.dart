@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/features/scan/application/captured_shots.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The pages taken so far: crop or delete (with Undo). Follows [shots], so a
 /// page that finishes processing updates while the sheet is open.
@@ -20,6 +21,7 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final shots = widget.shots;
     return ListenableBuilder(
       listenable: shots,
@@ -36,27 +38,27 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
               children: [
                 if (_lastDeleted != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
                     child: Material(
                       color: Theme.of(context)
                           .colorScheme
                           .surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
+                        padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 14,
                           vertical: 6,
                         ),
                         child: Row(
                           children: [
-                            const Expanded(child: Text('Page removed')),
+                            Expanded(child: Text(l10n.shotReviewPageRemoved)),
                             TextButton(
                               onPressed: () {
                                 final (shot, index) = _lastDeleted!;
                                 setState(() => _lastDeleted = null);
                                 shots.restore(shot, index);
                               },
-                              child: const Text('Undo'),
+                              child: Text(l10n.commonUndo),
                             ),
                           ],
                         ),
@@ -65,9 +67,9 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                   ),
                 Expanded(
                   child: shots.isEmpty
-                      ? const Center(child: Text('No pages yet'))
+                      ? Center(child: Text(l10n.shotReviewEmpty))
                       : ListView.separated(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsetsDirectional.all(16),
                           scrollDirection: Axis.horizontal,
                           itemCount: shots.length,
                           separatorBuilder: (_, _) => const SizedBox(width: 12),
@@ -95,16 +97,26 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                                                   CircularProgressIndicator(),
                                             ),
                                           if (!s.processing && !s.detected)
-                                            const Positioned(
-                                              left: 6,
+                                            PositionedDirectional(
+                                              start: 6,
+                                              end: 6,
                                               top: 6,
-                                              child: Chip(
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                label: Text('Not cropped'),
-                                                avatar: Icon(
-                                                  Icons.crop,
-                                                  size: 16,
+                                              child: Align(
+                                                alignment: AlignmentDirectional
+                                                    .topStart,
+                                                child: Chip(
+                                                  visualDensity:
+                                                      VisualDensity.compact,
+                                                  label: Text(
+                                                    l10n.shotReviewNotCropped,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                  avatar: const Icon(
+                                                    Icons.crop,
+                                                    size: 16,
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -113,7 +125,7 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                                     ),
                                   ),
                                   const SizedBox(height: 8),
-                                  Text('Page ${i + 1}'),
+                                  Text(l10n.commonPageNumber(i + 1)),
                                   Wrap(
                                     alignment: WrapAlignment.center,
                                     crossAxisAlignment:
@@ -124,10 +136,12 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                                             ? null
                                             : () => widget.onCrop(s),
                                         icon: const Icon(Icons.crop),
-                                        label: const Text('Crop'),
+                                        label: Text(l10n.commonCrop),
                                       ),
                                       IconButton(
-                                        tooltip: 'Delete page ${i + 1}',
+                                        tooltip: l10n.shotReviewDeletePage(
+                                          i + 1,
+                                        ),
                                         onPressed: () {
                                           final index = shots.remove(s);
                                           setState(

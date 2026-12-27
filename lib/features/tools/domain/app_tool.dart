@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/features/documents/domain/document_action.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Every tool that can be started from the library screen.
 enum ToolId {
@@ -40,6 +41,14 @@ enum ToolSection {
 
   const ToolSection(this.label);
   final String label;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    ToolSection.scan => l10n.toolSectionScan,
+    ToolSection.importing => l10n.toolSectionImport,
+    ToolSection.convert => l10n.toolSectionConvert,
+    ToolSection.edit => l10n.toolSectionEdit,
+    ToolSection.utilities => l10n.toolSectionUtilities,
+  };
 }
 
 @immutable
@@ -60,6 +69,34 @@ class AppTool {
   /// Set for tools that work on one document: the library asks which
   /// document, opens it on its first page and starts this action.
   final DocumentAction? documentAction;
+
+  String localizedLabel(AppLocalizations l10n) => switch (id) {
+    ToolId.scan => l10n.toolScanDocument,
+    ToolId.idCard => l10n.toolIdCard,
+    ToolId.imagesToPdf => l10n.toolImportImages,
+    ToolId.importFile => l10n.toolImportFile,
+    ToolId.wordToPdf => l10n.toolWordToPdf,
+    ToolId.powerpointToPdf => l10n.toolPowerpointToPdf,
+    ToolId.excelToPdf => l10n.toolExcelToPdf,
+    ToolId.textToPdf => l10n.toolTextToPdf,
+    ToolId.pdfToWord => l10n.toolPdfToWord,
+    ToolId.pdfToExcel => l10n.toolPdfToExcel,
+    ToolId.pdfToText => l10n.toolPdfToText,
+    ToolId.pdfToImages => l10n.toolPdfToImages,
+    ToolId.searchDocuments => l10n.toolSearchDocuments,
+    ToolId.mergeDocuments => l10n.toolMergeDocuments,
+    ToolId.sign => l10n.toolSign,
+    ToolId.eraser => l10n.toolEraser,
+    ToolId.removeInk => l10n.toolRemoveInk,
+    ToolId.removeFingers => l10n.toolRemoveFingers,
+    ToolId.crop => l10n.toolCrop,
+    ToolId.filter => l10n.toolFilter,
+    ToolId.adjust => l10n.toolAdjust,
+    ToolId.editText => l10n.toolEditText,
+    ToolId.reorderPages => l10n.toolReorderPages,
+    ToolId.managePages => l10n.toolManagePages,
+    ToolId.rename => l10n.toolRename,
+  };
 }
 
 /// The one list of tools. The home grid and the More tools screen both read

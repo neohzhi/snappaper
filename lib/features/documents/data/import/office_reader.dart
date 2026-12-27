@@ -3,7 +3,84 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 import 'package:xml/xml.dart';
+
+/// Sendable localized strings for Office/CSV parsing inside background isolates.
+class OfficeMessages {
+  const OfficeMessages({
+    this.fileTooLarge = 'This file is too large to convert on the device.',
+    this.partDamaged = 'Part of this file is damaged or too large to read.',
+    this.powerPointEmpty = 'This PowerPoint file is empty or damaged.',
+    this.excelEmpty = 'This Excel file is empty or damaged.',
+    this.powerPointPassword =
+        'This PowerPoint file is password-protected or in an old format. '
+        'Remove the password, or save it in the newer format, then try again.',
+    this.excelPassword =
+        'This Excel file is password-protected or in an old format. '
+        'Remove the password, or save it in the newer format, then try again.',
+    this.powerPointInvalid = 'This is not a valid PowerPoint file.',
+    this.excelInvalid = 'This is not a valid Excel file.',
+    this.powerPointDamaged =
+        'This PowerPoint file is damaged and cannot be read.',
+    this.excelDamaged = 'This Excel file is damaged and cannot be read.',
+    this.noSlides = 'No slides were found in this presentation.',
+    this.tooManySlidesTemplate =
+        'This presentation has {count} slides; the limit is {max}.',
+    this.noSlideText =
+        'No text was found on these slides. They may contain only pictures.',
+    this.noWorkbookData = 'No data was found in this workbook.',
+    this.defaultSheetTemplate = 'Sheet {number}',
+    this.rowsTruncated =
+        '… rows after ${OfficeLimits.maxRowsPerSheet} are not shown',
+  });
+
+  factory OfficeMessages.fromL10n(AppLocalizations l10n) => OfficeMessages(
+    fileTooLarge: l10n.officeFileTooLarge,
+    partDamaged: l10n.officePartDamaged,
+    powerPointEmpty: l10n.officePackageEmpty('PowerPoint'),
+    excelEmpty: l10n.officePackageEmpty('Excel'),
+    powerPointPassword: l10n.officePasswordProtected('PowerPoint'),
+    excelPassword: l10n.officePasswordProtected('Excel'),
+    powerPointInvalid: l10n.officeInvalidFile('PowerPoint'),
+    excelInvalid: l10n.officeInvalidFile('Excel'),
+    powerPointDamaged: l10n.officeDamagedFile('PowerPoint'),
+    excelDamaged: l10n.officeDamagedFile('Excel'),
+    noSlides: l10n.officeNoSlides,
+    tooManySlidesTemplate: l10n.officeTooManySlides(999991, 999992),
+    noSlideText: l10n.officeNoSlideText,
+    noWorkbookData: l10n.officeNoWorkbookData,
+    defaultSheetTemplate: l10n.officeDefaultSheetName(999993),
+    rowsTruncated: l10n.officeRowsTruncated(OfficeLimits.maxRowsPerSheet),
+  );
+
+  final String fileTooLarge;
+  final String partDamaged;
+  final String powerPointEmpty;
+  final String excelEmpty;
+  final String powerPointPassword;
+  final String excelPassword;
+  final String powerPointInvalid;
+  final String excelInvalid;
+  final String powerPointDamaged;
+  final String excelDamaged;
+  final String noSlides;
+  final String tooManySlidesTemplate;
+  final String noSlideText;
+  final String noWorkbookData;
+  final String defaultSheetTemplate;
+  final String rowsTruncated;
+
+  String tooManySlides(int count, int max) => tooManySlidesTemplate
+      .replaceAll('999991', '$count')
+      .replaceAll('999992', '$max')
+      .replaceAll('{count}', '$count')
+      .replaceAll('{max}', '$max');
+
+  String defaultSheetName(int number) => defaultSheetTemplate
+      .replaceAll('999993', '$number')
+      .replaceAll('{number}', '$number');
+}
 
 /// Safety limits for files opened on the device.
 abstract final class OfficeLimits {
@@ -22,45 +99,57 @@ abstract final class OfficeLimits {
 }
 
 class _ByteBudget {
+  _ByteBudget(this.messages);
+  final OfficeMessages messages;
   int _used = 0;
 
   void add(int bytes) {
     if (bytes < 0 || bytes > OfficeLimits.maxPartBytes) {
-      throw StateError('This file is too large to convert on the device.');
+      throw StateError(messages.fileTooLarge);
     }
     _used += bytes;
     if (_used > OfficeLimits.maxTotalBytes) {
-      throw StateError('This file is too large to convert on the device.');
+      throw StateError(messages.fileTooLarge);
     }
   }
 }
 
 /// Reads an archive entry safely, guarding against Zip64 negative sizes,
 /// oversized stored entries, cumulative decompression bloat, and cached RAM.
-Uint8List readOfficePartBytes(Archive archive, String name, {int? maxBytes}) {
+Uint8List readOfficePartBytes(
+  Archive archive,
+  String name, {
+  int? maxBytes,
+  OfficeMessages messages = const OfficeMessages(),
+}) {
   final file = archive.findFile(name);
   if (file == null) {
     throw FormatException('Missing required part: $name');
   }
-  return _readEntryBytes(file, limit: maxBytes ?? OfficeLimits.maxPartBytes);
+  return _readEntryBytes(
+    file,
+    limit: maxBytes ?? OfficeLimits.maxPartBytes,
+    messages: messages,
+  );
 }
 
 Uint8List _readEntryBytes(
   ArchiveFile file, {
   required int limit,
   _ByteBudget? budget,
+  OfficeMessages messages = const OfficeMessages(),
 }) {
   // Zip64 stores 64-bit unsigned sizes into signed Dart int: values >= 2^63
   // become negative and bypass both file.size > limit and archive's outputLimit.
   if (file.size < 0 || file.size > limit) {
-    throw StateError('This file is too large to convert on the device.');
+    throw StateError(messages.fileTooLarge);
   }
   try {
     final out = OutputMemoryStream();
     file.writeContent(out, freeMemory: true);
     final bytes = out.getBytes();
     if (bytes.length > limit) {
-      throw StateError('This file is too large to convert on the device.');
+      throw StateError(messages.fileTooLarge);
     }
     budget?.add(bytes.length);
     file.clear();
@@ -68,7 +157,7 @@ Uint8List _readEntryBytes(
   } on StateError {
     rethrow;
   } catch (_) {
-    throw StateError('Part of this file is damaged or too large to read.');
+    throw StateError(messages.partDamaged);
   }
 }
 
@@ -98,9 +187,14 @@ class TableData {
 /// Opens an Office Open XML file (a zip). Gives plain messages for the
 /// cases people actually hit: password-protected, old binary format, not an
 /// Office file, damaged.
-Archive openOfficePackage(Uint8List bytes, {required String kind}) {
+Archive openOfficePackage(
+  Uint8List bytes, {
+  required String kind,
+  OfficeMessages messages = const OfficeMessages(),
+}) {
+  final isExcel = kind == 'Excel';
   if (bytes.length < 4) {
-    throw StateError('This $kind file is empty or damaged.');
+    throw StateError(isExcel ? messages.excelEmpty : messages.powerPointEmpty);
   }
   final ole =
       bytes[0] == 0xD0 &&
@@ -109,41 +203,53 @@ Archive openOfficePackage(Uint8List bytes, {required String kind}) {
       bytes[3] == 0xE0;
   if (ole) {
     throw StateError(
-      'This $kind file is password-protected or in an old format. Remove '
-      'the password, or save it in the newer format, then try again.',
+      isExcel ? messages.excelPassword : messages.powerPointPassword,
     );
   }
   if (bytes[0] != 0x50 || bytes[1] != 0x4B) {
-    throw StateError('This is not a valid $kind file.');
+    throw StateError(
+      isExcel ? messages.excelInvalid : messages.powerPointInvalid,
+    );
   }
   try {
     return ZipDecoder().decodeBytes(bytes);
   } catch (_) {
-    throw StateError('This $kind file is damaged and cannot be read.');
+    throw StateError(
+      isExcel ? messages.excelDamaged : messages.powerPointDamaged,
+    );
   }
 }
 
 final Expando<_ByteBudget> _budgets = Expando<_ByteBudget>('officeBudget');
 
-XmlDocument? _part(Archive archive, String name) {
+XmlDocument? _part(
+  Archive archive,
+  String name, {
+  OfficeMessages messages = const OfficeMessages(),
+}) {
   final file = archive.findFile(name);
   if (file == null) return null;
-  final budget = _budgets[archive] ??= _ByteBudget();
+  final budget = _budgets[archive] ??= _ByteBudget(messages);
   final bytes = _readEntryBytes(
     file,
     limit: OfficeLimits.maxPartBytes,
     budget: budget,
+    messages: messages,
   );
   try {
     return XmlDocument.parse(utf8.decode(bytes, allowMalformed: true));
   } on XmlException {
-    throw StateError('Part of this file is damaged and cannot be read.');
+    throw StateError(messages.partDamaged);
   }
 }
 
 /// id -> target for a relationships (.rels) file; empty when it is missing.
-Map<String, String> _relationships(Archive archive, String relsPath) {
-  final doc = _part(archive, relsPath);
+Map<String, String> _relationships(
+  Archive archive,
+  String relsPath, {
+  OfficeMessages messages = const OfficeMessages(),
+}) {
+  final doc = _part(archive, relsPath, messages: messages);
   if (doc == null) return const {};
   final map = <String, String>{};
   for (final e in doc.rootElement.childElements) {
@@ -184,41 +290,57 @@ abstract final class PptxReader {
   static const _skipPlaceholders = {'sldNum', 'ftr', 'dt', 'hdr'};
 
   /// Parsing can take a moment on a big deck, so it runs off the UI isolate.
-  static Future<List<SlideText>> read(Uint8List bytes) {
+  static Future<List<SlideText>> read(
+    Uint8List bytes, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
     final transferable = TransferableTypedData.fromList([bytes]);
-    return Isolate.run(() => parse(transferable.materialize().asUint8List()));
+    return Isolate.run(
+      () => parse(transferable.materialize().asUint8List(), messages: messages),
+    );
   }
 
-  static List<SlideText> parse(Uint8List bytes) {
-    final archive = openOfficePackage(bytes, kind: 'PowerPoint');
-    final paths = _slidePaths(archive);
+  static List<SlideText> parse(
+    Uint8List bytes, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
+    final archive = openOfficePackage(
+      bytes,
+      kind: 'PowerPoint',
+      messages: messages,
+    );
+    final paths = _slidePaths(archive, messages: messages);
     if (paths.isEmpty) {
-      throw StateError('No slides were found in this presentation.');
+      throw StateError(messages.noSlides);
     }
     if (paths.length > OfficeLimits.maxSlides) {
       throw StateError(
-        'This presentation has ${paths.length} slides; the limit is '
-        '${OfficeLimits.maxSlides}.',
+        messages.tooManySlides(paths.length, OfficeLimits.maxSlides),
       );
     }
     final slides = <SlideText>[];
     for (final path in paths) {
-      final doc = _part(archive, path);
+      final doc = _part(archive, path, messages: messages);
       slides.add(doc == null ? const SlideText() : slide(doc));
     }
     if (slides.every((s) => s.isEmpty)) {
-      throw StateError(
-        'No text was found on these slides. They may contain only pictures.',
-      );
+      throw StateError(messages.noSlideText);
     }
     return slides;
   }
 
   /// Slide files in display order: the order in presentation.xml, not the
   /// file numbers (reordered slides keep their old file names).
-  static List<String> _slidePaths(Archive archive) {
-    final pres = _part(archive, 'ppt/presentation.xml');
-    final rels = _relationships(archive, 'ppt/_rels/presentation.xml.rels');
+  static List<String> _slidePaths(
+    Archive archive, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
+    final pres = _part(archive, 'ppt/presentation.xml', messages: messages);
+    final rels = _relationships(
+      archive,
+      'ppt/_rels/presentation.xml.rels',
+      messages: messages,
+    );
     final ordered = <String>[];
     if (pres != null) {
       for (final id in _byLocal(pres.rootElement, 'sldId')) {
@@ -313,25 +435,37 @@ abstract final class PptxReader {
 /// their last saved result; dates are written as yyyy-MM-dd. Number formats
 /// (currency, percent), colours and merged cells are not reproduced.
 abstract final class XlsxReader {
-  static Future<List<TableData>> read(Uint8List bytes) {
+  static Future<List<TableData>> read(
+    Uint8List bytes, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
     final transferable = TransferableTypedData.fromList([bytes]);
-    return Isolate.run(() => parse(transferable.materialize().asUint8List()));
+    return Isolate.run(
+      () => parse(transferable.materialize().asUint8List(), messages: messages),
+    );
   }
 
-  static List<TableData> parse(Uint8List bytes) {
-    final archive = openOfficePackage(bytes, kind: 'Excel');
-    final wb = _part(archive, 'xl/workbook.xml');
+  static List<TableData> parse(
+    Uint8List bytes, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
+    final archive = openOfficePackage(bytes, kind: 'Excel', messages: messages);
+    final wb = _part(archive, 'xl/workbook.xml', messages: messages);
     if (wb == null) {
-      throw StateError('This is not a valid Excel file.');
+      throw StateError(messages.excelInvalid);
     }
-    final rels = _relationships(archive, 'xl/_rels/workbook.xml.rels');
+    final rels = _relationships(
+      archive,
+      'xl/_rels/workbook.xml.rels',
+      messages: messages,
+    );
     final date1904 = _byLocal(wb.rootElement, 'workbookPr').any(
       (e) =>
           e.getAttribute('date1904') == '1' ||
           e.getAttribute('date1904') == 'true',
     );
-    final shared = _sharedStrings(archive);
-    final dateStyles = _dateStyles(archive);
+    final shared = _sharedStrings(archive, messages: messages);
+    final dateStyles = _dateStyles(archive, messages: messages);
 
     final out = <TableData>[];
     var index = 0;
@@ -348,21 +482,32 @@ abstract final class XlsxReader {
         }
       }
       if (target == null) continue;
-      final doc = _part(archive, _resolve('xl', target));
+      final doc = _part(archive, _resolve('xl', target), messages: messages);
       if (doc == null) continue;
       final name = (s.getAttribute('name') ?? '').trim();
-      final rows = _sheetRows(doc, shared, dateStyles, date1904);
+      final rows = _sheetRows(
+        doc,
+        shared,
+        dateStyles,
+        date1904,
+        messages: messages,
+      );
       if (rows.isEmpty) continue;
-      out.add(TableData(name.isEmpty ? 'Sheet $index' : name, rows));
+      out.add(
+        TableData(name.isEmpty ? messages.defaultSheetName(index) : name, rows),
+      );
     }
     if (out.isEmpty) {
-      throw StateError('No data was found in this workbook.');
+      throw StateError(messages.noWorkbookData);
     }
     return out;
   }
 
-  static List<String> _sharedStrings(Archive archive) {
-    final doc = _part(archive, 'xl/sharedStrings.xml');
+  static List<String> _sharedStrings(
+    Archive archive, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
+    final doc = _part(archive, 'xl/sharedStrings.xml', messages: messages);
     if (doc == null) return const [];
     return [
       for (final si in _childrenByLocal(doc.rootElement, 'si')) _siText(si),
@@ -386,8 +531,11 @@ abstract final class XlsxReader {
   }
 
   /// For each cell style number: does it show a date or time?
-  static List<bool> _dateStyles(Archive archive) {
-    final doc = _part(archive, 'xl/styles.xml');
+  static List<bool> _dateStyles(
+    Archive archive, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
+    final doc = _part(archive, 'xl/styles.xml', messages: messages);
     if (doc == null) return const [];
     final custom = <int, String>{};
     for (final f in _byLocal(doc.rootElement, 'numFmt')) {
@@ -421,8 +569,9 @@ abstract final class XlsxReader {
     XmlDocument doc,
     List<String> shared,
     List<bool> dateStyles,
-    bool date1904,
-  ) {
+    bool date1904, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
     final data = _byLocal(doc.rootElement, 'sheetData').firstOrNull;
     if (data == null) return const [];
     final byRow = <int, List<String>>{};
@@ -462,7 +611,7 @@ abstract final class XlsxReader {
       previous = k;
     }
     if (truncated) {
-      rows.add(['… rows after ${OfficeLimits.maxRowsPerSheet} are not shown']);
+      rows.add([messages.rowsTruncated]);
     }
     return rows;
   }
@@ -564,7 +713,7 @@ abstract final class CsvReader {
     return text.startsWith('\uFEFF') ? text.substring(1) : text;
   }
 
-  static List<List<String>> parse(String text) {
+  static List<List<String>> parse(String text, {String? rowsTruncatedMessage}) {
     final delimiter = _delimiter(text);
     final rows = <List<String>>[];
     var row = <String>[];
@@ -624,7 +773,8 @@ abstract final class CsvReader {
     ];
     if (truncated) {
       trimmed.add([
-        '… rows after ${OfficeLimits.maxRowsPerSheet} are not shown',
+        rowsTruncatedMessage ??
+            '… rows after ${OfficeLimits.maxRowsPerSheet} are not shown',
       ]);
     }
     return trimmed;

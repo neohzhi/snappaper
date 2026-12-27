@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
 import 'package:snappaper/features/widgets/presentation/home_widgets_card.dart';
@@ -31,6 +32,10 @@ Future<void> _pump(WidgetTester tester, _FakeBridge bridge) async {
     ProviderScope(
       overrides: [homeWidgetBridgeProvider.overrideWithValue(bridge)],
       child: const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         home: Scaffold(body: SingleChildScrollView(child: HomeWidgetsCard())),
       ),
     ),

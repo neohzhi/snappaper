@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' show Locale;
 
 import 'package:snappaper/core/geometry/quad.dart';
 import 'package:snappaper/core/imaging/processing/image_filters.dart';
@@ -7,12 +8,15 @@ import 'package:snappaper/core/imaging/processing/page_adjust.dart';
 import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
 import 'package:snappaper/core/imaging/processing/scan_pipeline.dart';
 import 'package:snappaper/core/imaging/processing/signature_stamper.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/core/utils/swallow.dart';
 import 'package:snappaper/features/documents/data/db/library_database.dart';
 import 'package:snappaper/features/documents/data/db/library_store.dart';
 import 'package:snappaper/features/documents/data/pdf_builder.dart';
 import 'package:snappaper/features/documents/domain/page_edit.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -40,6 +44,17 @@ typedef LibraryChange = ({String id, ScannedDocument? doc});
 
 /// The document files on disk, and the database that lists them.
 class StorageService {
+  StorageService({this.localeResolver});
+
+  final Locale Function()? localeResolver;
+
+  Locale get _locale => localeResolver?.call() ?? const Locale('en');
+  AppLocalizations get _l10n => lookupSafeAppLocalizations(_locale);
+  String _stampNow([DateTime? when]) => DateFormat(
+    'yyyy-MM-dd HH:mm',
+    safeDateLocale(_locale),
+  ).format(when ?? DateTime.now());
+
   static const String _databaseName = 'library.db';
 
   /// One open database per documents folder, shared by every instance.
@@ -156,11 +171,8 @@ class StorageService {
   /// document from an older copy could put unfinished pages back, and one that
   /// moves or deletes files could remove a photo that is being processed.
   /// Those edits wait until every page is done.
-  static const String _stillProcessing =
-      'Pages are still being enhanced. Try again in a moment.';
-
   void _requireSettled(ScannedDocument doc) {
-    if (doc.isProcessing) throw StateError(_stillProcessing);
+    if (doc.isProcessing) throw StateError(_l10n.serviceStillProcessing);
   }
 
   /// Runs [change] on the latest stored row for [id], throwing if missing or
@@ -172,14 +184,15 @@ class StorageService {
   }) async {
     try {
       final saved = await _update(id, (current) {
-        if (current.isProcessing) throw StateError(_stillProcessing);
+        if (current.isProcessing)
+          throw StateError(_l10n.serviceStillProcessing);
         return change(current);
       });
       if (saved == null) {
         for (final path in createdFiles) {
           await _tryDelete(path);
         }
-        throw StateError('This document no longer exists.');
+        throw StateError(_l10n.serviceDocNotFound);
       }
       return saved;
     } catch (_) {
@@ -363,7 +376,9 @@ class StorageService {
   /// [doc] with an up-to-date PDF, building it from the pages if needed.
   Future<ScannedDocument> ensurePdf(ScannedDocument doc) {
     // A PDF of unfinished pages would be a PDF of the raw photos.
-    if (doc.isProcessing) return Future.error(StateError(_stillProcessing));
+    if (doc.isProcessing) {
+      return Future.error(StateError(_l10n.serviceStillProcessing));
+    }
     final path = doc.pdfPath;
     if (path != null && File(path).existsSync()) return Future.value(doc);
     // NOTE: the callback needs a block body. `() => _pdfJobs.remove(id)` returns
@@ -431,8 +446,7 @@ class StorageService {
         ]);
       }
 
-      final docTitle =
-          title ?? 'Scan ${DateFormat('yyyy-MM-dd HH:mm').format(now)}';
+      final docTitle = title ?? _l10n.serviceDefaultScanTitle(_stampNow(now));
 
       String? pdfPath;
       if (tempPdfPath != null) {
@@ -557,11 +571,11 @@ class StorageService {
         copies.addAll(chunk);
       }
       if (copies.isEmpty) {
-        throw StateError('The photos could not be read.');
+        throw StateError(_l10n.servicePhotosUnreadable);
       }
       final doc = ScannedDocument(
         id: id,
-        title: title ?? 'Scan ${DateFormat('yyyy-MM-dd HH:mm').format(now)}',
+        title: title ?? _l10n.serviceDefaultScanTitle(_stampNow(now)),
         createdAt: now,
         imagePaths: copies,
         originalPaths: copies,
@@ -708,8 +722,7 @@ class StorageService {
       if (pageFiles.isEmpty) {
         throw const FileSystemException('No scanned pages could be found.');
       }
-      final docTitle =
-          title ?? 'Scan ${DateFormat('yyyy-MM-dd HH:mm').format(now)}';
+      final docTitle = title ?? _l10n.serviceDefaultScanTitle(_stampNow(now));
       // No PDF here: it is built the first time the document is shared or
       // exported ([ensurePdf]), like after any edit. Building it now would make
       // every import wait for it (it reads all pages again and writes the whole
@@ -743,7 +756,7 @@ class StorageService {
     required String title,
     required String filter,
   }) async {
-    if (refs.isEmpty) throw StateError('Nothing to add to the document.');
+    if (refs.isEmpty) throw StateError(_l10n.serviceNothingToAdd);
     final now = DateTime.now();
     final id = _newId();
     final folder = await _docFolder(id);
@@ -783,7 +796,7 @@ class StorageService {
   }) async {
     _requireSettled(doc);
     if (!doc.hasOriginals) {
-      throw StateError('This document has no original pages to re-filter.');
+      throw StateError(_l10n.serviceNoOriginalsToFilter);
     }
     final folder = await _docFolder(doc.id);
     final pages = await _applyFilter(
@@ -1054,7 +1067,7 @@ class StorageService {
     final edit = doc.editOf(index);
     if (edit == null || !edit.isSigned) return doc;
     if (!doc.hasOriginals) {
-      throw StateError('This page has no original to restore.');
+      throw StateError(_l10n.serviceNoOriginalToRestore);
     }
     final folder = await _docFolder(doc.id);
     final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -1181,7 +1194,7 @@ class StorageService {
       }
       addedSources.add(kept);
     }
-    if (added.isEmpty) throw StateError('No pages were captured.');
+    if (added.isEmpty) throw StateError(_l10n.serviceNoPagesCaptured);
 
     // New pages follow the document's look; with no single look ('original' or mixed) they get
     // Magic colour and the document becomes mixed, each page remembering its own look.
@@ -1248,7 +1261,7 @@ class StorageService {
   ) async {
     _requireSettled(doc);
     if (order.isEmpty) {
-      throw StateError('A document needs at least one page.');
+      throw StateError(_l10n.serviceNeedAtLeastOnePage);
     }
     final folder = await _docFolder(doc.id);
     final mat = await _materialize(folder, _refs(doc, order));
@@ -1301,12 +1314,11 @@ class StorageService {
       _requireSettled(d);
     }
     final refs = [for (final d in docs) ..._refs(d)];
-    if (refs.isEmpty) throw StateError('Nothing to merge.');
+    if (refs.isEmpty) throw StateError(_l10n.serviceNothingToMerge);
     final filters = docs.map((d) => d.filter).toSet();
-    final stamp = DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now());
     final merged = await _createFromRefs(
       refs,
-      title: 'Merged $stamp',
+      title: _l10n.serviceDefaultMergedTitle(_stampNow()),
       filter: filters.length == 1 ? filters.first : 'custom',
     );
     if (deleteOriginals) {
@@ -1329,11 +1341,11 @@ class StorageService {
         if (!indices.contains(i)) i,
     ];
     if (sorted.isEmpty || remaining.isEmpty) {
-      throw StateError('Select some, but not all, pages to split.');
+      throw StateError(_l10n.serviceSplitSelectionInvalid);
     }
     final newDoc = await _createFromRefs(
       _refs(doc, sorted),
-      title: '${doc.title} (split)',
+      title: _l10n.serviceDefaultSplitTitle(doc.title),
       filter: doc.filter,
     );
     try {
@@ -1353,7 +1365,7 @@ class StorageService {
         if (!indices.contains(i)) i,
     ];
     if (remaining.isEmpty) {
-      throw StateError('Delete the whole document instead.');
+      throw StateError(_l10n.serviceDeleteWholeDocInstead);
     }
     await replacePages(doc, remaining);
   }
@@ -1376,7 +1388,7 @@ class StorageService {
   /// a missing backup or failed copy never destroys the live folder.
   Future<void> restoreDocument(ScannedDocument doc, Directory backup) async {
     if (!await backup.exists()) {
-      throw StateError('Backup is no longer available.');
+      throw StateError(_l10n.serviceBackupUnavailable);
     }
     final folder = await _docFolder(doc.id);
     final stamp = DateTime.now().microsecondsSinceEpoch;

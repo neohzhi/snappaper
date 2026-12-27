@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/documents/presentation/widgets/zoomable_page.dart';
 
 void main() {
@@ -9,6 +10,10 @@ void main() {
     final multi = <bool>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         home: SizedBox(
           width: 400,
           height: 600,

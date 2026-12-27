@@ -4,6 +4,8 @@ import 'package:snappaper/features/adjust/application/page_preview_controller.da
 import 'package:snappaper/features/adjust/presentation/widgets/enhance_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/core/utils/friendly_error.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Filter and Adjust: the shared [EditorScaffold] plus a live preview of the
 /// page, a page switcher and the "pages to apply" bar.
@@ -162,9 +164,16 @@ class _EnhanceScaffoldState extends ConsumerState<EnhanceScaffold> {
         if (c.error != null)
           Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsetsDirectional.all(24),
               child: Text(
-                c.error!,
+                AppLocalizations.of(context).enhanceOpenPageFailed(
+                  c.errorObject != null
+                      ? friendlyErrorFor(
+                          c.errorObject!,
+                          l10n: AppLocalizations.of(context),
+                        )
+                      : c.error!,
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
@@ -191,7 +200,7 @@ class _EnhanceScaffoldState extends ConsumerState<EnhanceScaffold> {
         if (!widget.pageIncluded && widget.pageCount > 1)
           EditorStageHint(
             key: ValueKey('not-in-pages-${widget.pageIndex}'),
-            text: 'Not in the chosen pages',
+            text: AppLocalizations.of(context).enhanceNotInChosen,
             alignment: Alignment.bottomLeft,
           ),
       ],

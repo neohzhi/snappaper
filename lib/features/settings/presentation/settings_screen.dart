@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/providers/service_providers.dart';
+import 'package:snappaper/core/l10n/locale_controller.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/widgets/app_dialogs.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
@@ -16,11 +18,13 @@ import 'package:snappaper/features/settings/application/developer_settings_contr
 import 'package:snappaper/features/settings/application/settings_controllers.dart';
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
+import 'package:snappaper/features/settings/presentation/widgets/language_picker_sheet.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:snappaper/features/tools/application/tool_pins_controller.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
-import 'package:snappaper/features/widgets/presentation/home_widgets_screen.dart';
 import 'package:snappaper/features/widgets/data/widget_bridge.dart';
+import 'package:snappaper/features/widgets/presentation/home_widgets_screen.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// App settings: how the app looks, how the camera behaves, and a way to
 /// delete everything the app keeps. Every change applies at once and is
@@ -30,76 +34,108 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final mode = ref.watch(themeModeProvider);
+    final localeState = ref.watch(localeProvider);
     final camera = ref.watch(cameraSettingsProvider);
     final developerMode = ref.watch(
       developerSettingsProvider.select((s) => s.developerMode),
     );
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    final languageSubtitle = localeState.overrideLocale == null
+        ? l10n.settingsLanguageSystemSummary(
+            languageEndonym(localeState.resolvedSystemLocale),
+          )
+        : languageEndonym(localeState.overrideLocale!);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + bottom),
+        padding: EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24 + bottom),
         children: [
-          const SettingsSectionHeader('Appearance'),
+          SettingsSectionHeader(l10n.settingsSectionAppearance),
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SettingsIconBadge(Icons.palette_outlined),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Theme',
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Row(
+                        children: [
+                          const SettingsIconBadge(Icons.palette_outlined),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.settingsTheme,
+                              style: text.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      SegmentedButton<ThemeMode>(
+                        expandedInsets: EdgeInsets.zero,
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            icon: const Icon(Icons.brightness_auto_outlined),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.settingsThemeSystem,
+                                maxLines: 1,
+                              ),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            icon: const Icon(Icons.light_mode_outlined),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(l10n.settingsThemeLight, maxLines: 1),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            icon: const Icon(Icons.dark_mode_outlined),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(l10n.settingsThemeDark, maxLines: 1),
+                            ),
+                          ),
+                        ],
+                        selected: {mode},
+                        onSelectionChanged: (s) {
+                          HapticFeedback.selectionClick();
+                          ref.read(themeModeProvider.notifier).select(s.first);
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  SegmentedButton<ThemeMode>(
-                    expandedInsets: EdgeInsets.zero,
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        icon: Icon(Icons.brightness_auto_outlined),
-                        label: Text('System'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        icon: Icon(Icons.light_mode_outlined),
-                        label: Text('Light'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        icon: Icon(Icons.dark_mode_outlined),
-                        label: Text('Dark'),
-                      ),
-                    ],
-                    selected: {mode},
-                    onSelectionChanged: (s) {
-                      HapticFeedback.selectionClick();
-                      ref.read(themeModeProvider.notifier).select(s.first);
-                    },
-                  ),
-                ],
-              ),
+                ),
+                const SettingsDivider(),
+                SettingsNavRow(
+                  icon: Icons.language_rounded,
+                  title: l10n.settingsLanguage,
+                  subtitle: languageSubtitle,
+                  onTap: () => showLanguagePickerSheet(context),
+                ),
+              ],
             ),
           ),
-          const SettingsSectionHeader('Camera'),
+          SettingsSectionHeader(l10n.settingsSectionCamera),
           Card(
             child: Column(
               children: [
                 SettingsSwitchRow(
                   icon: Icons.motion_photos_auto_outlined,
-                  title: 'Auto-capture',
+                  title: l10n.settingsAutoCapture,
                   value: camera.autoCapture,
                   onChanged: (v) {
                     HapticFeedback.selectionClick();
@@ -111,8 +147,8 @@ class SettingsScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsSwitchRow(
                   icon: Icons.auto_fix_high_outlined,
-                  title: 'Auto-adjust quality',
-                  subtitle: 'Lowers the quality if this phone can\'t keep up',
+                  title: l10n.settingsAutoAdjustQuality,
+                  subtitle: l10n.settingsAutoAdjustQualitySubtitle,
                   value: camera.autoQuality,
                   onChanged: (v) {
                     HapticFeedback.selectionClick();
@@ -122,14 +158,14 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SettingsSectionHeader('More'),
+          SettingsSectionHeader(l10n.settingsSectionMore),
           Card(
             child: Column(
               children: [
                 if (homeWidgetsAvailable) ...[
                   SettingsNavRow(
                     icon: Icons.widgets_outlined,
-                    title: 'Home screen widgets',
+                    title: l10n.settingsHomeWidgets,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const HomeWidgetsScreen(),
@@ -140,7 +176,7 @@ class SettingsScreen extends ConsumerWidget {
                 ],
                 SettingsNavRow(
                   icon: Icons.info_outline_rounded,
-                  title: 'About',
+                  title: l10n.settingsAbout,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const AboutScreen(),
@@ -152,7 +188,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SettingsDivider(),
                   SettingsNavRow(
                     icon: Icons.developer_mode_rounded,
-                    title: 'Developer options',
+                    title: l10n.settingsDeveloperOptions,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const DeveloperScreen(),
@@ -163,11 +199,11 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SettingsSectionHeader('Your data'),
+          SettingsSectionHeader(l10n.settingsSectionYourData),
           Card(
             child: SettingsNavRow(
               icon: Icons.delete_forever_outlined,
-              title: 'Delete all my data',
+              title: l10n.settingsDeleteAllData,
               onTap: () => _deleteAllData(context, ref),
             ),
           ),
@@ -188,14 +224,12 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
   bool dialogShown = false;
   NavigatorState? rootNavigator;
   try {
+    final l10n = AppLocalizations.of(context);
     final ok = await showConfirmDeleteDialog(
       context,
-      title: 'Delete all my data?',
-      message:
-          'This removes every document, signature and setting from this '
-          'device, including your acceptance of the Terms and Privacy Policy. '
-          'It cannot be undone, and there is no backup.',
-      confirmLabel: 'Delete everything',
+      title: l10n.settingsDeleteAllDataTitle,
+      message: l10n.settingsDeleteAllDataMessage,
+      confirmLabel: l10n.settingsDeleteAllDataConfirm,
     );
     if (!ok || !context.mounted) return;
 
@@ -212,14 +246,16 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const PopScope(
+      builder: (ctx) => PopScope(
         canPop: false,
         child: AlertDialog(
           content: Row(
             children: [
-              CircularProgressIndicator(),
-              SizedBox(width: 20),
-              Expanded(child: Text('Deleting all data…')),
+              const CircularProgressIndicator(),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Text(AppLocalizations.of(ctx).settingsDeletingAllData),
+              ),
             ],
           ),
         ),
@@ -251,6 +287,7 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
       ..invalidate(documentsProvider)
       ..invalidate(importQueueProvider)
       ..invalidate(themeModeProvider)
+      ..invalidate(localeProvider)
       ..invalidate(cameraSettingsProvider)
       ..invalidate(developerSettingsProvider)
       ..invalidate(ocrLanguageProvider)
@@ -265,7 +302,7 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
     } else if (context.mounted) {
       AppSnack.show(
         context,
-        'Some data could not be removed. Please try again.',
+        AppLocalizations.of(context).settingsDeleteAllDataError,
       );
     }
   } finally {
@@ -284,34 +321,30 @@ Future<void> _deleteAllData(BuildContext context, WidgetRef ref) async {
 class _CameraQualityRow extends ConsumerWidget {
   const _CameraQualityRow();
 
-  static String _describe(CameraQuality q) => switch (q) {
-    CameraQuality.standard =>
-      '1080p. The smoothest live outline; small print is a little softer.',
-    CameraQuality.hd =>
-      '4K. Sharp text on a full page with a smooth outline. Recommended.',
-    CameraQuality.max =>
-      'The camera\'s maximum. Sharpest for small or distant pages; the '
-          'outline can lag on some phones.',
-  };
+  static String _describe(AppLocalizations l10n, CameraQuality q) =>
+      switch (q) {
+        CameraQuality.standard => l10n.settingsQualityFastDesc,
+        CameraQuality.hd => l10n.settingsQualityHdDesc,
+        CameraQuality.max => l10n.settingsQualityMaxDesc,
+      };
 
-  static String _name(CameraQuality q) => switch (q) {
-    CameraQuality.standard => 'Fast (1080p)',
-    CameraQuality.hd => 'HD (4K)',
-    CameraQuality.max => 'Maximum',
+  static String _name(AppLocalizations l10n, CameraQuality q) => switch (q) {
+    CameraQuality.standard => l10n.settingsQualityFastName,
+    CameraQuality.hd => l10n.settingsQualityHdName,
+    CameraQuality.max => l10n.settingsQualityMaxName,
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final camera = ref.watch(cameraSettingsProvider);
-    // What the camera really runs at: a phone that could not keep up with the
-    // chosen level was stepped down, and the choice shown is the real one.
     final shown = camera.effectiveQuality;
     final reduced = shown != camera.quality;
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsetsDirectional.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -321,7 +354,7 @@ class _CameraQualityRow extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Camera quality',
+                  l10n.settingsCameraQuality,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -333,21 +366,30 @@ class _CameraQualityRow extends ConsumerWidget {
           SegmentedButton<CameraQuality>(
             expandedInsets: EdgeInsets.zero,
             showSelectedIcon: false,
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: CameraQuality.standard,
-                icon: Icon(Icons.speed_outlined),
-                label: Text('Fast'),
+                icon: const Icon(Icons.speed_outlined),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.settingsQualityFast, maxLines: 1),
+                ),
               ),
               ButtonSegment(
                 value: CameraQuality.hd,
-                icon: Icon(Icons.hd_outlined),
-                label: Text('HD'),
+                icon: const Icon(Icons.hd_outlined),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.settingsQualityHd, maxLines: 1),
+                ),
               ),
               ButtonSegment(
                 value: CameraQuality.max,
-                icon: Icon(Icons.high_quality_outlined),
-                label: Text('Max'),
+                icon: const Icon(Icons.high_quality_outlined),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.settingsQualityMax, maxLines: 1),
+                ),
               ),
             ],
             selected: {shown},
@@ -358,7 +400,7 @@ class _CameraQualityRow extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            _describe(shown),
+            _describe(l10n, shown),
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -376,9 +418,10 @@ class _CameraQualityRow extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${_name(camera.quality)} ran slowly on this phone, so '
-                    'the camera is using ${_name(shown)}. Pick '
-                    '${_name(camera.quality)} again to retry.',
+                    l10n.settingsQualityReducedNote(
+                      _name(l10n, camera.quality),
+                      _name(l10n, shown),
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

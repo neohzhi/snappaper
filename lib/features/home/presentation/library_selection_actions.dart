@@ -12,6 +12,7 @@ import 'package:snappaper/features/documents/application/documents_controller.da
 import 'package:snappaper/features/documents/data/storage_service.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/home/application/home_providers.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// What can be done with the selected documents: share, merge and delete.
 class LibrarySelectionActions {
@@ -34,6 +35,7 @@ class LibrarySelectionActions {
   List<String> get _selectedIds => _ref.read(selectionProvider);
   List<ScannedDocument> get _documents =>
       _ref.read(documentsProvider).value ?? const [];
+  AppLocalizations get _l10n => AppLocalizations.of(_host.context);
 
   void _clearSelection() => _selection.clear();
 
@@ -58,8 +60,8 @@ class LibrarySelectionActions {
     if (busy.isEmpty) return false;
     _showMessage(
       busy.length == 1
-          ? '“${busy.first.title}” is still being enhanced.'
-          : '${busy.length} documents are still being enhanced.',
+          ? _l10n.homeBusySingleDoc(busy.first.title)
+          : _l10n.homeBusyMultiDocs(busy.length),
     );
     return true;
   }
@@ -83,7 +85,7 @@ class LibrarySelectionActions {
       }
       if (needsPdf) {
         if (!_host.mounted) return;
-        _showMessage('Preparing PDF…');
+        _showMessage(_l10n.homePreparingPdf);
       }
       final files = <ShareItem>[];
       try {
@@ -102,20 +104,22 @@ class LibrarySelectionActions {
         }
       } catch (e) {
         if (_host.mounted) {
-          _showMessage('Could not prepare the PDF (${friendlyError(e)}).');
+          _showMessage(
+            _l10n.homePreparePdfFailed(friendlyErrorFor(e, l10n: _l10n)),
+          );
         }
         return;
       }
       if (!_host.mounted) return;
       if (files.isEmpty) {
-        _showMessage('The selected documents have no PDF to share.');
+        _showMessage(_l10n.homeNoPdfToShare);
         return;
       }
       try {
         await FileShare.share(files);
       } catch (e) {
         if (_host.mounted) {
-          _showMessage('Could not share (${friendlyError(e)}).');
+          _showMessage(_l10n.homeShareFailed(friendlyErrorFor(e, l10n: _l10n)));
         }
       }
     } finally {
@@ -131,33 +135,33 @@ class LibrarySelectionActions {
     try {
       final choice = await showAdaptiveDialog<String>(
         context: _host.context,
-        builder: (ctx) => AlertDialog.adaptive(
-          icon: const Icon(Icons.merge_type),
-          title: Text('Merge ${docs.length} documents?'),
-          content: const Text(
-            'Their pages are combined, in the order you selected them, into one '
-            'new document and PDF.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, 'keep'),
-              child: const Text('Keep originals'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, 'delete'),
-              child: const Text('Replace originals'),
-            ),
-          ],
-        ),
+        builder: (ctx) {
+          final dl10n = AppLocalizations.of(ctx);
+          return AlertDialog.adaptive(
+            icon: const Icon(Icons.merge_type),
+            title: Text(dl10n.homeMergeDialogTitle(docs.length)),
+            content: Text(dl10n.homeMergeDialogBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(dl10n.commonCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, 'keep'),
+                child: Text(dl10n.homeMergeKeepOriginals),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, 'delete'),
+                child: Text(dl10n.homeMergeReplaceOriginals),
+              ),
+            ],
+          );
+        },
       );
       if (choice == null || !_host.mounted) return;
 
       _job.start();
-      _setStatus('Merging documents…');
+      _setStatus(_l10n.homeMergingOverlay);
       try {
         final merged = await _storageService.mergeDocuments(
           docs,
@@ -168,7 +172,7 @@ class LibrarySelectionActions {
         if (!_host.mounted) return;
         unawaited(_open(merged));
       } catch (e) {
-        _showMessage('Merge failed: ${friendlyError(e)}');
+        _showMessage(_l10n.homeMergeFailed(friendlyErrorFor(e, l10n: _l10n)));
       } finally {
         _setStatus(null);
         if (_host.mounted) _job.finish();
@@ -193,10 +197,10 @@ class LibrarySelectionActions {
     AppSnack.show(
       _host.context,
       staged.count == 1
-          ? 'Deleted "${docs.first.title}"'
-          : 'Deleted ${staged.count} documents',
+          ? _l10n.homeDeletedSingleSnack(docs.first.title)
+          : _l10n.homeDeletedMultiSnack(staged.count),
       duration: const Duration(seconds: 5),
-      actionLabel: 'Undo',
+      actionLabel: _l10n.commonUndo,
       protect: true,
     ).closed.then(
       (reason) => library.resolveUndoDelete(

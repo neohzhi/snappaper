@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/doc_thumbnail.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Page thumbnails; keeps the current one in the middle.
 class DocumentThumbStrip extends StatefulWidget {
@@ -74,7 +75,8 @@ class _DocumentThumbStripState extends State<DocumentThumbStrip> {
           return Semantics(
             button: true,
             selected: selected,
-            label: 'Page ${index + 1} of ${widget.paths.length}',
+            label: AppLocalizations.of(context)
+                .commonPageIndexOfTotal(index + 1, widget.paths.length),
             excludeSemantics: true,
             child: InkWell(
               onTap: () => widget.onSelected(index),

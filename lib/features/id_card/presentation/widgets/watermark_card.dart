@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The "Anti-theft watermark" control on the capture screen.
 ///
@@ -23,6 +24,7 @@ class WatermarkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -37,11 +39,11 @@ class WatermarkCard extends StatelessWidget {
             Semantics(
               container: true,
               toggled: enabled,
-              label: 'Anti-theft watermark',
+              label: l10n.watermarkTitle,
               child: InkWell(
                 onTap: disabled ? null : () => onChanged(!enabled),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
                   child: Row(
                     children: [
                       AnimatedContainer(
@@ -69,7 +71,7 @@ class WatermarkCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Anti-theft watermark',
+                              l10n.watermarkTitle,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -77,8 +79,8 @@ class WatermarkCard extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               enabled
-                                  ? 'Stamped across every card'
-                                  : 'Stops your ID copy being reused',
+                                  ? l10n.watermarkSubtitleOn
+                                  : l10n.watermarkSubtitleOff,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -104,10 +106,10 @@ class WatermarkCard extends StatelessWidget {
             ),
             if (enabled)
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 14),
                 child: Semantics(
                   button: true,
-                  label: 'Edit watermark text: $text',
+                  label: l10n.watermarkEditSemantics(text),
                   child: Material(
                     color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(14),
@@ -117,7 +119,7 @@ class WatermarkCard extends StatelessWidget {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 52),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
+                          padding: const EdgeInsetsDirectional.symmetric(
                             horizontal: 14,
                             vertical: 8,
                           ),
@@ -142,7 +144,8 @@ class WatermarkCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Edit',
+                                l10n.commonEdit,
+                                maxLines: 1,
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   color: scheme.primary,
                                   fontWeight: FontWeight.w700,

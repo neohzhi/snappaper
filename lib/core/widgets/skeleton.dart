@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Placeholders for content that is still loading, shaped like what will
 /// replace them so nothing jumps when it arrives.
@@ -14,14 +15,14 @@ class SkeletonGroup extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = const Duration(milliseconds: 180),
-    this.semanticsLabel = 'Loading',
+    this.semanticsLabel,
   });
 
   final Widget child;
 
   /// How long to wait before showing anything.
   final Duration delay;
-  final String semanticsLabel;
+  final String? semanticsLabel;
 
   @override
   State<SkeletonGroup> createState() => _SkeletonGroupState();
@@ -69,7 +70,8 @@ class _SkeletonGroupState extends State<SkeletonGroup>
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: widget.semanticsLabel,
+      label:
+          widget.semanticsLabel ?? AppLocalizations.of(context).commonLoading,
       child: ExcludeSemantics(
         child: AnimatedOpacity(
           opacity: _shown ? 1 : 0,

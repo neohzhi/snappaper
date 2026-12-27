@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/app/theme/app_theme.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/tools/domain/document_choice.dart';
 import 'package:snappaper/features/tools/presentation/choose_document_screen.dart';
@@ -25,6 +26,10 @@ Future<({DocumentChoice? Function() result})> _open(
   DocumentChoice? result;
   await t.pumpWidget(
     MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: kAppLocalizationsDelegates,
+      supportedLocales: kSupportedLocales,
+      localeListResolutionCallback: resolveAppLocaleList,
       theme: AppTheme.light(),
       home: Builder(
         builder: (context) => Scaffold(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
 import 'package:snappaper/features/documents/presentation/widgets/enhancing_overlay.dart';
 import 'package:snappaper/features/documents/presentation/widgets/zoomable_page.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The zoomable page viewer. It owns the zoom and touch state, which only
 /// decide whether a swipe turns the page.
@@ -71,7 +72,7 @@ class _DocumentPageStageState extends State<DocumentPageStage> {
     return Stack(
       children: [
         paths.isEmpty
-            ? const Center(child: Text('No images found'))
+            ? Center(child: Text(AppLocalizations.of(context).docNoImagesFound))
             : PageView.builder(
                 controller: widget.controller,
                 physics: _pagingLocked

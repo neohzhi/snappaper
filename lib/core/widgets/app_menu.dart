@@ -1,5 +1,6 @@
 import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The app's drop-down (pop-up) menu button.
 ///
@@ -15,7 +16,7 @@ class AppMenuButton<T> extends StatelessWidget {
     required this.itemBuilder,
     required this.onSelected,
     this.icon = Icons.more_vert_rounded,
-    this.tooltip = 'More options',
+    this.tooltip,
     this.enabled = true,
     this.initialValue,
     this.dark = false,
@@ -25,7 +26,7 @@ class AppMenuButton<T> extends StatelessWidget {
   final List<PopupMenuEntry<T>> Function(BuildContext context) itemBuilder;
   final ValueChanged<T> onSelected;
   final IconData icon;
-  final String tooltip;
+  final String? tooltip;
   final bool enabled;
   final T? initialValue;
   final bool dark;
@@ -41,7 +42,7 @@ class AppMenuButton<T> extends StatelessWidget {
         final theme = PopupMenuTheme.of(ctx);
         return IconButton(
           icon: Icon(icon),
-          tooltip: tooltip,
+          tooltip: tooltip ?? AppLocalizations.of(ctx).commonMoreOptions,
           color: iconColor ?? theme.iconColor,
           iconSize: theme.iconSize,
           onPressed: enabled ? () => _open(ctx) : null,
