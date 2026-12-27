@@ -10,7 +10,7 @@ import 'package:snappaper/features/consent/consent_provider.dart';
 import 'package:snappaper/features/onboarding/onboarding_screen.dart';
 import 'package:snappaper/features/onboarding/sample_preview.dart';
 
-final _accepted =
+const _accepted =
     '{"version":$kTermsVersion,"at":"2026-12-08T09:30:00.000Z",'
     '"age":true,"onboarded":false}';
 

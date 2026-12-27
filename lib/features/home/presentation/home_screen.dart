@@ -527,7 +527,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Future<void> _open(ScannedDocument doc, {DocumentAction? action}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) =>
             DocumentDetailScreen(document: doc, initialAction: action),
       ),
@@ -557,7 +557,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _selection.selectAll(ref.read(visibleDocumentsProvider).map((d) => d.id));
 
   Future<void> _toggleFavorite(ScannedDocument doc) async {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final saved = await _library.toggleFavorite(doc);
     if (!saved && mounted) _showMessage('Could not update favorites');
   }
@@ -918,8 +918,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         IconButton(
           icon: const Icon(Icons.settings_outlined),
           tooltip: 'Settings',
-          onPressed: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          ),
         ),
       ],
     );

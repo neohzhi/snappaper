@@ -2,6 +2,7 @@
 *.class
 *.log
 *.pyc
+__pycache__/
 *.swp
 .DS_Store
 .atom/
@@ -12,12 +13,12 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# IDE / Editor
 *.iml
 *.ipr
 *.iws
 .idea/
-
+.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -29,18 +30,20 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Symbolication related
+# Symbolication & obfuscation
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Environment & secrets (defense in depth)
+.env
+.env.*
+!.env.example
+
+# Android Studio build artifacts
 /android/app/debug
 /android/app/profile
 /android/app/release
 
-# Widget Preview related
+# Widget Preview & local archives
 .widget_preview/
-
 *.zip

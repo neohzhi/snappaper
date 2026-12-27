@@ -96,7 +96,7 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard>
 
   Future<void> _add(HomeWidgetKind kind) async {
     if (_awaiting.contains(kind) || (_placed?.contains(kind) ?? false)) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     setState(() => _awaiting.add(kind));
 
     final shown = await ref.read(homeWidgetBridgeProvider).requestPin(kind);

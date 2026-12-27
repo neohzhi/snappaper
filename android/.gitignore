@@ -1,5 +1,7 @@
 gradle-wrapper.jar
 /.gradle
+/.kotlin/
+/build/
 /captures/
 /gradlew
 /gradlew.bat
@@ -12,6 +14,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
-
-# Gradle writes build reports here
-/build/
+**/*.p12
+**/*.pem
+**/*.pk8

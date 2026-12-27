@@ -5,12 +5,14 @@ on:
     paths:
       - "ios/**"
       - "pubspec.yaml"
+      - "pubspec.lock"
       - ".github/workflows/ios-build-check.yml"
   push:
     branches: [main]
     paths:
       - "ios/**"
       - "pubspec.yaml"
+      - "pubspec.lock"
       - ".github/workflows/ios-build-check.yml"
   workflow_dispatch:
 

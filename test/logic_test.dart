@@ -283,13 +283,13 @@ void main() {
 
       page.setPixelRgb(70, 70, 20, 20, 20);
 
-      final smartStroke = EraseStroke(
+      const smartStroke = EraseStroke(
         points: [(x: 0.30, y: 0.30)],
         strokeWidth: 0.08, // radius ~ 4px
         smartPaperMatch: true,
       );
 
-      final whiteoutStroke = EraseStroke(
+      const whiteoutStroke = EraseStroke(
         points: [(x: 0.70, y: 0.70)],
         strokeWidth: 0.08,
         smartPaperMatch: false,

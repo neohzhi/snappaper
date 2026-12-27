@@ -697,8 +697,8 @@ class PerspectiveCrop {
     final x3 = q[6] * w, y3 = q[7] * h;
     double dist(double ax, double ay, double bx, double by) =>
         math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
-    var outW = ((dist(x0, y0, x1, y1) + dist(x3, y3, x2, y2)) / 2).round();
-    var outH = ((dist(x0, y0, x3, y3) + dist(x1, y1, x2, y2)) / 2).round();
+    final outW = ((dist(x0, y0, x1, y1) + dist(x3, y3, x2, y2)) / 2).round();
+    final outH = ((dist(x0, y0, x3, y3) + dist(x1, y1, x2, y2)) / 2).round();
     if (outW < 16 || outH < 16) {
       throw const FormatException('The selected area is too small.');
     }

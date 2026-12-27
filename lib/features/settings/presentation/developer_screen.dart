@@ -231,7 +231,7 @@ class DeveloperScreen extends ConsumerWidget {
                   title: 'Detector benchmark',
                   subtitle: 'Label photos, measure detectors',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const DetectorBenchmarkScreen(),
                     ),
                   ),

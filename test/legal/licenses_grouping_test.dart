@@ -27,9 +27,15 @@ void main() {
 
   test('junk-only entries go to "other"; no license text is dropped', () {
     final grouped = groupLicenses([
-      LicenseEntryWithLineBreaks(['', 'Apache License'], 'junk-only text'),
-      LicenseEntryWithLineBreaks(['  zeta ', 'Apache License'], 'zeta text'),
-      LicenseEntryWithLineBreaks(['alpha', 'zeta'], 'shared text'),
+      const LicenseEntryWithLineBreaks([
+        '',
+        'Apache License',
+      ], 'junk-only text'),
+      const LicenseEntryWithLineBreaks([
+        '  zeta ',
+        'Apache License',
+      ], 'zeta text'),
+      const LicenseEntryWithLineBreaks(['alpha', 'zeta'], 'shared text'),
     ]);
 
     expect(grouped.byPackage.keys.toList(), ['alpha', 'zeta']);

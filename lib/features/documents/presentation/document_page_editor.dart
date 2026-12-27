@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -374,40 +375,42 @@ class DocumentPageEditor {
     }
     final applied = _doc.imagePaths[index];
     final storage = _storage;
-    HapticFeedback.mediumImpact();
-    AppSnack.show(
-      _host.context,
-      done,
-      duration: const Duration(seconds: 6),
-      actionLabel: 'Undo',
-      protect: true,
-    ).closed.then((reason) async {
-      if (reason == SnackBarClosedReason.action) {
-        // Only while the page is still the one this edit produced.
-        if (!_host.mounted ||
-            index >= _doc.imagePaths.length ||
-            _doc.imagePaths[index] != applied) {
-          _snack('The page has changed since, so this cannot be undone.');
-        } else {
-          try {
-            await storage.restorePageImage(
-              _doc,
-              index,
-              kept,
-              before.editOf(index),
-              ocrText: before.ocrText,
-            );
-            _showPage(index);
-            _snack('Edit undone');
-          } catch (e) {
-            _snack('Could not undo: ${friendlyError(e)}');
+    unawaited(HapticFeedback.mediumImpact());
+    unawaited(
+      AppSnack.show(
+        _host.context,
+        done,
+        duration: const Duration(seconds: 6),
+        actionLabel: 'Undo',
+        protect: true,
+      ).closed.then((reason) async {
+        if (reason == SnackBarClosedReason.action) {
+          // Only while the page is still the one this edit produced.
+          if (!_host.mounted ||
+              index >= _doc.imagePaths.length ||
+              _doc.imagePaths[index] != applied) {
+            _snack('The page has changed since, so this cannot be undone.');
+          } else {
+            try {
+              await storage.restorePageImage(
+                _doc,
+                index,
+                kept,
+                before.editOf(index),
+                ocrText: before.ocrText,
+              );
+              _showPage(index);
+              _snack('Edit undone');
+            } catch (e) {
+              _snack('Could not undo: ${friendlyError(e)}');
+            }
           }
         }
-      }
-      try {
-        await File(kept).delete();
-      } catch (_) {}
-    });
+        try {
+          await File(kept).delete();
+        } catch (_) {}
+      }),
+    );
     return true;
   }
 

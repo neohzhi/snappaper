@@ -547,7 +547,9 @@ class ScanPipeline {
       NativeCodec.lastTiming.forEach((k, v) => stages[k] = v);
     }
     // The phone's decoder hands over an upright picture already.
-    var src = photo.orientationApplied ? decoded : img.bakeOrientation(decoded);
+    final src = photo.orientationApplied
+        ? decoded
+        : img.bakeOrientation(decoded);
     lap('orient');
 
     final found = _findPage(

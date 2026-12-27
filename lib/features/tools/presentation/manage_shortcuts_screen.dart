@@ -133,7 +133,7 @@ class ManageShortcutsScreen extends ConsumerWidget {
                         ),
                     ],
                   ),
-                SectionHeader('Add to Quick tools'),
+                const SectionHeader('Add to Quick tools'),
                 if (full)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),

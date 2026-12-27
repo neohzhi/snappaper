@@ -95,16 +95,14 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                                                   CircularProgressIndicator(),
                                             ),
                                           if (!s.processing && !s.detected)
-                                            Positioned(
+                                            const Positioned(
                                               left: 6,
                                               top: 6,
                                               child: Chip(
                                                 visualDensity:
                                                     VisualDensity.compact,
-                                                label: const Text(
-                                                  'Not cropped',
-                                                ),
-                                                avatar: const Icon(
+                                                label: Text('Not cropped'),
+                                                avatar: Icon(
                                                   Icons.crop,
                                                   size: 16,
                                                 ),

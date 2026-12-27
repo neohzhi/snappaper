@@ -98,7 +98,7 @@ void main() {
       // the dark block is exactly as it was
       expect(_meanAbsDiff(page, withBlock, 300, 400, 360, 450), 0.0);
       // a ruled line crossed by the pen is joined up again
-      final o = (90 * _w + 150) * 3;
+      const o = (90 * _w + 150) * 3;
       expect((page[o] - _rule[0]).abs() < 14, isTrue);
     });
 
@@ -287,7 +287,7 @@ void main() {
       HandwritingCore.clean(page, _w, _h, coloured: false, region: region);
       expect(_meanAbsDiff(page, clean, 70, 40, 140, 300) < 6.0, isTrue);
       // the ruled line at x = 90 runs on through the patch
-      final o = (150 * _w + 90) * 3;
+      const o = (150 * _w + 90) * 3;
       expect((page[o] - _rule[0]).abs() < 14, isTrue);
     });
 
@@ -394,7 +394,7 @@ void main() {
       final outside = Uint8List.fromList(bytes);
 
       final share = ImageEraser.applyStrokesInPlace(image, [
-        EraseStroke(
+        const EraseStroke(
           points: [(x: 20 / _w, y: 96 / _h), (x: 330 / _w, y: 96 / _h)],
           strokeWidth: 60 / _w,
           inkOnly: true,
@@ -418,7 +418,7 @@ void main() {
         numChannels: 3,
       );
       final share = ImageEraser.applyStrokesInPlace(image, [
-        EraseStroke(
+        const EraseStroke(
           points: [(x: 0.5, y: 0.5)],
           strokeWidth: 0.2,
           inkOnly: true,

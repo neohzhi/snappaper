@@ -1,6 +1,7 @@
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -174,7 +175,7 @@ class _EraserScreenState extends State<EraserScreen> {
       ),
     );
     if (confirm == true && mounted) {
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       setState(() {
         _strokes.clear();
         _redoStack.clear();
@@ -205,7 +206,7 @@ class _EraserScreenState extends State<EraserScreen> {
       final res = await FingerRemover.processFile(source, dest);
       if (!mounted) return;
       if (res.detected) {
-        HapticFeedback.mediumImpact();
+        unawaited(HapticFeedback.mediumImpact());
         _checkpoints.add(_Checkpoint(_currentImagePath, List.of(_strokes)));
         setState(() {
           _currentImagePath = dest;
@@ -258,7 +259,7 @@ class _EraserScreenState extends State<EraserScreen> {
         );
         return;
       }
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       _checkpoints.add(_Checkpoint(_currentImagePath, List.of(_strokes)));
       setState(() {
         _currentImagePath = dest;

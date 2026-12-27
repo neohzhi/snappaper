@@ -131,7 +131,7 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.widgets_outlined,
                     title: 'Home screen widgets',
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => const HomeWidgetsScreen(),
                       ),
                     ),
@@ -142,7 +142,9 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.info_outline_rounded,
                   title: 'About',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AboutScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AboutScreen(),
+                    ),
                   ),
                 ),
                 // Unlocked by tapping the build number seven times in About.
@@ -152,7 +154,7 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.developer_mode_rounded,
                     title: 'Developer options',
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => const DeveloperScreen(),
                       ),
                     ),

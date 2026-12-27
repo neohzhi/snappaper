@@ -44,7 +44,7 @@ class ToolsGrid extends StatelessWidget {
         onTap: onMore,
       ),
     ];
-    final cols = AppTools.gridColumns;
+    const cols = AppTools.gridColumns;
     final rows = <Widget>[
       for (var start = 0; start < tiles.length; start += cols)
         Row(

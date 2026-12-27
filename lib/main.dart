@@ -16,7 +16,7 @@ Future<void> main() async {
   _installErrorHandlers();
   ErrorWidget.builder = _errorCard;
   // Draw behind the system bars; screens pad themselves with the insets.
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   final prefs = await SharedPreferences.getInstance();
 

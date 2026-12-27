@@ -53,7 +53,7 @@ void main() {
     );
 
     test('asks for the sizes of the decode policy it is given', () async {
-      Map? seen;
+      Map<Object?, Object?>? seen;
       messenger.setMockMethodCallHandler(channel, (call) async {
         seen = call.arguments as Map;
         return reply();
@@ -132,7 +132,7 @@ void main() {
 
   group('encodeJpeg', () {
     test('hands the pixels over as packed RGB', () async {
-      Map? seen;
+      Map<Object?, Object?>? seen;
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'encodeJpeg');
         seen = call.arguments as Map;
@@ -196,7 +196,7 @@ void main() {
     };
 
     test('open gives the preview and the size of the full photo', () async {
-      Map? seen;
+      Map<Object?, Object?>? seen;
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'open');
         seen = call.arguments as Map;
@@ -233,7 +233,7 @@ void main() {
     });
 
     test('warp hands over the corners and gets the flattened page', () async {
-      Map? seen;
+      Map<Object?, Object?>? seen;
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'warp');
         seen = call.arguments as Map;

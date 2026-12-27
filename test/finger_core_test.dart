@@ -71,8 +71,8 @@ void main() {
       }
     }
     // A ruled line carries on through the patch.
-    final ly = ((h - 100) ~/ 28) * 28;
-    final o = (ly * w + 200) * 3;
+    const ly = ((h - 100) ~/ 28) * 28;
+    const o = (ly * w + 200) * 3;
     expect(px[o], lessThan(225));
   });
 
