@@ -38,6 +38,9 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+key.properties
+*.jks
+*.keystore
 
 # Android Studio build artifacts
 /android/app/debug

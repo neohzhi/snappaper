@@ -2,7 +2,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // Flutter Gradle Plugin must be applied after the Android and Kotlin plugins.
+    // Flutter Gradle Plugin must be applied after the Android plugin (AGP built-in Kotlin is enabled).
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -56,7 +56,7 @@ if (hasReleaseSigning) {
 
 android {
     namespace = "com.snappaper.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -9,7 +9,7 @@
         android:label="Snappaper"
         android:localeConfig="@xml/locales_config"
         android:allowBackup="false"
-        android:fullBackupContent="false"
+        android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
@@ -87,10 +87,10 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- Home screen widgets. Not exported: only the launcher/system talk to them. -->
+        <!-- Home screen widgets. Exported so launchers and system widget hosts can deliver updates. -->
         <receiver
             android:name=".widget.QuickActionsWidget"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/sp_widget_quick_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -101,7 +101,7 @@
         </receiver>
         <receiver
             android:name=".widget.RecentWidget"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/sp_widget_recent_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -112,7 +112,7 @@
         </receiver>
         <receiver
             android:name=".widget.LibraryWidget"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/sp_widget_library_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
