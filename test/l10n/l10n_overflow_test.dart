@@ -3,16 +3,20 @@ import 'dart:ui' show Tristate;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/core/l10n/locale_controller.dart';
 import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/core/providers/package_info_provider.dart';
 import 'package:snappaper/core/providers/shared_preferences_provider.dart';
 import 'package:snappaper/features/consent/consent_gate.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/home/presentation/home_screen.dart';
 import 'package:snappaper/features/onboarding/onboarding_screen.dart';
+import 'package:snappaper/features/settings/presentation/about_screen.dart';
+import 'package:snappaper/features/settings/presentation/developer_screen.dart';
 import 'package:snappaper/features/settings/presentation/settings_screen.dart';
 import 'package:snappaper/features/settings/presentation/widgets/language_picker_sheet.dart';
 import 'package:snappaper/features/widgets/application/widget_providers.dart';
@@ -81,6 +85,14 @@ Future<ProviderContainer> _pumpLocalized(
       homeWidgetBridgeProvider.overrideWithValue(_FakeBridge()),
       widgetSyncProvider.overrideWithValue(null),
       documentsProvider.overrideWith(() => _FakeDocumentsController(docs)),
+      packageInfoProvider.overrideWith(
+        (ref) async => PackageInfo(
+          appName: 'Snappaper',
+          packageName: 'com.snappaper.app',
+          version: '1.0.0',
+          buildNumber: '1',
+        ),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -270,6 +282,24 @@ void main() {
           tester,
           const ConsentScreen(reconsent: false, showAgeCheck: true),
           locale: locale,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('AboutScreen [$tag]', (tester) async {
+        await _pumpLocalized(tester, const AboutScreen(), locale: locale);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('DeveloperScreen [$tag]', (tester) async {
+        await _pumpLocalized(
+          tester,
+          const DeveloperScreen(),
+          locale: locale,
+          prefsInitial: const {
+            'developer_mode': true,
+            'developer_warning_ack': true,
+          },
         );
         expect(tester.takeException(), isNull);
       });

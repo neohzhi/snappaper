@@ -4627,6 +4627,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'• **Developer Email:** {email}'**
   String termsS13L3(String email);
+
+  /// Standard OK confirmation button label
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// Fallback ErrorWidget message in debug mode with technical detail
+  ///
+  /// In en, this message translates to:
+  /// **'This part of the screen could not be shown.\n\n{detail}'**
+  String errorWidgetDebug(String detail);
+
+  /// Fallback ErrorWidget message in release mode
+  ///
+  /// In en, this message translates to:
+  /// **'This part of the screen could not be shown. Go back and try again.'**
+  String get errorWidgetRelease;
+
+  /// Formats an error summary prefix with its localized reason
+  ///
+  /// In en, this message translates to:
+  /// **'{prefix}: {reason}'**
+  String errorWithReason(String prefix, String reason);
+
+  /// Subtitle under document title showing page count, filter, and date
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} · {filter} · {date}'**
+  String docMetaSubtitle(String pages, String filter, String date);
+
+  /// Default document title generated when saving a composed ID card scan
+  ///
+  /// In en, this message translates to:
+  /// **'{template} {date}, {time}'**
+  String idDefaultDocTitle(String template, String date, String time);
+
+  /// Snackbar countdown shown while tapping the version label to unlock developer options
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{One more tap to toggle developer options.} other{{remaining} more taps to toggle developer options.}}'**
+  String aboutDevTapCountdown(int remaining);
+
+  /// Snackbar shown after resetting developer options to defaults
+  ///
+  /// In en, this message translates to:
+  /// **'Options reset'**
+  String get devOptionsResetSnack;
+
+  /// Subtitle under the master Developer options switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turning off resets every option.'**
+  String get devTurnOffSubtitle;
+
+  /// Section header on Developer options screen for page detection settings
+  ///
+  /// In en, this message translates to:
+  /// **'Detection'**
+  String get devSectionDetection;
+
+  /// Toggle title for using the ML page segmentation model
+  ///
+  /// In en, this message translates to:
+  /// **'Learned page model'**
+  String get devLearnedModelTitle;
+
+  /// Toggle subtitle explaining the learned page model fallback behavior
+  ///
+  /// In en, this message translates to:
+  /// **'Finds the page first; the classical detector is the fallback.'**
+  String get devLearnedModelSubtitle;
+
+  /// Setting title for choosing inference thread count
+  ///
+  /// In en, this message translates to:
+  /// **'Model threads'**
+  String get devModelThreads;
+
+  /// Toggle title for running the learned model in camera live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Model in live preview'**
+  String get devLiveModelTitle;
+
+  /// Toggle subtitle for live camera preview model
+  ///
+  /// In en, this message translates to:
+  /// **'The camera outline uses the same model.'**
+  String get devLiveModelSubtitle;
+
+  /// Setting title for background import worker count
+  ///
+  /// In en, this message translates to:
+  /// **'Workers'**
+  String get devWorkersTitle;
+
+  /// Hint showing the automatically selected number of import workers
+  ///
+  /// In en, this message translates to:
+  /// **'Auto = {count}'**
+  String devWorkersAutoHint(int count);
+
+  /// Toggle title for hardware/native photo decoding and encoding
+  ///
+  /// In en, this message translates to:
+  /// **'Native photo codec'**
+  String get devNativeCodecTitle;
+
+  /// Toggle subtitle for native photo codec
+  ///
+  /// In en, this message translates to:
+  /// **'The phone decodes and encodes photos (Android).'**
+  String get devNativeCodecSubtitle;
+
+  /// Toggle title for native perspective crop/warp
+  ///
+  /// In en, this message translates to:
+  /// **'Native page cut'**
+  String get devNativeWarpTitle;
+
+  /// Toggle subtitle for native perspective page warp
+  ///
+  /// In en, this message translates to:
+  /// **'The phone cuts the page from the full photo.'**
+  String get devNativeWarpSubtitle;
+
+  /// Toggle title for showing per-stage import timing summary
+  ///
+  /// In en, this message translates to:
+  /// **'Timing summary'**
+  String get devTimingTitle;
+
+  /// Toggle subtitle for import timing summary
+  ///
+  /// In en, this message translates to:
+  /// **'Time per stage after an import.'**
+  String get devTimingSubtitle;
+
+  /// Navigation row title opening the internal detector benchmark tool
+  ///
+  /// In en, this message translates to:
+  /// **'Detector benchmark'**
+  String get devDetectorBenchmarkTitle;
+
+  /// Navigation row subtitle for the detector benchmark tool
+  ///
+  /// In en, this message translates to:
+  /// **'Label photos, measure detectors'**
+  String get devDetectorBenchmarkSubtitle;
+
+  /// Title for the model inference speed test row and dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Model speed'**
+  String get devModelSpeedTitle;
+
+  /// Placeholder subtitle shown while checking the model file on disk
+  ///
+  /// In en, this message translates to:
+  /// **'Checking model file…'**
+  String get devCheckingModel;
+
+  /// Subtitle shown when no ML model file is loaded
+  ///
+  /// In en, this message translates to:
+  /// **'No model file'**
+  String get devNoModelFile;
+
+  /// Subtitle showing the loaded model file size in megabytes
+  ///
+  /// In en, this message translates to:
+  /// **'Model file · {mb} MB'**
+  String devModelFileSize(String mb);
+
+  /// Subtitle shown when the model file cannot be stat/read
+  ///
+  /// In en, this message translates to:
+  /// **'Model file unreadable'**
+  String get devModelFileUnreadable;
+
+  /// Action row title to reload the bundled or override TFLite model
+  ///
+  /// In en, this message translates to:
+  /// **'Reload model'**
+  String get devReloadModelTitle;
+
+  /// Action row subtitle for reloading the page model
+  ///
+  /// In en, this message translates to:
+  /// **'Use the newest bundled or override model now'**
+  String get devReloadModelSubtitle;
+
+  /// Snackbar message shown while reloading the page model
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model…'**
+  String get devLoadingModel;
+
+  /// Snackbar message shown while measuring model inference speed
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring…'**
+  String get devMeasuring;
+
+  /// Error message shown when the model speed test cannot open the TFLite model
+  ///
+  /// In en, this message translates to:
+  /// **'The model could not be opened (missing, damaged or not supported on this phone).'**
+  String get devModelOpenFailed;
+
+  /// Error message shown when the model speed test throws an exception
+  ///
+  /// In en, this message translates to:
+  /// **'The measurement failed: {error}'**
+  String devMeasureFailed(String error);
 }
 
 class _AppLocalizationsDelegate

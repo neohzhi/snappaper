@@ -381,10 +381,12 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
         watermarkText: _watermark ? _watermarkText : null,
       );
       final dateTag = safeDateLocale(locale);
-      final title =
-          '${_t.localizedName(l10n)} '
-          '${DateFormat.MMMd(dateTag).format(DateTime.now())}, '
-          '${DateFormat.Hm(dateTag).format(DateTime.now())}';
+      final now = DateTime.now();
+      final title = l10n.idDefaultDocTitle(
+        _t.localizedName(l10n),
+        DateFormat.MMMd(dateTag).format(now),
+        DateFormat.Hm(dateTag).format(now),
+      );
       final doc = await _storage.persistNewScan(
         tempImagePaths: [composed],
         title: title,

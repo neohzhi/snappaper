@@ -69,12 +69,19 @@ class LanguagePickerSheet extends ConsumerWidget {
             const SizedBox(height: 10),
             for (var i = 0; i < kSupportedLocales.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
-              _LanguageOptionCard(
-                icon: Icons.translate_rounded,
-                title: languageEndonym(kSupportedLocales[i]),
-                subtitle: localizedLanguageName(l10n, kSupportedLocales[i]),
-                selected: activeOverride == kSupportedLocales[i],
-                onTap: () => _select(context, ref, kSupportedLocales[i]),
+              Builder(
+                builder: (context) {
+                  final locale = kSupportedLocales[i];
+                  final endonym = languageEndonym(locale);
+                  final localized = localizedLanguageName(l10n, locale);
+                  return _LanguageOptionCard(
+                    icon: Icons.translate_rounded,
+                    title: endonym,
+                    subtitle: localized == endonym ? null : localized,
+                    selected: activeOverride == locale,
+                    onTap: () => _select(context, ref, locale),
+                  );
+                },
               ),
             ],
           ],
@@ -88,14 +95,14 @@ class _LanguageOptionCard extends StatelessWidget {
   const _LanguageOptionCard({
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
 
@@ -112,10 +119,9 @@ class _LanguageOptionCard extends StatelessWidget {
         : scheme.outlineVariant.withValues(alpha: 0.5);
 
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
-      label: '$title, $subtitle',
-      excludeSemantics: true,
       child: Material(
         color: bgColor,
         shape: RoundedRectangleBorder(
@@ -130,21 +136,23 @@ class _LanguageOptionCard extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? scheme.primary
-                        : scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 20,
-                    color: selected
-                        ? scheme.onPrimary
-                        : scheme.onSecondaryContainer,
+                ExcludeSemantics(
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? scheme.primary
+                          : scheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 20,
+                      color: selected
+                          ? scheme.onPrimary
+                          : scheme.onSecondaryContainer,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -161,20 +169,22 @@ class _LanguageOptionCard extends StatelessWidget {
                           color: scheme.onSurface,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
                 const SizedBox(width: 10),
-                _SelectionBadge(selected: selected),
+                ExcludeSemantics(child: _SelectionBadge(selected: selected)),
               ],
             ),
           ),

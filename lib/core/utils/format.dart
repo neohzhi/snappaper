@@ -32,7 +32,10 @@ String safeDateLocale(Locale locale) {
 /// "Mar 4, 1:20 PM" / "Mar 4, 2025").
 String formatDocDate(DateTime d, {AppLocalizations? l10n, Locale? locale}) {
   final resolvedL10n = l10n ?? lookupSafeAppLocalizations(locale);
-  final resolvedLocale = locale ?? Locale(resolvedL10n.localeName);
+  final resolvedLocale =
+      locale ??
+      tryParseStoredLocale(resolvedL10n.localeName) ??
+      const Locale('en');
   final tag = safeDateLocale(resolvedLocale);
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);

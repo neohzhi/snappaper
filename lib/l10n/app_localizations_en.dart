@@ -2849,4 +2849,140 @@ class AppLocalizationsEn extends AppLocalizations {
   String termsS13L3(String email) {
     return '• **Developer Email:** $email';
   }
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String errorWidgetDebug(String detail) {
+    return 'This part of the screen could not be shown.\n\n$detail';
+  }
+
+  @override
+  String get errorWidgetRelease =>
+      'This part of the screen could not be shown. Go back and try again.';
+
+  @override
+  String errorWithReason(String prefix, String reason) {
+    return '$prefix: $reason';
+  }
+
+  @override
+  String docMetaSubtitle(String pages, String filter, String date) {
+    return '$pages · $filter · $date';
+  }
+
+  @override
+  String idDefaultDocTitle(String template, String date, String time) {
+    return '$template $date, $time';
+  }
+
+  @override
+  String aboutDevTapCountdown(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining more taps to toggle developer options.',
+      one: 'One more tap to toggle developer options.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devOptionsResetSnack => 'Options reset';
+
+  @override
+  String get devTurnOffSubtitle => 'Turning off resets every option.';
+
+  @override
+  String get devSectionDetection => 'Detection';
+
+  @override
+  String get devLearnedModelTitle => 'Learned page model';
+
+  @override
+  String get devLearnedModelSubtitle =>
+      'Finds the page first; the classical detector is the fallback.';
+
+  @override
+  String get devModelThreads => 'Model threads';
+
+  @override
+  String get devLiveModelTitle => 'Model in live preview';
+
+  @override
+  String get devLiveModelSubtitle => 'The camera outline uses the same model.';
+
+  @override
+  String get devWorkersTitle => 'Workers';
+
+  @override
+  String devWorkersAutoHint(int count) {
+    return 'Auto = $count';
+  }
+
+  @override
+  String get devNativeCodecTitle => 'Native photo codec';
+
+  @override
+  String get devNativeCodecSubtitle =>
+      'The phone decodes and encodes photos (Android).';
+
+  @override
+  String get devNativeWarpTitle => 'Native page cut';
+
+  @override
+  String get devNativeWarpSubtitle =>
+      'The phone cuts the page from the full photo.';
+
+  @override
+  String get devTimingTitle => 'Timing summary';
+
+  @override
+  String get devTimingSubtitle => 'Time per stage after an import.';
+
+  @override
+  String get devDetectorBenchmarkTitle => 'Detector benchmark';
+
+  @override
+  String get devDetectorBenchmarkSubtitle => 'Label photos, measure detectors';
+
+  @override
+  String get devModelSpeedTitle => 'Model speed';
+
+  @override
+  String get devCheckingModel => 'Checking model file…';
+
+  @override
+  String get devNoModelFile => 'No model file';
+
+  @override
+  String devModelFileSize(String mb) {
+    return 'Model file · $mb MB';
+  }
+
+  @override
+  String get devModelFileUnreadable => 'Model file unreadable';
+
+  @override
+  String get devReloadModelTitle => 'Reload model';
+
+  @override
+  String get devReloadModelSubtitle =>
+      'Use the newest bundled or override model now';
+
+  @override
+  String get devLoadingModel => 'Loading the model…';
+
+  @override
+  String get devMeasuring => 'Measuring…';
+
+  @override
+  String get devModelOpenFailed =>
+      'The model could not be opened (missing, damaged or not supported on this phone).';
+
+  @override
+  String devMeasureFailed(String error) {
+    return 'The measurement failed: $error';
+  }
 }

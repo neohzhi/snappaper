@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snappaper/core/l10n/locale_controller.dart';
 import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/providers/shared_preferences_provider.dart';
+import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/features/legal/localized_legal_content.dart';
+import 'package:snappaper/features/ocr/data/ocr_service.dart';
 import 'package:xml/xml.dart';
 
 const Locale _zhHans = Locale.fromSubtags(
@@ -322,6 +324,44 @@ void main() {
           .whereType<String>()
           .toSet();
       expect(androidLocales, expected);
+
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      expect(manifest, contains('android:localeConfig="@xml/locales_config"'));
+
+      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+      expect(gradle, isNot(contains('generateLocaleConfig = true')));
     });
+  });
+
+  group('formatDocDate & OcrService.joinPages localization', () {
+    test('formatDocDate preserves script subtags when only l10n is passed', () {
+      final zhHantL10n = lookupSafeAppLocalizations(_zhHant);
+      final tag = safeDateLocale(
+        tryParseStoredLocale(zhHantL10n.localeName) ?? const Locale('en'),
+      );
+      expect(tag, isNot('en'));
+      final formatted = formatDocDate(DateTime.now(), l10n: zhHantL10n);
+      expect(formatted, startsWith('今天'));
+    });
+
+    test(
+      'OcrService.joinPages applies localized pageHeader across locales',
+      () {
+        const pages = [
+          OcrPage(text: 'Alpha', paragraphs: ['Alpha'], lines: []),
+          OcrPage(text: 'Beta', paragraphs: ['Beta'], lines: []),
+        ];
+        for (final locale in kSupportedLocales) {
+          final l10n = lookupSafeAppLocalizations(locale);
+          final joined = OcrService.joinPages(
+            pages,
+            pageHeader: (n) => l10n.ocrJoinPageHeader(n),
+          );
+          expect(joined, contains(l10n.ocrJoinPageHeader(1)));
+          expect(joined, contains(l10n.ocrJoinPageHeader(2)));
+        }
+      },
+    );
   });
 }

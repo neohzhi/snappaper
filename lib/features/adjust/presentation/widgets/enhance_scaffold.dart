@@ -201,7 +201,7 @@ class _EnhanceScaffoldState extends ConsumerState<EnhanceScaffold> {
           EditorStageHint(
             key: ValueKey('not-in-pages-${widget.pageIndex}'),
             text: AppLocalizations.of(context).enhanceNotInChosen,
-            alignment: Alignment.bottomLeft,
+            alignment: AlignmentDirectional.bottomStart,
           ),
       ],
     );

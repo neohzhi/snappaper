@@ -498,7 +498,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentAgreePrefix => '我同意';
 
   @override
-  String get consentAgreeMiddle => ' 和 ';
+  String get consentAgreeMiddle => '和';
 
   @override
   String get consentAgreeSuffix => '。';
@@ -792,7 +792,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String homeFileEmpty(String name) {
-    return '“$name” 为空文件。';
+    return '“$name”为空文件。';
   }
 
   @override
@@ -810,7 +810,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String homeBusySingleDoc(String title) {
-    return '“$title” 仍在增强中。';
+    return '“$title”仍在增强中。';
   }
 
   @override
@@ -875,7 +875,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolScanDocument => '扫描文档';
 
   @override
-  String get toolIdCard => '证件照';
+  String get toolIdCard => '证件扫描';
 
   @override
   String get toolImportImages => '导入图片';
@@ -1682,7 +1682,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get docApplyEraserFailedPrefix => '无法应用橡皮擦';
 
   @override
-  String get docPageErased => '页面已擦除';
+  String get docPageErased => '已应用擦除';
 
   @override
   String get docScanningFingersBusy => '正在扫描边缘手指…';
@@ -2296,7 +2296,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String incomingOldOffice(String name, String ext, String newExt) {
-    return '“$name” 是旧版 .$ext 文件，请另存为 .$newExt 后再打开。';
+    return '“$name”是旧版 .$ext 文件，请另存为 .$newExt 后再打开。';
   }
 
   @override
@@ -2714,6 +2714,135 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String termsS13L3(String email) {
     return '• **开发者邮箱：** $email';
+  }
+
+  @override
+  String get commonOk => '确定';
+
+  @override
+  String errorWidgetDebug(String detail) {
+    return '此部分屏幕无法显示。\n\n$detail';
+  }
+
+  @override
+  String get errorWidgetRelease => '此部分屏幕无法显示，请返回重试。';
+
+  @override
+  String errorWithReason(String prefix, String reason) {
+    return '$prefix：$reason';
+  }
+
+  @override
+  String docMetaSubtitle(String pages, String filter, String date) {
+    return '$pages · $filter · $date';
+  }
+
+  @override
+  String idDefaultDocTitle(String template, String date, String time) {
+    return '$template $date $time';
+  }
+
+  @override
+  String aboutDevTapCountdown(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '再点击 $remaining 次即可切换开发者选项。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devOptionsResetSnack => '已重置选项';
+
+  @override
+  String get devTurnOffSubtitle => '关闭后将重置所有选项。';
+
+  @override
+  String get devSectionDetection => '边缘检测';
+
+  @override
+  String get devLearnedModelTitle => '机器学习页面模型';
+
+  @override
+  String get devLearnedModelSubtitle => '优先识别页面，传统检测器作为后备。';
+
+  @override
+  String get devModelThreads => '模型线程数';
+
+  @override
+  String get devLiveModelTitle => '实时预览启用模型';
+
+  @override
+  String get devLiveModelSubtitle => '相机实时边框使用同一模型。';
+
+  @override
+  String get devWorkersTitle => '并发工作线程';
+
+  @override
+  String devWorkersAutoHint(int count) {
+    return '自动 = $count';
+  }
+
+  @override
+  String get devNativeCodecTitle => '原生图像编解码';
+
+  @override
+  String get devNativeCodecSubtitle => '由系统解码与编码照片（Android）。';
+
+  @override
+  String get devNativeWarpTitle => '原生页面透视裁剪';
+
+  @override
+  String get devNativeWarpSubtitle => '由系统直接从原图裁出页面。';
+
+  @override
+  String get devTimingTitle => '耗时摘要';
+
+  @override
+  String get devTimingSubtitle => '导入完成后显示各阶段耗时。';
+
+  @override
+  String get devDetectorBenchmarkTitle => '检测器基准测试';
+
+  @override
+  String get devDetectorBenchmarkSubtitle => '标注照片并测量各检测器';
+
+  @override
+  String get devModelSpeedTitle => '模型速度';
+
+  @override
+  String get devCheckingModel => '正在检查模型文件…';
+
+  @override
+  String get devNoModelFile => '无模型文件';
+
+  @override
+  String devModelFileSize(String mb) {
+    return '模型文件 · $mb MB';
+  }
+
+  @override
+  String get devModelFileUnreadable => '模型文件无法读取';
+
+  @override
+  String get devReloadModelTitle => '重新加载模型';
+
+  @override
+  String get devReloadModelSubtitle => '立即加载最新内置或覆盖模型';
+
+  @override
+  String get devLoadingModel => '正在加载模型…';
+
+  @override
+  String get devMeasuring => '正在测试速度…';
+
+  @override
+  String get devModelOpenFailed => '无法打开模型（缺失、损坏或此设备不支持）。';
+
+  @override
+  String devMeasureFailed(String error) {
+    return '测试失败：$error';
   }
 }
 
@@ -3208,7 +3337,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get consentAgreePrefix => '我同意';
 
   @override
-  String get consentAgreeMiddle => ' 與 ';
+  String get consentAgreeMiddle => '與';
 
   @override
   String get consentAgreeSuffix => '。';
@@ -4392,7 +4521,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get docApplyEraserFailedPrefix => '無法套用橡皮擦';
 
   @override
-  String get docPageErased => '頁面已擦除';
+  String get docPageErased => '已套用擦除';
 
   @override
   String get docScanningFingersBusy => '正在掃描邊緣手指…';
@@ -4773,7 +4902,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get idTurnUpsideDown => '旋轉 180°';
 
   @override
-  String get watermarkTitle => '防盜用水印';
+  String get watermarkTitle => '防盜用浮水印';
 
   @override
   String get watermarkSubtitleOn => '已蓋印到每張證件';
@@ -5425,5 +5554,134 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String termsS13L3(String email) {
     return '• **開發者信箱：** $email';
+  }
+
+  @override
+  String get commonOk => '確定';
+
+  @override
+  String errorWidgetDebug(String detail) {
+    return '此部分畫面無法顯示。\n\n$detail';
+  }
+
+  @override
+  String get errorWidgetRelease => '此部分畫面無法顯示，請返回重試。';
+
+  @override
+  String errorWithReason(String prefix, String reason) {
+    return '$prefix：$reason';
+  }
+
+  @override
+  String docMetaSubtitle(String pages, String filter, String date) {
+    return '$pages · $filter · $date';
+  }
+
+  @override
+  String idDefaultDocTitle(String template, String date, String time) {
+    return '$template $date $time';
+  }
+
+  @override
+  String aboutDevTapCountdown(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '再點擊 $remaining 次即可切換開發者選項。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devOptionsResetSnack => '已重設選項';
+
+  @override
+  String get devTurnOffSubtitle => '關閉後將重設所有選項。';
+
+  @override
+  String get devSectionDetection => '邊緣偵測';
+
+  @override
+  String get devLearnedModelTitle => '機器學習頁面模型';
+
+  @override
+  String get devLearnedModelSubtitle => '優先辨識頁面，傳統偵測器作為後備。';
+
+  @override
+  String get devModelThreads => '模型執行緒數';
+
+  @override
+  String get devLiveModelTitle => '即時預覽啟用模型';
+
+  @override
+  String get devLiveModelSubtitle => '相機即時邊框使用同一模型。';
+
+  @override
+  String get devWorkersTitle => '並行工作執行緒';
+
+  @override
+  String devWorkersAutoHint(int count) {
+    return '自動 = $count';
+  }
+
+  @override
+  String get devNativeCodecTitle => '原生影像編解碼';
+
+  @override
+  String get devNativeCodecSubtitle => '由系統解碼與編碼照片（Android）。';
+
+  @override
+  String get devNativeWarpTitle => '原生頁面透視裁切';
+
+  @override
+  String get devNativeWarpSubtitle => '由系統直接從原圖裁出頁面。';
+
+  @override
+  String get devTimingTitle => '耗時摘要';
+
+  @override
+  String get devTimingSubtitle => '匯入完成後顯示各階段耗時。';
+
+  @override
+  String get devDetectorBenchmarkTitle => '偵測器基準測試';
+
+  @override
+  String get devDetectorBenchmarkSubtitle => '標註照片並測量各偵測器';
+
+  @override
+  String get devModelSpeedTitle => '模型速度';
+
+  @override
+  String get devCheckingModel => '正在檢查模型檔案…';
+
+  @override
+  String get devNoModelFile => '無模型檔案';
+
+  @override
+  String devModelFileSize(String mb) {
+    return '模型檔案 · $mb MB';
+  }
+
+  @override
+  String get devModelFileUnreadable => '模型檔案無法讀取';
+
+  @override
+  String get devReloadModelTitle => '重新載入模型';
+
+  @override
+  String get devReloadModelSubtitle => '立即載入最新內建或覆寫模型';
+
+  @override
+  String get devLoadingModel => '正在載入模型…';
+
+  @override
+  String get devMeasuring => '正在測試速度…';
+
+  @override
+  String get devModelOpenFailed => '無法開啟模型（缺失、損壞或此裝置不支援）。';
+
+  @override
+  String devMeasureFailed(String error) {
+    return '測試失敗：$error';
   }
 }

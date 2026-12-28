@@ -18,7 +18,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get commonCancel => 'ரத்து';
 
   @override
-  String get commonDone => 'முடி';
+  String get commonDone => 'முடிந்தது';
 
   @override
   String get commonSave => 'சேமி';
@@ -45,7 +45,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get commonClear => 'அழி';
 
   @override
-  String get commonBack => 'பின்னால்';
+  String get commonBack => 'பின்செல்';
 
   @override
   String get commonNext => 'அடுத்து';
@@ -96,7 +96,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get commonDiscard => 'கைவிடு';
 
   @override
-  String get commonDiscardChangesTitle => 'மாற்றங்களை கைவிடவா?';
+  String get commonDiscardChangesTitle => 'மாற்றங்களைக் கைவிடவா?';
 
   @override
   String get commonDiscardChangesMessage =>
@@ -107,7 +107,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் மாற்றங்கள் சேமிக்கப்படவில்லை.';
 
   @override
-  String get commonCopiedToClipboard => 'இடைநிலைப்பலகைக்கு நகலெடுக்கப்பட்டது';
+  String get commonCopiedToClipboard => 'கிளிப்போர்டில் நகலெடுக்கப்பட்டது';
 
   @override
   String get commonSelectAll => 'அனைத்தையும் தேர்';
@@ -1986,7 +1986,7 @@ class AppLocalizationsTa extends AppLocalizations {
       other: '$chars எழுத்துகள்',
       one: '1 எழுத்து',
     );
-    return '$_temp0 · $_temp1 · திருத்த தட்டவும்';
+    return '$_temp0 · $_temp1 · திருத்தத் தட்டவும்';
   }
 
   @override
@@ -2851,5 +2851,144 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String termsS13L3(String email) {
     return '• **டெவலப்பர் மின்னஞ்சல்:** $email';
+  }
+
+  @override
+  String get commonOk => 'சரி';
+
+  @override
+  String errorWidgetDebug(String detail) {
+    return 'திரையின் இந்தப் பகுதியைக் காட்ட முடியவில்லை.\n\n$detail';
+  }
+
+  @override
+  String get errorWidgetRelease =>
+      'திரையின் இந்தப் பகுதியைக் காட்ட முடியவில்லை. பின்சென்று மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String errorWithReason(String prefix, String reason) {
+    return '$prefix: $reason';
+  }
+
+  @override
+  String docMetaSubtitle(String pages, String filter, String date) {
+    return '$pages · $filter · $date';
+  }
+
+  @override
+  String idDefaultDocTitle(String template, String date, String time) {
+    return '$template $date, $time';
+  }
+
+  @override
+  String aboutDevTapCountdown(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: 'டெவலப்பர் விருப்பங்களை மாற்ற இன்னும் $remaining தட்டல்கள்.',
+      one: 'டெவலப்பர் விருப்பங்களை மாற்ற இன்னும் 1 தட்டல்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devOptionsResetSnack => 'விருப்பங்கள் மீட்டமைக்கப்பட்டன';
+
+  @override
+  String get devTurnOffSubtitle =>
+      'நிறுத்தினால் அனைத்து விருப்பங்களும் மீட்டமைக்கப்படும்.';
+
+  @override
+  String get devSectionDetection => 'கண்டறிதல்';
+
+  @override
+  String get devLearnedModelTitle => 'கற்ற பக்க மாதிரி';
+
+  @override
+  String get devLearnedModelSubtitle =>
+      'முதலில் பக்கத்தைக் கண்டறியும்; பழைய முறை மாற்று.';
+
+  @override
+  String get devModelThreads => 'மாதிரி இழைகள்';
+
+  @override
+  String get devLiveModelTitle => 'நேரடி முன்னோட்டத்தில் மாதிரி';
+
+  @override
+  String get devLiveModelSubtitle =>
+      'கேமரா எல்லையும் இதே மாதிரியைப் பயன்படுத்தும்.';
+
+  @override
+  String get devWorkersTitle => 'பணியாளர்கள்';
+
+  @override
+  String devWorkersAutoHint(int count) {
+    return 'தானியங்கி = $count';
+  }
+
+  @override
+  String get devNativeCodecTitle => 'நேட்டிவ் புகைப்பட கோடெக்';
+
+  @override
+  String get devNativeCodecSubtitle =>
+      'கைபேசியே புகைப்படங்களைக் குறியாக்கம் செய்யும் (Android).';
+
+  @override
+  String get devNativeWarpTitle => 'நேட்டிவ் பக்க வெட்டு';
+
+  @override
+  String get devNativeWarpSubtitle =>
+      'முழுப் புகைப்படத்திலிருந்து கைபேசியே பக்கத்தை வெட்டும்.';
+
+  @override
+  String get devTimingTitle => 'நேரச் சுருக்கம்';
+
+  @override
+  String get devTimingSubtitle =>
+      'இறக்குமதிக்குப் பின் ஒவ்வொரு கட்டத்தின் நேரம்.';
+
+  @override
+  String get devDetectorBenchmarkTitle => 'கண்டறிதல் சோதனை';
+
+  @override
+  String get devDetectorBenchmarkSubtitle =>
+      'புகைப்படங்களைக் குறி, கண்டறிதலை அளவிடு';
+
+  @override
+  String get devModelSpeedTitle => 'மாதிரி வேகம்';
+
+  @override
+  String get devCheckingModel => 'மாதிரிக் கோப்பைச் சரிபார்க்கிறது…';
+
+  @override
+  String get devNoModelFile => 'மாதிரிக் கோப்பு இல்லை';
+
+  @override
+  String devModelFileSize(String mb) {
+    return 'மாதிரிக் கோப்பு · $mb MB';
+  }
+
+  @override
+  String get devModelFileUnreadable => 'மாதிரிக் கோப்பைப் படிக்க முடியவில்லை';
+
+  @override
+  String get devReloadModelTitle => 'மாதிரியை மீண்டும் ஏற்று';
+
+  @override
+  String get devReloadModelSubtitle => 'புதிய மாதிரியை உடனே பயன்படுத்து';
+
+  @override
+  String get devLoadingModel => 'மாதிரி ஏற்றப்படுகிறது…';
+
+  @override
+  String get devMeasuring => 'அளவிடுகிறது…';
+
+  @override
+  String get devModelOpenFailed =>
+      'மாதிரியைத் திறக்க முடியவில்லை (இல்லை, சேதமடைந்துள்ளது அல்லது ஆதரிக்கப்படவில்லை).';
+
+  @override
+  String devMeasureFailed(String error) {
+    return 'அளவீடு தோல்வி: $error';
   }
 }

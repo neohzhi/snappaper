@@ -193,9 +193,9 @@ class _LicenseDetailScreen extends StatelessWidget {
         final centered = p.indent == LicenseParagraph.centeredIndent;
         children.add(
           Padding(
-            padding: EdgeInsets.only(
+            padding: EdgeInsetsDirectional.only(
               bottom: 8,
-              left: centered ? 0 : p.indent * 12.0,
+              start: centered ? 0 : p.indent * 12.0,
             ),
             child: Text(
               p.text,

@@ -100,6 +100,7 @@ final widgetSyncProvider = Provider<void>((ref) {
   );
 
   ref.listen(widgetSyncBumpProvider, (_, _) => schedule(force: true));
+  ref.listen(localeProvider, (_, _) => schedule(force: true));
   ref.listen(documentsProvider, (_, _) => schedule(), fireImmediately: true);
   ref.onDispose(() {
     timer?.cancel();

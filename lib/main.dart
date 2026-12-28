@@ -12,6 +12,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+SharedPreferences? _bootPrefs;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installErrorHandlers();
@@ -20,6 +22,7 @@ Future<void> main() async {
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   final prefs = await SharedPreferences.getInstance();
+  _bootPrefs = prefs;
   // Validate persisted locale before frame 1 (zero-flicker cold boot).
   readStoredLocale(prefs);
 
@@ -64,14 +67,26 @@ Widget _errorCard(FlutterErrorDetails details) {
     );
   }
   final detail = details.exceptionAsString();
+  final truncated = detail.length > 600 ? detail.substring(0, 600) : detail;
+  final override = _bootPrefs == null ? null : readStoredLocale(_bootPrefs!);
+  final resolved =
+      override ??
+      resolveAppLocaleList(
+        PlatformDispatcher.instance.locales,
+        kSupportedLocales,
+      );
+  final l10n = lookupSafeAppLocalizations(resolved);
+  final message = _showErrorDetails
+      ? l10n.errorWidgetDebug(truncated)
+      : l10n.errorWidgetRelease;
   return Directionality(
     textDirection: TextDirection.ltr,
     child: ColoredBox(
       color: const Color(0xFFFFF3E0),
       child: Align(
-        alignment: Alignment.topLeft,
+        alignment: AlignmentDirectional.topStart,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsetsDirectional.all(16),
           child: DefaultTextStyle(
             style: const TextStyle(
               color: Color(0xFF3E2723),
@@ -80,14 +95,7 @@ Widget _errorCard(FlutterErrorDetails details) {
               decoration: TextDecoration.none,
               fontWeight: FontWeight.w400,
             ),
-            child: Text(
-              _showErrorDetails
-                  ? 'This part of the screen could not be shown.\n\n'
-                        '${detail.length > 600 ? detail.substring(0, 600) : detail}'
-                  : 'This part of the screen could not be shown. Go back and try again.',
-              maxLines: 14,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(message, maxLines: 14, overflow: TextOverflow.ellipsis),
           ),
         ),
       ),

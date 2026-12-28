@@ -250,7 +250,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        _snack('$errorPrefix: ${friendlyErrorFor(e, l10n: l10n)}');
+        _snack(
+          l10n.errorWithReason(errorPrefix, friendlyErrorFor(e, l10n: l10n)),
+        );
       }
       return false;
     } finally {
@@ -662,7 +664,15 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                           _doc.readyCount,
                           _doc.pageCount,
                         )
-                      : '${pluralPages(_doc.pageCount, l10n: l10n)} · ${_filterLabel(l10n)} · ${formatDocDate(_doc.createdAt, l10n: l10n, locale: locale)}',
+                      : l10n.docMetaSubtitle(
+                          pluralPages(_doc.pageCount, l10n: l10n),
+                          _filterLabel(l10n),
+                          formatDocDate(
+                            _doc.createdAt,
+                            l10n: l10n,
+                            locale: locale,
+                          ),
+                        ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(

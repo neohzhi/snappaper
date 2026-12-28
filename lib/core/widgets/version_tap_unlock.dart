@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/core/widgets/unlock_tap_counter.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Hidden developer gesture: tap [label] seven times (each tap within two
 /// seconds of the previous one).
@@ -37,9 +38,7 @@ class _VersionTapUnlockState extends State<VersionTapUnlock> {
     if (_counter.shouldHint(remaining)) {
       AppSnack.show(
         context,
-        remaining == 1
-            ? 'One more tap to toggle developer options.'
-            : '$remaining more taps to toggle developer options.',
+        AppLocalizations.of(context).aboutDevTapCountdown(remaining),
         duration: const Duration(milliseconds: 700),
       );
     }

@@ -60,13 +60,14 @@ class OcrService {
     List<String> imagePaths, {
     OcrLanguage? language,
     void Function(int page, int total)? onProgress,
+    String Function(int number)? pageHeader,
   }) async {
     final pages = await recognizeStructured(
       imagePaths,
       language: language,
       onProgress: onProgress,
     );
-    return joinPages(pages);
+    return joinPages(pages, pageHeader: pageHeader);
   }
 
   static String joinPages(

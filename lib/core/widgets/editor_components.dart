@@ -148,7 +148,7 @@ class EditorScaffold extends StatelessWidget {
   ];
 
   Widget _pillRow() => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+    padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
@@ -156,10 +156,10 @@ class EditorScaffold extends StatelessWidget {
           if (leading.isNotEmpty)
             Flexible(
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: _spaced(leading),
@@ -173,10 +173,10 @@ class EditorScaffold extends StatelessWidget {
             Flexible(
               flex: leading.isEmpty ? 1 : 2,
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: _spaced(trailing),
@@ -683,7 +683,7 @@ class EditorStageHint extends StatelessWidget {
   });
 
   final String text;
-  final Alignment alignment;
+  final AlignmentGeometry alignment;
 
   /// Extra space above the pill row, to stack this hint over another tag.
   final double bottomOffset;
@@ -932,7 +932,7 @@ class EditorSliderHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 0),
       child: Row(
         children: [
           Expanded(
@@ -944,7 +944,7 @@ class EditorSliderHeader extends StatelessWidget {
           if (leading != null) ...[leading!, const SizedBox(width: 10)],
           Text(
             value,
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.end,
             style: text.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],

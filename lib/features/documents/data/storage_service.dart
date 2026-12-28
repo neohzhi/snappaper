@@ -184,8 +184,9 @@ class StorageService {
   }) async {
     try {
       final saved = await _update(id, (current) {
-        if (current.isProcessing)
+        if (current.isProcessing) {
           throw StateError(_l10n.serviceStillProcessing);
+        }
         return change(current);
       });
       if (saved == null) {

@@ -132,7 +132,12 @@ class _PageReorderScreenState extends ConsumerState<PageReorderScreen> {
                     index: position,
                     child: Card(
                       child: ListTile(
-                        contentPadding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+                        contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                          10,
+                          6,
+                          12,
+                          6,
+                        ),
                         leading: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: SizedBox(

@@ -7,11 +7,13 @@ import 'package:snappaper/core/imaging/processing/model_speed_test.dart';
 import 'package:snappaper/core/imaging/processing/page_model_runtime.dart';
 import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
 import 'package:snappaper/core/perf/import_tuning.dart';
+import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/benchmark/presentation/detector_benchmark_screen.dart';
 import 'package:snappaper/features/settings/application/developer_settings.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 import 'package:snappaper/features/settings/presentation/widgets/settings_rows.dart';
+import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Developer options (unlocked by tapping the build number seven times in
 /// About). Changes are remembered and apply from the next import or scan.
@@ -19,14 +21,14 @@ class DeveloperScreen extends ConsumerWidget {
   const DeveloperScreen({super.key});
 
   /// One line about the model file, shown under "Model speed".
-  static Future<String> _modelInfo() async {
+  static Future<String> _modelInfo(AppLocalizations l10n) async {
     final path = PageModelRuntime.modelPath;
-    if (path == null) return 'No model file';
+    if (path == null) return l10n.devNoModelFile;
     try {
       final mb = await File(path).length() / (1024 * 1024);
-      return 'Model file · ${mb.toStringAsFixed(1)} MB';
+      return l10n.devModelFileSize(mb.toStringAsFixed(1));
     } catch (_) {
-      return 'Model file unreadable';
+      return l10n.devModelFileUnreadable;
     }
   }
 
@@ -37,7 +39,7 @@ class DeveloperScreen extends ConsumerWidget {
   static Future<void> _reloadModel(BuildContext context) async {
     AppSnack.show(
       context,
-      'Loading the model…',
+      AppLocalizations.of(context).devLoadingModel,
       duration: const Duration(seconds: 2),
     );
     final r = await PageModelSetup.prepare(force: true);
@@ -47,34 +49,41 @@ class DeveloperScreen extends ConsumerWidget {
 
   /// Times the model on this phone (it decides whether it can run live).
   static Future<void> _measureModel(BuildContext context) async {
-    AppSnack.show(context, 'Measuring…', duration: const Duration(seconds: 2));
+    final l10n = AppLocalizations.of(context);
+    AppSnack.show(
+      context,
+      l10n.devMeasuring,
+      duration: const Duration(seconds: 2),
+    );
     String message;
     try {
       final r = await ModelSpeedTest.run();
-      message = r == null
-          ? 'The model could not be opened (missing, damaged or not supported on this phone).'
-          : r.summary;
+      message = r == null ? l10n.devModelOpenFailed : r.summary;
     } catch (e) {
-      message = 'The measurement failed: $e';
+      message = l10n.devMeasureFailed(friendlyErrorFor(e, l10n: l10n));
     }
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Model speed'),
-        content: SelectableText(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final dl10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          title: Text(dl10n.devModelSpeedTitle),
+          content: SelectableText(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(dl10n.commonOk),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final dev = ref.watch(developerSettingsProvider);
     final notifier = ref.read(developerSettingsProvider.notifier);
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
@@ -92,7 +101,7 @@ class DeveloperScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Developer options'),
+        title: Text(l10n.settingsDeveloperOptions),
         actions: [
           TextButton(
             onPressed: changed
@@ -100,24 +109,24 @@ class DeveloperScreen extends ConsumerWidget {
                     notifier.resetOptions();
                     AppSnack.show(
                       context,
-                      'Options reset',
+                      l10n.devOptionsResetSnack,
                       duration: const Duration(seconds: 2),
                     );
                   }
                 : null,
-            child: const Text('Reset'),
+            child: Text(l10n.commonReset),
           ),
           const SizedBox(width: 8),
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + bottom),
+        padding: EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24 + bottom),
         children: [
           Card(
             child: SettingsSwitchRow(
               icon: Icons.developer_mode_rounded,
-              title: 'Developer options',
-              subtitle: 'Turning off resets every option.',
+              title: l10n.settingsDeveloperOptions,
+              subtitle: l10n.devTurnOffSubtitle,
               value: dev.developerMode,
               onChanged: (v) {
                 tick();
@@ -125,14 +134,14 @@ class DeveloperScreen extends ConsumerWidget {
               },
             ),
           ),
-          const SettingsSectionHeader('Detection'),
+          SettingsSectionHeader(l10n.devSectionDetection),
           Card(
             child: Column(
               children: [
                 SettingsSwitchRow(
                   icon: Icons.auto_awesome_outlined,
-                  title: 'Learned page model',
-                  subtitle: 'Finds the page first; the classical detector is the fallback.',
+                  title: l10n.devLearnedModelTitle,
+                  subtitle: l10n.devLearnedModelSubtitle,
                   value: dev.pageModel,
                   onChanged: (v) {
                     tick();
@@ -142,7 +151,7 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 _ChoiceRow(
                   icon: Icons.memory_outlined,
-                  title: 'Model threads',
+                  title: l10n.devModelThreads,
                   choices: DeveloperSettings.threadChoices,
                   labelOf: (n) => '$n',
                   selected: dev.modelThreads,
@@ -157,8 +166,8 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsSwitchRow(
                   icon: Icons.videocam_outlined,
-                  title: 'Model in live preview',
-                  subtitle: 'The camera outline uses the same model.',
+                  title: l10n.devLiveModelTitle,
+                  subtitle: l10n.devLiveModelSubtitle,
                   value: dev.liveModel,
                   onChanged: (v) {
                     tick();
@@ -168,18 +177,18 @@ class DeveloperScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SettingsSectionHeader('Import'),
+          SettingsSectionHeader(l10n.toolSectionImport),
           Card(
             child: Column(
               children: [
                 _ChoiceRow(
                   icon: Icons.view_week_outlined,
-                  title: 'Workers',
+                  title: l10n.devWorkersTitle,
                   hint: dev.importWorkers == 0
-                      ? 'Auto = ${ImportTuning.autoWorkers}'
+                      ? l10n.devWorkersAutoHint(ImportTuning.autoWorkers)
                       : null,
                   choices: DeveloperSettings.workerChoices,
-                  labelOf: (n) => n == 0 ? 'Auto' : '$n',
+                  labelOf: (n) => n == 0 ? l10n.commonAuto : '$n',
                   selected: dev.importWorkers,
                   onChanged: (n) {
                     tick();
@@ -189,8 +198,8 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsSwitchRow(
                   icon: Icons.bolt_outlined,
-                  title: 'Native photo codec',
-                  subtitle: 'The phone decodes and encodes photos (Android).',
+                  title: l10n.devNativeCodecTitle,
+                  subtitle: l10n.devNativeCodecSubtitle,
                   value: dev.nativeCodec,
                   onChanged: (v) {
                     tick();
@@ -200,8 +209,8 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsSwitchRow(
                   icon: Icons.content_cut_outlined,
-                  title: 'Native page cut',
-                  subtitle: 'The phone cuts the page from the full photo.',
+                  title: l10n.devNativeWarpTitle,
+                  subtitle: l10n.devNativeWarpSubtitle,
                   value: dev.nativeWarp,
                   onChanged: (v) {
                     tick();
@@ -211,8 +220,8 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsSwitchRow(
                   icon: Icons.timer_outlined,
-                  title: 'Timing summary',
-                  subtitle: 'Time per stage after an import.',
+                  title: l10n.devTimingTitle,
+                  subtitle: l10n.devTimingSubtitle,
                   value: dev.perfLog,
                   onChanged: (v) {
                     tick();
@@ -222,14 +231,14 @@ class DeveloperScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SettingsSectionHeader('Tools'),
+          SettingsSectionHeader(l10n.toolSectionUtilities),
           Card(
             child: Column(
               children: [
                 SettingsNavRow(
                   icon: Icons.speed_rounded,
-                  title: 'Detector benchmark',
-                  subtitle: 'Label photos, measure detectors',
+                  title: l10n.devDetectorBenchmarkTitle,
+                  subtitle: l10n.devDetectorBenchmarkSubtitle,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const DetectorBenchmarkScreen(),
@@ -240,11 +249,11 @@ class DeveloperScreen extends ConsumerWidget {
                 ValueListenableBuilder<int>(
                   valueListenable: PageModelSetup.revision,
                   builder: (context, _, _) => FutureBuilder<String>(
-                    future: _modelInfo(),
+                    future: _modelInfo(l10n),
                     builder: (context, snap) => SettingsNavRow(
                       icon: Icons.timer_outlined,
-                      title: 'Model speed',
-                      subtitle: snap.data ?? 'Checking model file…',
+                      title: l10n.devModelSpeedTitle,
+                      subtitle: snap.data ?? l10n.devCheckingModel,
                       onTap: () => _measureModel(context),
                     ),
                   ),
@@ -252,8 +261,8 @@ class DeveloperScreen extends ConsumerWidget {
                 const SettingsDivider(),
                 SettingsNavRow(
                   icon: Icons.sync_rounded,
-                  title: 'Reload model',
-                  subtitle: 'Use the newest bundled or override model now',
+                  title: l10n.devReloadModelTitle,
+                  subtitle: l10n.devReloadModelSubtitle,
                   onTap: () => _reloadModel(context),
                 ),
               ],
@@ -291,7 +300,7 @@ class _ChoiceRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -322,7 +331,13 @@ class _ChoiceRow extends StatelessWidget {
             showSelectedIcon: false,
             segments: [
               for (final n in choices)
-                ButtonSegment(value: n, label: Text(labelOf(n))),
+                ButtonSegment(
+                  value: n,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(labelOf(n), maxLines: 1),
+                  ),
+                ),
             ],
             selected: {selected},
             onSelectionChanged: onChanged == null

@@ -3929,5 +3929,204 @@
         "type": "String"
       }
     }
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Standard OK confirmation button label"
+  },
+  "errorWidgetDebug": "This part of the screen could not be shown.\n\n{detail}",
+  "@errorWidgetDebug": {
+    "description": "Fallback ErrorWidget message in debug mode with technical detail",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWidgetRelease": "This part of the screen could not be shown. Go back and try again.",
+  "@errorWidgetRelease": {
+    "description": "Fallback ErrorWidget message in release mode"
+  },
+  "errorWithReason": "{prefix}: {reason}",
+  "@errorWithReason": {
+    "description": "Formats an error summary prefix with its localized reason",
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "docMetaSubtitle": "{pages} · {filter} · {date}",
+  "@docMetaSubtitle": {
+    "description": "Subtitle under document title showing page count, filter, and date",
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "filter": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "idDefaultDocTitle": "{template} {date}, {time}",
+  "@idDefaultDocTitle": {
+    "description": "Default document title generated when saving a composed ID card scan",
+    "placeholders": {
+      "template": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDevTapCountdown": "{remaining, plural, =1{One more tap to toggle developer options.} other{{remaining} more taps to toggle developer options.}}",
+  "@aboutDevTapCountdown": {
+    "description": "Snackbar countdown shown while tapping the version label to unlock developer options",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "devOptionsResetSnack": "Options reset",
+  "@devOptionsResetSnack": {
+    "description": "Snackbar shown after resetting developer options to defaults"
+  },
+  "devTurnOffSubtitle": "Turning off resets every option.",
+  "@devTurnOffSubtitle": {
+    "description": "Subtitle under the master Developer options switch"
+  },
+  "devSectionDetection": "Detection",
+  "@devSectionDetection": {
+    "description": "Section header on Developer options screen for page detection settings"
+  },
+  "devLearnedModelTitle": "Learned page model",
+  "@devLearnedModelTitle": {
+    "description": "Toggle title for using the ML page segmentation model"
+  },
+  "devLearnedModelSubtitle": "Finds the page first; the classical detector is the fallback.",
+  "@devLearnedModelSubtitle": {
+    "description": "Toggle subtitle explaining the learned page model fallback behavior"
+  },
+  "devModelThreads": "Model threads",
+  "@devModelThreads": {
+    "description": "Setting title for choosing inference thread count"
+  },
+  "devLiveModelTitle": "Model in live preview",
+  "@devLiveModelTitle": {
+    "description": "Toggle title for running the learned model in camera live preview"
+  },
+  "devLiveModelSubtitle": "The camera outline uses the same model.",
+  "@devLiveModelSubtitle": {
+    "description": "Toggle subtitle for live camera preview model"
+  },
+  "devWorkersTitle": "Workers",
+  "@devWorkersTitle": {
+    "description": "Setting title for background import worker count"
+  },
+  "devWorkersAutoHint": "Auto = {count}",
+  "@devWorkersAutoHint": {
+    "description": "Hint showing the automatically selected number of import workers",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devNativeCodecTitle": "Native photo codec",
+  "@devNativeCodecTitle": {
+    "description": "Toggle title for hardware/native photo decoding and encoding"
+  },
+  "devNativeCodecSubtitle": "The phone decodes and encodes photos (Android).",
+  "@devNativeCodecSubtitle": {
+    "description": "Toggle subtitle for native photo codec"
+  },
+  "devNativeWarpTitle": "Native page cut",
+  "@devNativeWarpTitle": {
+    "description": "Toggle title for native perspective crop/warp"
+  },
+  "devNativeWarpSubtitle": "The phone cuts the page from the full photo.",
+  "@devNativeWarpSubtitle": {
+    "description": "Toggle subtitle for native perspective page warp"
+  },
+  "devTimingTitle": "Timing summary",
+  "@devTimingTitle": {
+    "description": "Toggle title for showing per-stage import timing summary"
+  },
+  "devTimingSubtitle": "Time per stage after an import.",
+  "@devTimingSubtitle": {
+    "description": "Toggle subtitle for import timing summary"
+  },
+  "devDetectorBenchmarkTitle": "Detector benchmark",
+  "@devDetectorBenchmarkTitle": {
+    "description": "Navigation row title opening the internal detector benchmark tool"
+  },
+  "devDetectorBenchmarkSubtitle": "Label photos, measure detectors",
+  "@devDetectorBenchmarkSubtitle": {
+    "description": "Navigation row subtitle for the detector benchmark tool"
+  },
+  "devModelSpeedTitle": "Model speed",
+  "@devModelSpeedTitle": {
+    "description": "Title for the model inference speed test row and dialog"
+  },
+  "devCheckingModel": "Checking model file…",
+  "@devCheckingModel": {
+    "description": "Placeholder subtitle shown while checking the model file on disk"
+  },
+  "devNoModelFile": "No model file",
+  "@devNoModelFile": {
+    "description": "Subtitle shown when no ML model file is loaded"
+  },
+  "devModelFileSize": "Model file · {mb} MB",
+  "@devModelFileSize": {
+    "description": "Subtitle showing the loaded model file size in megabytes",
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "devModelFileUnreadable": "Model file unreadable",
+  "@devModelFileUnreadable": {
+    "description": "Subtitle shown when the model file cannot be stat/read"
+  },
+  "devReloadModelTitle": "Reload model",
+  "@devReloadModelTitle": {
+    "description": "Action row title to reload the bundled or override TFLite model"
+  },
+  "devReloadModelSubtitle": "Use the newest bundled or override model now",
+  "@devReloadModelSubtitle": {
+    "description": "Action row subtitle for reloading the page model"
+  },
+  "devLoadingModel": "Loading the model…",
+  "@devLoadingModel": {
+    "description": "Snackbar message shown while reloading the page model"
+  },
+  "devMeasuring": "Measuring…",
+  "@devMeasuring": {
+    "description": "Snackbar message shown while measuring model inference speed"
+  },
+  "devModelOpenFailed": "The model could not be opened (missing, damaged or not supported on this phone).",
+  "@devModelOpenFailed": {
+    "description": "Error message shown when the model speed test cannot open the TFLite model"
+  },
+  "devMeasureFailed": "The measurement failed: {error}",
+  "@devMeasureFailed": {
+    "description": "Error message shown when the model speed test throws an exception",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -15,7 +15,7 @@ class SettingsNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 8, 0),
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall
@@ -72,7 +72,7 @@ class SettingsSwitchRow extends StatelessWidget {
       child: InkWell(
         onTap: () => onChanged(!value),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
           child: Row(
             children: [
               SettingsIconBadge(icon),
@@ -139,7 +139,7 @@ class SettingsNavRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return ListTile(
-      contentPadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
       leading: SettingsIconBadge(icon),
       title: Text(
         title,

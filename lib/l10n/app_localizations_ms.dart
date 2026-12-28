@@ -93,7 +93,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get commonKeepEditing => 'Terus menyunting';
 
   @override
-  String get commonDiscard => 'Buang perubahan';
+  String get commonDiscard => 'Buang';
 
   @override
   String get commonDiscardChangesTitle => 'Buang perubahan?';
@@ -1600,7 +1600,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get docEditTabPage => 'Halaman';
 
   @override
-  String get docEditRemoveSign => 'Buang Sign';
+  String get docEditRemoveSign => 'Buang tandatangan';
 
   @override
   String get docEditReorder => 'Susun';
@@ -1743,7 +1743,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get docApplyEraserFailedPrefix => 'Tidak dapat menggunakan pemadam';
 
   @override
-  String get docPageErased => 'Halaman dipadam';
+  String get docPageErased => 'Kesan pemadam digunakan';
 
   @override
   String get docScanningFingersBusy => 'Mengimbas jari di tepi halaman…';
@@ -1981,7 +1981,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Ketik halaman untuk memilih, kemudian pisah atau padam.';
 
   @override
-  String get pageManagerSplitToNew => 'Pisah baharu';
+  String get pageManagerSplitToNew => 'Pisah dokumen';
 
   @override
   String get pageManagerSplitFailed => 'Pisahan gagal';
@@ -2834,5 +2834,142 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String termsS13L3(String email) {
     return '• **E-mel Pembangun:** $email';
+  }
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String errorWidgetDebug(String detail) {
+    return 'Bahagian skrin ini tidak dapat dipaparkan.\n\n$detail';
+  }
+
+  @override
+  String get errorWidgetRelease =>
+      'Bahagian skrin ini tidak dapat dipaparkan. Kembali dan cuba lagi.';
+
+  @override
+  String errorWithReason(String prefix, String reason) {
+    return '$prefix: $reason';
+  }
+
+  @override
+  String docMetaSubtitle(String pages, String filter, String date) {
+    return '$pages · $filter · $date';
+  }
+
+  @override
+  String idDefaultDocTitle(String template, String date, String time) {
+    return '$template $date, $time';
+  }
+
+  @override
+  String aboutDevTapCountdown(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining ketikan lagi untuk menogol pilihan pembangun.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devOptionsResetSnack => 'Pilihan diset semula';
+
+  @override
+  String get devTurnOffSubtitle =>
+      'Mematikannya menetapkan semula semua pilihan.';
+
+  @override
+  String get devSectionDetection => 'Pengesanan';
+
+  @override
+  String get devLearnedModelTitle => 'Model halaman pintar';
+
+  @override
+  String get devLearnedModelSubtitle =>
+      'Mengesan halaman dahulu; pengesan klasik sebagai sandaran.';
+
+  @override
+  String get devModelThreads => 'Jaluran model';
+
+  @override
+  String get devLiveModelTitle => 'Model dalam pratonton langsung';
+
+  @override
+  String get devLiveModelSubtitle =>
+      'Garis panduan kamera menggunakan model yang sama.';
+
+  @override
+  String get devWorkersTitle => 'Pekerja proses';
+
+  @override
+  String devWorkersAutoHint(int count) {
+    return 'Auto = $count';
+  }
+
+  @override
+  String get devNativeCodecTitle => 'Kodek foto asli';
+
+  @override
+  String get devNativeCodecSubtitle =>
+      'Telefon menyahkod dan mengekod foto (Android).';
+
+  @override
+  String get devNativeWarpTitle => 'Potongan halaman asli';
+
+  @override
+  String get devNativeWarpSubtitle =>
+      'Telefon memotong halaman daripada foto penuh.';
+
+  @override
+  String get devTimingTitle => 'Ringkasan masa';
+
+  @override
+  String get devTimingSubtitle => 'Masa setiap peringkat selepas import.';
+
+  @override
+  String get devDetectorBenchmarkTitle => 'Penanda aras pengesan';
+
+  @override
+  String get devDetectorBenchmarkSubtitle =>
+      'Label foto, ukur ketepatan pengesan';
+
+  @override
+  String get devModelSpeedTitle => 'Kelajuan model';
+
+  @override
+  String get devCheckingModel => 'Menyemak fail model…';
+
+  @override
+  String get devNoModelFile => 'Tiada fail model';
+
+  @override
+  String devModelFileSize(String mb) {
+    return 'Fail model · $mb MB';
+  }
+
+  @override
+  String get devModelFileUnreadable => 'Fail model tidak dapat dibaca';
+
+  @override
+  String get devReloadModelTitle => 'Muat semula model';
+
+  @override
+  String get devReloadModelSubtitle => 'Guna model terbaharu sekarang';
+
+  @override
+  String get devLoadingModel => 'Memuatkan model…';
+
+  @override
+  String get devMeasuring => 'Mengukur…';
+
+  @override
+  String get devModelOpenFailed =>
+      'Model tidak dapat dibuka (hilang, rosak atau tidak disokong pada telefon ini).';
+
+  @override
+  String devMeasureFailed(String error) {
+    return 'Pengukuran gagal: $error';
   }
 }

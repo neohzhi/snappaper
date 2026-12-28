@@ -49,7 +49,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
       setState(() => _busy = false);
       AppSnack.show(
         context,
-        '$errorPrefix: ${friendlyErrorFor(e, l10n: l10n)}',
+        l10n.errorWithReason(errorPrefix, friendlyErrorFor(e, l10n: l10n)),
       );
     }
   }

@@ -126,9 +126,11 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       _total = widget.document.imagePaths.length;
     });
     try {
+      final l10n = AppLocalizations.of(context);
       final text = await _ocr.recognize(
         widget.document.imagePaths,
         language: _language,
+        pageHeader: (n) => l10n.ocrJoinPageHeader(n),
         onProgress: (page, total) {
           if (!mounted) return;
           setState(() {
