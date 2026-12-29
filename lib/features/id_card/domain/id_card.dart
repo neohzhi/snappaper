@@ -34,10 +34,6 @@ class IdTemplate {
   /// crop can keep along an edge.
   double get trim => cornerRadiusMm > 0 ? 1.012 : 1.0;
 
-  String get hint =>
-      '${widthMm.toStringAsFixed(widthMm % 1 == 0 ? 0 : 1)} × ${heightMm.toStringAsFixed(0)} mm'
-      ' · ${sides.length == 1 ? 'one side' : 'front & back'}';
-
   String localizedName(AppLocalizations l10n) => switch (id) {
     'id_card' => l10n.idTemplateIdCard,
     'driver' => l10n.idTemplateDrivers,

@@ -76,17 +76,7 @@ class _IdCardScreenState extends State<IdCardScreen> {
                     t.localizedName(l10n),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(
-                    t.sides.length == 1
-                        ? l10n.idHintOneSide(
-                            t.widthMm.round(),
-                            t.heightMm.round(),
-                          )
-                        : l10n.idHintTwoSides(
-                            t.widthMm.round(),
-                            t.heightMm.round(),
-                          ),
-                  ),
+                  subtitle: Text(t.localizedHint(l10n)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _opening
                       ? null
