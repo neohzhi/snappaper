@@ -113,4 +113,17 @@ void main() {
       expect(WidgetSnapshot.cleanTitle('Receipt'), 'Receipt');
     });
   });
+
+  group('localeTag serialization', () {
+    test('omits locale when null and includes it when set', () {
+      final systemDefault = WidgetSnapshot.fromDocuments(const []);
+      expect(systemDefault.toJson().containsKey('locale'), isFalse);
+
+      final override = WidgetSnapshot.fromDocuments(
+        const [],
+        localeTag: 'zh-Hant',
+      );
+      expect(override.toJson()['locale'], 'zh-Hant');
+    });
+  });
 }

@@ -14,6 +14,7 @@ import 'package:snappaper/features/consent/consent_gate.dart';
 import 'package:snappaper/features/documents/application/documents_controller.dart';
 import 'package:snappaper/features/documents/domain/scanned_document.dart';
 import 'package:snappaper/features/home/presentation/home_screen.dart';
+import 'package:snappaper/features/id_card/presentation/id_card_screen.dart';
 import 'package:snappaper/features/onboarding/onboarding_screen.dart';
 import 'package:snappaper/features/settings/presentation/about_screen.dart';
 import 'package:snappaper/features/settings/presentation/developer_screen.dart';
@@ -73,6 +74,7 @@ Future<ProviderContainer> _pumpLocalized(
   Size viewport = const Size(360, 640),
   List<ScannedDocument> docs = const [],
   Map<String, Object> prefsInitial = const {},
+  ThemeData? theme,
 }) async {
   SharedPreferences.setMockInitialValues({
     kAppLocalePrefsKey: locale.toLanguageTag(),
@@ -105,7 +107,7 @@ Future<ProviderContainer> _pumpLocalized(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: AppTheme.light(),
+        theme: theme ?? AppTheme.light(),
         locale: locale,
         localizationsDelegates: kAppLocalizationsDelegates,
         supportedLocales: kSupportedLocales,
@@ -300,6 +302,31 @@ void main() {
             'developer_mode': true,
             'developer_warning_ack': true,
           },
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('IdCardScreen light [$tag]', (tester) async {
+        await _pumpLocalized(tester, const IdCardScreen(), locale: locale);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('IdCardScreen dark [$tag]', (tester) async {
+        await _pumpLocalized(
+          tester,
+          const IdCardScreen(),
+          locale: locale,
+          theme: AppTheme.dark(),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('SettingsScreen dark [$tag]', (tester) async {
+        await _pumpLocalized(
+          tester,
+          const SettingsScreen(),
+          locale: locale,
+          theme: AppTheme.dark(),
         );
         expect(tester.takeException(), isNull);
       });
