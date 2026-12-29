@@ -2991,4 +2991,55 @@ class AppLocalizationsTa extends AppLocalizations {
   String devMeasureFailed(String error) {
     return 'அளவீடு தோல்வி: $error';
   }
+
+  @override
+  String incomingTooManyFiles(int count) {
+    return 'முதல் $count கோப்புகள் மட்டுமே திறக்கப்பட்டன.';
+  }
+
+  @override
+  String incomingNotSharedAsFile(String name) {
+    return '“$name” கோப்பாகப் பகிரப்படாததால் அதைத் திறக்க முடியவில்லை.';
+  }
+
+  @override
+  String incomingFileTooLarge(String name) {
+    return '“$name” 100 MB-ஐ விட பெரியது.';
+  }
+
+  @override
+  String incomingShareTooLarge(String name) {
+    return '“$name” ஒரு பகிர்வின் 300 MB வரம்பை மீறும்.';
+  }
+
+  @override
+  String incomingCouldNotRead(String name) {
+    return '“$name” கோப்பைப் படிக்க முடியவில்லை.';
+  }
+
+  @override
+  String get incomingSharedTextFailed =>
+      'பகிரப்பட்ட உரையைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get incomingSharedTextName => 'பகிரப்பட்ட உரை';
+
+  @override
+  String get errorNotEnoughSpace => 'போதுமான சேமிப்பிடம் இல்லை';
+
+  @override
+  String get errorNoAppToOpen => 'இந்தக் கோப்பைத் திறக்க செயலி இல்லை';
+
+  @override
+  String get errorFileNotFound => 'கோப்பு கிடைக்கவில்லை';
+
+  @override
+  String get errorPermissionDenied => 'அனுமதி மறுக்கப்பட்டது';
+
+  @override
+  String get errorNoFilePicker =>
+      'கணினி கோப்புத் தேர்வியைத் திறக்க முடியவில்லை';
+
+  @override
+  String get defaultDocumentFileName => 'ஆவணம்';
 }

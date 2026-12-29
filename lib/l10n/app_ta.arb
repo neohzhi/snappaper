@@ -789,5 +789,18 @@
   "devLoadingModel": "மாதிரி ஏற்றப்படுகிறது…",
   "devMeasuring": "அளவிடுகிறது…",
   "devModelOpenFailed": "மாதிரியைத் திறக்க முடியவில்லை (இல்லை, சேதமடைந்துள்ளது அல்லது ஆதரிக்கப்படவில்லை).",
-  "devMeasureFailed": "அளவீடு தோல்வி: {error}"
+  "devMeasureFailed": "அளவீடு தோல்வி: {error}",
+  "incomingTooManyFiles": "முதல் {count} கோப்புகள் மட்டுமே திறக்கப்பட்டன.",
+  "incomingNotSharedAsFile": "“{name}” கோப்பாகப் பகிரப்படாததால் அதைத் திறக்க முடியவில்லை.",
+  "incomingFileTooLarge": "“{name}” 100 MB-ஐ விட பெரியது.",
+  "incomingShareTooLarge": "“{name}” ஒரு பகிர்வின் 300 MB வரம்பை மீறும்.",
+  "incomingCouldNotRead": "“{name}” கோப்பைப் படிக்க முடியவில்லை.",
+  "incomingSharedTextFailed": "பகிரப்பட்ட உரையைத் திறக்க முடியவில்லை.",
+  "incomingSharedTextName": "பகிரப்பட்ட உரை",
+  "errorNotEnoughSpace": "போதுமான சேமிப்பிடம் இல்லை",
+  "errorNoAppToOpen": "இந்தக் கோப்பைத் திறக்க செயலி இல்லை",
+  "errorFileNotFound": "கோப்பு கிடைக்கவில்லை",
+  "errorPermissionDenied": "அனுமதி மறுக்கப்பட்டது",
+  "errorNoFilePicker": "கணினி கோப்புத் தேர்வியைத் திறக்க முடியவில்லை",
+  "defaultDocumentFileName": "ஆவணம்"
 }

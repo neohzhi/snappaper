@@ -44,7 +44,7 @@ class ExportService {
     final base = await getTemporaryDirectory();
     final dir = Directory('${base.path}/exports');
     await dir.create(recursive: true);
-    final name = FileShare.safeBaseName(doc.title, fallback: 'Scan');
+    final name = FileShare.safeBaseName(doc.title, fallback: _l10n.commonScan);
     return File('${dir.path}/$name.$ext');
   }
 

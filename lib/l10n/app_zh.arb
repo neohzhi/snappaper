@@ -789,5 +789,18 @@
   "devLoadingModel": "正在加载模型…",
   "devMeasuring": "正在测试速度…",
   "devModelOpenFailed": "无法打开模型（缺失、损坏或此设备不支持）。",
-  "devMeasureFailed": "测试失败：{error}"
+  "devMeasureFailed": "测试失败：{error}",
+  "incomingTooManyFiles": "仅打开了前 {count} 个文件。",
+  "incomingNotSharedAsFile": "“{name}”不是以文件形式分享的，无法打开。",
+  "incomingFileTooLarge": "“{name}”超过 100 MB。",
+  "incomingShareTooLarge": "“{name}”将超出单次分享 300 MB 的上限。",
+  "incomingCouldNotRead": "无法读取“{name}”。",
+  "incomingSharedTextFailed": "无法打开分享的文本。",
+  "incomingSharedTextName": "共享文本",
+  "errorNotEnoughSpace": "存储空间不足",
+  "errorNoAppToOpen": "未找到可打开此文件的应用",
+  "errorFileNotFound": "找不到该文件",
+  "errorPermissionDenied": "权限被拒绝",
+  "errorNoFilePicker": "无法打开系统文件选择器",
+  "defaultDocumentFileName": "文档"
 }

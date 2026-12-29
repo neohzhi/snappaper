@@ -52,23 +52,33 @@ class FileShare {
 
   /// Makes [wanted] a safe name that ends in [ext] (without the dot), keeping an
   /// extension it already has.
-  static String withExtension(String wanted, String ext) {
+  static String withExtension(
+    String wanted,
+    String ext, {
+    String fallback = 'document',
+  }) {
     final suffix = '.${ext.toLowerCase()}';
     final base = wanted.toLowerCase().endsWith(suffix)
         ? wanted.substring(0, wanted.length - suffix.length)
         : wanted;
-    return '${safeBaseName(base)}$suffix';
+    return '${safeBaseName(base, fallback: fallback)}$suffix';
   }
 
   /// "Title_1.jpg" for a few pages, "Title_01.jpg" from 10 pages and
   /// "Title_001.jpg" from 100, so the pages sort in order in any file list.
   /// A single page is just "Title.jpg".
-  static String pageName(String base, int index, int count, String ext) {
-    final safe = safeBaseName(base);
-    if (count <= 1) return withExtension(safe, ext);
+  static String pageName(
+    String base,
+    int index,
+    int count,
+    String ext, {
+    String fallback = 'document',
+  }) {
+    final safe = safeBaseName(base, fallback: fallback);
+    if (count <= 1) return withExtension(safe, ext, fallback: fallback);
     final width = count.toString().length;
     final n = (index + 1).toString().padLeft(width, '0');
-    return withExtension('${safe}_$n', ext);
+    return withExtension('${safe}_$n', ext, fallback: fallback);
   }
 
   /// Shares [items] under their own names. Two items with the same name get

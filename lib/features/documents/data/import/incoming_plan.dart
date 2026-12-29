@@ -30,19 +30,39 @@ IncomingPlan planIncoming(IncomingBatch batch, {AppLocalizations? l10n}) {
   final resolved = l10n ?? lookupSafeAppLocalizations(null);
   final documents = <IncomingFile>[];
   final pictures = <IncomingFile>[];
-  final problems = <String>[...batch.notices];
+  final problems = <String>[
+    for (final e in batch.errors)
+      switch (e.code) {
+        'too_many_files' => resolved.incomingTooManyFiles(e.limit ?? 30),
+        'not_content_uri' => resolved.incomingNotSharedAsFile(e.name ?? ''),
+        'empty_file' => resolved.homeFileEmpty(e.name ?? ''),
+        'file_too_large' => resolved.incomingFileTooLarge(e.name ?? ''),
+        'share_too_large' => resolved.incomingShareTooLarge(e.name ?? ''),
+        'unreadable' => resolved.incomingCouldNotRead(e.name ?? ''),
+        'shared_text_failed' => resolved.incomingSharedTextFailed,
+        _ => resolved.errorUnexpected,
+      },
+    ...batch.notices,
+  ];
   for (final file in batch.files) {
-    final ext = ImportService.extensionOf(file.name);
+    final localizedFile = file.isSharedText
+        ? IncomingFile(
+            path: file.path,
+            name: '${resolved.incomingSharedTextName}.txt',
+            isSharedText: true,
+          )
+        : file;
+    final ext = ImportService.extensionOf(localizedFile.name);
     if (ext == null || !ImportService.supported.contains(ext)) {
       problems.add(
         ext != null && ImportService.legacyOffice.contains(ext)
-            ? resolved.incomingOldOffice(file.name, ext, '${ext}x')
-            : resolved.incomingUnsupportedType(file.name, kAppName),
+            ? resolved.incomingOldOffice(localizedFile.name, ext, '${ext}x')
+            : resolved.incomingUnsupportedType(localizedFile.name, kAppName),
       );
     } else if (_pictureExtensions.contains(ext)) {
-      pictures.add(file);
+      pictures.add(localizedFile);
     } else {
-      documents.add(file);
+      documents.add(localizedFile);
     }
   }
   return IncomingPlan(

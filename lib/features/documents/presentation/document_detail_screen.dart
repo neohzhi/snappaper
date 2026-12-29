@@ -301,12 +301,23 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       // carries the document's title rather than the internal document.pdf.
       final named = await FileShare.namedCopy(
         path,
-        FileShare.withExtension(_doc.title, 'pdf'),
+        FileShare.withExtension(
+          _doc.title,
+          'pdf',
+          fallback: l10n.defaultDocumentFileName,
+        ),
         key: _doc.id,
       );
       final result = await OpenFilex.open(named);
       if (result.type != ResultType.done) {
-        _snack(l10n.docOpenPdfFailed(result.message));
+        _snack(
+          l10n.docOpenPdfFailed(switch (result.type) {
+            ResultType.noAppToOpen => l10n.errorNoAppToOpen,
+            ResultType.fileNotFound => l10n.errorFileNotFound,
+            ResultType.permissionDenied => l10n.errorPermissionDenied,
+            ResultType.error || ResultType.done => l10n.errorUnexpected,
+          }),
+        );
       }
       return;
     }

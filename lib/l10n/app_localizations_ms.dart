@@ -2972,4 +2972,55 @@ class AppLocalizationsMs extends AppLocalizations {
   String devMeasureFailed(String error) {
     return 'Pengukuran gagal: $error';
   }
+
+  @override
+  String incomingTooManyFiles(int count) {
+    return 'Hanya $count fail pertama dibuka.';
+  }
+
+  @override
+  String incomingNotSharedAsFile(String name) {
+    return '“$name” tidak dikongsi sebagai fail, jadi ia tidak dapat dibuka.';
+  }
+
+  @override
+  String incomingFileTooLarge(String name) {
+    return '“$name” lebih besar daripada 100 MB.';
+  }
+
+  @override
+  String incomingShareTooLarge(String name) {
+    return '“$name” akan melebihi had 300 MB bagi satu perkongsian.';
+  }
+
+  @override
+  String incomingCouldNotRead(String name) {
+    return '“$name” tidak dapat dibaca.';
+  }
+
+  @override
+  String get incomingSharedTextFailed =>
+      'Teks yang dikongsi tidak dapat dibuka.';
+
+  @override
+  String get incomingSharedTextName => 'Teks dikongsi';
+
+  @override
+  String get errorNotEnoughSpace => 'ruang storan tidak mencukupi';
+
+  @override
+  String get errorNoAppToOpen =>
+      'tiada aplikasi ditemui untuk membuka fail ini';
+
+  @override
+  String get errorFileNotFound => 'fail tidak ditemui';
+
+  @override
+  String get errorPermissionDenied => 'kebenaran ditolak';
+
+  @override
+  String get errorNoFilePicker => 'tidak dapat membuka pemilih fail sistem';
+
+  @override
+  String get defaultDocumentFileName => 'dokumen';
 }

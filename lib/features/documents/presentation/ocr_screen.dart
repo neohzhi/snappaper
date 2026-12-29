@@ -40,7 +40,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
   bool _running = false;
   bool _dirty = false;
   bool _popping = false;
-  String? _error;
+  Object? _error;
   int _page = 0;
   int _total = 0;
 
@@ -149,10 +149,9 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
       setState(() {
         _running = false;
-        _error = l10n.ocrFailed(friendlyErrorFor(e, l10n: l10n));
+        _error = e;
       });
     }
   }
@@ -325,7 +324,12 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       );
     }
     if (_error != null) {
-      return _message(l10n, Icons.error_outline, l10n.ocrCouldNotRead, _error!);
+      return _message(
+        l10n,
+        Icons.error_outline,
+        l10n.ocrCouldNotRead,
+        l10n.ocrFailed(friendlyErrorFor(_error!, l10n: l10n)),
+      );
     }
     if (!hasText && !_dirty) {
       return _message(

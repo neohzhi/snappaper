@@ -47,7 +47,8 @@ class DocumentShareFlow {
   bool get mounted => _host.mounted;
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
-  String _safeName(String name) => FileShare.safeBaseName(name);
+  String _safeName(String name) =>
+      FileShare.safeBaseName(name, fallback: _l10n.defaultDocumentFileName);
 
   static String _extOf(String path) {
     final dot = path.lastIndexOf('.');
@@ -214,11 +215,18 @@ class DocumentShareFlow {
     } on GalException catch (e) {
       if (mounted) {
         final t = _l10n;
-        _snack(
-          e.type == GalExceptionType.permissionDenied
-              ? t.sharePhotoPermission
-              : t.shareGalleryFailed(e.type.message),
-        );
+        _snack(switch (e.type) {
+          GalExceptionType.permissionDenied => t.sharePhotoPermission,
+          GalExceptionType.notEnoughSpace => t.shareGalleryFailed(
+            t.errorNotEnoughSpace,
+          ),
+          GalExceptionType.notSupportedFormat => t.shareGalleryFailed(
+            t.errorUnsupportedFormat,
+          ),
+          GalExceptionType.unexpected => t.shareGalleryFailed(
+            t.errorUnexpected,
+          ),
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -246,7 +254,13 @@ class DocumentShareFlow {
           for (var i = 0; i < paths.length; i++)
             ShareItem(
               paths[i],
-              FileShare.pageName(_doc.title, i, paths.length, _extOf(paths[i])),
+              FileShare.pageName(
+                _doc.title,
+                i,
+                paths.length,
+                _extOf(paths[i]),
+                fallback: _l10n.defaultDocumentFileName,
+              ),
               _mimeOf(paths[i]),
             ),
         ], text: _doc.title);
