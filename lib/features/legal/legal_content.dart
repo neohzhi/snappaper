@@ -11,13 +11,13 @@ import 'package:snappaper/features/legal/legal_model.dart';
 ///
 /// Whenever the text changes in a way that matters to the person accepting it,
 /// raise [kLegalVersion] (which re-asks for consent) and update
-/// [kLegalLastUpdated]. Run the generator afterwards.
+/// [kLegalLastUpdatedDate]. Run the generator afterwards.
 
 /// Integer version of the two documents. [kTermsVersion] in the consent
 /// provider follows it.
 const int kLegalVersion = 1;
 
-const String kLegalLastUpdated = 'December 9, 2026';
+final DateTime kLegalLastUpdatedDate = DateTime(2026, 12, 9);
 
 const LegalDocument kPrivacyPolicy = LegalDocument(
   title: 'Privacy Policy for $kAppName',

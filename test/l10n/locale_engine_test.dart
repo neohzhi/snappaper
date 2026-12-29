@@ -364,28 +364,23 @@ void main() {
       },
     );
 
-    test('formatLegalDate localizes canonical English date and falls back', () {
+    test('formatLegalDate localizes a typed DateTime', () {
+      final date = DateTime(2026, 12, 9);
       expect(
         formatLegalDate(
-          'December 9, 2026',
+          date,
           l10n: lookupSafeAppLocalizations(const Locale('en')),
         ),
         'December 9, 2026',
       );
       for (final locale in kSupportedLocales) {
         final formatted = formatLegalDate(
-          'December 9, 2026',
+          date,
           l10n: lookupSafeAppLocalizations(locale),
         );
         expect(formatted, isNotEmpty, reason: locale.toLanguageTag());
       }
-      expect(
-        formatLegalDate(
-          'not-a-date',
-          l10n: lookupSafeAppLocalizations(const Locale('ms')),
-        ),
-        'not-a-date',
-      );
+      expect(formatEnglishLegalDate(date), 'December 9, 2026');
     });
   });
 }

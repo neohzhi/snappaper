@@ -12,10 +12,27 @@ The Dart file is read as plain text, so only the shape documented at the top of
 legal_content.dart is understood: adjacent single-quoted strings with `$kAppName`
 and `$kSupportEmail` as the only interpolations.
 """
+import datetime
 import html
 import re
 import sys
 from pathlib import Path
+
+MONTHS = (
+    "",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "lib/features/legal/legal_content.dart"
@@ -74,9 +91,19 @@ def parse(text, consts):
     while k < len(tokens):
         kind, val = tokens[k]
         if kind == "id" and val == "kLegalVersion" and tokens[k + 1] == ("p", "="):
-            version = int(re.search(r"kLegalVersion = (\d+);", text).group(1))
-        if kind == "id" and val == "kLegalLastUpdated" and tokens[k + 1] == ("p", "="):
-            updated = tokens[k + 2][1]
+            version_match = re.search(r"kLegalVersion = (\d+);", text)
+            if version_match is None:
+                raise ValueError("Missing kLegalVersion")
+            version = int(version_match.group(1))
+        if kind == "id" and val == "kLegalLastUpdatedDate" and tokens[k + 1] == ("p", "="):
+            date_match = re.search(
+                r"(?:final|const) DateTime kLegalLastUpdatedDate = DateTime\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);",
+                text,
+            )
+            if date_match is None:
+                raise ValueError("Missing kLegalLastUpdatedDate = DateTime(YYYY, M, D)")
+            d = datetime.date(int(date_match.group(1)), int(date_match.group(2)), int(date_match.group(3)))
+            updated = f"{MONTHS[d.month]} {d.day}, {d.year}"
         if kind == "id" and val in ("kPrivacyPolicy", "kTermsOfService") and tokens[k + 1] == ("p", "="):
             doc = {"sections": []}
             k += 2

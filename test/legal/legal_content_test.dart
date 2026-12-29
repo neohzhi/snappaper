@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:snappaper/core/config/app_constants.dart';
+import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/features/consent/consent_provider.dart';
 import 'package:snappaper/features/legal/legal_content.dart';
 import 'package:snappaper/features/legal/legal_model.dart';
@@ -21,7 +22,8 @@ void main() {
   for (final entry in documents.entries) {
     group(entry.key, () {
       final doc = entry.value;
-      final text = doc.toPlainText(lastUpdated: kLegalLastUpdated);
+      final englishDate = formatEnglishLegalDate(kLegalLastUpdatedDate);
+      final text = doc.toPlainText(lastUpdated: englishDate);
 
       test('has content in every section', () {
         expect(doc.sections, isNotEmpty);
@@ -46,7 +48,7 @@ void main() {
         final md = File('docs/legal/${entry.key}.md').readAsStringSync();
         expect(
           md,
-          contains('Last updated: $kLegalLastUpdated (version $kLegalVersion)'),
+          contains('Last updated: $englishDate (version $kLegalVersion)'),
           reason: 'Run: python3 tool/generate_legal_docs.py',
         );
         expect(File('docs/legal/${entry.key}.html').existsSync(), isTrue);
@@ -55,8 +57,9 @@ void main() {
   }
 
   test('the terms state the minimum age and the policy covers deletion', () {
-    final terms = kTermsOfService.toPlainText(lastUpdated: kLegalLastUpdated);
-    final privacy = kPrivacyPolicy.toPlainText(lastUpdated: kLegalLastUpdated);
+    final englishDate = formatEnglishLegalDate(kLegalLastUpdatedDate);
+    final terms = kTermsOfService.toPlainText(lastUpdated: englishDate);
+    final privacy = kPrivacyPolicy.toPlainText(lastUpdated: englishDate);
     expect(terms, contains('at least 13 years old'));
     expect(privacy, contains('uninstall'));
     expect(privacy, contains('excluded from cloud and device backups'));

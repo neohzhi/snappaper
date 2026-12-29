@@ -50,24 +50,41 @@ String formatDocDate(DateTime d, {AppLocalizations? l10n, Locale? locale}) {
   return DateFormat.yMMMd(tag).format(d);
 }
 
-/// Formats the canonical English legal date string (e.g. "December 9, 2026")
-/// for the active locale, falling back to [englishDate] if parsing fails.
+const _englishMonths = <String>[
+  '',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// Formats a [DateTime] legal date in canonical English (e.g. "December 9, 2026").
+String formatEnglishLegalDate(DateTime date) =>
+    '${_englishMonths[date.month]} ${date.day}, ${date.year}';
+
+/// Formats a legal [DateTime] for the active locale, falling back to canonical
+/// English if `dateTimeSymbols` has not been initialized (e.g. bare unit tests).
 String formatLegalDate(
-  String englishDate, {
+  DateTime date, {
   AppLocalizations? l10n,
   Locale? locale,
 }) {
   final resolvedLocale =
       locale ?? tryParseStoredLocale(l10n?.localeName) ?? const Locale('en');
   try {
-    final parsed = DateFormat('MMMM d, y', 'en_US').tryParseStrict(englishDate);
-    if (parsed != null) {
-      return DateFormat.yMMMMd(safeDateLocale(resolvedLocale)).format(parsed);
-    }
+    return DateFormat.yMMMMd(safeDateLocale(resolvedLocale)).format(date);
   } catch (_) {
-    // dateTimeSymbols is uninitialized in bare unit tests; keep original text.
+    // dateTimeSymbols is uninitialized in bare unit tests; keep English text.
+    return formatEnglishLegalDate(date);
   }
-  return englishDate;
 }
 
 /// Localized plural page count ("1 page" / "3 pages").

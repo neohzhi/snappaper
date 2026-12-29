@@ -20,7 +20,7 @@ class LegalDocumentScreen extends StatelessWidget {
 
   Future<void> _copy(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final formattedDate = formatLegalDate(kLegalLastUpdated, l10n: l10n);
+    final formattedDate = formatLegalDate(kLegalLastUpdatedDate, l10n: l10n);
     await Clipboard.setData(
       ClipboardData(
         text: document.toPlainText(
@@ -101,7 +101,7 @@ class LegalDocumentScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 l10n.legalLastUpdated(
-                  formatLegalDate(kLegalLastUpdated, l10n: l10n),
+                  formatLegalDate(kLegalLastUpdatedDate, l10n: l10n),
                 ),
                 style: TextStyle(
                   fontSize: 13,
