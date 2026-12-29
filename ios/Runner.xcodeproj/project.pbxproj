@@ -18,6 +18,8 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		5C0DE1A02F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */; };
 		5C0DE2A02F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE2A12F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy */; };
+		5C0DE3A02F1A4B7C00A1B2C5 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE3A12F1A4B7C00A1B2C5 /* InfoPlist.xcstrings */; };
+		5C0DE4A02F1A4B7C00A1B2C6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE4A12F1A4B7C00A1B2C6 /* Localizable.xcstrings */; };
 		A50ACED363A0A59425545AC0 /* SnappaperWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */; };
 		A38E39D1C9DC777B98E0C30F /* QuickScanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 598DFD3530BD4920111E7659 /* QuickScanWidget.swift */; };
 		017279B0694B2B2CCDA5E8E7 /* LibraryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6213F484676B1E4283B6F46 /* LibraryWidget.swift */; };
@@ -88,6 +90,8 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		5C0DE2A12F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5C0DE3A12F1A4B7C00A1B2C5 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		5C0DE4A12F1A4B7C00A1B2C6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		22EA1B6945B7139C0F564D7D /* SnappaperWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnappaperWidgetsBundle.swift; sourceTree = "<group>"; };
 		598DFD3530BD4920111E7659 /* QuickScanWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickScanWidget.swift; sourceTree = "<group>"; };
 		B6213F484676B1E4283B6F46 /* LibraryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWidget.swift; sourceTree = "<group>"; };
@@ -167,6 +171,7 @@
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
+				5C0DE3A12F1A4B7C00A1B2C5 /* InfoPlist.xcstrings */,
 				71184A2400EB8B4D48FBBB6B /* Runner.entitlements */,
 				5C0DE1A12F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -188,6 +193,7 @@
 				93F7186CBBA40C06118FDA6C /* Components.swift */,
 				850D1645DF56DC1285313505 /* Support.swift */,
 				5A746ABD509501083A18E91E /* Info.plist */,
+				5C0DE4A12F1A4B7C00A1B2C6 /* Localizable.xcstrings */,
 				5C0DE2A12F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy */,
 				16290270869708E62222F6B7 /* SnappaperWidgets.entitlements */,
 			);
@@ -286,6 +292,10 @@
 			knownRegions = (
 				en,
 				Base,
+				ms,
+				ta,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -319,6 +329,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				5C0DE1A02F1A4B7C00A1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
+				5C0DE3A02F1A4B7C00A1B2C5 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -327,6 +338,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C0DE2A02F1A4B7C00A1B2C4 /* PrivacyInfo.xcprivacy in Resources */,
+				5C0DE4A02F1A4B7C00A1B2C6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

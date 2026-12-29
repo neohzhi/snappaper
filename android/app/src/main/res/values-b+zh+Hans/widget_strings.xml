@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sp_widget_quick_label">快速扫描</string>
+    <string name="sp_widget_quick_desc">一键扫描、导入和证件扫描。</string>
+    <string name="sp_widget_library_label">文档库</string>
+    <string name="sp_widget_library_desc">文档数量和快捷方式。</string>
+
+    <string name="sp_widget_recent_label">最近扫描</string>
+    <string name="sp_widget_recent_desc">最近的扫描件，一键打开。</string>
+    <string name="sp_widget_scan">扫描</string>
+    <string name="sp_widget_import">导入</string>
+    <string name="sp_widget_id">证件</string>
+    <string name="sp_widget_pdf">转 PDF</string>
+    <string name="sp_widget_scan_cd">扫描文档</string>
+    <string name="sp_widget_import_cd">导入文件</string>
+    <string name="sp_widget_id_cd">扫描证件</string>
+    <string name="sp_widget_pdf_cd">将图片转为 PDF</string>
+    <string name="sp_widget_search_cd">搜索文档</string>
+
+    <string name="sp_widget_app_name">Snappaper</string>
+    <string name="sp_widget_untitled">未命名扫描件</string>
+    <string name="sp_widget_empty_subtitle">暂无扫描件</string>
+    <string name="sp_widget_empty_title">扫描第一页</string>
+    <string name="sp_widget_empty_meta">点击打开相机</string>
+    <string name="sp_widget_withheld_title">打开 Snappaper 加载扫描件</string>
+    <string name="sp_widget_withheld_meta">点击显示最近扫描</string>
+    <string name="sp_widget_last_scan">上次扫描 · %1$s</string>
+    <string name="sp_widget_today">今天</string>
+    <string name="sp_widget_yesterday">昨天</string>
+    <string name="sp_widget_starred">收藏</string>
+    <string name="sp_widget_stats_line">%1$s · %2$d 收藏</string>
+    <string name="sp_widget_row_meta">%1$s · %2$s</string>
+    <plurals name="sp_widget_documents">
+        <item quantity="other">文档</item>
+    </plurals>
+    <plurals name="sp_widget_documents_count">
+        <item quantity="other">%d 份文档</item>
+    </plurals>
+    <plurals name="sp_widget_pages">
+        <item quantity="other">%d 页</item>
+    </plurals>
+
+    <string name="sp_shortcut_scan_short">扫描</string>
+    <string name="sp_shortcut_scan_long">扫描文档</string>
+    <string name="sp_shortcut_import_short">导入</string>
+    <string name="sp_shortcut_import_long">导入文件</string>
+    <string name="sp_shortcut_id_short">证件</string>
+    <string name="sp_shortcut_id_long">扫描证件</string>
+
+    <!-- Sample content for the widget picker preview only. -->
+    <string name="sp_widget_preview_docs">文档</string>
+    <string name="sp_widget_preview_subtitle">上次扫描 · 今天</string>
+    <string name="sp_widget_preview_row1">租房合同</string>
+    <string name="sp_widget_preview_row1_meta">4 页 · 今天</string>
+    <string name="sp_widget_preview_row2">收据</string>
+    <string name="sp_widget_preview_row2_meta">1 页 · 昨天</string>
+    <string name="sp_widget_preview_row3">登机牌</string>
+    <string name="sp_widget_preview_row3_meta">1 页 · 12月3日</string>
+</resources>

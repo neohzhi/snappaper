@@ -43,8 +43,9 @@ class RecentWidget : AppWidgetProvider() {
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
                 val snap = WidgetStore(context).read()
+                val lctx = context.localizedForWidget(snap.localeTag)
                 val views = WidgetSizing.buildResponsive(context, options) { size ->
-                    build(context, snap, size)
+                    build(context, lctx, snap, size)
                 }
                 manager.updateAppWidget(id, views)
             } catch (_: Exception) {
@@ -52,7 +53,12 @@ class RecentWidget : AppWidgetProvider() {
             }
         }
 
-        private fun build(context: Context, snap: WidgetStore.Snapshot, size: WidgetSizing.Size): RemoteViews {
+        private fun build(
+            context: Context,
+            lctx: Context,
+            snap: WidgetStore.Snapshot,
+            size: WidgetSizing.Size,
+        ): RemoteViews {
             val plan = RecentPlan.plan(
                 heightDp = size.heightDp,
                 fontScale = context.resources.configuration.fontScale,
@@ -71,6 +77,7 @@ class RecentWidget : AppWidgetProvider() {
                 context.packageName,
                 if (card) R.layout.widget_recent_card else R.layout.widget_recent_row,
             )
+            views.setContentDescription(R.id.btn_scan, lctx.getString(R.string.sp_widget_scan_cd))
             views.setOnClickPendingIntent(
                 R.id.sp_root, WidgetActions.pendingIntent(context, WidgetActions.LIBRARY),
             )
@@ -83,20 +90,20 @@ class RecentWidget : AppWidgetProvider() {
                 views.setVisible(R.id.row_1, true)
                 if (snap.recent.isNotEmpty()) {
                     bindDoc(
-                        context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
+                        context, lctx, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
                         snap.recent[0],
                     )
                 } else {
                     bindPrompt(
-                        context, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
+                        context, lctx, views, R.id.row_1, R.id.row_1_title, R.id.row_1_meta,
                         promptTitle, promptMeta, promptAction,
                     )
                 }
                 return views
             }
 
-            views.setTextViewText(R.id.title, context.getString(R.string.sp_widget_recent_label))
-            views.setTextViewText(R.id.subtitle, lastScanLine(context, snap))
+            views.setTextViewText(R.id.title, lctx.getString(R.string.sp_widget_recent_label))
+            views.setTextViewText(R.id.subtitle, lastScanLine(lctx, snap))
             // Both blocks are set in both directions (see setVisible), and the list is emptied
             // before it is refilled because a re-applied update would otherwise add to the old rows.
             views.removeAllViews(R.id.rows)
@@ -105,7 +112,7 @@ class RecentWidget : AppWidgetProvider() {
             if (plan.rows > 0) {
                 for (doc in snap.recent.take(plan.rows)) {
                     val item = RemoteViews(context.packageName, R.layout.widget_recent_item)
-                    bindDoc(context, item, R.id.item, R.id.item_title, R.id.item_meta, doc)
+                    bindDoc(context, lctx, item, R.id.item, R.id.item_title, R.id.item_meta, doc)
                     views.addView(R.id.rows, item)
                 }
                 // Empty positions keep every row at the height of a full list.
@@ -116,7 +123,7 @@ class RecentWidget : AppWidgetProvider() {
                 }
             } else {
                 bindPrompt(
-                    context, views, R.id.msg_row, R.id.msg_title, R.id.msg_meta,
+                    context, lctx, views, R.id.msg_row, R.id.msg_title, R.id.msg_meta,
                     promptTitle, promptMeta, promptAction,
                 )
             }
@@ -125,20 +132,21 @@ class RecentWidget : AppWidgetProvider() {
 
         private fun bindDoc(
             context: Context,
+            lctx: Context,
             views: RemoteViews,
             tileId: Int,
             titleId: Int,
             metaId: Int,
             doc: WidgetStore.Recent,
         ) {
-            val meta = context.getString(
+            val meta = lctx.getString(
                 R.string.sp_widget_row_meta,
-                context.resources.getQuantityString(R.plurals.sp_widget_pages, doc.pages, doc.pages),
-                dayLabel(context, doc.updatedAt),
+                lctx.resources.getQuantityString(R.plurals.sp_widget_pages, doc.pages, doc.pages),
+                dayLabel(lctx, doc.updatedAt),
             )
             views.setTextViewText(
                 titleId,
-                doc.title.ifBlank { context.getString(R.string.sp_widget_app_name) },
+                doc.title.ifBlank { lctx.getString(R.string.sp_widget_untitled) },
             )
             views.setTextViewText(metaId, meta)
             views.setOnClickPendingIntent(
@@ -149,6 +157,7 @@ class RecentWidget : AppWidgetProvider() {
 
         private fun bindPrompt(
             context: Context,
+            lctx: Context,
             views: RemoteViews,
             tileId: Int,
             titleId: Int,
@@ -157,8 +166,8 @@ class RecentWidget : AppWidgetProvider() {
             metaRes: Int,
             action: String,
         ) {
-            views.setTextViewText(titleId, context.getString(titleRes))
-            views.setTextViewText(metaId, context.getString(metaRes))
+            views.setTextViewText(titleId, lctx.getString(titleRes))
+            views.setTextViewText(metaId, lctx.getString(metaRes))
             views.setOnClickPendingIntent(tileId, WidgetActions.pendingIntent(context, action))
         }
     }

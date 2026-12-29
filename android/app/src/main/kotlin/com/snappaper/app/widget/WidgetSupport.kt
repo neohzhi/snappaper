@@ -1,12 +1,46 @@
 package com.snappaper.app.widget
 
 import android.content.Context
-import android.text.format.DateUtils
+import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
 import com.snappaper.app.R
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
+
+private val SUPPORTED_WIDGET_LOCALES = setOf("en", "ms", "ta", "zh-Hans", "zh-Hant")
+
+/** Pure so it can be unit-tested: maps a canonical BCP-47 tag to a Locale, or null for System Default. */
+internal fun resolveWidgetLocale(localeTag: String?): Locale? {
+    val trimmed = localeTag?.trim() ?: return null
+    if (trimmed.isEmpty() || trimmed !in SUPPORTED_WIDGET_LOCALES) return null
+    return Locale.forLanguageTag(trimmed)
+}
+
+/** Returns a Context bound to the user's explicit in-app language, or [this] when following the OS. */
+internal fun Context.localizedForWidget(localeTag: String?): Context {
+    val locale = resolveWidgetLocale(localeTag) ?: return this
+    val config = Configuration(resources.configuration)
+    config.setLocale(locale)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        config.setLocales(LocaleList(locale))
+    }
+    return createConfigurationContext(config)
+}
+
+private fun Configuration.activeWidgetLocale(): Locale =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !locales.isEmpty) {
+        locales[0]
+    } else {
+        @Suppress("DEPRECATION")
+        locale ?: Locale.getDefault()
+    }
 
 /** Which words a date gets in a widget: "Today", "Yesterday", "5 Dec" or "5 Dec 2025". */
 internal enum class DayBucket { TODAY, YESTERDAY, THIS_YEAR, EARLIER_YEAR }
@@ -32,14 +66,18 @@ internal fun dayBucket(
 
 /** "Today", "Yesterday", otherwise a short local date such as "5 Dec" (with the year if not this one). */
 internal fun dayLabel(context: Context, millis: Long): String {
-    val shortDate = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
+    val locale = context.resources.configuration.activeWidgetLocale()
     return when (dayBucket(millis, System.currentTimeMillis())) {
         DayBucket.TODAY -> context.getString(R.string.sp_widget_today)
         DayBucket.YESTERDAY -> context.getString(R.string.sp_widget_yesterday)
-        DayBucket.THIS_YEAR ->
-            DateUtils.formatDateTime(context, millis, shortDate or DateUtils.FORMAT_NO_YEAR)
-        DayBucket.EARLIER_YEAR ->
-            DateUtils.formatDateTime(context, millis, shortDate or DateUtils.FORMAT_SHOW_YEAR)
+        DayBucket.THIS_YEAR -> {
+            val pattern = DateFormat.getBestDateTimePattern(locale, "MMMd")
+            SimpleDateFormat(pattern, locale).format(Date(millis))
+        }
+        DayBucket.EARLIER_YEAR -> {
+            val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMd")
+            SimpleDateFormat(pattern, locale).format(Date(millis))
+        }
     }
 }
 

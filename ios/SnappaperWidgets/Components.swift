@@ -55,6 +55,7 @@ struct TileBody: View {
     var primary = false
     var iconSize: CGFloat = 22
     var labelSize: CGFloat = 11
+    var accessibilityLabel: String? = nil
 
     var body: some View {
         VStack(spacing: 4) {
@@ -75,6 +76,8 @@ struct TileBody: View {
                 primary: primary
             )
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel ?? label)
     }
 }
 
@@ -84,11 +87,19 @@ struct Tile: View {
     var primary = false
     var iconSize: CGFloat = 22
     var labelSize: CGFloat = 11
+    var accessibilityLabel: String? = nil
     let link: WidgetLink
 
     var body: some View {
         Link(destination: link.url) {
-            TileBody(symbol: symbol, label: label, primary: primary, iconSize: iconSize, labelSize: labelSize)
+            TileBody(
+                symbol: symbol,
+                label: label,
+                primary: primary,
+                iconSize: iconSize,
+                labelSize: labelSize,
+                accessibilityLabel: accessibilityLabel
+            )
         }
     }
 }
@@ -97,6 +108,7 @@ struct CircleButton: View {
     let symbol: String
     var primary = false
     var size: CGFloat = 40
+    var accessibilityLabel: String? = nil
     let link: WidgetLink
 
     var body: some View {
@@ -114,6 +126,7 @@ struct CircleButton: View {
                     )
                 )
         }
+        .accessibilityLabel(accessibilityLabel ?? "")
     }
 }
 
@@ -188,18 +201,19 @@ struct StatTile: View {
 
 struct DocRow: View {
     let doc: RecentDoc
+    let l10n: WidgetL10n
     @ScaledMetric(relativeTo: .subheadline) private var titleSize: CGFloat = 14
     @ScaledMetric(relativeTo: .caption) private var metaSize: CGFloat = 12
 
     var body: some View {
         Link(destination: WidgetLink.openDocument(doc.id).url) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(doc.title.isEmpty ? "Untitled scan" : doc.title)
+                Text(doc.title.isEmpty ? l10n.string("widget_untitled") : doc.title)
                     .font(.system(size: min(titleSize, 17), weight: .bold))
                     .foregroundColor(SPTheme.onTonal)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                Text("\(pagesLabel(doc.pages)) · \(dayLabel(doc.updatedAt))")
+                Text(l10n.rowMeta(pages: doc.pages, updatedAt: doc.updatedAt))
                     .font(.system(size: min(metaSize, 14)))
                     .foregroundColor(SPTheme.dim)
                     .lineLimit(1)
@@ -219,17 +233,18 @@ struct DocRow: View {
 
 /// "Scan your first page" prompt.
 struct EmptyPrompt: View {
+    let l10n: WidgetL10n
     @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 16
     @ScaledMetric(relativeTo: .caption) private var subtitleSize: CGFloat = 12
 
     var body: some View {
         Link(destination: WidgetLink.scan.url) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Scan your first page")
+                Text(l10n.string("widget_empty_title"))
                     .font(.system(size: min(titleSize, 19), weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text("Tap to open the camera")
+                Text(l10n.string("widget_empty_meta"))
                     .font(.system(size: min(subtitleSize, 14)))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -250,17 +265,18 @@ struct EmptyPrompt: View {
 
 /// Shown when the user has documents but titles are withheld from the widget.
 struct WithheldPrompt: View {
+    let l10n: WidgetL10n
     @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var subtitleSize: CGFloat = 12
 
     var body: some View {
         Link(destination: WidgetLink.library.url) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Open Snappaper to load scans")
+                Text(l10n.string("widget_withheld_title"))
                     .font(.system(size: min(titleSize, 18), weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text("Tap to show your recent scans")
+                Text(l10n.string("widget_withheld_meta"))
                     .font(.system(size: min(subtitleSize, 14)))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

@@ -33,21 +33,27 @@ struct LibrarySnapshot: Equatable {
     var lastScanAt: Date?
     var recent: [RecentDoc]
     var recentShared: Bool = true
+    var localeTag: String? = nil
 
     static let empty = LibrarySnapshot(total: 0, favorites: 0, lastScanAt: nil, recent: [])
 
     /// Sample content for the widget gallery and placeholders.
-    static var sample: LibrarySnapshot {
+    static func sample(l10n: WidgetL10n) -> LibrarySnapshot {
         let now = Date()
         return LibrarySnapshot(
             total: 42, favorites: 5, lastScanAt: now,
             recent: [
-                RecentDoc(id: "1", title: "Rental agreement", pages: 4, updatedAt: now),
-                RecentDoc(id: "2", title: "Receipt", pages: 1, updatedAt: now.addingTimeInterval(-86_400)),
-                RecentDoc(id: "3", title: "Boarding pass", pages: 1, updatedAt: now.addingTimeInterval(-3 * 86_400)),
+                RecentDoc(id: "1", title: l10n.string("widget_sample_row1"), pages: 4, updatedAt: now),
+                RecentDoc(id: "2", title: l10n.string("widget_sample_row2"), pages: 1, updatedAt: now.addingTimeInterval(-86_400)),
+                RecentDoc(id: "3", title: l10n.string("widget_sample_row3"), pages: 1, updatedAt: now.addingTimeInterval(-3 * 86_400)),
             ],
-            recentShared: true
+            recentShared: true,
+            localeTag: l10n.localeTag
         )
+    }
+
+    static var sample: LibrarySnapshot {
+        sample(l10n: WidgetL10n(localeTag: nil))
     }
 
     static func load() -> LibrarySnapshot {
@@ -73,6 +79,7 @@ extension LibrarySnapshot {
         let favorites = max(0, (obj["favorites"] as? NSNumber)?.intValue ?? 0)
         let last = (obj["lastScanAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
         let recentShared = (obj["recentShared"] as? Bool) ?? true
+        let localeTag = (obj["locale"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         var recent: [RecentDoc] = []
         if let arr = obj["recent"] as? [[String: Any]] {
             for r in arr.prefix(LibrarySnapshot.maxRecent) {
@@ -84,7 +91,14 @@ extension LibrarySnapshot {
                                         updatedAt: Date(timeIntervalSince1970: ms / 1000)))
             }
         }
-        self.init(total: total, favorites: favorites, lastScanAt: last, recent: recent, recentShared: recentShared)
+        self.init(
+            total: total,
+            favorites: favorites,
+            lastScanAt: last,
+            recent: recent,
+            recentShared: recentShared,
+            localeTag: localeTag
+        )
     }
 }
 
@@ -117,24 +131,73 @@ enum WidgetLink {
     }
 }
 
-// MARK: - Labels
+// MARK: - Localization (iOS 15+ safe .lproj lookup)
 
-func dayLabel(_ date: Date) -> String {
-    let cal = Calendar.current
-    if cal.isDateInToday(date) { return "Today" }
-    if cal.isDateInYesterday(date) { return "Yesterday" }
-    let f = DateFormatter()
-    let sameYear = cal.component(.year, from: date) == cal.component(.year, from: Date())
-    f.setLocalizedDateFormatFromTemplate(sameYear ? "d MMM" : "d MMM y")
-    return f.string(from: date)
-}
+struct WidgetL10n {
+    let localeTag: String?
+    let bundle: Bundle
+    let locale: Locale
 
-func pagesLabel(_ n: Int) -> String { n == 1 ? "1 page" : "\(n) pages" }
+    init(localeTag: String?) {
+        let cleaned = localeTag?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let activeTag = (cleaned?.isEmpty == false) ? cleaned : nil
+        self.localeTag = activeTag
+        if let tag = activeTag {
+            self.bundle = Self.resolveBundle(for: tag)
+            self.locale = Locale(identifier: tag)
+        } else {
+            self.bundle = .main
+            self.locale = .current
+        }
+    }
 
-func lastScanLabel(_ s: LibrarySnapshot) -> String {
-    if s.total == 0 { return "Nothing scanned yet" }
-    guard let d = s.lastScanAt else { return "" }
-    return "Last scan · " + dayLabel(d)
+    private static func resolveBundle(for tag: String) -> Bundle {
+        let candidates = [tag, tag.replacingOccurrences(of: "-", with: "_"), tag.lowercased()]
+        for name in candidates {
+            if let path = Bundle.main.path(forResource: name, ofType: "lproj"),
+               let localized = Bundle(path: path) {
+                return localized
+            }
+        }
+        return .main
+    }
+
+    func string(_ key: String) -> String {
+        bundle.localizedString(forKey: key, value: nil, table: nil)
+    }
+
+    func format(_ key: String, _ args: CVarArg...) -> String {
+        String(format: string(key), locale: locale, arguments: args)
+    }
+
+    func dayLabel(_ date: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return string("widget_today") }
+        if cal.isDateInYesterday(date) { return string("widget_yesterday") }
+        let f = DateFormatter()
+        f.locale = locale
+        let sameYear = cal.component(.year, from: date) == cal.component(.year, from: Date())
+        f.setLocalizedDateFormatFromTemplate(sameYear ? "d MMM" : "d MMM y")
+        return f.string(from: date)
+    }
+
+    func pagesLabel(_ n: Int) -> String {
+        n == 1 ? string("widget_pages_one") : format("widget_pages_other", Int64(n))
+    }
+
+    func docsLabel(_ n: Int) -> String {
+        string(n == 1 ? "widget_doc_singular" : "widget_doc_plural")
+    }
+
+    func rowMeta(pages: Int, updatedAt: Date) -> String {
+        format("widget_row_meta", pagesLabel(pages), dayLabel(updatedAt))
+    }
+
+    func lastScanLabel(_ s: LibrarySnapshot) -> String {
+        if s.total == 0 { return string("widget_empty_subtitle") }
+        guard let d = s.lastScanAt else { return "" }
+        return format("widget_last_scan", dayLabel(d))
+    }
 }
 
 // MARK: - Theme (brand green, light + dark; same values as the Android widgets)
@@ -199,11 +262,16 @@ struct SnapshotEntry: TimelineEntry {
 
 struct SnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> SnapshotEntry {
-        SnapshotEntry(date: Date(), snapshot: .sample)
+        let localeTag = LibrarySnapshot.load().localeTag
+        return SnapshotEntry(date: Date(), snapshot: .sample(l10n: WidgetL10n(localeTag: localeTag)))
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
-        completion(SnapshotEntry(date: Date(), snapshot: context.isPreview ? .sample : .load()))
+        let current = LibrarySnapshot.load()
+        let snapshot = context.isPreview
+            ? .sample(l10n: WidgetL10n(localeTag: current.localeTag))
+            : current
+        completion(SnapshotEntry(date: Date(), snapshot: snapshot))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {

@@ -18,6 +18,7 @@
     <string name="sp_widget_search_cd">Search documents</string>
 
     <string name="sp_widget_app_name">Snappaper</string>
+    <string name="sp_widget_untitled">Untitled scan</string>
     <string name="sp_widget_empty_subtitle">Nothing scanned yet</string>
     <string name="sp_widget_empty_title">Scan your first page</string>
     <string name="sp_widget_empty_meta">Tap to open the camera</string>

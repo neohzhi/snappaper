@@ -36,8 +36,9 @@ class LibraryWidget : AppWidgetProvider() {
         fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) {
             try {
                 val snap = WidgetStore(context).read()
+                val lctx = context.localizedForWidget(snap.localeTag)
                 val views = WidgetSizing.buildResponsive(context, options) { size ->
-                    build(context, snap, size)
+                    build(context, lctx, snap, size)
                 }
                 manager.updateAppWidget(id, views)
             } catch (_: Exception) {
@@ -45,12 +46,17 @@ class LibraryWidget : AppWidgetProvider() {
             }
         }
 
-        private fun build(context: Context, snap: WidgetStore.Snapshot, size: WidgetSizing.Size): RemoteViews {
-            val res = context.resources
+        private fun build(
+            context: Context,
+            lctx: Context,
+            snap: WidgetStore.Snapshot,
+            size: WidgetSizing.Size,
+        ): RemoteViews {
+            val res = lctx.resources
             val plan = LibraryPlan.plan(
                 widthDp = size.widthDp,
                 heightDp = size.heightDp,
-                fontScale = res.configuration.fontScale,
+                fontScale = context.resources.configuration.fontScale,
                 total = snap.total,
             )
             val card = plan.mode == LibraryPlan.Mode.CARD
@@ -59,6 +65,7 @@ class LibraryWidget : AppWidgetProvider() {
                 if (card) R.layout.widget_library_card else R.layout.widget_library_row,
             )
 
+            views.setContentDescription(R.id.btn_scan, lctx.getString(R.string.sp_widget_scan_cd))
             views.setOnClickPendingIntent(
                 R.id.sp_root, WidgetActions.pendingIntent(context, WidgetActions.LIBRARY),
             )
@@ -67,6 +74,9 @@ class LibraryWidget : AppWidgetProvider() {
             )
             views.setVisible(R.id.btn_search, plan.showSearch)
             if (plan.showSearch) {
+                views.setContentDescription(
+                    R.id.btn_search, lctx.getString(R.string.sp_widget_search_cd),
+                )
                 views.setOnClickPendingIntent(
                     R.id.btn_search, WidgetActions.pendingIntent(context, WidgetActions.SEARCH),
                 )
@@ -74,11 +84,11 @@ class LibraryWidget : AppWidgetProvider() {
 
             if (!card) {
                 // One summary line that ellipsizes instead of being clipped by a box.
-                views.setTextViewText(R.id.subtitle, summaryLine(context, snap))
+                views.setTextViewText(R.id.subtitle, summaryLine(lctx, snap))
                 return views
             }
 
-            views.setTextViewText(R.id.subtitle, lastScanLine(context, snap))
+            views.setTextViewText(R.id.subtitle, lastScanLine(lctx, snap))
 
             // Every block that depends on the size is set in both directions (see setVisible).
             views.setVisible(R.id.empty_row, plan.body == LibraryPlan.Body.EMPTY)
@@ -88,6 +98,8 @@ class LibraryWidget : AppWidgetProvider() {
 
             when (plan.body) {
                 LibraryPlan.Body.EMPTY -> {
+                    views.setTextViewText(R.id.empty_title, lctx.getString(R.string.sp_widget_empty_title))
+                    views.setTextViewText(R.id.empty_meta, lctx.getString(R.string.sp_widget_empty_meta))
                     views.setOnClickPendingIntent(
                         R.id.empty_row, WidgetActions.pendingIntent(context, WidgetActions.SCAN),
                     )
@@ -100,7 +112,7 @@ class LibraryWidget : AppWidgetProvider() {
                     )
                     views.setTextViewText(R.id.stat_fav_value, snap.favorites.toString())
                     views.setTextViewText(
-                        R.id.stat_fav_label, context.getString(R.string.sp_widget_starred),
+                        R.id.stat_fav_label, lctx.getString(R.string.sp_widget_starred),
                     )
                     views.setOnClickPendingIntent(
                         R.id.stat_docs, WidgetActions.pendingIntent(context, WidgetActions.LIBRARY),
@@ -113,6 +125,10 @@ class LibraryWidget : AppWidgetProvider() {
             }
 
             if (plan.showActions) {
+                views.setTextViewText(R.id.act_import_label, lctx.getString(R.string.sp_widget_import))
+                views.setContentDescription(R.id.act_import, lctx.getString(R.string.sp_widget_import_cd))
+                views.setTextViewText(R.id.act_pdf_label, lctx.getString(R.string.sp_widget_pdf))
+                views.setContentDescription(R.id.act_pdf, lctx.getString(R.string.sp_widget_pdf_cd))
                 views.setOnClickPendingIntent(
                     R.id.act_import, WidgetActions.pendingIntent(context, WidgetActions.IMPORT_FILE),
                 )
@@ -120,6 +136,8 @@ class LibraryWidget : AppWidgetProvider() {
                     R.id.act_pdf, WidgetActions.pendingIntent(context, WidgetActions.GALLERY),
                 )
                 if (plan.actionCount >= 3) {
+                    views.setTextViewText(R.id.act_id_label, lctx.getString(R.string.sp_widget_id))
+                    views.setContentDescription(R.id.act_id, lctx.getString(R.string.sp_widget_id_cd))
                     views.setOnClickPendingIntent(
                         R.id.act_id, WidgetActions.pendingIntent(context, WidgetActions.ID_CARD),
                     )
@@ -129,13 +147,13 @@ class LibraryWidget : AppWidgetProvider() {
         }
 
         /** "42 documents · 5 starred", "42 documents", or the empty prompt. */
-        private fun summaryLine(context: Context, snap: WidgetStore.Snapshot): String {
-            if (snap.total == 0) return context.getString(R.string.sp_widget_empty_subtitle)
-            val docs = context.resources.getQuantityString(
+        private fun summaryLine(lctx: Context, snap: WidgetStore.Snapshot): String {
+            if (snap.total == 0) return lctx.getString(R.string.sp_widget_empty_subtitle)
+            val docs = lctx.resources.getQuantityString(
                 R.plurals.sp_widget_documents_count, snap.total, snap.total,
             )
             return if (snap.favorites > 0) {
-                context.getString(R.string.sp_widget_stats_line, docs, snap.favorites)
+                lctx.getString(R.string.sp_widget_stats_line, docs, snap.favorites)
             } else {
                 docs
             }
