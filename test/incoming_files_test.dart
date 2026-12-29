@@ -1,5 +1,8 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
 import 'package:snappaper/core/platform/incoming_files.dart';
 import 'package:snappaper/features/documents/data/import/incoming_plan.dart';
 
@@ -10,14 +13,27 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('IncomingBatch.fromChannel', () {
-    test('reads files and notices', () {
+    test('reads files, structured errors and legacy notices', () {
       final b = IncomingBatch.fromChannel([
         {'path': '/c/a.pdf', 'name': 'a.pdf'},
-        {'name': 'big.pdf', 'error': '“big.pdf” is larger than 100 MB.'},
-        {'error': 'Only the first 30 files were opened.'},
+        {
+          'path': '/c/Shared text.txt',
+          'name': 'Shared text.txt',
+          'sharedText': true,
+        },
+        {'name': 'big.pdf', 'errorCode': 'file_too_large'},
+        {'errorCode': 'too_many_files', 'limit': 30},
+        {'error': 'Legacy notice'},
       ])!;
-      expect(b.files.single.name, 'a.pdf');
-      expect(b.notices.length, 2);
+      expect(b.files.length, 2);
+      expect(b.files.first.isSharedText, isFalse);
+      expect(b.files.last.isSharedText, isTrue);
+      expect(b.errors.length, 2);
+      expect(b.errors.first.code, 'file_too_large');
+      expect(b.errors.first.name, 'big.pdf');
+      expect(b.errors.last.code, 'too_many_files');
+      expect(b.errors.last.limit, 30);
+      expect(b.notices, ['Legacy notice']);
     });
 
     test('skips malformed entries; nothing usable gives null', () {
@@ -88,6 +104,48 @@ void main() {
       final plan = planIncoming(IncomingBatch(files: [_f('p.jpeg')]));
       expect(plan.documents, isEmpty);
       expect(plan.jobCount, 1);
+    });
+
+    test('localizes structured errors and shared text filename', () {
+      const batch = IncomingBatch(
+        files: [
+          IncomingFile(
+            path: '/c/Shared text.txt',
+            name: 'Shared text.txt',
+            isSharedText: true,
+          ),
+        ],
+        errors: [
+          IncomingError(code: 'too_many_files', limit: 30),
+          IncomingError(code: 'not_content_uri', name: 'x.pdf'),
+          IncomingError(code: 'empty_file', name: 'e.pdf'),
+          IncomingError(code: 'file_too_large', name: 'big.pdf'),
+          IncomingError(code: 'share_too_large', name: 'huge.pdf'),
+          IncomingError(code: 'unreadable', name: 'bad.pdf'),
+          IncomingError(code: 'shared_text_failed'),
+        ],
+      );
+      for (final locale in const [
+        Locale('en'),
+        Locale('ms'),
+        Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      ]) {
+        final l10n = lookupSafeAppLocalizations(locale);
+        final plan = planIncoming(batch, l10n: l10n);
+        expect(
+          plan.documents.single.name,
+          '${l10n.incomingSharedTextName}.txt',
+        );
+        expect(plan.problems, [
+          l10n.incomingTooManyFiles(30),
+          l10n.incomingNotSharedAsFile('x.pdf'),
+          l10n.homeFileEmpty('e.pdf'),
+          l10n.incomingFileTooLarge('big.pdf'),
+          l10n.incomingShareTooLarge('huge.pdf'),
+          l10n.incomingCouldNotRead('bad.pdf'),
+          l10n.incomingSharedTextFailed,
+        ]);
+      }
     });
   });
 

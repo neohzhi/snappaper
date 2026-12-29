@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sp_widget_quick_label">快速掃描</string>
+    <string name="sp_widget_quick_desc">一鍵掃描、匯入和證件掃描。</string>
+    <string name="sp_widget_library_label">檔案庫</string>
+    <string name="sp_widget_library_desc">文件數量與快捷方式。</string>
+
+    <string name="sp_widget_recent_label">最近掃描</string>
+    <string name="sp_widget_recent_desc">最近的掃描檔，一鍵開啟。</string>
+    <string name="sp_widget_scan">掃描</string>
+    <string name="sp_widget_import">匯入</string>
+    <string name="sp_widget_id">證件</string>
+    <string name="sp_widget_pdf">轉 PDF</string>
+    <string name="sp_widget_scan_cd">掃描文件</string>
+    <string name="sp_widget_import_cd">匯入檔案</string>
+    <string name="sp_widget_id_cd">掃描證件</string>
+    <string name="sp_widget_pdf_cd">將圖片轉為 PDF</string>
+    <string name="sp_widget_search_cd">搜尋文件</string>
+
+    <string name="sp_widget_app_name">Snappaper</string>
+    <string name="sp_widget_untitled">未命名掃描檔</string>
+    <string name="sp_widget_empty_subtitle">尚無掃描檔</string>
+    <string name="sp_widget_empty_title">掃描第一頁</string>
+    <string name="sp_widget_empty_meta">點擊開啟相機</string>
+    <string name="sp_widget_withheld_title">開啟 Snappaper 載入掃描檔</string>
+    <string name="sp_widget_withheld_meta">點擊顯示最近掃描</string>
+    <string name="sp_widget_last_scan">上次掃描 · %1$s</string>
+    <string name="sp_widget_today">今天</string>
+    <string name="sp_widget_yesterday">昨天</string>
+    <string name="sp_widget_starred">收藏</string>
+    <string name="sp_widget_stats_line">%1$s · %2$d 收藏</string>
+    <string name="sp_widget_row_meta">%1$s · %2$s</string>
+    <plurals name="sp_widget_documents">
+        <item quantity="other">文件</item>
+    </plurals>
+    <plurals name="sp_widget_documents_count">
+        <item quantity="other">%d 份文件</item>
+    </plurals>
+    <plurals name="sp_widget_pages">
+        <item quantity="other">%d 頁</item>
+    </plurals>
+
+    <string name="sp_shortcut_scan_short">掃描</string>
+    <string name="sp_shortcut_scan_long">掃描文件</string>
+    <string name="sp_shortcut_import_short">匯入</string>
+    <string name="sp_shortcut_import_long">匯入檔案</string>
+    <string name="sp_shortcut_id_short">證件</string>
+    <string name="sp_shortcut_id_long">掃描證件</string>
+
+    <!-- Sample content for the widget picker preview only. -->
+    <string name="sp_widget_preview_docs">文件</string>
+    <string name="sp_widget_preview_subtitle">上次掃描 · 今天</string>
+    <string name="sp_widget_preview_row1">租賃合約</string>
+    <string name="sp_widget_preview_row1_meta">4 頁 · 今天</string>
+    <string name="sp_widget_preview_row2">收據</string>
+    <string name="sp_widget_preview_row2_meta">1 頁 · 昨天</string>
+    <string name="sp_widget_preview_row3">登機證</string>
+    <string name="sp_widget_preview_row3_meta">1 頁 · 12月3日</string>
+</resources>

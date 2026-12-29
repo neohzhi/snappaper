@@ -46,11 +46,22 @@ class DeviceSaver {
           await temp.writeAsBytes(bytes!, flush: true);
           source = temp.path;
         }
-        final saved = await _channel.invokeMethod<String>('saveFile', {
-          'path': source,
-          'name': name,
-          'mime': mime,
-        });
+        final String? saved;
+        try {
+          saved = await _channel.invokeMethod<String>('saveFile', {
+            'path': source,
+            'name': name,
+            'mime': mime,
+          });
+        } on PlatformException catch (e) {
+          throw StateError(switch (e.code) {
+            'busy' => resolved.commonSaveInProgress,
+            'bad_args' => resolved.errorFileNotFound,
+            'no_picker' => resolved.errorNoFilePicker,
+            'write_failed' => resolved.errorFileIo,
+            _ => resolved.errorSystem,
+          });
+        }
         return saved == null ? SaveOutcome.cancelled : SaveOutcome.saved;
       }
       final data = bytes ?? await File(path!).readAsBytes();

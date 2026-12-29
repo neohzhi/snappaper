@@ -2985,4 +2985,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String devMeasureFailed(String error) {
     return 'The measurement failed: $error';
   }
+
+  @override
+  String incomingTooManyFiles(int count) {
+    return 'Only the first $count files were opened.';
+  }
+
+  @override
+  String incomingNotSharedAsFile(String name) {
+    return '“$name” was not shared as a file, so it cannot be opened.';
+  }
+
+  @override
+  String incomingFileTooLarge(String name) {
+    return '“$name” is larger than 100 MB.';
+  }
+
+  @override
+  String incomingShareTooLarge(String name) {
+    return '“$name” would go over the 300 MB limit for one share.';
+  }
+
+  @override
+  String incomingCouldNotRead(String name) {
+    return '“$name” could not be read.';
+  }
+
+  @override
+  String get incomingSharedTextFailed => 'The shared text could not be opened.';
+
+  @override
+  String get incomingSharedTextName => 'Shared text';
+
+  @override
+  String get errorNotEnoughSpace => 'not enough storage space';
+
+  @override
+  String get errorNoAppToOpen => 'no app found to open this file';
+
+  @override
+  String get errorFileNotFound => 'the file could not be found';
+
+  @override
+  String get errorPermissionDenied => 'permission was denied';
+
+  @override
+  String get errorNoFilePicker => 'could not open the system file picker';
+
+  @override
+  String get defaultDocumentFileName => 'document';
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:snappaper/core/config/app_constants.dart';
+import 'package:snappaper/core/utils/format.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
 import 'package:snappaper/features/legal/legal_content.dart';
 import 'package:snappaper/features/legal/legal_model.dart';
@@ -19,11 +20,12 @@ class LegalDocumentScreen extends StatelessWidget {
 
   Future<void> _copy(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final formattedDate = formatLegalDate(kLegalLastUpdated, l10n: l10n);
     await Clipboard.setData(
       ClipboardData(
         text: document.toPlainText(
-          lastUpdated: kLegalLastUpdated,
-          lastUpdatedLine: l10n.legalLastUpdated(kLegalLastUpdated),
+          lastUpdated: formattedDate,
+          lastUpdatedLine: l10n.legalLastUpdated(formattedDate),
         ),
       ),
     );
@@ -98,7 +100,9 @@ class LegalDocumentScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                l10n.legalLastUpdated(kLegalLastUpdated),
+                l10n.legalLastUpdated(
+                  formatLegalDate(kLegalLastUpdated, l10n: l10n),
+                ),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

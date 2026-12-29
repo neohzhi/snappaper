@@ -789,5 +789,18 @@
   "devLoadingModel": "Memuatkan model…",
   "devMeasuring": "Mengukur…",
   "devModelOpenFailed": "Model tidak dapat dibuka (hilang, rosak atau tidak disokong pada telefon ini).",
-  "devMeasureFailed": "Pengukuran gagal: {error}"
+  "devMeasureFailed": "Pengukuran gagal: {error}",
+  "incomingTooManyFiles": "Hanya {count} fail pertama dibuka.",
+  "incomingNotSharedAsFile": "“{name}” tidak dikongsi sebagai fail, jadi ia tidak dapat dibuka.",
+  "incomingFileTooLarge": "“{name}” lebih besar daripada 100 MB.",
+  "incomingShareTooLarge": "“{name}” akan melebihi had 300 MB bagi satu perkongsian.",
+  "incomingCouldNotRead": "“{name}” tidak dapat dibaca.",
+  "incomingSharedTextFailed": "Teks yang dikongsi tidak dapat dibuka.",
+  "incomingSharedTextName": "Teks dikongsi",
+  "errorNotEnoughSpace": "ruang storan tidak mencukupi",
+  "errorNoAppToOpen": "tiada aplikasi ditemui untuk membuka fail ini",
+  "errorFileNotFound": "fail tidak ditemui",
+  "errorPermissionDenied": "kebenaran ditolak",
+  "errorNoFilePicker": "tidak dapat membuka pemilih fail sistem",
+  "defaultDocumentFileName": "dokumen"
 }

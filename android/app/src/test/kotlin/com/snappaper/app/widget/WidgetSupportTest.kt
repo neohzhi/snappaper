@@ -53,4 +53,16 @@ class WidgetSupportTest {
         assertEquals(DayBucket.YESTERDAY, dayBucket(then, now, utc))
         assertEquals(DayBucket.TODAY, dayBucket(then, now, tokyo))
     }
+
+    @Test fun resolveWidgetLocaleMatchesCanonicalTagsOnly() {
+        assertEquals(null, resolveWidgetLocale(null))
+        assertEquals(null, resolveWidgetLocale(""))
+        assertEquals(null, resolveWidgetLocale("   "))
+        assertEquals(null, resolveWidgetLocale("fr-FR"))
+        assertEquals("en", resolveWidgetLocale("en")?.language)
+        assertEquals("ms", resolveWidgetLocale("ms")?.language)
+        assertEquals("ta", resolveWidgetLocale("ta")?.language)
+        assertEquals("zh-Hans", resolveWidgetLocale("zh-Hans")?.toLanguageTag())
+        assertEquals("zh-Hant", resolveWidgetLocale("zh-Hant")?.toLanguageTag())
+    }
 }

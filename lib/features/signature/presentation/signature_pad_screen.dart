@@ -389,5 +389,7 @@ class _InkPainter extends CustomPainter {
   bool shouldRepaint(_InkPainter old) =>
       old.revision != revision ||
       old.color != color ||
-      old.showGuide != showGuide;
+      old.showGuide != showGuide ||
+      old.guideText != guideText ||
+      old.textDirection != textDirection;
 }

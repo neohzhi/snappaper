@@ -177,6 +177,7 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/empty_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -187,6 +188,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/empty_meta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -226,6 +228,7 @@
                 android:tint="@color/sp_widget_on_tonal" />
 
             <TextView
+                android:id="@+id/act_import_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -258,6 +261,7 @@
                 android:tint="@color/sp_widget_on_tonal" />
 
             <TextView
+                android:id="@+id/act_id_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -290,6 +294,7 @@
                 android:tint="@color/sp_widget_on_tonal" />
 
             <TextView
+                android:id="@+id/act_pdf_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

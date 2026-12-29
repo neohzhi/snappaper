@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sp_widget_quick_label">விரைவு ஸ்கேன்</string>
+    <string name="sp_widget_quick_desc">ஒரு தட்டில் ஸ்கேன், இறக்குமதி, அடையாள அட்டை.</string>
+    <string name="sp_widget_library_label">நூலகம்</string>
+    <string name="sp_widget_library_desc">ஆவண எண்ணிக்கை மற்றும் குறுக்குவழிகள்.</string>
+
+    <string name="sp_widget_recent_label">சமீபத்திய ஸ்கேன்கள்</string>
+    <string name="sp_widget_recent_desc">சமீபத்திய ஸ்கேன்கள், ஒரு தட்டில் திறக்கவும்.</string>
+    <string name="sp_widget_scan">ஸ்கேன்</string>
+    <string name="sp_widget_import">இறக்குமதி</string>
+    <string name="sp_widget_id">அடையாள அட்டை</string>
+    <string name="sp_widget_pdf">PDF ஆக்கு</string>
+    <string name="sp_widget_scan_cd">ஆவணத்தை ஸ்கேன் செய்</string>
+    <string name="sp_widget_import_cd">கோப்பை இறக்குமதி செய்</string>
+    <string name="sp_widget_id_cd">அடையாள அட்டையை ஸ்கேன் செய்</string>
+    <string name="sp_widget_pdf_cd">படங்களை PDF ஆக மாற்று</string>
+    <string name="sp_widget_search_cd">ஆவணங்களைத் தேடு</string>
+
+    <string name="sp_widget_app_name">Snappaper</string>
+    <string name="sp_widget_untitled">தலைப்பில்லா ஸ்கேன்</string>
+    <string name="sp_widget_empty_subtitle">இன்னும் எதுவும் ஸ்கேன் செய்யப்படவில்லை</string>
+    <string name="sp_widget_empty_title">உங்கள் முதல் பக்கத்தை ஸ்கேன் செய்</string>
+    <string name="sp_widget_empty_meta">கேமராவைத் திறக்க தட்டவும்</string>
+    <string name="sp_widget_withheld_title">ஸ்கேன்களை ஏற்ற Snappaper திறக்கவும்</string>
+    <string name="sp_widget_withheld_meta">சமீபத்திய ஸ்கேன்களைக் காண தட்டவும்</string>
+    <string name="sp_widget_last_scan">கடைசி ஸ்கேன் · %1$s</string>
+    <string name="sp_widget_today">இன்று</string>
+    <string name="sp_widget_yesterday">நேற்று</string>
+    <string name="sp_widget_starred">பிடித்தவை</string>
+    <string name="sp_widget_stats_line">%1$s · %2$d பிடித்தவை</string>
+    <string name="sp_widget_row_meta">%1$s · %2$s</string>
+    <plurals name="sp_widget_documents">
+        <item quantity="one">ஆவணம்</item>
+        <item quantity="other">ஆவணங்கள்</item>
+    </plurals>
+    <plurals name="sp_widget_documents_count">
+        <item quantity="one">%d ஆவணம்</item>
+        <item quantity="other">%d ஆவணங்கள்</item>
+    </plurals>
+    <plurals name="sp_widget_pages">
+        <item quantity="one">%d பக்கம்</item>
+        <item quantity="other">%d பக்கங்கள்</item>
+    </plurals>
+
+    <string name="sp_shortcut_scan_short">ஸ்கேன்</string>
+    <string name="sp_shortcut_scan_long">ஆவணத்தை ஸ்கேன் செய்</string>
+    <string name="sp_shortcut_import_short">இறக்குமதி</string>
+    <string name="sp_shortcut_import_long">கோப்பை இறக்குமதி செய்</string>
+    <string name="sp_shortcut_id_short">அடையாள அட்டை</string>
+    <string name="sp_shortcut_id_long">அடையாள அட்டையை ஸ்கேன் செய்</string>
+
+    <!-- Sample content for the widget picker preview only. -->
+    <string name="sp_widget_preview_docs">ஆவணங்கள்</string>
+    <string name="sp_widget_preview_subtitle">கடைசி ஸ்கேன் · இன்று</string>
+    <string name="sp_widget_preview_row1">வாடகை ஒப்பந்தம்</string>
+    <string name="sp_widget_preview_row1_meta">4 பக்கங்கள் · இன்று</string>
+    <string name="sp_widget_preview_row2">ரசீது</string>
+    <string name="sp_widget_preview_row2_meta">1 பக்கம் · நேற்று</string>
+    <string name="sp_widget_preview_row3">விமான அனுமதிச்சீட்டு</string>
+    <string name="sp_widget_preview_row3_meta">1 பக்கம் · 3 டிச</string>
+</resources>

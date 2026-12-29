@@ -4843,6 +4843,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The measurement failed: {error}'**
   String devMeasureFailed(String error);
+
+  /// Notice when more files than the limit are shared at once
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {count} files were opened.'**
+  String incomingTooManyFiles(int count);
+
+  /// Notice when a shared item is not a content URI file
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was not shared as a file, so it cannot be opened.'**
+  String incomingNotSharedAsFile(String name);
+
+  /// Notice when a shared file exceeds the 100 MB limit
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is larger than 100 MB.'**
+  String incomingFileTooLarge(String name);
+
+  /// Notice when a share batch exceeds the 300 MB limit
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” would go over the 300 MB limit for one share.'**
+  String incomingShareTooLarge(String name);
+
+  /// Notice when a shared file cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” could not be read.'**
+  String incomingCouldNotRead(String name);
+
+  /// Notice when shared plain text cannot be saved to a temp file
+  ///
+  /// In en, this message translates to:
+  /// **'The shared text could not be opened.'**
+  String get incomingSharedTextFailed;
+
+  /// Default document title for text shared from another app
+  ///
+  /// In en, this message translates to:
+  /// **'Shared text'**
+  String get incomingSharedTextName;
+
+  /// Short error phrase when device storage is full
+  ///
+  /// In en, this message translates to:
+  /// **'not enough storage space'**
+  String get errorNotEnoughSpace;
+
+  /// Short error phrase when no viewer app is installed
+  ///
+  /// In en, this message translates to:
+  /// **'no app found to open this file'**
+  String get errorNoAppToOpen;
+
+  /// Short error phrase when a file is missing
+  ///
+  /// In en, this message translates to:
+  /// **'the file could not be found'**
+  String get errorFileNotFound;
+
+  /// Short error phrase when permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'permission was denied'**
+  String get errorPermissionDenied;
+
+  /// Short error phrase when the OS file picker cannot open
+  ///
+  /// In en, this message translates to:
+  /// **'could not open the system file picker'**
+  String get errorNoFilePicker;
+
+  /// Fallback base filename when a document title has no safe characters
+  ///
+  /// In en, this message translates to:
+  /// **'document'**
+  String get defaultDocumentFileName;
 }
 
 class _AppLocalizationsDelegate

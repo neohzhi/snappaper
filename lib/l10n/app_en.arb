@@ -4128,5 +4128,82 @@
         "type": "String"
       }
     }
+  },
+  "incomingTooManyFiles": "Only the first {count} files were opened.",
+  "@incomingTooManyFiles": {
+    "description": "Notice when more files than the limit are shared at once",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingNotSharedAsFile": "“{name}” was not shared as a file, so it cannot be opened.",
+  "@incomingNotSharedAsFile": {
+    "description": "Notice when a shared item is not a content URI file",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileTooLarge": "“{name}” is larger than 100 MB.",
+  "@incomingFileTooLarge": {
+    "description": "Notice when a shared file exceeds the 100 MB limit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingShareTooLarge": "“{name}” would go over the 300 MB limit for one share.",
+  "@incomingShareTooLarge": {
+    "description": "Notice when a share batch exceeds the 300 MB limit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingCouldNotRead": "“{name}” could not be read.",
+  "@incomingCouldNotRead": {
+    "description": "Notice when a shared file cannot be read",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingSharedTextFailed": "The shared text could not be opened.",
+  "@incomingSharedTextFailed": {
+    "description": "Notice when shared plain text cannot be saved to a temp file"
+  },
+  "incomingSharedTextName": "Shared text",
+  "@incomingSharedTextName": {
+    "description": "Default document title for text shared from another app"
+  },
+  "errorNotEnoughSpace": "not enough storage space",
+  "@errorNotEnoughSpace": {
+    "description": "Short error phrase when device storage is full"
+  },
+  "errorNoAppToOpen": "no app found to open this file",
+  "@errorNoAppToOpen": {
+    "description": "Short error phrase when no viewer app is installed"
+  },
+  "errorFileNotFound": "the file could not be found",
+  "@errorFileNotFound": {
+    "description": "Short error phrase when a file is missing"
+  },
+  "errorPermissionDenied": "permission was denied",
+  "@errorPermissionDenied": {
+    "description": "Short error phrase when permission is denied"
+  },
+  "errorNoFilePicker": "could not open the system file picker",
+  "@errorNoFilePicker": {
+    "description": "Short error phrase when the OS file picker cannot open"
+  },
+  "defaultDocumentFileName": "document",
+  "@defaultDocumentFileName": {
+    "description": "Fallback base filename when a document title has no safe characters"
   }
 }

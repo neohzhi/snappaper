@@ -1,0 +1,356 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "widget_app_name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Snappaper" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Snappaper" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "Snappaper" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Snappaper" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Snappaper" } }
+      }
+    },
+    "widget_doc_plural" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "documents" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "dokumen" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஆவணங்கள்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文档" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "文件" } }
+      }
+    },
+    "widget_doc_singular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "document" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "dokumen" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஆவணம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文档" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "文件" } }
+      }
+    },
+    "widget_empty_meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap to open the camera" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Ketik untuk buka kamera" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "கேமராவைத் திறக்க தட்டவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "点击打开相机" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "點擊開啟相機" } }
+      }
+    },
+    "widget_empty_subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nothing scanned yet" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Belum ada imbasan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "இன்னும் எதுவும் ஸ்கேன் செய்யப்படவில்லை" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂无扫描件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "尚無掃描檔" } }
+      }
+    },
+    "widget_empty_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan your first page" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbas halaman pertama anda" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "உங்கள் முதல் பக்கத்தை ஸ்கேன் செய்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描第一页" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "掃描第一頁" } }
+      }
+    },
+    "widget_id" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "ID card" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Kad ID" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "அடையாள அட்டை" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "证件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "證件" } }
+      }
+    },
+    "widget_id_cd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan an ID card" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbas kad pengenalan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "அடையாள அட்டையை ஸ்கேன் செய்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描证件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "掃描證件" } }
+      }
+    },
+    "widget_import" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Import" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "இறக்குமதி" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "匯入" } }
+      }
+    },
+    "widget_import_cd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a file" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Import fail" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "கோப்பை இறக்குமதி செய்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入文件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "匯入檔案" } }
+      }
+    },
+    "widget_last_scan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Last scan · %@" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbasan terakhir · %@" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "கடைசி ஸ்கேன் · %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "上次扫描 · %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "上次掃描 · %@" } }
+      }
+    },
+    "widget_latest_scan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Latest scan" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbasan terkini" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "சமீபத்திய ஸ்கேன்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最新扫描" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "最新掃描" } }
+      }
+    },
+    "widget_library_desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Document count and shortcuts." } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Bilangan dokumen dan pintasan." } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஆவண எண்ணிக்கை மற்றும் குறுக்குவழிகள்." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文档数量和快捷方式。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "文件數量與快捷方式。" } }
+      }
+    },
+    "widget_library_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Library" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Pustaka" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "நூலகம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文档库" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "檔案庫" } }
+      }
+    },
+    "widget_pages_one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 page" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "1 halaman" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "1 பக்கம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "1 页" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "1 頁" } }
+      }
+    },
+    "widget_pages_other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld pages" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "%lld halaman" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "%lld பக்கங்கள்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 页" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%lld 頁" } }
+      }
+    },
+    "widget_pdf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To PDF" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Ke PDF" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "PDF ஆக்கு" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "转 PDF" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "轉 PDF" } }
+      }
+    },
+    "widget_pdf_cd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Turn images into a PDF" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Tukar gambar kepada PDF" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "படங்களை PDF ஆக மாற்று" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将图片转为 PDF" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "將圖片轉為 PDF" } }
+      }
+    },
+    "widget_quick_desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "One-tap scan, import and ID card." } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbas, import dan kad pengenalan sekali ketik." } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஒரு தட்டில் ஸ்கேன், இறக்குமதி, அடையாள அட்டை." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "一键扫描、导入和证件扫描。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "一鍵掃描、匯入和證件掃描。" } }
+      }
+    },
+    "widget_quick_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick scan" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbas pantas" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "விரைவு ஸ்கேன்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "快速扫描" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "快速掃描" } }
+      }
+    },
+    "widget_recent_desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your latest scans, one tap to open." } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbasan terkini anda, satu ketik untuk buka." } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "சமீபத்திய ஸ்கேன்கள், ஒரு தட்டில் திறக்கவும்." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最近的扫描件，一键打开。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "最近的掃描檔，一鍵開啟。" } }
+      }
+    },
+    "widget_recent_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent scans" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbasan terkini" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "சமீபத்திய ஸ்கேன்கள்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最近扫描" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "最近掃描" } }
+      }
+    },
+    "widget_row_meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } }
+      }
+    },
+    "widget_sample_row1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rental agreement" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Perjanjian sewa" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "வாடகை ஒப்பந்தம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "租房合同" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "租賃合約" } }
+      }
+    },
+    "widget_sample_row2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Receipt" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Resit" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ரசீது" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收据" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "收據" } }
+      }
+    },
+    "widget_sample_row3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Boarding pass" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Pas masuk pesawat" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "விமான அனுமதிச்சீட்டு" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "登机牌" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "登機證" } }
+      }
+    },
+    "widget_scan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbas" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஸ்கேன்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "掃描" } }
+      }
+    },
+    "widget_scan_cd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan a document" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbas dokumen" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஆவணத்தை ஸ்கேன் செய்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描文档" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "掃描文件" } }
+      }
+    },
+    "widget_search_cd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search documents" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Cari dokumen" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஆவணங்களைத் தேடு" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索文档" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "搜尋文件" } }
+      }
+    },
+    "widget_starred" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "starred" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "berbintang" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "பிடித்தவை" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收藏" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "收藏" } }
+      }
+    },
+    "widget_today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Hari ini" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "இன்று" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "今天" } }
+      }
+    },
+    "widget_untitled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Untitled scan" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Imbasan tanpa tajuk" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "தலைப்பில்லா ஸ்கேன்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未命名扫描件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "未命名掃描檔" } }
+      }
+    },
+    "widget_withheld_meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap to show your recent scans" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Ketik untuk tunjuk imbasan terkini" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "சமீபத்திய ஸ்கேன்களைக் காண தட்டவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "点击显示最近扫描" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "點擊顯示最近掃描" } }
+      }
+    },
+    "widget_withheld_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Snappaper to load scans" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Buka Snappaper untuk muat imbasan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஸ்கேன்களை ஏற்ற Snappaper திறக்கவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 Snappaper 加载扫描件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "開啟 Snappaper 載入掃描檔" } }
+      }
+    },
+    "widget_yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Yesterday" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Semalam" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "நேற்று" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "昨天" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "昨天" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

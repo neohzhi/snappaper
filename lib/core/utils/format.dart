@@ -50,6 +50,26 @@ String formatDocDate(DateTime d, {AppLocalizations? l10n, Locale? locale}) {
   return DateFormat.yMMMd(tag).format(d);
 }
 
+/// Formats the canonical English legal date string (e.g. "December 9, 2026")
+/// for the active locale, falling back to [englishDate] if parsing fails.
+String formatLegalDate(
+  String englishDate, {
+  AppLocalizations? l10n,
+  Locale? locale,
+}) {
+  final resolvedLocale =
+      locale ?? tryParseStoredLocale(l10n?.localeName) ?? const Locale('en');
+  try {
+    final parsed = DateFormat('MMMM d, y', 'en_US').tryParseStrict(englishDate);
+    if (parsed != null) {
+      return DateFormat.yMMMMd(safeDateLocale(resolvedLocale)).format(parsed);
+    }
+  } catch (_) {
+    // dateTimeSymbols is uninitialized in bare unit tests; keep original text.
+  }
+  return englishDate;
+}
+
 /// Localized plural page count ("1 page" / "3 pages").
 String pluralPages(int n, {AppLocalizations? l10n}) =>
     (l10n ?? lookupSafeAppLocalizations(null)).pageCount(n);

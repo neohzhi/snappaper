@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sp_widget_quick_label">Imbas pantas</string>
+    <string name="sp_widget_quick_desc">Imbas, import dan kad pengenalan sekali ketik.</string>
+    <string name="sp_widget_library_label">Pustaka</string>
+    <string name="sp_widget_library_desc">Bilangan dokumen dan pintasan.</string>
+
+    <string name="sp_widget_recent_label">Imbasan terkini</string>
+    <string name="sp_widget_recent_desc">Imbasan terkini anda, satu ketik untuk buka.</string>
+    <string name="sp_widget_scan">Imbas</string>
+    <string name="sp_widget_import">Import</string>
+    <string name="sp_widget_id">Kad ID</string>
+    <string name="sp_widget_pdf">Ke PDF</string>
+    <string name="sp_widget_scan_cd">Imbas dokumen</string>
+    <string name="sp_widget_import_cd">Import fail</string>
+    <string name="sp_widget_id_cd">Imbas kad pengenalan</string>
+    <string name="sp_widget_pdf_cd">Tukar gambar kepada PDF</string>
+    <string name="sp_widget_search_cd">Cari dokumen</string>
+
+    <string name="sp_widget_app_name">Snappaper</string>
+    <string name="sp_widget_untitled">Imbasan tanpa tajuk</string>
+    <string name="sp_widget_empty_subtitle">Belum ada imbasan</string>
+    <string name="sp_widget_empty_title">Imbas halaman pertama anda</string>
+    <string name="sp_widget_empty_meta">Ketik untuk buka kamera</string>
+    <string name="sp_widget_withheld_title">Buka Snappaper untuk muat imbasan</string>
+    <string name="sp_widget_withheld_meta">Ketik untuk tunjuk imbasan terkini</string>
+    <string name="sp_widget_last_scan">Imbasan terakhir · %1$s</string>
+    <string name="sp_widget_today">Hari ini</string>
+    <string name="sp_widget_yesterday">Semalam</string>
+    <string name="sp_widget_starred">berbintang</string>
+    <string name="sp_widget_stats_line">%1$s · %2$d berbintang</string>
+    <string name="sp_widget_row_meta">%1$s · %2$s</string>
+    <plurals name="sp_widget_documents">
+        <item quantity="other">dokumen</item>
+    </plurals>
+    <plurals name="sp_widget_documents_count">
+        <item quantity="other">%d dokumen</item>
+    </plurals>
+    <plurals name="sp_widget_pages">
+        <item quantity="other">%d halaman</item>
+    </plurals>
+
+    <string name="sp_shortcut_scan_short">Imbas</string>
+    <string name="sp_shortcut_scan_long">Imbas dokumen</string>
+    <string name="sp_shortcut_import_short">Import</string>
+    <string name="sp_shortcut_import_long">Import fail</string>
+    <string name="sp_shortcut_id_short">Kad ID</string>
+    <string name="sp_shortcut_id_long">Imbas kad pengenalan</string>
+
+    <!-- Sample content for the widget picker preview only. -->
+    <string name="sp_widget_preview_docs">dokumen</string>
+    <string name="sp_widget_preview_subtitle">Imbasan terakhir · Hari ini</string>
+    <string name="sp_widget_preview_row1">Perjanjian sewa</string>
+    <string name="sp_widget_preview_row1_meta">4 halaman · Hari ini</string>
+    <string name="sp_widget_preview_row2">Resit</string>
+    <string name="sp_widget_preview_row2_meta">1 halaman · Semalam</string>
+    <string name="sp_widget_preview_row3">Pas masuk pesawat</string>
+    <string name="sp_widget_preview_row3_meta">1 halaman · 3 Dis</string>
+</resources>

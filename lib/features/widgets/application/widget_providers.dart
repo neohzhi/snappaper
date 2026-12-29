@@ -68,11 +68,13 @@ final widgetSyncProvider = Provider<void>((ref) {
     final includeRecent = placed != null
         ? placed.contains(HomeWidgetKind.recent)
         : await bridge.recentWidgetPlaced();
+    final localeState = ref.read(localeProvider);
     await bridge.sync(
       WidgetSnapshot.fromDocuments(
         docs,
         includeRecent: includeRecent,
-        untitled: ref.read(localeProvider).l10n.widgetUntitledScan,
+        untitled: localeState.l10n.widgetUntitledScan,
+        localeTag: localeState.overrideLocale?.toLanguageTag(),
       ),
       force: useForce,
       placed: placed,

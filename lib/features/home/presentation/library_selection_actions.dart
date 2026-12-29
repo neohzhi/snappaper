@@ -96,7 +96,11 @@ class LibrarySelectionActions {
             files.add(
               ShareItem(
                 p,
-                FileShare.withExtension(d.title, 'pdf'),
+                FileShare.withExtension(
+                  d.title,
+                  'pdf',
+                  fallback: _l10n.defaultDocumentFileName,
+                ),
                 'application/pdf',
               ),
             );

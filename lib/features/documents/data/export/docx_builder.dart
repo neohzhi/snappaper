@@ -48,12 +48,19 @@ class DocxBuilder {
   /// Text of every paragraph in a .docx (formatting, tables and pictures are
   /// flattened to plain paragraphs). Enforces package/part size limits and
   /// decodes XML entities and attributes via `package:xml`.
-  static List<String> readParagraphs(Uint8List bytes) {
-    final archive = openOfficePackage(bytes, kind: 'Word');
+  static List<String> readParagraphs(
+    Uint8List bytes, {
+    OfficeMessages messages = const OfficeMessages(),
+  }) {
+    final archive = openOfficePackage(bytes, kind: 'Word', messages: messages);
     if (archive.findFile('word/document.xml') == null) {
       throw const FormatException('This is not a valid .docx file.');
     }
-    final xmlBytes = readOfficePartBytes(archive, 'word/document.xml');
+    final xmlBytes = readOfficePartBytes(
+      archive,
+      'word/document.xml',
+      messages: messages,
+    );
     final XmlDocument doc;
     try {
       doc = XmlDocument.parse(utf8.decode(xmlBytes, allowMalformed: true));

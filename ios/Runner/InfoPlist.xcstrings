@@ -1,0 +1,111 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper uses the camera to scan your documents."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper menggunakan kamera untuk mengimbas dokumen anda."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் ஆவணங்களை ஸ்கேன் செய்ய Snappaper கேமராவைப் பயன்படுத்துகிறது."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper 需要使用相机来扫描您的文档。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper 需要使用相機來掃描您的文件。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper saves your scanned pages to your photo library when you ask it to."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper menyimpan halaman imbasan anda ke pustaka foto apabila anda memintanya."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நீங்கள் கோரும்போது ஸ்கேன் செய்த பக்கங்களை Snappaper உங்கள் புகைப்பட நூலகத்தில் சேமிக்கும்."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当您选择保存时，Snappaper 会将扫描页面保存到您的照片图库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當您選擇儲存時，Snappaper 會將掃描頁面儲存到您的照片圖庫。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper lets you import photos from your library to scan."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper membolehkan anda mengimport foto daripada pustaka untuk diimbas."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஸ்கேன் செய்ய உங்கள் புகைப்பட நூலகத்திலிருந்து படங்களை இறக்குமதி செய்ய Snappaper அனுமதிக்கிறது."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper 需要访问您的照片图库以导入照片进行扫描。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snappaper 需要存取您的照片圖庫以匯入照片進行掃描。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

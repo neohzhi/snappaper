@@ -5,19 +5,37 @@ import 'package:flutter/services.dart';
 /// A file another app opened or shared with Snappaper, already copied into
 /// the app's own temporary storage (see IncomingFiles.kt).
 class IncomingFile {
-  const IncomingFile({required this.path, required this.name});
+  const IncomingFile({
+    required this.path,
+    required this.name,
+    this.isSharedText = false,
+  });
   final String path;
   final String name;
+  final bool isSharedText;
 }
 
-/// Everything from one "Open with" / "Share to": the files, and plain-language
-/// notes about files that could not be copied (too large, empty, unreadable).
+/// Structured error sent by the native side so Dart can localize it.
+class IncomingError {
+  const IncomingError({required this.code, this.name, this.limit});
+  final String code;
+  final String? name;
+  final int? limit;
+}
+
+/// Everything from one "Open with" / "Share to": the files, and notices or
+/// structured errors about files that could not be copied.
 class IncomingBatch {
-  const IncomingBatch({this.files = const [], this.notices = const []});
+  const IncomingBatch({
+    this.files = const [],
+    this.notices = const [],
+    this.errors = const [],
+  });
   final List<IncomingFile> files;
   final List<String> notices;
+  final List<IncomingError> errors;
 
-  bool get isEmpty => files.isEmpty && notices.isEmpty;
+  bool get isEmpty => files.isEmpty && notices.isEmpty && errors.isEmpty;
 
   /// Reads what the Android side sends. Anything malformed is skipped rather
   /// than guessed at; null when nothing usable is left.
@@ -25,18 +43,34 @@ class IncomingBatch {
     if (raw is! List) return null;
     final files = <IncomingFile>[];
     final notices = <String>[];
+    final errors = <IncomingError>[];
     for (final item in raw) {
       if (item is! Map) continue;
       final path = item['path'];
       final name = item['name'];
+      final errorCode = item['errorCode'];
       final error = item['error'];
       if (path is String && path.isNotEmpty && name is String) {
-        files.add(IncomingFile(path: path, name: name));
+        files.add(
+          IncomingFile(
+            path: path,
+            name: name,
+            isSharedText: item['sharedText'] == true,
+          ),
+        );
+      } else if (errorCode is String && errorCode.isNotEmpty) {
+        errors.add(
+          IncomingError(
+            code: errorCode,
+            name: name is String ? name : null,
+            limit: (item['limit'] as num?)?.toInt(),
+          ),
+        );
       } else if (error is String && error.isNotEmpty) {
         notices.add(error);
       }
     }
-    final batch = IncomingBatch(files: files, notices: notices);
+    final batch = IncomingBatch(files: files, notices: notices, errors: errors);
     return batch.isEmpty ? null : batch;
   }
 }

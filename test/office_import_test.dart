@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/features/documents/data/export/docx_builder.dart';
 import 'package:snappaper/features/documents/data/import/office_reader.dart';
 import 'package:snappaper/features/documents/data/office_pdf_builder.dart';
 
@@ -101,6 +104,25 @@ void main() {
             (e) => e.message,
             'message',
             contains('No text'),
+          ),
+        ),
+      );
+    });
+
+    test('DocxBuilder uses localized Word messages instead of PowerPoint', () {
+      final badBytes = Uint8List.fromList([0x01, 0x02, 0x03, 0x04]);
+      final msL10n = lookupSafeAppLocalizations(const Locale('ms'));
+      final messages = OfficeMessages.fromL10n(msL10n);
+      expect(
+        () => DocxBuilder.readParagraphs(badBytes, messages: messages),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              equals(msL10n.officeInvalidFile('Word')),
+              isNot(contains('PowerPoint')),
+            ),
           ),
         ),
       );

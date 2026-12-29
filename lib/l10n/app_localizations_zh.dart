@@ -2844,6 +2844,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String devMeasureFailed(String error) {
     return '测试失败：$error';
   }
+
+  @override
+  String incomingTooManyFiles(int count) {
+    return '仅打开了前 $count 个文件。';
+  }
+
+  @override
+  String incomingNotSharedAsFile(String name) {
+    return '“$name”不是以文件形式分享的，无法打开。';
+  }
+
+  @override
+  String incomingFileTooLarge(String name) {
+    return '“$name”超过 100 MB。';
+  }
+
+  @override
+  String incomingShareTooLarge(String name) {
+    return '“$name”将超出单次分享 300 MB 的上限。';
+  }
+
+  @override
+  String incomingCouldNotRead(String name) {
+    return '无法读取“$name”。';
+  }
+
+  @override
+  String get incomingSharedTextFailed => '无法打开分享的文本。';
+
+  @override
+  String get incomingSharedTextName => '共享文本';
+
+  @override
+  String get errorNotEnoughSpace => '存储空间不足';
+
+  @override
+  String get errorNoAppToOpen => '未找到可打开此文件的应用';
+
+  @override
+  String get errorFileNotFound => '找不到该文件';
+
+  @override
+  String get errorPermissionDenied => '权限被拒绝';
+
+  @override
+  String get errorNoFilePicker => '无法打开系统文件选择器';
+
+  @override
+  String get defaultDocumentFileName => '文档';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5684,4 +5733,53 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String devMeasureFailed(String error) {
     return '測試失敗：$error';
   }
+
+  @override
+  String incomingTooManyFiles(int count) {
+    return '僅開啟了前 $count 個檔案。';
+  }
+
+  @override
+  String incomingNotSharedAsFile(String name) {
+    return '「$name」並非以檔案形式分享，無法開啟。';
+  }
+
+  @override
+  String incomingFileTooLarge(String name) {
+    return '「$name」超過 100 MB。';
+  }
+
+  @override
+  String incomingShareTooLarge(String name) {
+    return '「$name」將超出單次分享 300 MB 的上限。';
+  }
+
+  @override
+  String incomingCouldNotRead(String name) {
+    return '無法讀取「$name」。';
+  }
+
+  @override
+  String get incomingSharedTextFailed => '無法開啟分享的文字。';
+
+  @override
+  String get incomingSharedTextName => '分享文字';
+
+  @override
+  String get errorNotEnoughSpace => '儲存空間不足';
+
+  @override
+  String get errorNoAppToOpen => '找不到可開啟此檔案的應用程式';
+
+  @override
+  String get errorFileNotFound => '找不到該檔案';
+
+  @override
+  String get errorPermissionDenied => '權限遭拒';
+
+  @override
+  String get errorNoFilePicker => '無法開啟系統檔案選擇器';
+
+  @override
+  String get defaultDocumentFileName => '文件';
 }

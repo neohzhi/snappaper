@@ -17,6 +17,7 @@ class WidgetSnapshot {
     required this.lastScanAt,
     required this.recent,
     this.recentShared = true,
+    this.localeTag,
   });
 
   static const int maxRecent = 10;
@@ -31,10 +32,15 @@ class WidgetSnapshot {
   /// False when titles were left out on purpose (no Recent scans widget placed).
   final bool recentShared;
 
+  /// Canonical BCP-47 tag when the user selected an explicit in-app language,
+  /// or `null` when following System Default.
+  final String? localeTag;
+
   factory WidgetSnapshot.fromDocuments(
     List<ScannedDocument> docs, {
     bool includeRecent = true,
     String untitled = WidgetSnapshot.untitled,
+    String? localeTag,
   }) {
     DateTime? last;
     var favorites = 0;
@@ -63,6 +69,7 @@ class WidgetSnapshot {
       lastScanAt: last,
       recent: recent,
       recentShared: includeRecent,
+      localeTag: localeTag,
     );
   }
 
@@ -84,6 +91,7 @@ class WidgetSnapshot {
     'favorites': favorites,
     if (lastScanAt != null) 'lastScanAt': lastScanAt!.millisecondsSinceEpoch,
     'recentShared': recentShared,
+    if (localeTag != null) 'locale': localeTag,
     'recent': [for (final r in recent) r.toJson()],
   };
 }

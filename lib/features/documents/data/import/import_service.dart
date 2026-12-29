@@ -83,11 +83,12 @@ class ImportService {
       case 'txt':
         return _viaPdf(title, onStatus, (pdf) async {
           final isTxt = ext == 'txt';
+          final messages = OfficeMessages.fromL10n(_l10n);
           final paragraphs = await Isolate.run(() async {
             final bytes = await File(path).readAsBytes();
             return isTxt
                 ? CsvReader.decode(bytes).split('\n')
-                : DocxBuilder.readParagraphs(bytes);
+                : DocxBuilder.readParagraphs(bytes, messages: messages);
           });
           await PdfTextBuilder.buildFromText(paragraphs, pdf, title: title);
         });

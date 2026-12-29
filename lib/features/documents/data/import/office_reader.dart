@@ -13,17 +13,23 @@ class OfficeMessages {
     this.partDamaged = 'Part of this file is damaged or too large to read.',
     this.powerPointEmpty = 'This PowerPoint file is empty or damaged.',
     this.excelEmpty = 'This Excel file is empty or damaged.',
+    this.wordEmpty = 'This Word file is empty or damaged.',
     this.powerPointPassword =
         'This PowerPoint file is password-protected or in an old format. '
         'Remove the password, or save it in the newer format, then try again.',
     this.excelPassword =
         'This Excel file is password-protected or in an old format. '
         'Remove the password, or save it in the newer format, then try again.',
+    this.wordPassword =
+        'This Word file is password-protected or in an old format. '
+        'Remove the password, or save it in the newer format, then try again.',
     this.powerPointInvalid = 'This is not a valid PowerPoint file.',
     this.excelInvalid = 'This is not a valid Excel file.',
+    this.wordInvalid = 'This is not a valid Word file.',
     this.powerPointDamaged =
         'This PowerPoint file is damaged and cannot be read.',
     this.excelDamaged = 'This Excel file is damaged and cannot be read.',
+    this.wordDamaged = 'This Word file is damaged and cannot be read.',
     this.noSlides = 'No slides were found in this presentation.',
     this.tooManySlidesTemplate =
         'This presentation has {count} slides; the limit is {max}.',
@@ -40,12 +46,16 @@ class OfficeMessages {
     partDamaged: l10n.officePartDamaged,
     powerPointEmpty: l10n.officePackageEmpty('PowerPoint'),
     excelEmpty: l10n.officePackageEmpty('Excel'),
+    wordEmpty: l10n.officePackageEmpty('Word'),
     powerPointPassword: l10n.officePasswordProtected('PowerPoint'),
     excelPassword: l10n.officePasswordProtected('Excel'),
+    wordPassword: l10n.officePasswordProtected('Word'),
     powerPointInvalid: l10n.officeInvalidFile('PowerPoint'),
     excelInvalid: l10n.officeInvalidFile('Excel'),
+    wordInvalid: l10n.officeInvalidFile('Word'),
     powerPointDamaged: l10n.officeDamagedFile('PowerPoint'),
     excelDamaged: l10n.officeDamagedFile('Excel'),
+    wordDamaged: l10n.officeDamagedFile('Word'),
     noSlides: l10n.officeNoSlides,
     tooManySlidesTemplate: l10n.officeTooManySlides(999991, 999992),
     noSlideText: l10n.officeNoSlideText,
@@ -58,12 +68,16 @@ class OfficeMessages {
   final String partDamaged;
   final String powerPointEmpty;
   final String excelEmpty;
+  final String wordEmpty;
   final String powerPointPassword;
   final String excelPassword;
+  final String wordPassword;
   final String powerPointInvalid;
   final String excelInvalid;
+  final String wordInvalid;
   final String powerPointDamaged;
   final String excelDamaged;
+  final String wordDamaged;
   final String noSlides;
   final String tooManySlidesTemplate;
   final String noSlideText;
@@ -192,9 +206,12 @@ Archive openOfficePackage(
   required String kind,
   OfficeMessages messages = const OfficeMessages(),
 }) {
-  final isExcel = kind == 'Excel';
   if (bytes.length < 4) {
-    throw StateError(isExcel ? messages.excelEmpty : messages.powerPointEmpty);
+    throw StateError(switch (kind) {
+      'Excel' => messages.excelEmpty,
+      'Word' => messages.wordEmpty,
+      _ => messages.powerPointEmpty,
+    });
   }
   final ole =
       bytes[0] == 0xD0 &&
@@ -202,21 +219,27 @@ Archive openOfficePackage(
       bytes[2] == 0x11 &&
       bytes[3] == 0xE0;
   if (ole) {
-    throw StateError(
-      isExcel ? messages.excelPassword : messages.powerPointPassword,
-    );
+    throw StateError(switch (kind) {
+      'Excel' => messages.excelPassword,
+      'Word' => messages.wordPassword,
+      _ => messages.powerPointPassword,
+    });
   }
   if (bytes[0] != 0x50 || bytes[1] != 0x4B) {
-    throw StateError(
-      isExcel ? messages.excelInvalid : messages.powerPointInvalid,
-    );
+    throw StateError(switch (kind) {
+      'Excel' => messages.excelInvalid,
+      'Word' => messages.wordInvalid,
+      _ => messages.powerPointInvalid,
+    });
   }
   try {
     return ZipDecoder().decodeBytes(bytes);
   } catch (_) {
-    throw StateError(
-      isExcel ? messages.excelDamaged : messages.powerPointDamaged,
-    );
+    throw StateError(switch (kind) {
+      'Excel' => messages.excelDamaged,
+      'Word' => messages.wordDamaged,
+      _ => messages.powerPointDamaged,
+    });
   }
 }
 

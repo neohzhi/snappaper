@@ -24,6 +24,8 @@ class WidgetStore(context: Context) {
         val recent: List<Recent>,
         /** False when Dart left the titles out on purpose (no Recent scans widget was placed). */
         val recentShared: Boolean = true,
+        /** Canonical BCP-47 tag when an explicit in-app language is chosen, or null for System Default. */
+        val localeTag: String? = null,
     ) {
         companion object {
             val EMPTY = Snapshot(0, 0, null, emptyList())
@@ -73,6 +75,7 @@ class WidgetStore(context: Context) {
             lastScanAt = if (o.has("lastScanAt") && !o.isNull("lastScanAt")) o.optLong("lastScanAt") else null,
             recent = list,
             recentShared = o.optBoolean("recentShared", true),
+            localeTag = o.optString("locale", "").takeIf { it.isNotBlank() },
         )
     } catch (_: Exception) {
         null

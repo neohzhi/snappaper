@@ -65,7 +65,7 @@ object IncomingFiles {
     /** Batches (one per intent) that arrived before Dart asked. Main thread only. */
     private val pending = mutableListOf<List<Map<String, Any?>>>()
 
-    private class TooLarge(message: String) : IOException(message)
+    private class TooLarge(val code: String) : IOException(code)
 
     fun register(messenger: BinaryMessenger) {
         // A new FlutterEngine always starts with Dart not yet ready.
@@ -122,7 +122,7 @@ object IncomingFiles {
                 batch.add(copyOne(appContext, uri, budget))
             }
             if (uris.size > MAX_FILES) {
-                batch.add(mapOf("error" to "Only the first $MAX_FILES files were opened."))
+                batch.add(mapOf("errorCode" to "too_many_files", "limit" to MAX_FILES))
             }
             if (text != null) batch.add(saveText(appContext, text))
             Handler(Looper.getMainLooper()).post { deliver(batch) }
@@ -187,7 +187,7 @@ object IncomingFiles {
         val resolver = ctx.contentResolver
         val name = fileNameFor(resolver, uri)
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
-            return failure(name, "“$name” was not shared as a file, so it cannot be opened.")
+            return failure(name, "not_content_uri")
         }
         var dir: File? = null
         return try {
@@ -201,16 +201,16 @@ object IncomingFiles {
             }
             if (written == 0L) {
                 dir.deleteRecursively()
-                failure(name, "“$name” is empty.")
+                failure(name, "empty_file")
             } else {
                 mapOf("path" to target.absolutePath, "name" to name)
             }
         } catch (e: TooLarge) {
             dir?.deleteRecursively()
-            failure(name, "“$name” ${e.message}.")
+            failure(name, e.code)
         } catch (e: Exception) {
             dir?.deleteRecursively()
-            failure(name, "“$name” could not be read (${e.message ?: e.javaClass.simpleName}).")
+            failure(name, "unreadable")
         }
     }
 
@@ -221,10 +221,10 @@ object IncomingFiles {
             dir = File(ctx.cacheDir, "incoming_${System.nanoTime()}").apply { mkdirs() }
             val target = File(dir, name)
             target.writeText(text.take(MAX_TEXT_CHARS), Charsets.UTF_8)
-            mapOf("path" to target.absolutePath, "name" to name)
+            mapOf("path" to target.absolutePath, "name" to name, "sharedText" to true)
         } catch (e: Exception) {
             dir?.deleteRecursively()
-            failure(name, "The shared text could not be opened.")
+            failure(name, "shared_text_failed")
         }
     }
 
@@ -236,15 +236,15 @@ object IncomingFiles {
             if (n < 0) break
             total += n
             budget[0] -= n.toLong()
-            if (total > MAX_FILE_BYTES) throw TooLarge("is larger than 100 MB")
-            if (budget[0] < 0) throw TooLarge("would go over the 300 MB limit for one share")
+            if (total > MAX_FILE_BYTES) throw TooLarge("file_too_large")
+            if (budget[0] < 0) throw TooLarge("share_too_large")
             out.write(buffer, 0, n)
         }
         return total
     }
 
-    private fun failure(name: String, message: String): Map<String, Any?> =
-        mapOf("name" to name, "error" to message)
+    private fun failure(name: String, code: String): Map<String, Any?> =
+        mapOf("name" to name, "errorCode" to code)
 
     private fun fileNameFor(resolver: ContentResolver, uri: Uri): String {
         val raw = displayNameOf(resolver, uri) ?: uri.lastPathSegment ?: "shared"

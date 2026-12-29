@@ -52,6 +52,7 @@ class HomeWidgetBridge {
 
   bool _groupSet = false;
   String? _lastSent;
+  String? _lastLocale;
   bool _recentPlaced = false;
 
   /// Whether the Recent scans widget is on a home screen. When the launcher
@@ -85,9 +86,13 @@ class HomeWidgetBridge {
       }
       final saved = await HomeWidget.saveWidgetData<String>(snapshotKey, json);
       if (saved != true) return;
+      final reloadQuick = force || snapshot.localeTag != _lastLocale;
       _lastSent = json;
-      const dynamicKinds = [HomeWidgetKind.library, HomeWidgetKind.recent];
-      for (final kind in dynamicKinds) {
+      _lastLocale = snapshot.localeTag;
+      final kinds = reloadQuick
+          ? HomeWidgetKind.values
+          : const [HomeWidgetKind.library, HomeWidgetKind.recent];
+      for (final kind in kinds) {
         if (placed != null && !placed.contains(kind)) continue;
         try {
           await HomeWidget.updateWidget(
@@ -110,6 +115,7 @@ class HomeWidgetBridge {
   /// and asks data-driven widgets to reload. Used by "Delete all my data".
   Future<void> clear() async {
     _lastSent = null;
+    _lastLocale = null;
     _recentPlaced = false;
     if (!homeWidgetsAvailable) return;
     try {
@@ -118,10 +124,7 @@ class HomeWidgetBridge {
         _groupSet = true;
       }
       await HomeWidget.saveWidgetData<String?>(snapshotKey, null);
-      for (final kind in const [
-        HomeWidgetKind.library,
-        HomeWidgetKind.recent,
-      ]) {
+      for (final kind in HomeWidgetKind.values) {
         try {
           await HomeWidget.updateWidget(
             qualifiedAndroidName: _android[kind],
