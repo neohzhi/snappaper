@@ -2515,7 +2515,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String privacyS3L1(String appName) {
-    return '$appName tiada akaun atau log masuk, tidak memaparkan iklan dan tidak mengandungi komponen iklan, analitik, laporan ranap atau atribusi. Ia tidak membina profil atau menjejak anda.';
+    return '$appName tiada akaun atau log masuk, tidak memaparkan iklan dan tidak mengandungi komponen pengiklanan, analitik, pelaporan ranap atau atribusi. Ia tidak membina profil tentang anda dan tidak menjejak anda merentas aplikasi atau laman web.';
   }
 
   @override
@@ -2528,7 +2528,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS4L2 =>
-      '• **Diagnostik:** Dokumentasi Google menyatakan SDK ML Kit boleh menghantar data diagnostik melalui HTTPS (pengeluar, model, versi OS, nama pakej, metrik prestasi dan pengecam pemasangan). Ini bukan kandungan dokumen anda.';
+      '• **Diagnostik:** Google mendokumentasikan bahawa SDK ML Kit boleh menghantar maklumat diagnostik kepada Google melalui HTTPS: maklumat peranti seperti pengeluar, model dan versi sistem pengendalian, maklumat aplikasi seperti nama pakej dan versi, metrik prestasi, serta pengecam bagi setiap pemasangan yang tidak bertujuan untuk mengenal pasti anda atau peranti anda. Ini bukan kandungan dokumen anda.';
 
   @override
   String privacyS4L3(String appName) {
@@ -2547,7 +2547,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS5L1 =>
-      'Widget menunjukkan bilangan dokumen, kegemaran dan tarikh imbasan terakhir. Widget \"Imbasan terkini\" turut memaparkan tajuk dan bilangan halaman di skrin utama. Jika tajuk sensitif, tukar namanya atau jangan tambah widget itu.';
+      'Widget menunjukkan bilangan dokumen anda, kegemaran anda dan tarikh imbasan terakhir. Widget \"Imbasan terkini\" turut memaparkan tajuk dan bilangan halaman dokumen terbaharu anda pada skrin utama, di mana orang lain mungkin melihatnya. Jika sesuatu tajuk sensitif, tukar nama dokumen itu atau jangan tambah widget tersebut.';
 
   @override
   String privacyS5L2(String appName) {
@@ -2571,7 +2571,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS7L1 =>
-      '• Dokumen disimpan sehingga anda memadamnya atau menyahpasang aplikasi. Salinan sementara mungkin kekal beberapa jam untuk fungsi Buat asal sebelum dipadam secara automatik.';
+      '• Dokumen disimpan sehingga anda memadamnya atau menyahpasang aplikasi. Memadam dokumen akan membuang failnya daripada aplikasi. Salinan yang boleh dipulihkan mungkin kekal dalam storan sementara selama beberapa jam supaya fungsi Buat asal berfungsi, kemudian dibersihkan secara automatik.';
 
   @override
   String get privacyS7L2 =>
@@ -2587,14 +2587,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS7L5 =>
-      '• Oleh kerana kami tidak menyimpan data anda pada sebarang pelayan, anda sendiri boleh mengurus dan memadam semuanya terus dalam aplikasi.';
+      '• Oleh sebab kami tidak menyimpan data tentang anda pada mana-mana pelayan, tiada apa-apa untuk kami akses, betulkan atau padam bagi pihak anda. Anda boleh melakukan semuanya sendiri dalam aplikasi.';
 
   @override
   String get privacyS8Title => 'Keselamatan';
 
   @override
   String privacyS8L1(String appName) {
-    return 'Dokumen anda berada dalam storan peribadi aplikasi yang dilindungi oleh sistem operasi telefon, kunci skrin dan penyulitan peranti. $appName tidak menambah penyulitan tambahan sendiri.';
+    return 'Dokumen anda berada dalam storan peribadi aplikasi, dilindungi oleh sistem pengendalian telefon anda dan, jika anda telah menetapkannya, kunci skrin serta penyulitan peranti. $appName tidak menambah penyulitannya sendiri.';
   }
 
   @override
@@ -2606,7 +2606,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String privacyS9L1(String appName) {
-    return '$appName tidak ditujukan kepada kanak-kanak di bawah 13 tahun dan kami tidak mengumpul maklumat peribadi dengan sengaja. Pengesahan 13 tahun ke atas ialah akuan sendiri; hanya jawapan ya disimpan.';
+    return '$appName tidak ditujukan kepada kanak-kanak di bawah 13 tahun, dan kami tidak mengumpul maklumat peribadi daripada sesiapa dengan sengaja. Aplikasi meminta anda mengesahkan bahawa anda berumur 13 tahun atau lebih. Jawapan itu ialah akuan sendiri: aplikasi tidak dapat menyemaknya dan hanya menyimpan jawapan ya anda, bukan umur atau tarikh lahir anda.';
   }
 
   @override
@@ -2614,7 +2614,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS10L1 =>
-      'Jika tingkah laku aplikasi berubah sehingga menjejaskan dasar ini, kami akan mengemas kini dasar ini sebelum keluaran dan tarikh \"Kemas Kini Terakhir\" berubah. Jika perubahan besar, aplikasi akan meminta persetujuan semula.';
+      'Jika tingkah laku aplikasi berubah sehingga menjejaskan dasar ini, contohnya dengan menambah ciri yang menghantar data keluar daripada peranti anda, kami akan mengemas kini dasar ini sebelum versi tersebut dikeluarkan dan mengubah tarikh \"Kemas Kini Terakhir\". Jika perubahan itu penting, aplikasi akan meminta anda menerima versi baharu sebelum meneruskan.';
 
   @override
   String get privacyS11Title => 'Maklumat Hubungan';
@@ -2643,7 +2643,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsIntro(String appName) {
-    return 'Selamat datang ke $appName. $appName diterbitkan oleh Neoh Kai Zhi, pembangun individu di Malaysia (\"kami\"). Sila baca Terma Perkhidmatan (\"Terma\") ini dengan teliti sebelum menggunakan aplikasi. Dengan menggunakan $appName, anda mengakui telah membaca dan memahami Terma ini. Jika tidak bersetuju, sila jangan gunakan aplikasi.';
+    return 'Selamat datang ke $appName. $appName diterbitkan oleh Neoh Kai Zhi, pembangun individu yang berpangkalan di Malaysia (\"kami\"). Sila baca Terma Perkhidmatan (\"Terma\") ini dengan teliti sebelum menggunakan aplikasi. Dengan memuat turun, mengakses atau menggunakan $appName, anda mengakui bahawa anda telah membaca dan memahami Terma ini. Jika anda tidak bersetuju dengan Terma ini, sila jangan gunakan aplikasi.';
   }
 
   @override
@@ -2651,7 +2651,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS1L1(String appName) {
-    return '$appName ialah pengimbas dokumen yang mengesan tepi, meluruskan, memperbaiki foto, mengecam teks, menambah tandatangan dan mengeksport PDF pada peranti anda. Tiada akaun atau awan. Diterbitkan oleh Neoh Kai Zhi.';
+    return '$appName ialah pengimbas dokumen. Ia mencari tepi halaman, meluruskan dan memperbaiki foto, mengecam teks, menambah tandatangan serta mengeksport PDF dan fail lain, semuanya pada peranti anda. Ia tiada akaun dan tiada perkhidmatan awan. Ia diterbitkan oleh Neoh Kai Zhi, pembangun individu.';
   }
 
   @override
@@ -2659,7 +2659,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS2L1(String appName) {
-    return 'Anda mestilah berumur sekurang-kurangnya 13 tahun untuk menggunakan $appName. Pengesahan ini ialah akuan sendiri yang tidak disahkan; hanya jawapan ya disimpan.';
+    return 'Anda mestilah berumur sekurang-kurangnya 13 tahun untuk menggunakan $appName. Aplikasi meminta anda mengesahkannya apabila anda mula-mula menerima Terma ini. Jawapan itu ialah akuan sendiri dan tidak disahkan, dan aplikasi hanya menyimpan jawapan ya anda, bukan umur atau tarikh lahir anda.';
   }
 
   @override
@@ -2697,7 +2697,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS5L1(String appName) {
-    return '$appName menyimpan dokumen hanya pada peranti anda dan mengecualikannya daripada sandaran. Jika telefon hilang, ditetapkan semula atau aplikasi dinyahpasang, dokumen tidak dapat dipulihkan. Eksport salinan penting.';
+    return '$appName menyimpan dokumen hanya pada peranti anda dan mengecualikannya daripada sandaran (lihat Dasar Privasi). Jika anda kehilangan, menetapkan semula atau menggantikan telefon, atau menyahpasang aplikasi, dokumen anda akan hilang dan tidak dapat dipulihkan. Eksport atau kongsi salinan apa-apa yang penting.';
   }
 
   @override
@@ -2721,12 +2721,12 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS7L1(String appName) {
-    return 'Anda boleh memasang dan menggunakan $appName untuk kegunaan peribadi atau perniagaan. Jangan salin, jual semula atau edar semula aplikasi ini.';
+    return 'Anda boleh memasang dan menggunakan $appName untuk kegunaan peribadi atau perniagaan anda sendiri. Jangan salin, jual semula atau edar semula aplikasi ini, atau membuang notis daripadanya, kecuali sebagaimana dibenarkan oleh undang-undang yang terpakai.';
   }
 
   @override
   String termsS7L2(String appName) {
-    return '$appName mengandungi komponen sumber terbuka pihak ketiga yang disenaraikan di Tetapan > Lesen sumber terbuka.';
+    return '$appName mengandungi komponen sumber terbuka pihak ketiga di bawah lesen masing-masing, disenaraikan dalam aplikasi di Tetapan > Lesen sumber terbuka.';
   }
 
   @override
@@ -2756,15 +2756,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS9L1(String appName) {
-    return 'Setakat maksimum yang dibenarkan oleh undang-undang, kami tidak bertanggungjawab atas sebarang kerugian akibat penggunaan aplikasi ini.';
+    return 'Setakat maksimum yang dibenarkan oleh undang-undang yang terpakai, kami tidak bertanggungjawab atas kerugian atau ganti rugi yang timbul daripada atau berkaitan dengan penggunaan anda, atau ketidakupayaan anda menggunakan, aplikasi ini.';
   }
 
   @override
-  String get termsS9L2 => 'Ini termasuk kerugian atau akibat daripada:';
+  String get termsS9L2 =>
+      'Ini termasuk, setakat yang dibenarkan oleh undang-undang, kerugian atau akibat yang timbul daripada:';
 
   @override
   String get termsS9L3 =>
-      '• Dokumen hilang, dipadam atau tidak dapat dipulihkan selepas peranti hilang, ditetapkan semula atau diganti.';
+      '• Dokumen yang hilang, dipadam atau tidak dapat dipulihkan, termasuk selepas peranti hilang, ditetapkan semula atau diganti.';
 
   @override
   String get termsS9L4 =>
@@ -2787,7 +2788,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS10L1(String appName) {
-    return 'Kami boleh mengubah suai, mengemas kini, menggantung atau menghentikan mana-mana ciri $appName pada bila-bila masa, dan kami tidak berkewajipan mengekalkan mana-mana ciri selama-lamanya.';
+    return 'Kami boleh mengubah suai, mengemas kini, menggantung, menyekat atau menghentikan mana-mana ciri atau fungsi $appName pada bila-bila masa, dan kami tidak berkewajipan mengekalkan mana-mana ciri tertentu selama-lamanya.';
   }
 
   @override
@@ -2799,7 +2800,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get termsS11L2 =>
-      'Jika perubahan besar berlaku, aplikasi akan meminta anda menerima versi baharu sebelum meneruskan.';
+      'Jika Terma berubah dengan cara yang penting, aplikasi akan meminta anda menerima versi baharu sebelum meneruskan, dan ia menyimpan rekod versi yang anda terima.';
 
   @override
   String termsS11L3(String appName) {
@@ -2808,6 +2809,10 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get termsS12Title => 'Undang-undang yang Mentadbir';
+
+  @override
+  String get termsS12L2 =>
+      'Terjemahan Terma ini dan Dasar Privasi disediakan untuk kemudahan. Jika terjemahan berbeza daripada versi bahasa Inggeris, versi bahasa Inggeris terpakai, melainkan undang-undang di tempat anda tinggal menetapkan sebaliknya.';
 
   @override
   String get termsS12L1 =>

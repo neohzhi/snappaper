@@ -4,6 +4,7 @@ import 'package:snappaper/app/app.dart';
 import 'package:snappaper/core/imaging/processing/page_model_setup.dart';
 import 'package:snappaper/app/providers/service_providers.dart';
 import 'package:snappaper/core/l10n/locale_engine.dart';
+import 'package:snappaper/features/legal/licenses_screen.dart';
 import 'package:snappaper/features/settings/application/developer_settings_controller.dart';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ SharedPreferences? _bootPrefs;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installErrorHandlers();
+  registerBundledFontLicenses();
   ErrorWidget.builder = _errorCard;
   // Draw behind the system bars; screens pad themselves with the insets.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));

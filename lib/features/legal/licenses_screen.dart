@@ -1,7 +1,44 @@
 import 'package:flutter/foundation.dart'
-    show LicenseEntry, LicenseParagraph, LicenseRegistry, visibleForTesting;
+    show
+        LicenseEntry,
+        LicenseEntryWithLineBreaks,
+        LicenseParagraph,
+        LicenseRegistry,
+        visibleForTesting,
+        ErrorDescription,
+        FlutterError,
+        FlutterErrorDetails;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
+
+bool _fontLicensesRegistered = false;
+
+/// Adds the bundled fonts to the licence list: they are assets, not packages,
+/// so Flutter does not collect their notice itself. Safe to call repeatedly.
+void registerBundledFontLicenses() {
+  if (_fontLicensesRegistered) return;
+  _fontLicensesRegistered = true;
+  LicenseRegistry.addLicense(() async* {
+    // A missing notice must not hide every other licence.
+    try {
+      final text = await rootBundle.loadString('assets/fonts/OFL.txt');
+      yield LicenseEntryWithLineBreaks(const <String>[
+        'Noto Sans',
+        'Noto Sans SC',
+      ], text);
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'snappaper',
+          context: ErrorDescription('while loading the font licence'),
+        ),
+      );
+    }
+  });
+}
 
 final RegExp _licenseHeading = RegExp(
   r'^(apache license|version\s*\d|mit license|bsd\b|gnu\b|the (mit|bsd|apache)|'
@@ -87,9 +124,24 @@ class _LicensesScreenState extends State<LicensesScreen> {
         child: FutureBuilder<GroupedLicenses>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
+            // A retry keeps the previous error until the new load ends, so
+            // the connection state is checked first.
+            if (snapshot.connectionState != ConnectionState.done) {
               return Center(
-                child: Padding(
+                child: Semantics(
+                  liveRegion: true,
+                  child: CircularProgressIndicator(
+                    semanticsLabel: l10n.commonLoading,
+                  ),
+                ),
+              );
+            }
+            final data = snapshot.data;
+            if (snapshot.hasError ||
+                data == null ||
+                (data.byPackage.isEmpty && data.other.isEmpty)) {
+              return Center(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -100,10 +152,18 @@ class _LicensesScreenState extends State<LicensesScreen> {
                         color: scheme.error,
                       ),
                       const SizedBox(height: 12),
-                      Text(l10n.licensesLoadError, textAlign: TextAlign.center),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.licensesLoadError,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => setState(() => _future = _load()),
+                        onPressed: () => setState(() {
+                          _future = _load();
+                        }),
                         icon: const Icon(Icons.refresh_rounded),
                         label: Text(l10n.commonTryAgain),
                       ),
@@ -111,10 +171,6 @@ class _LicensesScreenState extends State<LicensesScreen> {
                   ),
                 ),
               );
-            }
-            final data = snapshot.data;
-            if (data == null) {
-              return const Center(child: CircularProgressIndicator());
             }
             final rows = <(String, List<LicenseEntry>)>[
               for (final e in data.byPackage.entries) (e.key, e.value),

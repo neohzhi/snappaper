@@ -83,6 +83,8 @@ If you continue to use Snappaper after updated Terms have been made available, y
 
 These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
+Translations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.
+
 ## 13. Contact Information
 
 If you have questions, concerns, or feedback regarding these Terms of Service or the operation of Snappaper, please contact us at:

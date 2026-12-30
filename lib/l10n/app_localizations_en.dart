@@ -2821,6 +2821,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsS12Title => 'Governing Law';
 
   @override
+  String get termsS12L2 =>
+      'Translations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.';
+
+  @override
   String get termsS12L1 =>
       'These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.';
 

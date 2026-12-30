@@ -4586,6 +4586,12 @@ abstract class AppLocalizations {
   /// **'Governing Law'**
   String get termsS12Title;
 
+  /// Terms: which language version applies
+  ///
+  /// In en, this message translates to:
+  /// **'Translations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.'**
+  String get termsS12L2;
+
   /// Terms S12 L1
   ///
   /// In en, this message translates to:
