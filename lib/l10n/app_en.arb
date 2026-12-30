@@ -1445,10 +1445,6 @@
   "@chooseDocFromDevice": {
     "description": "Pick file from device CTA"
   },
-  "widgetUntitledScan": "Untitled scan",
-  "@widgetUntitledScan": {
-    "description": "Fallback title for untitled doc in widget"
-  },
   "widgetsScreenTitle": "Home screen widgets",
   "@widgetsScreenTitle": {
     "description": "Home widgets screen title"

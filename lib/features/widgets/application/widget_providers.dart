@@ -73,7 +73,6 @@ final widgetSyncProvider = Provider<void>((ref) {
       WidgetSnapshot.fromDocuments(
         docs,
         includeRecent: includeRecent,
-        untitled: localeState.l10n.widgetUntitledScan,
         localeTag: localeState.overrideLocale?.toLanguageTag(),
       ),
       force: useForce,

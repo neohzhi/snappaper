@@ -291,7 +291,6 @@
   "chooseDocMergeAction": "合併 {count} 份文件",
   "chooseDocPickTwoOrMore": "請選擇至少兩份",
   "chooseDocFromDevice": "從裝置選擇檔案",
-  "widgetUntitledScan": "未命名掃描檔",
   "widgetsScreenTitle": "主畫面小工具",
   "widgetQuickScan": "快速掃描",
   "widgetLibrary": "檔案庫",

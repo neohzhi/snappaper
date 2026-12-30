@@ -291,7 +291,6 @@
   "chooseDocMergeAction": "合并 {count} 份文档",
   "chooseDocPickTwoOrMore": "请选择至少两份",
   "chooseDocFromDevice": "从设备选择文件",
-  "widgetUntitledScan": "未命名扫描件",
   "widgetsScreenTitle": "主屏幕小组件",
   "widgetQuickScan": "快速扫描",
   "widgetLibrary": "文档库",

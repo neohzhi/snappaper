@@ -1023,9 +1023,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chooseDocFromDevice => '从设备选择文件';
 
   @override
-  String get widgetUntitledScan => '未命名扫描件';
-
-  @override
   String get widgetsScreenTitle => '主屏幕小组件';
 
   @override
@@ -3907,9 +3904,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get chooseDocFromDevice => '從裝置選擇檔案';
-
-  @override
-  String get widgetUntitledScan => '未命名掃描檔';
 
   @override
   String get widgetsScreenTitle => '主畫面小工具';

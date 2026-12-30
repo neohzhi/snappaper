@@ -1057,9 +1057,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chooseDocFromDevice => 'சாதனத்திலிருந்து கோப்பைத் தேர்';
 
   @override
-  String get widgetUntitledScan => 'தலைப்பில்லா ஸ்கேன்';
-
-  @override
   String get widgetsScreenTitle => 'முகப்புத் திரை விட்ஜெட்கள்';
 
   @override

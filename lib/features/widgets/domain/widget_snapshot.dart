@@ -22,7 +22,6 @@ class WidgetSnapshot {
 
   static const int maxRecent = 10;
   static const int maxTitleLength = 40;
-  static const String untitled = 'Untitled scan';
 
   final int total;
   final int favorites;
@@ -39,7 +38,6 @@ class WidgetSnapshot {
   factory WidgetSnapshot.fromDocuments(
     List<ScannedDocument> docs, {
     bool includeRecent = true,
-    String untitled = WidgetSnapshot.untitled,
     String? localeTag,
   }) {
     DateTime? last;
@@ -58,7 +56,7 @@ class WidgetSnapshot {
         for (final d in sorted.take(maxRecent))
           WidgetRecent(
             id: d.id,
-            title: cleanTitle(d.title, untitled: untitled),
+            title: cleanTitle(d.title),
             pages: d.pageCount,
             updatedAt: d.updatedAt,
           ),
@@ -73,14 +71,11 @@ class WidgetSnapshot {
     );
   }
 
-  /// One line, no stray whitespace, never empty, never longer than
-  /// [maxTitleLength] characters (counted in code points, not UTF-16 units).
-  static String cleanTitle(
-    String raw, {
-    String untitled = WidgetSnapshot.untitled,
-  }) {
+  /// One line, no stray whitespace, never longer than [maxTitleLength]
+  /// characters (counted in code points, not UTF-16 units). Blank stays empty:
+  /// the native widgets label it in their own language when they draw.
+  static String cleanTitle(String raw) {
     final flat = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (flat.isEmpty) return untitled;
     final runes = flat.runes.toList();
     if (runes.length <= maxTitleLength) return flat;
     return '${String.fromCharCodes(runes.take(maxTitleLength - 1)).trimRight()}\u2026';

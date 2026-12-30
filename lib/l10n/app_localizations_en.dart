@@ -1055,9 +1055,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseDocFromDevice => 'Choose file from device';
 
   @override
-  String get widgetUntitledScan => 'Untitled scan';
-
-  @override
   String get widgetsScreenTitle => 'Home screen widgets';
 
   @override

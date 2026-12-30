@@ -1054,9 +1054,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get chooseDocFromDevice => 'Pilih fail daripada peranti';
 
   @override
-  String get widgetUntitledScan => 'Imbasan tanpa tajuk';
-
-  @override
   String get widgetsScreenTitle => 'Widget skrin utama';
 
   @override

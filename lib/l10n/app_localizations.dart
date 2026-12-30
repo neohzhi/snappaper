@@ -1850,12 +1850,6 @@ abstract class AppLocalizations {
   /// **'Choose file from device'**
   String get chooseDocFromDevice;
 
-  /// Fallback title for untitled doc in widget
-  ///
-  /// In en, this message translates to:
-  /// **'Untitled scan'**
-  String get widgetUntitledScan;
-
   /// Home widgets screen title
   ///
   /// In en, this message translates to:

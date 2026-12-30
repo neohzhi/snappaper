@@ -98,8 +98,11 @@ void main() {
       );
     });
 
-    test('never empty', () {
-      expect(WidgetSnapshot.cleanTitle('  \n '), WidgetSnapshot.untitled);
+    test('blank stays empty for the widget to label', () {
+      expect(WidgetSnapshot.cleanTitle('  \n '), isEmpty);
+      final s = WidgetSnapshot.fromDocuments([_doc('a', title: '   ')]);
+      expect(s.recent.single.title, isEmpty);
+      expect((s.toJson()['recent']! as List).single, containsPair('title', ''));
     });
 
     test('shortens long titles without splitting an emoji', () {
