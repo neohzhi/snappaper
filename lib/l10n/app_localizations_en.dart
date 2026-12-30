@@ -2474,7 +2474,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String privacyIntro(String appName) {
-    return '$appName (\"we\", \"our\", or \"the app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia. This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.';
+    return '$appName (the \"app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia (\"we\", \"us\", or \"our\"). This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.';
   }
 
   @override
@@ -2505,8 +2505,7 @@ class AppLocalizationsEn extends AppLocalizations {
       '• A record of which version of these documents you accepted, and when; that you confirmed you are 13 or older (only that yes, never your age or birthdate); and whether you finished the intro.';
 
   @override
-  String get privacyS1L7 =>
-      'The developer cannot see, receive or recover any of this.';
+  String get privacyS1L7 => 'We cannot see, receive or recover any of this.';
 
   @override
   String get privacyS2Title => 'Permissions';
@@ -2553,8 +2552,7 @@ class AppLocalizationsEn extends AppLocalizations {
       '• **iPhone and iPad:** the operating system does not let an app switch its network access off, so ML Kit may send the diagnostics described above. Google describes its practices at developers.google.com/ml-kit/ios-data-disclosure and developers.google.com/ml-kit/android-data-disclosure.';
 
   @override
-  String get privacyS4L5 =>
-      'The developer does not receive any of this information.';
+  String get privacyS4L5 => 'We do not receive any of this information.';
 
   @override
   String get privacyS5Title => 'Home Screen Widgets';
@@ -2601,7 +2599,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyS7L5 =>
-      '• Because the developer holds no data about you on any server, there is nothing for the developer to access, correct or delete on your behalf. You can do all of that yourself in the app.';
+      '• Because we hold no data about you on any server, there is nothing for us to access, correct or delete on your behalf. You can do all of that yourself in the app.';
 
   @override
   String get privacyS8Title => 'Security';
@@ -2620,7 +2618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String privacyS9L1(String appName) {
-    return '$appName is not directed at children under 13, and it does not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.';
+    return '$appName is not directed at children under 13, and we do not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.';
   }
 
   @override
@@ -2628,14 +2626,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyS10L1 =>
-      'If the app\'s behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, the policy will be updated before that version is released and the \"Last Updated\" date will change. If the change matters, the app will ask you to accept the new version before you continue.';
+      'If the app\'s behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, we will update this policy before that version is released and change the \"Last Updated\" date. If the change matters, the app will ask you to accept the new version before you continue.';
 
   @override
   String get privacyS11Title => 'Contact Information';
 
   @override
   String get privacyS11L1 =>
-      'If you have questions about this Privacy Policy, please contact the developer at:';
+      'If you have questions about this Privacy Policy, please contact us at:';
 
   @override
   String get privacyS11L2 =>
@@ -2643,7 +2641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String privacyS11L3(String email) {
-    return '• **Developer Email:** $email';
+    return '• **Email:** $email';
   }
 
   @override
@@ -2657,7 +2655,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String termsIntro(String appName) {
-    return 'Welcome to $appName. Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using $appName, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.';
+    return 'Welcome to $appName. $appName is published by Neoh Kai Zhi, an individual developer based in Malaysia (\"we\", \"us\", or \"our\"). Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using $appName, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.';
   }
 
   @override
@@ -2681,7 +2679,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String termsS3L1(String appName) {
-    return 'You own your documents. $appName does not upload them, the developer receives no copy, and the developer claims no rights over them. You are responsible for the content you scan, store and share.';
+    return 'You own your documents. $appName does not upload them, we receive no copy, and we claim no rights over them. You are responsible for the content you scan, store and share.';
   }
 
   @override
@@ -2753,7 +2751,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get termsS8L2 => 'The developer does not guarantee that:';
+  String get termsS8L2 => 'We do not guarantee that:';
 
   @override
   String get termsS8L3 =>
@@ -2772,7 +2770,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String termsS9L1(String appName) {
-    return 'To the maximum extent permitted by applicable law, the developer of $appName will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.';
+    return 'To the maximum extent permitted by applicable law, we will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.';
   }
 
   @override
@@ -2792,7 +2790,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsS9L6 =>
-      '• Device, operating system or storage problems outside the developer\'s control.';
+      '• Device, operating system or storage problems outside our control.';
 
   @override
   String get termsS9L7 =>
@@ -2803,7 +2801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String termsS10L1(String appName) {
-    return 'The developer may modify, update, suspend, restrict, or discontinue any feature or functionality of $appName at any time, and is not obligated to maintain any particular feature indefinitely.';
+    return 'We may modify, update, suspend, restrict, or discontinue any feature or functionality of $appName at any time, and we are not obligated to maintain any particular feature indefinitely.';
   }
 
   @override
@@ -2827,18 +2825,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsS12L1 =>
-      'These Terms shall be governed by and construed in accordance with the laws of **Malaysia**, without regard to its conflict of law principles.';
-
-  @override
-  String get termsS12L2 =>
-      'Any rights or obligations that cannot legally be excluded or limited under Malaysian law will remain unaffected by these Terms.';
+      'These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.';
 
   @override
   String get termsS13Title => 'Contact Information';
 
   @override
   String termsS13L1(String appName) {
-    return 'If you have questions, concerns, or feedback regarding these Terms of Service or the operation of $appName, please contact the developer at:';
+    return 'If you have questions, concerns, or feedback regarding these Terms of Service or the operation of $appName, please contact us at:';
   }
 
   @override
@@ -2847,7 +2841,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String termsS13L3(String email) {
-    return '• **Developer Email:** $email';
+    return '• **Email:** $email';
   }
 
   @override

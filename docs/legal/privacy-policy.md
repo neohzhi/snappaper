@@ -1,8 +1,8 @@
 # Privacy Policy for Snappaper
 
-Last updated: December 9, 2026 (version 1)
+Last updated: December 30, 2026 (version 1)
 
-Snappaper ("we", "our", or "the app") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia. This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.
+Snappaper (the "app") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia ("we", "us", or "our"). This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.
 
 ## 1. What Stays on Your Device
 
@@ -14,7 +14,7 @@ Snappaper keeps the following in its private app storage on your phone:
 - Document titles, favourites and your settings, such as theme, camera options and sort order.
 - A record of which version of these documents you accepted, and when; that you confirmed you are 13 or older (only that yes, never your age or birthdate); and whether you finished the intro.
 
-The developer cannot see, receive or recover any of this.
+We cannot see, receive or recover any of this.
 
 ## 2. Permissions
 
@@ -34,7 +34,7 @@ Snappaper has no accounts or sign-in, shows no ads, and contains no advertising,
 - **Android:** release builds of Snappaper do not request network permission, so this diagnostic traffic cannot be sent.
 - **iPhone and iPad:** the operating system does not let an app switch its network access off, so ML Kit may send the diagnostics described above. Google describes its practices at developers.google.com/ml-kit/ios-data-disclosure and developers.google.com/ml-kit/android-data-disclosure.
 
-The developer does not receive any of this information.
+We do not receive any of this information.
 
 ## 5. Home Screen Widgets
 
@@ -54,7 +54,7 @@ Tapping the email button in the app opens your email app with a new message to t
 - Uninstalling the app deletes everything it stored.
 - The app's data is excluded from cloud and device backups on both Android and iOS. If you lose, reset or replace your phone, or uninstall the app, your scans cannot be restored. Export or share copies of anything you need to keep.
 - Settings, then "Delete all my data" removes all documents, signatures and settings from the app at once. That includes the record of your acceptance, so the app asks you to accept these documents again. It cannot be undone.
-- Because the developer holds no data about you on any server, there is nothing for the developer to access, correct or delete on your behalf. You can do all of that yourself in the app.
+- Because we hold no data about you on any server, there is nothing for us to access, correct or delete on your behalf. You can do all of that yourself in the app.
 
 ## 8. Security
 
@@ -64,17 +64,17 @@ Documents such as IDs are sensitive: use a screen lock and be careful where you 
 
 ## 9. Children
 
-Snappaper is not directed at children under 13, and it does not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.
+Snappaper is not directed at children under 13, and we do not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.
 
 ## 10. Changes to This Policy
 
-If the app's behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, the policy will be updated before that version is released and the "Last Updated" date will change. If the change matters, the app will ask you to accept the new version before you continue.
+If the app's behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, we will update this policy before that version is released and change the "Last Updated" date. If the change matters, the app will ask you to accept the new version before you continue.
 
 ## 11. Contact Information
 
-If you have questions about this Privacy Policy, please contact the developer at:
+If you have questions about this Privacy Policy, please contact us at:
 
 - **Publisher:** Neoh Kai Zhi (individual developer)
-- **Developer Email:** neohkaizhi.dev@gmail.com
+- **Email:** neohkaizhi.dev@gmail.com
 
 Please do not email scanned documents or other personal information.

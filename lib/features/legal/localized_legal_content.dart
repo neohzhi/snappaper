@@ -177,7 +177,7 @@ LegalDocument localizedTermsOfService(AppLocalizations l10n) => LegalDocument(
     LegalSection(
       number: '12',
       title: l10n.termsS12Title,
-      lines: [l10n.termsS12L1, l10n.termsS12L2],
+      lines: [l10n.termsS12L1],
     ),
     LegalSection(
       number: '13',

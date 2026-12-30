@@ -2481,7 +2481,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String privacyIntro(String appName) {
-    return '$appName (\"நாங்கள்\" அல்லது \"செயலி\") உங்கள் சாதனத்திலேயே இயங்கும் ஆவண ஸ்கேனர். இதை மலேசியாவைச் சேர்ந்த தனிப்பட்ட டெவலப்பர் Neoh Kai Zhi வெளியிடுகிறார். சுருக்கமாக: கணக்குகள், விளம்பரங்கள், பகுப்பாய்வு, கண்காணிப்பு அல்லது ஆவணங்களைப் பெறும் சேவையகம் இல்லை.';
+    return '$appName (\"செயலி\") உங்கள் சாதனத்திலேயே இயங்கும் ஆவண ஸ்கேனர். இதை மலேசியாவைச் சேர்ந்த தனிப்பட்ட டெவலப்பர் Neoh Kai Zhi (\"நாங்கள்\", \"எங்கள்\") வெளியிடுகிறார். சுருக்கமாக: கணக்குகள், விளம்பரங்கள், பகுப்பாய்வு, கண்காணிப்பு அல்லது ஆவணங்களைப் பெறும் சேவையகம் இல்லை.';
   }
 
   @override
@@ -2513,7 +2513,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyS1L7 =>
-      'இவற்றை டெவலப்பர் பார்க்கவோ, பெறவோ, மீட்கவோ முடியாது.';
+      'இவற்றை நாங்கள் பார்க்கவோ, பெறவோ, மீட்கவோ முடியாது.';
 
   @override
   String get privacyS2Title => 'அனுமதிகள்';
@@ -2561,7 +2561,7 @@ class AppLocalizationsTa extends AppLocalizations {
       '• **iPhone மற்றும் iPad:** இணைய அணுகலை முழுமையாக நிறுத்த முடியாது; எனவே ML Kit மேற்கண்ட தகவலை அனுப்பலாம். விவரங்கள்: developers.google.com/ml-kit/ios-data-disclosure மற்றும் developers.google.com/ml-kit/android-data-disclosure.';
 
   @override
-  String get privacyS4L5 => 'இந்தத் தகவல் எதுவும் டெவலப்பருக்குக் கிடைக்காது.';
+  String get privacyS4L5 => 'இந்தத் தகவல் எதுவும் எங்களுக்குக் கிடைக்காது.';
 
   @override
   String get privacyS5Title => 'முகப்புத் திரை விட்ஜெட்கள்';
@@ -2608,7 +2608,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyS7L5 =>
-      '• டெவலப்பரின் சேவையகத்தில் உங்கள் தரவு எதுவும் இல்லாததால் அனைத்தையும் நீங்களே செயலியில் நிர்வகிக்கலாம்.';
+      '• எங்கள் சேவையகத்தில் உங்கள் தரவு எதுவும் இல்லாததால் அனைத்தையும் நீங்களே செயலியில் நிர்வகிக்கலாம்.';
 
   @override
   String get privacyS8Title => 'பாதுகாப்பு';
@@ -2627,7 +2627,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String privacyS9L1(String appName) {
-    return '$appName 13 வயதுக்குட்பட்ட குழந்தைகளுக்கானது அல்ல; தனிப்பட்ட தகவலைச் சேகரிப்பதில்லை. 13+ உறுதிப்படுத்தல் சுய அறிவிப்பாகும்; \'ஆம்\' என்பது மட்டுமே சேமிக்கப்படும்.';
+    return '$appName 13 வயதுக்குட்பட்ட குழந்தைகளுக்கானது அல்ல; நாங்கள் யாருடைய தனிப்பட்ட தகவலையும் தெரிந்தே சேகரிப்பதில்லை. 13+ உறுதிப்படுத்தல் சுய அறிவிப்பாகும்; \'ஆம்\' என்பது மட்டுமே சேமிக்கப்படும்.';
   }
 
   @override
@@ -2635,14 +2635,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyS10L1 =>
-      'செயலியின் செயல்பாடு மாறினால் கொள்கை புதுப்பிக்கப்படும். முக்கிய மாற்றம் எனில் தொடரும் முன் மீண்டும் ஒப்புதல் கோரப்படும்.';
+      'செயலியின் செயல்பாடு மாறினால் வெளியீட்டிற்கு முன் இந்தக் கொள்கையை நாங்கள் புதுப்பிப்போம். முக்கிய மாற்றம் எனில் தொடரும் முன் மீண்டும் ஒப்புதல் கோரப்படும்.';
 
   @override
   String get privacyS11Title => 'தொடர்பு விவரம்';
 
   @override
   String get privacyS11L1 =>
-      'இந்தத் தனியுரிமைக் கொள்கை குறித்த கேள்விகளுக்குத் தொடர்பு கொள்ளவும்:';
+      'இந்தத் தனியுரிமைக் கொள்கை குறித்த கேள்விகளுக்கு எங்களைத் தொடர்பு கொள்ளவும்:';
 
   @override
   String get privacyS11L2 =>
@@ -2650,7 +2650,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String privacyS11L3(String email) {
-    return '• **டெவலப்பர் மின்னஞ்சல்:** $email';
+    return '• **மின்னஞ்சல்:** $email';
   }
 
   @override
@@ -2664,7 +2664,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String termsIntro(String appName) {
-    return '$appName-க்கு வரவேற்கிறோம். செயலியைப் பயன்படுத்துவதற்கு முன் இந்தச் சேவை விதிமுறைகளைக் கவனமாகப் படிக்கவும். நீங்கள் ஏற்காவிட்டால், செயலியைப் பயன்படுத்த வேண்டாம்.';
+    return '$appName-க்கு வரவேற்கிறோம். $appName செயலியை மலேசியாவைச் சேர்ந்த தனிப்பட்ட டெவலப்பர் Neoh Kai Zhi (\"நாங்கள்\", \"எங்கள்\") வெளியிடுகிறார். செயலியைப் பயன்படுத்துவதற்கு முன் இந்தச் சேவை விதிமுறைகளைக் கவனமாகப் படிக்கவும். நீங்கள் ஏற்காவிட்டால், செயலியைப் பயன்படுத்த வேண்டாம்.';
   }
 
   @override
@@ -2688,7 +2688,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String termsS3L1(String appName) {
-    return 'உங்கள் ஆவணங்களுக்கு நீங்களே உரிமையாளர். $appName எதையும் பதிவேற்றாது. நீங்கள் ஸ்கேன் செய்து பகிரும் உள்ளடக்கத்திற்கு நீங்களே பொறுப்பு.';
+    return 'உங்கள் ஆவணங்களுக்கு நீங்களே உரிமையாளர். $appName எதையும் பதிவேற்றாது; நாங்கள் எந்த நகலையும் பெறுவதில்லை, எந்த உரிமையையும் கோருவதில்லை. நீங்கள் ஸ்கேன் செய்து பகிரும் உள்ளடக்கத்திற்கு நீங்களே பொறுப்பு.';
   }
 
   @override
@@ -2760,7 +2760,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get termsS8L2 => 'டெவலப்பர் உத்தரவாதம் அளிக்காதவை:';
+  String get termsS8L2 => 'நாங்கள் உத்தரவாதம் அளிக்காதவை:';
 
   @override
   String get termsS8L3 =>
@@ -2778,7 +2778,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String termsS9L1(String appName) {
-    return 'சட்டம் அனுமதிக்கும் வரம்பிற்குள், $appName பயன்பாட்டினால் ஏற்படும் இழப்புகளுக்கு டெவலப்பர் பொறுப்பல்ல.';
+    return 'சட்டம் அனுமதிக்கும் வரம்பிற்குள், $appName பயன்பாட்டினால் ஏற்படும் இழப்புகளுக்கு நாங்கள் பொறுப்பல்ல.';
   }
 
   @override
@@ -2795,7 +2795,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get termsS9L5 => '• மற்ற செயலி அல்லது நபருடன் பகிர்வது.';
 
   @override
-  String get termsS9L6 => '• சாதனம், OS அல்லது சேமிப்பகக் கோளாறுகள்.';
+  String get termsS9L6 =>
+      '• எங்கள் கட்டுப்பாட்டிற்கு அப்பாற்பட்ட சாதனம், OS அல்லது சேமிப்பகக் கோளாறுகள்.';
 
   @override
   String get termsS9L7 =>
@@ -2806,7 +2807,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String termsS10L1(String appName) {
-    return '$appName-இன் எந்த அம்சத்தையும் மாற்ற, புதுப்பிக்க அல்லது நிறுத்த டெவலப்பருக்கு உரிமை உண்டு.';
+    return '$appName-இன் எந்த அம்சத்தையும் மாற்ற, புதுப்பிக்க அல்லது நிறுத்த எங்களுக்கு உரிமை உண்டு; எந்த அம்சத்தையும் நிரந்தரமாகப் பராமரிக்க வேண்டிய கட்டாயம் எங்களுக்கு இல்லை.';
   }
 
   @override
@@ -2830,18 +2831,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get termsS12L1 =>
-      'இந்த விதிமுறைகள் **மலேசியா**வின் சட்டங்களுக்கு உட்பட்டவை.';
-
-  @override
-  String get termsS12L2 =>
-      'மலேசியச் சட்டப்படி விலக்க முடியாத உரிமைகள் பாதிக்கப்படாது.';
+      'உங்கள் சொந்த நாட்டின் கட்டாய நுகர்வோர் பாதுகாப்புச் சட்டங்கள் இதனை மீறி உங்களுக்கு கூடுதல் உரிமைகளை வழங்கும் இடங்களைத் தவிர, இந்த விதிமுறைகள் மலேசியாவின் சட்டங்களால் நிர்வகிக்கப்படுகின்றன.';
 
   @override
   String get termsS13Title => 'தொடர்பு விவரம்';
 
   @override
   String termsS13L1(String appName) {
-    return 'இந்த விதிமுறைகள் அல்லது $appName குறித்த கேள்விகளுக்குத் தொடர்பு கொள்ளவும்:';
+    return 'இந்த விதிமுறைகள் அல்லது $appName குறித்த கேள்விகளுக்கு எங்களைத் தொடர்பு கொள்ளவும்:';
   }
 
   @override
@@ -2850,7 +2847,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String termsS13L3(String email) {
-    return '• **டெவலப்பர் மின்னஞ்சல்:** $email';
+    return '• **மின்னஞ்சல்:** $email';
   }
 
   @override

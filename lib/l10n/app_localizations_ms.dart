@@ -2464,7 +2464,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String privacyIntro(String appName) {
-    return '$appName (\"kami\" atau \"aplikasi\") ialah pengimbas dokumen yang berfungsi pada peranti anda. Ia diterbitkan oleh Neoh Kai Zhi, pembangun individu di Malaysia. Dasar Privasi ini menerangkan cara aplikasi mengendalikan maklumat anda. Ringkasnya: tiada akaun, tiada iklan, tiada analitik, tiada penjejakan dan tiada pelayan yang menerima dokumen anda.';
+    return '$appName (\"aplikasi\") ialah pengimbas dokumen yang berfungsi pada peranti anda. Ia diterbitkan oleh Neoh Kai Zhi, pembangun individu di Malaysia (\"kami\"). Dasar Privasi ini menerangkan cara aplikasi mengendalikan maklumat anda. Ringkasnya: tiada akaun, tiada iklan, tiada analitik, tiada penjejakan dan tiada pelayan yang menerima dokumen anda.';
   }
 
   @override
@@ -2496,7 +2496,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS1L7 =>
-      'Pembangun tidak dapat melihat, menerima atau memulihkan mana-mana maklumat ini.';
+      'Kami tidak dapat melihat, menerima atau memulihkan mana-mana maklumat ini.';
 
   @override
   String get privacyS2Title => 'Kebenaran';
@@ -2543,7 +2543,7 @@ class AppLocalizationsMs extends AppLocalizations {
       '• **iPhone dan iPad:** sistem operasi tidak membenarkan aplikasi mematikan rangkaian, jadi ML Kit mungkin menghantar diagnostik di atas. Maklumat lanjut di developers.google.com/ml-kit/ios-data-disclosure dan developers.google.com/ml-kit/android-data-disclosure.';
 
   @override
-  String get privacyS4L5 => 'Pembangun tidak menerima mana-mana maklumat ini.';
+  String get privacyS4L5 => 'Kami tidak menerima mana-mana maklumat ini.';
 
   @override
   String get privacyS5Title => 'Widget Skrin Utama';
@@ -2590,7 +2590,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS7L5 =>
-      '• Oleh kerana pembangun tidak menyimpan data anda pada sebarang pelayan, anda sendiri boleh mengurus dan memadam semuanya terus dalam aplikasi.';
+      '• Oleh kerana kami tidak menyimpan data anda pada sebarang pelayan, anda sendiri boleh mengurus dan memadam semuanya terus dalam aplikasi.';
 
   @override
   String get privacyS8Title => 'Keselamatan';
@@ -2609,7 +2609,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String privacyS9L1(String appName) {
-    return '$appName tidak ditujukan kepada kanak-kanak di bawah 13 tahun dan tidak mengumpul maklumat peribadi dengan sengaja. Pengesahan 13 tahun ke atas ialah akuan sendiri; hanya jawapan ya disimpan.';
+    return '$appName tidak ditujukan kepada kanak-kanak di bawah 13 tahun dan kami tidak mengumpul maklumat peribadi dengan sengaja. Pengesahan 13 tahun ke atas ialah akuan sendiri; hanya jawapan ya disimpan.';
   }
 
   @override
@@ -2617,14 +2617,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyS10L1 =>
-      'Jika tingkah laku aplikasi berubah sehingga menjejaskan dasar ini, ia akan dikemas kini sebelum keluaran dan tarikh \"Kemas Kini Terakhir\" berubah. Jika perubahan besar, aplikasi akan meminta persetujuan semula.';
+      'Jika tingkah laku aplikasi berubah sehingga menjejaskan dasar ini, kami akan mengemas kini dasar ini sebelum keluaran dan tarikh \"Kemas Kini Terakhir\" berubah. Jika perubahan besar, aplikasi akan meminta persetujuan semula.';
 
   @override
   String get privacyS11Title => 'Maklumat Hubungan';
 
   @override
   String get privacyS11L1 =>
-      'Jika anda mempunyai soalan mengenai Dasar Privasi ini, hubungi pembangun di:';
+      'Jika anda mempunyai soalan mengenai Dasar Privasi ini, hubungi kami di:';
 
   @override
   String get privacyS11L2 =>
@@ -2632,7 +2632,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String privacyS11L3(String email) {
-    return '• **E-mel Pembangun:** $email';
+    return '• **E-mel:** $email';
   }
 
   @override
@@ -2646,7 +2646,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsIntro(String appName) {
-    return 'Selamat datang ke $appName. Sila baca Terma Perkhidmatan (\"Terma\") ini dengan teliti sebelum menggunakan aplikasi. Dengan menggunakan $appName, anda mengakui telah membaca dan memahami Terma ini. Jika tidak bersetuju, sila jangan gunakan aplikasi.';
+    return 'Selamat datang ke $appName. $appName diterbitkan oleh Neoh Kai Zhi, pembangun individu di Malaysia (\"kami\"). Sila baca Terma Perkhidmatan (\"Terma\") ini dengan teliti sebelum menggunakan aplikasi. Dengan menggunakan $appName, anda mengakui telah membaca dan memahami Terma ini. Jika tidak bersetuju, sila jangan gunakan aplikasi.';
   }
 
   @override
@@ -2670,7 +2670,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS3L1(String appName) {
-    return 'Anda memiliki dokumen anda. $appName tidak memuat naiknya dan pembangun tidak menuntut sebarang hak. Anda bertanggungjawab ke atas kandungan yang diimbas, disimpan dan dikongsi.';
+    return 'Anda memiliki dokumen anda. $appName tidak memuat naiknya, kami tidak menerima salinan dan kami tidak menuntut sebarang hak. Anda bertanggungjawab ke atas kandungan yang diimbas, disimpan dan dikongsi.';
   }
 
   @override
@@ -2741,7 +2741,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get termsS8L2 => 'Pembangun tidak menjamin bahawa:';
+  String get termsS8L2 => 'Kami tidak menjamin bahawa:';
 
   @override
   String get termsS8L3 => '• Aplikasi ini akan memenuhi keperluan khusus anda.';
@@ -2759,7 +2759,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS9L1(String appName) {
-    return 'Setakat maksimum yang dibenarkan oleh undang-undang, pembangun $appName tidak bertanggungjawab atas sebarang kerugian akibat penggunaan aplikasi ini.';
+    return 'Setakat maksimum yang dibenarkan oleh undang-undang, kami tidak bertanggungjawab atas sebarang kerugian akibat penggunaan aplikasi ini.';
   }
 
   @override
@@ -2779,7 +2779,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get termsS9L6 =>
-      '• Masalah peranti, sistem operasi atau storan di luar kawalan pembangun.';
+      '• Masalah peranti, sistem operasi atau storan di luar kawalan kami.';
 
   @override
   String get termsS9L7 =>
@@ -2790,7 +2790,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS10L1(String appName) {
-    return 'Pembangun boleh mengubah suai, mengemas kini, menggantung atau menghentikan mana-mana ciri $appName pada bila-bila masa.';
+    return 'Kami boleh mengubah suai, mengemas kini, menggantung atau menghentikan mana-mana ciri $appName pada bila-bila masa, dan kami tidak berkewajipan mengekalkan mana-mana ciri selama-lamanya.';
   }
 
   @override
@@ -2814,18 +2814,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get termsS12L1 =>
-      'Terma ini ditadbir oleh undang-undang **Malaysia**, tanpa mengambil kira prinsip konflik undang-undang.';
-
-  @override
-  String get termsS12L2 =>
-      'Sebarang hak atau kewajipan yang tidak boleh dikecualikan di bawah undang-undang Malaysia kekal tidak terjejas.';
+      'Terma ini ditadbir oleh undang-undang Malaysia, kecuali apabila undang-undang perlindungan pengguna mandatori di negara anda sendiri mengatasi perkara ini dan memberi anda hak tambahan.';
 
   @override
   String get termsS13Title => 'Maklumat Hubungan';
 
   @override
   String termsS13L1(String appName) {
-    return 'Jika anda mempunyai soalan atau maklum balas tentang Terma Perkhidmatan atau $appName, hubungi pembangun di:';
+    return 'Jika anda mempunyai soalan atau maklum balas tentang Terma Perkhidmatan atau $appName, hubungi kami di:';
   }
 
   @override
@@ -2833,7 +2829,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String termsS13L3(String email) {
-    return '• **E-mel Pembangun:** $email';
+    return '• **E-mel:** $email';
   }
 
   @override

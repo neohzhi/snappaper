@@ -2372,7 +2372,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String privacyIntro(String appName) {
-    return '$appName（“我们”或“本应用”）是一款完全在您设备上运行的文档扫描应用，由马来西亚个人开发者 Neoh Kai Zhi 发布。简言之：无账号、无广告、无分析、无追踪，也没有任何接收您文档的服务器。';
+    return '$appName（“本应用”）是一款完全在您设备上运行的文档扫描应用，由马来西亚个人开发者 Neoh Kai Zhi（“我们”）发布。简言之：无账号、无广告、无分析、无追踪，也没有任何接收您文档的服务器。';
   }
 
   @override
@@ -2400,7 +2400,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '• 您接受条款与政策的版本及时间、年满 13 岁的确认（仅记录“是”，绝不记录年龄或出生日期）以及是否完成介绍。';
 
   @override
-  String get privacyS1L7 => '开发者无法查看、接收或恢复上述任何内容。';
+  String get privacyS1L7 => '我们无法查看、接收或恢复上述任何内容。';
 
   @override
   String get privacyS2Title => '应用权限';
@@ -2445,7 +2445,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '• **iPhone 与 iPad：** 操作系统不允许应用关闭网络访问，因此 ML Kit 可能发送上述诊断信息。详情请参阅 developers.google.com/ml-kit/ios-data-disclosure 和 developers.google.com/ml-kit/android-data-disclosure。';
 
   @override
-  String get privacyS4L5 => '开发者不会收到上述任何信息。';
+  String get privacyS4L5 => '我们不会收到上述任何信息。';
 
   @override
   String get privacyS5Title => '主屏幕小组件';
@@ -2488,7 +2488,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyS7L4 => '• 在“设置”中点击“删除我的所有数据”将立即清除所有文档、签名、设置及条款同意记录，且无法撤销。';
 
   @override
-  String get privacyS7L5 => '• 由于开发者不在任何服务器上存储您的数据，您可直接在应用内自行访问、修改或删除所有数据。';
+  String get privacyS7L5 => '• 由于我们不在任何服务器上存储您的数据，您可直接在应用内自行访问、修改或删除所有数据。';
 
   @override
   String get privacyS8Title => '安全性';
@@ -2506,7 +2506,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String privacyS9L1(String appName) {
-    return '$appName 不面向 13 岁以下儿童，也不会刻意收集任何人的个人信息。年满 13 周岁的确认属用户自行声明，本应用仅记录“是”，不收集年龄或出生日期。';
+    return '$appName 不面向 13 岁以下儿童，我们也不会刻意收集任何人的个人信息。年满 13 周岁的确认属用户自行声明，本应用仅记录“是”，不收集年龄或出生日期。';
   }
 
   @override
@@ -2520,14 +2520,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyS11Title => '联系方式';
 
   @override
-  String get privacyS11L1 => '如您对本隐私政策有任何疑问，请联系开发者：';
+  String get privacyS11L1 => '如您对本隐私政策有任何疑问，请联系我们：';
 
   @override
   String get privacyS11L2 => '• **发布者：** Neoh Kai Zhi（个人开发者）';
 
   @override
   String privacyS11L3(String email) {
-    return '• **开发者邮箱：** $email';
+    return '• **邮箱：** $email';
   }
 
   @override
@@ -2540,7 +2540,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String termsIntro(String appName) {
-    return '欢迎使用 $appName。使用前请仔细阅读本服务条款（“条款”）。下载、访问或使用 $appName 即表示您已阅读并理解本条款。如不同意，请勿使用本应用。';
+    return '欢迎使用 $appName。$appName 由马来西亚个人开发者 Neoh Kai Zhi（“我们”）发布。使用前请仔细阅读本服务条款（“条款”）。下载、访问或使用 $appName 即表示您已阅读并理解本条款。如不同意，请勿使用本应用。';
   }
 
   @override
@@ -2564,7 +2564,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String termsS3L1(String appName) {
-    return '您拥有自己文档的全部权利。$appName 不会上传文档，开发者也不主张任何权利。您须对所扫描、存储和分享的内容自行负责。';
+    return '您拥有自己文档的全部权利。$appName 不会上传文档，我们不会获取副本，也不主张任何权利。您须对所扫描、存储和分享的内容自行负责。';
   }
 
   @override
@@ -2632,7 +2632,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get termsS8L2 => '开发者不保证：';
+  String get termsS8L2 => '我们不保证：';
 
   @override
   String get termsS8L3 => '• 本应用能满足您的特定需求。';
@@ -2648,7 +2648,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String termsS9L1(String appName) {
-    return '在适用法律允许的最大范围内，$appName 开发者不对因使用或无法使用本应用而产生的任何损失或损害承担责任。';
+    return '在适用法律允许的最大范围内，我们不对因使用或无法使用本应用而产生的任何损失或损害承担责任。';
   }
 
   @override
@@ -2664,7 +2664,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get termsS9L5 => '• 将文档分享给其他应用或他人。';
 
   @override
-  String get termsS9L6 => '• 超出开发者控制范围的设备、系统或存储问题。';
+  String get termsS9L6 => '• 超出我们控制范围的设备、系统或存储问题。';
 
   @override
   String get termsS9L7 => '本条款无意排除或限制任何依法不得排除或限制的责任或法定权利。';
@@ -2674,7 +2674,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String termsS10L1(String appName) {
-    return '开发者可随时修改、更新、暂停、限制或停止 $appName 的任何功能，无义务永久维护特定功能。';
+    return '我们可随时修改、更新、暂停、限制或停止 $appName 的任何功能，无义务永久维护特定功能。';
   }
 
   @override
@@ -2695,17 +2695,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get termsS12Title => '适用法律';
 
   @override
-  String get termsS12L1 => '本条款受**马来西亚**法律管辖并依其解释，不适用其法律冲突原则。';
-
-  @override
-  String get termsS12L2 => '马来西亚法律下依法不得排除或限制的任何权利或义务不受本条款影响。';
+  String get termsS12L1 =>
+      '本条款受马来西亚法律管辖，但您所在国家/地区的强制性消费者保护法律优先适用并赋予您额外权利的情况除外。';
 
   @override
   String get termsS13Title => '联系方式';
 
   @override
   String termsS13L1(String appName) {
-    return '如您对本服务条款或 $appName 有任何疑问或反馈，请联系开发者：';
+    return '如您对本服务条款或 $appName 有任何疑问或反馈，请联系我们：';
   }
 
   @override
@@ -2713,7 +2711,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String termsS13L3(String email) {
-    return '• **开发者邮箱：** $email';
+    return '• **邮箱：** $email';
   }
 
   @override
@@ -5260,7 +5258,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String privacyIntro(String appName) {
-    return '$appName（「我們」或「本應用程式」）是一款完全在您裝置上執行的文件掃描應用程式，由馬來西亞個人開發者 Neoh Kai Zhi 發布。簡言之：無帳號、無廣告、無分析、無追蹤，也沒有任何接收您文件的伺服器。';
+    return '$appName（「本應用程式」）是一款完全在您裝置上執行的文件掃描應用程式，由馬來西亞個人開發者 Neoh Kai Zhi（「我們」）發布。簡言之：無帳號、無廣告、無分析、無追蹤，也沒有任何接收您文件的伺服器。';
   }
 
   @override
@@ -5288,7 +5286,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '• 您接受條款與政策的版本及時間、年滿 13 歲的確認（僅記錄「是」，絕不記錄年齡或出生日期）以及是否完成介紹。';
 
   @override
-  String get privacyS1L7 => '開發者無法檢視、接收或恢復上述任何內容。';
+  String get privacyS1L7 => '我們無法檢視、接收或恢復上述任何內容。';
 
   @override
   String get privacyS2Title => '應用程式權限';
@@ -5333,7 +5331,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '• **iPhone 與 iPad：** 作業系統不允許應用程式關閉網路存取，因此 ML Kit 可能傳送上述診斷資訊。詳情請參閱 developers.google.com/ml-kit/ios-data-disclosure 與 developers.google.com/ml-kit/android-data-disclosure。';
 
   @override
-  String get privacyS4L5 => '開發者不會收到上述任何資訊。';
+  String get privacyS4L5 => '我們不會收到上述任何資訊。';
 
   @override
   String get privacyS5Title => '主畫面小工具';
@@ -5376,7 +5374,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get privacyS7L4 => '• 在「設定」中點擊「刪除我的所有資料」將立即清除所有文件、簽名、設定及條款同意紀錄，且無法復原。';
 
   @override
-  String get privacyS7L5 => '• 由於開發者不在任何伺服器上儲存您的資料，您可直接在應用程式內自行存取、修改或刪除所有資料。';
+  String get privacyS7L5 => '• 由於我們不在任何伺服器上儲存您的資料，您可直接在應用程式內自行存取、修改或刪除所有資料。';
 
   @override
   String get privacyS8Title => '安全性';
@@ -5395,7 +5393,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String privacyS9L1(String appName) {
-    return '$appName 不面向 13 歲以下兒童，也不會刻意收集任何人的個人資訊。年滿 13 歲的確認屬使用者自行聲明，本應用程式僅記錄「是」，不收集年齡或出生日期。';
+    return '$appName 不面向 13 歲以下兒童，我們也不會刻意收集任何人的個人資訊。年滿 13 歲的確認屬使用者自行聲明，本應用程式僅記錄「是」，不收集年齡或出生日期。';
   }
 
   @override
@@ -5409,14 +5407,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get privacyS11Title => '聯絡方式';
 
   @override
-  String get privacyS11L1 => '如您對本隱私權政策有任何疑問，請聯絡開發者：';
+  String get privacyS11L1 => '如您對本隱私權政策有任何疑問，請聯絡我們：';
 
   @override
   String get privacyS11L2 => '• **發布者：** Neoh Kai Zhi（個人開發者）';
 
   @override
   String privacyS11L3(String email) {
-    return '• **開發者信箱：** $email';
+    return '• **信箱：** $email';
   }
 
   @override
@@ -5429,7 +5427,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String termsIntro(String appName) {
-    return '歡迎使用 $appName。使用前請仔細閱讀本服務條款（「條款」）。下載、存取或使用 $appName 即表示您已閱讀並理解本條款。如不同意，請勿使用本應用程式。';
+    return '歡迎使用 $appName。$appName 由馬來西亞個人開發者 Neoh Kai Zhi（「我們」）發布。使用前請仔細閱讀本服務條款（「條款」）。下載、存取或使用 $appName 即表示您已閱讀並理解本條款。如不同意，請勿使用本應用程式。';
   }
 
   @override
@@ -5453,7 +5451,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String termsS3L1(String appName) {
-    return '您擁有自己文件的全部權利。$appName 不會上傳文件，開發者也不主張任何權利。您須對所掃描、儲存和分享的內容自行負責。';
+    return '您擁有自己文件的全部權利。$appName 不會上傳文件，我們不會取得副本，也不主張任何權利。您須對所掃描、儲存和分享的內容自行負責。';
   }
 
   @override
@@ -5521,7 +5519,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get termsS8L2 => '開發者不保證：';
+  String get termsS8L2 => '我們不保證：';
 
   @override
   String get termsS8L3 => '• 本應用程式能滿足您的特定需求。';
@@ -5537,7 +5535,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String termsS9L1(String appName) {
-    return '在適用法律允許的最大範圍內，$appName 開發者不對因使用或無法使用本應用程式而產生的任何損失或損害承擔責任。';
+    return '在適用法律允許的最大範圍內，我們不對因使用或無法使用本應用程式而產生的任何損失或損害承擔責任。';
   }
 
   @override
@@ -5553,7 +5551,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get termsS9L5 => '• 將文件分享給其他應用程式或他人。';
 
   @override
-  String get termsS9L6 => '• 超出開發者控制範圍的裝置、系統或儲存問題。';
+  String get termsS9L6 => '• 超出我們控制範圍的裝置、系統或儲存問題。';
 
   @override
   String get termsS9L7 => '本條款無意排除或限制任何依法不得排除或限制的責任或法定權利。';
@@ -5563,7 +5561,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String termsS10L1(String appName) {
-    return '開發者可隨時修改、更新、暫停、限制或停止 $appName 的任何功能，無義務永久維護特定功能。';
+    return '我們可隨時修改、更新、暫停、限制或停止 $appName 的任何功能，無義務永久維護特定功能。';
   }
 
   @override
@@ -5584,17 +5582,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get termsS12Title => '準據法';
 
   @override
-  String get termsS12L1 => '本條款受**馬來西亞**法律管轄並依其解釋，不適用其法律衝突原則。';
-
-  @override
-  String get termsS12L2 => '馬來西亞法律下依法不得排除或限制的任何權利或義務不受本條款影響。';
+  String get termsS12L1 =>
+      '本條款受馬來西亞法律管轄，但您所在國家/地區的強制性消費者保護法律優先適用並賦予您額外權利的情況除外。';
 
   @override
   String get termsS13Title => '聯絡方式';
 
   @override
   String termsS13L1(String appName) {
-    return '如您對本服務條款或 $appName 有任何疑問或回饋，請聯絡開發者：';
+    return '如您對本服務條款或 $appName 有任何疑問或回饋，請聯絡我們：';
   }
 
   @override
@@ -5602,7 +5598,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String termsS13L3(String email) {
-    return '• **開發者信箱：** $email';
+    return '• **信箱：** $email';
   }
 
   @override

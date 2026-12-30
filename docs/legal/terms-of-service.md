@@ -1,8 +1,8 @@
 # Terms of Service for Snappaper
 
-Last updated: December 9, 2026 (version 1)
+Last updated: December 30, 2026 (version 1)
 
-Welcome to Snappaper. Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using Snappaper, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
+Welcome to Snappaper. Snappaper is published by Neoh Kai Zhi, an individual developer based in Malaysia ("we", "us", or "our"). Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using Snappaper, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
 
 ## 1. About the App
 
@@ -14,7 +14,7 @@ You must be at least 13 years old to use Snappaper. The app asks you to confirm 
 
 ## 3. Your Content
 
-You own your documents. Snappaper does not upload them, the developer receives no copy, and the developer claims no rights over them. You are responsible for the content you scan, store and share.
+You own your documents. Snappaper does not upload them, we receive no copy, and we claim no rights over them. You are responsible for the content you scan, store and share.
 
 ## 4. Acceptable Use
 
@@ -48,7 +48,7 @@ Snappaper includes third-party open-source components under their own licences, 
 
 Snappaper is provided on an **"AS IS"** and **"AS AVAILABLE"** basis, to the maximum extent permitted by applicable law.
 
-The developer does not guarantee that:
+We do not guarantee that:
 
 - The application will meet your specific requirements.
 - The application will always be available, uninterrupted, secure, or error-free.
@@ -56,20 +56,20 @@ The developer does not guarantee that:
 
 ## 9. Limitation of Liability
 
-To the maximum extent permitted by applicable law, the developer of Snappaper will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.
+To the maximum extent permitted by applicable law, we will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.
 
 This includes, to the extent permitted by law, losses or consequences arising from:
 
 - Lost, deleted or unrecoverable documents, including after a device is lost, reset or replaced.
 - Reliance on scans or recognised text that turn out to be inaccurate or incomplete.
 - Sharing a document with another app or person.
-- Device, operating system or storage problems outside the developer's control.
+- Device, operating system or storage problems outside our control.
 
 Nothing in these Terms is intended to exclude or limit any liability or legal right that cannot lawfully be excluded or limited under applicable law.
 
 ## 10. App Modifications & Discontinuation
 
-The developer may modify, update, suspend, restrict, or discontinue any feature or functionality of Snappaper at any time, and is not obligated to maintain any particular feature indefinitely.
+We may modify, update, suspend, restrict, or discontinue any feature or functionality of Snappaper at any time, and we are not obligated to maintain any particular feature indefinitely.
 
 ## 11. Changes to These Terms
 
@@ -81,13 +81,11 @@ If you continue to use Snappaper after updated Terms have been made available, y
 
 ## 12. Governing Law
 
-These Terms shall be governed by and construed in accordance with the laws of **Malaysia**, without regard to its conflict of law principles.
-
-Any rights or obligations that cannot legally be excluded or limited under Malaysian law will remain unaffected by these Terms.
+These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
 ## 13. Contact Information
 
-If you have questions, concerns, or feedback regarding these Terms of Service or the operation of Snappaper, please contact the developer at:
+If you have questions, concerns, or feedback regarding these Terms of Service or the operation of Snappaper, please contact us at:
 
 - **Publisher:** Neoh Kai Zhi (individual developer)
-- **Developer Email:** neohkaizhi.dev@gmail.com
+- **Email:** neohkaizhi.dev@gmail.com

@@ -4061,7 +4061,7 @@ abstract class AppLocalizations {
   /// Privacy Policy intro
   ///
   /// In en, this message translates to:
-  /// **'{appName} (\"we\", \"our\", or \"the app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia. This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.'**
+  /// **'{appName} (the \"app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia (\"we\", \"us\", or \"our\"). This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.'**
   String privacyIntro(String appName);
 
   /// Privacy S1 title
@@ -4109,7 +4109,7 @@ abstract class AppLocalizations {
   /// Privacy S1 L7
   ///
   /// In en, this message translates to:
-  /// **'The developer cannot see, receive or recover any of this.'**
+  /// **'We cannot see, receive or recover any of this.'**
   String get privacyS1L7;
 
   /// Privacy S2 title
@@ -4181,7 +4181,7 @@ abstract class AppLocalizations {
   /// Privacy S4 L5
   ///
   /// In en, this message translates to:
-  /// **'The developer does not receive any of this information.'**
+  /// **'We do not receive any of this information.'**
   String get privacyS4L5;
 
   /// Privacy S5 title
@@ -4253,7 +4253,7 @@ abstract class AppLocalizations {
   /// Privacy S7 L5
   ///
   /// In en, this message translates to:
-  /// **'• Because the developer holds no data about you on any server, there is nothing for the developer to access, correct or delete on your behalf. You can do all of that yourself in the app.'**
+  /// **'• Because we hold no data about you on any server, there is nothing for us to access, correct or delete on your behalf. You can do all of that yourself in the app.'**
   String get privacyS7L5;
 
   /// Privacy S8 title
@@ -4283,7 +4283,7 @@ abstract class AppLocalizations {
   /// Privacy S9 L1
   ///
   /// In en, this message translates to:
-  /// **'{appName} is not directed at children under 13, and it does not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.'**
+  /// **'{appName} is not directed at children under 13, and we do not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.'**
   String privacyS9L1(String appName);
 
   /// Privacy S10 title
@@ -4295,7 +4295,7 @@ abstract class AppLocalizations {
   /// Privacy S10 L1
   ///
   /// In en, this message translates to:
-  /// **'If the app\'s behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, the policy will be updated before that version is released and the \"Last Updated\" date will change. If the change matters, the app will ask you to accept the new version before you continue.'**
+  /// **'If the app\'s behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, we will update this policy before that version is released and change the \"Last Updated\" date. If the change matters, the app will ask you to accept the new version before you continue.'**
   String get privacyS10L1;
 
   /// Privacy S11 title
@@ -4307,7 +4307,7 @@ abstract class AppLocalizations {
   /// Privacy S11 L1
   ///
   /// In en, this message translates to:
-  /// **'If you have questions about this Privacy Policy, please contact the developer at:'**
+  /// **'If you have questions about this Privacy Policy, please contact us at:'**
   String get privacyS11L1;
 
   /// Privacy S11 L2
@@ -4319,7 +4319,7 @@ abstract class AppLocalizations {
   /// Privacy S11 L3
   ///
   /// In en, this message translates to:
-  /// **'• **Developer Email:** {email}'**
+  /// **'• **Email:** {email}'**
   String privacyS11L3(String email);
 
   /// Privacy S11 L4
@@ -4337,7 +4337,7 @@ abstract class AppLocalizations {
   /// Terms intro
   ///
   /// In en, this message translates to:
-  /// **'Welcome to {appName}. Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using {appName}, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.'**
+  /// **'Welcome to {appName}. {appName} is published by Neoh Kai Zhi, an individual developer based in Malaysia (\"we\", \"us\", or \"our\"). Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using {appName}, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.'**
   String termsIntro(String appName);
 
   /// Terms S1 title
@@ -4373,7 +4373,7 @@ abstract class AppLocalizations {
   /// Terms S3 L1
   ///
   /// In en, this message translates to:
-  /// **'You own your documents. {appName} does not upload them, the developer receives no copy, and the developer claims no rights over them. You are responsible for the content you scan, store and share.'**
+  /// **'You own your documents. {appName} does not upload them, we receive no copy, and we claim no rights over them. You are responsible for the content you scan, store and share.'**
   String termsS3L1(String appName);
 
   /// Terms S4 title
@@ -4481,7 +4481,7 @@ abstract class AppLocalizations {
   /// Terms S8 L2
   ///
   /// In en, this message translates to:
-  /// **'The developer does not guarantee that:'**
+  /// **'We do not guarantee that:'**
   String get termsS8L2;
 
   /// Terms S8 L3
@@ -4511,7 +4511,7 @@ abstract class AppLocalizations {
   /// Terms S9 L1
   ///
   /// In en, this message translates to:
-  /// **'To the maximum extent permitted by applicable law, the developer of {appName} will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.'**
+  /// **'To the maximum extent permitted by applicable law, we will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.'**
   String termsS9L1(String appName);
 
   /// Terms S9 L2
@@ -4541,7 +4541,7 @@ abstract class AppLocalizations {
   /// Terms S9 L6
   ///
   /// In en, this message translates to:
-  /// **'• Device, operating system or storage problems outside the developer\'s control.'**
+  /// **'• Device, operating system or storage problems outside our control.'**
   String get termsS9L6;
 
   /// Terms S9 L7
@@ -4559,7 +4559,7 @@ abstract class AppLocalizations {
   /// Terms S10 L1
   ///
   /// In en, this message translates to:
-  /// **'The developer may modify, update, suspend, restrict, or discontinue any feature or functionality of {appName} at any time, and is not obligated to maintain any particular feature indefinitely.'**
+  /// **'We may modify, update, suspend, restrict, or discontinue any feature or functionality of {appName} at any time, and we are not obligated to maintain any particular feature indefinitely.'**
   String termsS10L1(String appName);
 
   /// Terms S11 title
@@ -4595,14 +4595,8 @@ abstract class AppLocalizations {
   /// Terms S12 L1
   ///
   /// In en, this message translates to:
-  /// **'These Terms shall be governed by and construed in accordance with the laws of **Malaysia**, without regard to its conflict of law principles.'**
+  /// **'These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.'**
   String get termsS12L1;
-
-  /// Terms S12 L2
-  ///
-  /// In en, this message translates to:
-  /// **'Any rights or obligations that cannot legally be excluded or limited under Malaysian law will remain unaffected by these Terms.'**
-  String get termsS12L2;
 
   /// Terms S13 title
   ///
@@ -4613,7 +4607,7 @@ abstract class AppLocalizations {
   /// Terms S13 L1
   ///
   /// In en, this message translates to:
-  /// **'If you have questions, concerns, or feedback regarding these Terms of Service or the operation of {appName}, please contact the developer at:'**
+  /// **'If you have questions, concerns, or feedback regarding these Terms of Service or the operation of {appName}, please contact us at:'**
   String termsS13L1(String appName);
 
   /// Terms S13 L2
@@ -4625,7 +4619,7 @@ abstract class AppLocalizations {
   /// Terms S13 L3
   ///
   /// In en, this message translates to:
-  /// **'• **Developer Email:** {email}'**
+  /// **'• **Email:** {email}'**
   String termsS13L3(String email);
 
   /// Standard OK confirmation button label

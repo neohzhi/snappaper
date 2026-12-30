@@ -17,14 +17,14 @@ import 'package:snappaper/features/legal/legal_model.dart';
 /// provider follows it.
 const int kLegalVersion = 1;
 
-final DateTime kLegalLastUpdatedDate = DateTime(2026, 12, 9);
+final DateTime kLegalLastUpdatedDate = DateTime(2026, 12, 30);
 
 const LegalDocument kPrivacyPolicy = LegalDocument(
   title: 'Privacy Policy for $kAppName',
   intro:
-      '$kAppName ("we", "our", or "the app") is a document scanner that '
+      '$kAppName (the "app") is a document scanner that '
       'works on your device. It is published by Neoh Kai Zhi, an individual '
-      'developer based in Malaysia. This Privacy Policy explains what the app '
+      'developer based in Malaysia ("we", "us", or "our"). This Privacy Policy explains what the app '
       'does with your information. In short: there are no accounts, no ads, '
       'no analytics and no tracking, and the app has no servers that receive '
       'your documents.',
@@ -52,7 +52,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'never your age or birthdate); and whether you finished the '
             'intro.',
 
-        'The developer cannot see, receive or recover any of this.',
+        'We cannot see, receive or recover any of this.',
       ],
     ),
 
@@ -108,7 +108,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'developers.google.com/ml-kit/ios-data-disclosure and '
             'developers.google.com/ml-kit/android-data-disclosure.',
 
-        'The developer does not receive any of this information.',
+        'We do not receive any of this information.',
       ],
     ),
 
@@ -163,8 +163,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'includes the record of your acceptance, so the app asks you to '
             'accept these documents again. It cannot be undone.',
 
-        '• Because the developer holds no data about you on any server, '
-            'there is nothing for the developer to access, correct or delete '
+        '• Because we hold no data about you on any server, '
+            'there is nothing for us to access, correct or delete '
             'on your behalf. You can do all of that yourself in the app.',
       ],
     ),
@@ -189,7 +189,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
       number: '9',
       title: 'Children',
       lines: [
-        '$kAppName is not directed at children under 13, and it does not '
+        '$kAppName is not directed at children under 13, and we do not '
             'knowingly collect personal information from anyone. The app asks '
             'you to confirm that you are 13 or older. That answer is '
             'self-declared: the app cannot check it, and it keeps only your '
@@ -203,8 +203,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
       lines: [
         'If the app\'s behaviour changes in a way that affects this policy, '
             'for example by adding a feature that sends data off your '
-            'device, the policy will be updated before that version is '
-            'released and the "Last Updated" date will change. If the '
+            'device, we will update this policy before that version is '
+            'released and change the "Last Updated" date. If the '
             'change matters, the app will ask you to accept the new version '
             'before you continue.',
       ],
@@ -215,11 +215,11 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
       title: 'Contact Information',
       lines: [
         'If you have questions about this Privacy Policy, please contact '
-            'the developer at:',
+            'us at:',
 
         '• **Publisher:** Neoh Kai Zhi (individual developer)',
 
-        '• **Developer Email:** $kSupportEmail',
+        '• **Email:** $kSupportEmail',
 
         'Please do not email scanned documents or other personal '
             'information.',
@@ -231,7 +231,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
 const LegalDocument kTermsOfService = LegalDocument(
   title: 'Terms of Service for $kAppName',
   intro:
-      'Welcome to $kAppName. Please read these Terms of Service '
+      'Welcome to $kAppName. $kAppName is published by Neoh Kai Zhi, an '
+      'individual developer based in Malaysia ("we", "us", or "our"). Please read these Terms of Service '
       '("Terms") carefully before using the application. By downloading, '
       'accessing, or using $kAppName, you acknowledge that you have read and '
       'understood these Terms. If you do not agree with these Terms, please '
@@ -264,8 +265,8 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '3',
       title: 'Your Content',
       lines: [
-        'You own your documents. $kAppName does not upload them, the '
-            'developer receives no copy, and the developer claims no rights '
+        'You own your documents. $kAppName does not upload them, we '
+            'receive no copy, and we claim no rights '
             'over them. You are responsible for the content you scan, '
             'store and share.',
       ],
@@ -342,7 +343,7 @@ const LegalDocument kTermsOfService = LegalDocument(
         '$kAppName is provided on an **"AS IS"** and **"AS AVAILABLE"** '
             'basis, to the maximum extent permitted by applicable law.',
 
-        'The developer does not guarantee that:',
+        'We do not guarantee that:',
 
         '• The application will meet your specific requirements.',
 
@@ -358,8 +359,8 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '9',
       title: 'Limitation of Liability',
       lines: [
-        'To the maximum extent permitted by applicable law, the developer '
-            'of $kAppName will not be responsible for losses or damages '
+        'To the maximum extent permitted by applicable law, we '
+            'will not be responsible for losses or damages '
             'arising from or related to your use of, or inability to use, '
             'the application.',
 
@@ -374,8 +375,8 @@ const LegalDocument kTermsOfService = LegalDocument(
 
         '• Sharing a document with another app or person.',
 
-        '• Device, operating system or storage problems outside the '
-            'developer\'s control.',
+        '• Device, operating system or storage problems outside our '
+            'control.',
 
         'Nothing in these Terms is intended to exclude or limit any '
             'liability or legal right that cannot lawfully be excluded or '
@@ -387,9 +388,9 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '10',
       title: 'App Modifications & Discontinuation',
       lines: [
-        'The developer may modify, update, suspend, restrict, or '
+        'We may modify, update, suspend, restrict, or '
             'discontinue any feature or functionality of $kAppName at any '
-            'time, and is not obligated to maintain any particular feature '
+            'time, and we are not obligated to maintain any particular feature '
             'indefinitely.',
       ],
     ),
@@ -417,13 +418,9 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '12',
       title: 'Governing Law',
       lines: [
-        'These Terms shall be governed by and construed in accordance with '
-            'the laws of **Malaysia**, without regard to its conflict of law '
-            'principles.',
-
-        'Any rights or obligations that cannot legally be excluded or '
-            'limited under Malaysian law will remain unaffected by these '
-            'Terms.',
+        'These Terms are governed by the laws of Malaysia, except where '
+            'the mandatory consumer protection laws of your own country '
+            'override this and give you additional rights.',
       ],
     ),
 
@@ -433,11 +430,11 @@ const LegalDocument kTermsOfService = LegalDocument(
       lines: [
         'If you have questions, concerns, or feedback regarding these '
             'Terms of Service or the operation of $kAppName, please '
-            'contact the developer at:',
+            'contact us at:',
 
         '• **Publisher:** Neoh Kai Zhi (individual developer)',
 
-        '• **Developer Email:** $kSupportEmail',
+        '• **Email:** $kSupportEmail',
       ],
     ),
   ],

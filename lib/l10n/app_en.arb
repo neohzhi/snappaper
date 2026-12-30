@@ -3420,7 +3420,7 @@
       }
     }
   },
-  "privacyIntro": "{appName} (\"we\", \"our\", or \"the app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia. This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.",
+  "privacyIntro": "{appName} (the \"app\") is a document scanner that works on your device. It is published by Neoh Kai Zhi, an individual developer based in Malaysia (\"we\", \"us\", or \"our\"). This Privacy Policy explains what the app does with your information. In short: there are no accounts, no ads, no analytics and no tracking, and the app has no servers that receive your documents.",
   "@privacyIntro": {
     "description": "Privacy Policy intro",
     "placeholders": {
@@ -3462,7 +3462,7 @@
   "@privacyS1L6": {
     "description": "Privacy S1 L6"
   },
-  "privacyS1L7": "The developer cannot see, receive or recover any of this.",
+  "privacyS1L7": "We cannot see, receive or recover any of this.",
   "@privacyS1L7": {
     "description": "Privacy S1 L7"
   },
@@ -3525,7 +3525,7 @@
   "@privacyS4L4": {
     "description": "Privacy S4 L4"
   },
-  "privacyS4L5": "The developer does not receive any of this information.",
+  "privacyS4L5": "We do not receive any of this information.",
   "@privacyS4L5": {
     "description": "Privacy S4 L5"
   },
@@ -3583,7 +3583,7 @@
   "@privacyS7L4": {
     "description": "Privacy S7 L4"
   },
-  "privacyS7L5": "• Because the developer holds no data about you on any server, there is nothing for the developer to access, correct or delete on your behalf. You can do all of that yourself in the app.",
+  "privacyS7L5": "• Because we hold no data about you on any server, there is nothing for us to access, correct or delete on your behalf. You can do all of that yourself in the app.",
   "@privacyS7L5": {
     "description": "Privacy S7 L5"
   },
@@ -3608,7 +3608,7 @@
   "@privacyS9Title": {
     "description": "Privacy S9 title"
   },
-  "privacyS9L1": "{appName} is not directed at children under 13, and it does not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.",
+  "privacyS9L1": "{appName} is not directed at children under 13, and we do not knowingly collect personal information from anyone. The app asks you to confirm that you are 13 or older. That answer is self-declared: the app cannot check it, and it keeps only your yes, not your age or birthdate.",
   "@privacyS9L1": {
     "description": "Privacy S9 L1",
     "placeholders": {
@@ -3621,7 +3621,7 @@
   "@privacyS10Title": {
     "description": "Privacy S10 title"
   },
-  "privacyS10L1": "If the app's behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, the policy will be updated before that version is released and the \"Last Updated\" date will change. If the change matters, the app will ask you to accept the new version before you continue.",
+  "privacyS10L1": "If the app's behaviour changes in a way that affects this policy, for example by adding a feature that sends data off your device, we will update this policy before that version is released and change the \"Last Updated\" date. If the change matters, the app will ask you to accept the new version before you continue.",
   "@privacyS10L1": {
     "description": "Privacy S10 L1"
   },
@@ -3629,7 +3629,7 @@
   "@privacyS11Title": {
     "description": "Privacy S11 title"
   },
-  "privacyS11L1": "If you have questions about this Privacy Policy, please contact the developer at:",
+  "privacyS11L1": "If you have questions about this Privacy Policy, please contact us at:",
   "@privacyS11L1": {
     "description": "Privacy S11 L1"
   },
@@ -3637,7 +3637,7 @@
   "@privacyS11L2": {
     "description": "Privacy S11 L2"
   },
-  "privacyS11L3": "• **Developer Email:** {email}",
+  "privacyS11L3": "• **Email:** {email}",
   "@privacyS11L3": {
     "description": "Privacy S11 L3",
     "placeholders": {
@@ -3659,7 +3659,7 @@
       }
     }
   },
-  "termsIntro": "Welcome to {appName}. Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using {appName}, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.",
+  "termsIntro": "Welcome to {appName}. {appName} is published by Neoh Kai Zhi, an individual developer based in Malaysia (\"we\", \"us\", or \"our\"). Please read these Terms of Service (\"Terms\") carefully before using the application. By downloading, accessing, or using {appName}, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.",
   "@termsIntro": {
     "description": "Terms intro",
     "placeholders": {
@@ -3698,7 +3698,7 @@
   "@termsS3Title": {
     "description": "Terms S3 title"
   },
-  "termsS3L1": "You own your documents. {appName} does not upload them, the developer receives no copy, and the developer claims no rights over them. You are responsible for the content you scan, store and share.",
+  "termsS3L1": "You own your documents. {appName} does not upload them, we receive no copy, and we claim no rights over them. You are responsible for the content you scan, store and share.",
   "@termsS3L1": {
     "description": "Terms S3 L1",
     "placeholders": {
@@ -3805,7 +3805,7 @@
       }
     }
   },
-  "termsS8L2": "The developer does not guarantee that:",
+  "termsS8L2": "We do not guarantee that:",
   "@termsS8L2": {
     "description": "Terms S8 L2"
   },
@@ -3825,7 +3825,7 @@
   "@termsS9Title": {
     "description": "Terms S9 title"
   },
-  "termsS9L1": "To the maximum extent permitted by applicable law, the developer of {appName} will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.",
+  "termsS9L1": "To the maximum extent permitted by applicable law, we will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application.",
   "@termsS9L1": {
     "description": "Terms S9 L1",
     "placeholders": {
@@ -3850,7 +3850,7 @@
   "@termsS9L5": {
     "description": "Terms S9 L5"
   },
-  "termsS9L6": "• Device, operating system or storage problems outside the developer's control.",
+  "termsS9L6": "• Device, operating system or storage problems outside our control.",
   "@termsS9L6": {
     "description": "Terms S9 L6"
   },
@@ -3862,7 +3862,7 @@
   "@termsS10Title": {
     "description": "Terms S10 title"
   },
-  "termsS10L1": "The developer may modify, update, suspend, restrict, or discontinue any feature or functionality of {appName} at any time, and is not obligated to maintain any particular feature indefinitely.",
+  "termsS10L1": "We may modify, update, suspend, restrict, or discontinue any feature or functionality of {appName} at any time, and we are not obligated to maintain any particular feature indefinitely.",
   "@termsS10L1": {
     "description": "Terms S10 L1",
     "placeholders": {
@@ -3896,19 +3896,15 @@
   "@termsS12Title": {
     "description": "Terms S12 title"
   },
-  "termsS12L1": "These Terms shall be governed by and construed in accordance with the laws of **Malaysia**, without regard to its conflict of law principles.",
+  "termsS12L1": "These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.",
   "@termsS12L1": {
     "description": "Terms S12 L1"
-  },
-  "termsS12L2": "Any rights or obligations that cannot legally be excluded or limited under Malaysian law will remain unaffected by these Terms.",
-  "@termsS12L2": {
-    "description": "Terms S12 L2"
   },
   "termsS13Title": "Contact Information",
   "@termsS13Title": {
     "description": "Terms S13 title"
   },
-  "termsS13L1": "If you have questions, concerns, or feedback regarding these Terms of Service or the operation of {appName}, please contact the developer at:",
+  "termsS13L1": "If you have questions, concerns, or feedback regarding these Terms of Service or the operation of {appName}, please contact us at:",
   "@termsS13L1": {
     "description": "Terms S13 L1",
     "placeholders": {
@@ -3921,7 +3917,7 @@
   "@termsS13L2": {
     "description": "Terms S13 L2"
   },
-  "termsS13L3": "• **Developer Email:** {email}",
+  "termsS13L3": "• **Email:** {email}",
   "@termsS13L3": {
     "description": "Terms S13 L3",
     "placeholders": {
