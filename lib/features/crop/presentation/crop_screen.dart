@@ -471,31 +471,47 @@ class _CropScreenState extends State<CropScreen> {
                                       customSemanticsActions: {
                                         CustomSemanticsAction(
                                           label: l10n.cropMoveLeft,
-                                        ): () => _nudgeCorner(i, -_keyStep, 0),
+                                        ): () =>
+                                            _nudgeCorner(i, -_keyStep, 0),
                                         CustomSemanticsAction(
                                           label: l10n.cropMoveRight,
-                                        ): () => _nudgeCorner(i, _keyStep, 0),
+                                        ): () =>
+                                            _nudgeCorner(i, _keyStep, 0),
                                         CustomSemanticsAction(
                                           label: l10n.cropMoveUp,
-                                        ): () => _nudgeCorner(i, 0, -_keyStep),
+                                        ): () =>
+                                            _nudgeCorner(i, 0, -_keyStep),
                                         CustomSemanticsAction(
                                           label: l10n.cropMoveDown,
-                                        ): () => _nudgeCorner(i, 0, _keyStep),
+                                        ): () =>
+                                            _nudgeCorner(i, 0, _keyStep),
                                       },
                                       child: FocusableActionDetector(
                                         shortcuts: const {
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowLeft,
-                                          ): _NudgeCornerIntent(-_keyStep, 0),
+                                          ): _NudgeCornerIntent(
+                                            -_keyStep,
+                                            0,
+                                          ),
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowRight,
-                                          ): _NudgeCornerIntent(_keyStep, 0),
+                                          ): _NudgeCornerIntent(
+                                            _keyStep,
+                                            0,
+                                          ),
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowUp,
-                                          ): _NudgeCornerIntent(0, -_keyStep),
+                                          ): _NudgeCornerIntent(
+                                            0,
+                                            -_keyStep,
+                                          ),
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowDown,
-                                          ): _NudgeCornerIntent(0, _keyStep),
+                                          ): _NudgeCornerIntent(
+                                            0,
+                                            _keyStep,
+                                          ),
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowLeft,
                                             shift: true,
@@ -506,7 +522,10 @@ class _CropScreenState extends State<CropScreen> {
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowRight,
                                             shift: true,
-                                          ): _NudgeCornerIntent(_coarseStep, 0),
+                                          ): _NudgeCornerIntent(
+                                            _coarseStep,
+                                            0,
+                                          ),
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowUp,
                                             shift: true,
@@ -517,7 +536,10 @@ class _CropScreenState extends State<CropScreen> {
                                           SingleActivator(
                                             LogicalKeyboardKey.arrowDown,
                                             shift: true,
-                                          ): _NudgeCornerIntent(0, _coarseStep),
+                                          ): _NudgeCornerIntent(
+                                            0,
+                                            _coarseStep,
+                                          ),
                                         },
                                         actions: {
                                           _NudgeCornerIntent:

@@ -178,77 +178,72 @@ void main() {
     );
   });
 
-  test(
-    'documentSearchIndexProvider skips rebuild on favorite toggle and rebuilds on title/OCR change',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final doc1 = ScannedDocument(
-        id: 'doc-1',
-        title: 'Alpha',
-        createdAt: DateTime(2026, 12, 27),
-        imagePaths: const ['/missing/p1.jpg'],
-        ocrText: 'quarterly invoice total',
-      );
-      final doc2 = ScannedDocument(
-        id: 'doc-2',
-        title: 'Beta',
-        createdAt: DateTime(2026, 12, 20),
-        imagePaths: const ['/missing/p2.jpg'],
-        ocrText: 'invoice receipt',
-      );
-      final controller = _FakeDocumentsController([doc1, doc2]);
-      final container = ProviderContainer(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          documentsProvider.overrideWith(() => controller),
-        ],
-      );
-      addTearDown(container.dispose);
+  test('documentSearchIndexProvider skips rebuild on favorite toggle and rebuilds on title/OCR change', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final doc1 = ScannedDocument(
+      id: 'doc-1',
+      title: 'Alpha',
+      createdAt: DateTime(2026, 12, 27),
+      imagePaths: const ['/missing/p1.jpg'],
+      ocrText: 'quarterly invoice total',
+    );
+    final doc2 = ScannedDocument(
+      id: 'doc-2',
+      title: 'Beta',
+      createdAt: DateTime(2026, 12, 20),
+      imagePaths: const ['/missing/p2.jpg'],
+      ocrText: 'invoice receipt',
+    );
+    final controller = _FakeDocumentsController([doc1, doc2]);
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        documentsProvider.overrideWith(() => controller),
+      ],
+    );
+    addTearDown(container.dispose);
 
-      // Keep providers alive for identity comparison across state updates.
-      container.listen(documentSearchIndexProvider, (_, _) {});
-      container.listen(visibleDocumentsProvider, (_, _) {});
+    // Keep providers alive for identity comparison across state updates.
+    container.listen(documentSearchIndexProvider, (_, _) {});
+    container.listen(visibleDocumentsProvider, (_, _) {});
 
-      await container.read(documentsProvider.future);
-      container.read(libraryViewProvider.notifier).setQuery('invoice');
+    await container.read(documentsProvider.future);
+    container.read(libraryViewProvider.notifier).setQuery('invoice');
 
-      final index1 = container.read(documentSearchIndexProvider);
-      expect(
-        container.read(visibleDocumentsProvider).map((d) => d.id),
-        ['doc-1', 'doc-2'],
-      );
+    final index1 = container.read(documentSearchIndexProvider);
+    expect(container.read(visibleDocumentsProvider).map((d) => d.id), [
+      'doc-1',
+      'doc-2',
+    ]);
 
-      // Toggling favorite must NOT rebuild the OCR search index.
-      controller.setDocs([doc1.copyWith(favorite: true), doc2]);
-      final index2 = container.read(documentSearchIndexProvider);
-      expect(identical(index2, index1), isTrue);
+    // Toggling favorite must NOT rebuild the OCR search index.
+    controller.setDocs([doc1.copyWith(favorite: true), doc2]);
+    final index2 = container.read(documentSearchIndexProvider);
+    expect(identical(index2, index1), isTrue);
 
-      final visibleAfterStar = container.read(visibleDocumentsProvider);
-      expect(visibleAfterStar.first.favorite, isTrue);
+    final visibleAfterStar = container.read(visibleDocumentsProvider);
+    expect(visibleAfterStar.first.favorite, isTrue);
 
-      container.read(libraryViewProvider.notifier).setFavoritesOnly(true);
-      expect(
-        container.read(visibleDocumentsProvider).map((d) => d.id),
-        ['doc-1'],
-      );
+    container.read(libraryViewProvider.notifier).setFavoritesOnly(true);
+    expect(container.read(visibleDocumentsProvider).map((d) => d.id), [
+      'doc-1',
+    ]);
 
-      // Changing title or OCR text MUST rebuild the index.
-      controller.setDocs([
-        doc1.copyWith(favorite: true, ocrText: 'annual summary'),
-        doc2,
-      ]);
-      final index3 = container.read(documentSearchIndexProvider);
-      expect(identical(index3, index1), isFalse);
-      expect(container.read(visibleDocumentsProvider), isEmpty);
+    // Changing title or OCR text MUST rebuild the index.
+    controller.setDocs([
+      doc1.copyWith(favorite: true, ocrText: 'annual summary'),
+      doc2,
+    ]);
+    final index3 = container.read(documentSearchIndexProvider);
+    expect(identical(index3, index1), isFalse);
+    expect(container.read(visibleDocumentsProvider), isEmpty);
 
-      container.read(libraryViewProvider.notifier).setQuery('annual');
-      expect(
-        container.read(visibleDocumentsProvider).map((d) => d.id),
-        ['doc-1'],
-      );
-    },
-  );
+    container.read(libraryViewProvider.notifier).setQuery('annual');
+    expect(container.read(visibleDocumentsProvider).map((d) => d.id), [
+      'doc-1',
+    ]);
+  });
 
   testWidgets('HomeScreen places search result count below filter chips', (
     tester,

@@ -64,7 +64,8 @@ class _RenameDialogState extends State<RenameDialog> {
               ),
               CupertinoDialogAction(
                 isDefaultAction: true,
-                onPressed: () => Navigator.pop(context, _controller.text.trim()),
+                onPressed: () =>
+                    Navigator.pop(context, _controller.text.trim()),
                 child: Text(l10n.commonSave),
               ),
             ]
@@ -74,7 +75,8 @@ class _RenameDialogState extends State<RenameDialog> {
                 child: Text(l10n.commonCancel),
               ),
               FilledButton(
-                onPressed: () => Navigator.pop(context, _controller.text.trim()),
+                onPressed: () =>
+                    Navigator.pop(context, _controller.text.trim()),
                 child: Text(l10n.commonSave),
               ),
             ],

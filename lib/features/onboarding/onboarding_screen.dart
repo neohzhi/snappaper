@@ -414,11 +414,7 @@ class _LibraryPreview extends StatelessWidget {
                       size: 20,
                       color: scheme.primary,
                     ),
-                    Icon(
-                      Icons.adaptive.share,
-                      size: 20,
-                      color: scheme.primary,
-                    ),
+                    Icon(Icons.adaptive.share, size: 20, color: scheme.primary),
                   ],
                 ),
               ],

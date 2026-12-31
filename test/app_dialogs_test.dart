@@ -17,9 +17,8 @@ Widget _app(
   supportedLocales: kSupportedLocales,
   localeListResolutionCallback: resolveAppLocaleList,
   builder: (context, home) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(
-      textScaler: TextScaler.linear(textScale),
-    ),
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
     child: home!,
   ),
   home: Scaffold(body: child),
@@ -75,27 +74,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('showConfirmDeleteDialog stacks actions at 2.5x text on Android', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showConfirmDeleteDialog(
-              context,
-              title: 'Delete document?',
-              message: 'You can undo right after.',
+  testWidgets(
+    'showConfirmDeleteDialog stacks actions at 2.5x text on Android',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showConfirmDeleteDialog(
+                context,
+                title: 'Delete document?',
+                message: 'You can undo right after.',
+              ),
+              child: const Text('Open'),
             ),
-            child: const Text('Open'),
           ),
+          platform: TargetPlatform.android,
+          textScale: 2.5,
         ),
-        platform: TargetPlatform.android,
-        textScale: 2.5,
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

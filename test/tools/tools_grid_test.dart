@@ -40,7 +40,9 @@ void main() {
     expect(tops.length, 1);
   });
 
-  testWidgets('seven shortcuts plus More stay in one horizontal row', (t) async {
+  testWidgets('seven shortcuts plus More stay in one horizontal row', (
+    t,
+  ) async {
     await t.pumpWidget(
       _host(
         ToolsGrid(

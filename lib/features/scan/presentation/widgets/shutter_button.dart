@@ -110,9 +110,7 @@ class _ShutterRingPainter extends CustomPainter {
           ..color = color,
       );
     }
-    final rect = (Offset.zero & size).deflate(
-      stroke / 2 + (focused ? 4.5 : 1),
-    );
+    final rect = (Offset.zero & size).deflate(stroke / 2 + (focused ? 4.5 : 1));
     canvas.drawOval(
       rect,
       Paint()

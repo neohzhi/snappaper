@@ -196,9 +196,7 @@ final visibleDocumentsProvider = Provider<List<ScannedDocument>>((ref) {
   if (searching) {
     final byId = {for (final d in docs) d.id: d};
     final hitIds = ref.watch(documentSearchIndexProvider).search(view.query);
-    found = [
-      for (final id in hitIds) ?byId[id],
-    ];
+    found = [for (final id in hitIds) ?byId[id]];
   } else {
     found = docs;
   }

@@ -17,9 +17,8 @@ Widget _app(Widget child, {double textScale = 1.0}) => MaterialApp(
   supportedLocales: kSupportedLocales,
   localeListResolutionCallback: resolveAppLocaleList,
   builder: (context, home) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(
-      textScaler: TextScaler.linear(textScale),
-    ),
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
     child: home!,
   ),
   home: Scaffold(body: child),
@@ -149,7 +148,8 @@ void main() {
     await tester.pumpWidget(
       _app(
         CameraErrorView(
-          message: 'Camera permission is turned off. Open Settings to allow it.',
+          message:
+              'Camera permission is turned off. Open Settings to allow it.',
           canOpenSettings: true,
           allowGallery: true,
           onOpenSettings: () {},

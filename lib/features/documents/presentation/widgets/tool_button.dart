@@ -53,7 +53,9 @@ class ToolButton extends StatelessWidget {
                           color: highlight
                               ? scheme.primary
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radiusLg,
+                          ),
                         ),
                         child: Icon(icon, size: 22, color: fg),
                       ),

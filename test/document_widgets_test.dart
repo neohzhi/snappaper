@@ -129,7 +129,10 @@ void main() {
       final toolNode = tester.getSemantics(
         find.bySemanticsLabel('Edit, active'),
       );
-      expect(toolNode.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        toolNode.getSemanticsData().hasAction(SemanticsAction.tap),
+        isTrue,
+      );
       tester.semantics.tap(find.semantics.byLabel('Edit, active'));
       expect(toolTapped, 1);
 
@@ -146,35 +149,33 @@ void main() {
     },
   );
 
-  testWidgets('SheetTile uses plain leading icon and InfoBadge uses labelSmall', (
-    tester,
-  ) async {
-    late TextTheme themeText;
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) {
-            themeText = Theme.of(context).textTheme;
-            return const Column(
-              children: [
-                SheetTile(
-                  icon: Icons.picture_as_pdf_rounded,
-                  title: 'PDF',
-                ),
-                InfoBadge(label: '3 pages', tonal: true),
-              ],
-            );
-          },
+  testWidgets(
+    'SheetTile uses plain leading icon and InfoBadge uses labelSmall',
+    (tester) async {
+      late TextTheme themeText;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) {
+              themeText = Theme.of(context).textTheme;
+              return const Column(
+                children: [
+                  SheetTile(icon: Icons.picture_as_pdf_rounded, title: 'PDF'),
+                  InfoBadge(label: '3 pages', tonal: true),
+                ],
+              );
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    final tile = tester.widget<ListTile>(find.byType(ListTile));
-    expect(tile.leading, isA<Icon>());
+      final tile = tester.widget<ListTile>(find.byType(ListTile));
+      expect(tile.leading, isA<Icon>());
 
-    final badgeText = tester.widget<Text>(find.text('3 pages'));
-    expect(badgeText.style?.fontSize, themeText.labelSmall?.fontSize);
-  });
+      final badgeText = tester.widget<Text>(find.text('3 pages'));
+      expect(badgeText.style?.fontSize, themeText.labelSmall?.fontSize);
+    },
+  );
 
   testWidgets('ShotReviewSheet marks Page removed banner as liveRegion', (
     tester,
