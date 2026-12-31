@@ -59,7 +59,9 @@ class DocumentEditTabs extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 150),
                             height: 3,
                             width: 22,
                             decoration: BoxDecoration(

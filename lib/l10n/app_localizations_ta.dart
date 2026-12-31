@@ -261,7 +261,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get errorTimeout => 'அதிக நேரம் எடுத்துக்கொண்டது';
 
   @override
-  String get errorUnexpected => 'எதிர்பாராத பிழை ஏற்பட்டது';
+  String get errorUnexpected =>
+      'இதை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get settingsTitle => 'அமைப்புகள்';
@@ -707,7 +708,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get homeEmptyTitle => 'முதல் ஆவணத்தை ஸ்கேன் செய்';
 
   @override
-  String get homeEmptySubtitle => 'அனைத்தும் உங்கள் கைபேசியிலேயே இருக்கும்.';
+  String get homeEmptySubtitle =>
+      'தொடங்க ஒரு பக்கத்தை ஸ்கேன் செய்யவும் அல்லது படங்களை இறக்குமதி செய்யவும்.';
 
   @override
   String get homeEmptyStartScan => 'ஸ்கேன் தொடங்கு';
@@ -872,7 +874,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get homeMergeDialogBody =>
-      'நீங்கள் தேர்ந்தெடுத்த வரிசையில் பக்கங்கள் ஒரு புதிய ஆவணமாகவும் PDF ஆகவும் இணைக்கப்படும்.';
+      'நீங்கள் தேர்ந்தெடுத்த வரிசையில் பக்கங்கள் ஒரு புதிய ஆவணமாகவும் PDF ஆகவும் இணைக்கப்படும். \"மூலங்களை மாற்று\" மூல ஆவணங்களை நீக்கும் (உடனே செயல்தவிர்க்கலாம்).';
 
   @override
   String get homeMergeKeepOriginals => 'அசலை வை';
@@ -2873,7 +2875,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String docMetaSubtitle(String pages, String filter, String date) {
-    return '$pages · $filter · $date';
+    return '$pages, $filter, $date';
   }
 
   @override
@@ -3043,4 +3045,59 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get defaultDocumentFileName => 'ஆவணம்';
+
+  @override
+  String get consentPointNoTrackingIos =>
+      'கணக்குகள், விளம்பரங்கள் அல்லது கண்காணிப்பு இல்லை. iOS-இல், Google ML Kit உரை அறிதல் அடிப்படை நோயறிதல் தரவை Google-க்கு அனுப்பக்கூடும் (உங்கள் ஆவணங்களை ஒருபோதும் அனுப்பாது).';
+
+  @override
+  String get pageManagerDeleteUndoNote =>
+      'தேர்ந்தெடுக்கப்பட்ட பக்கங்கள் இந்த ஆவணத்திலிருந்து அகற்றப்படும். இதை உடனே செயல்தவிர்க்கலாம்.';
+
+  @override
+  String get commonSelect => 'தேர்ந்தெடு';
+
+  @override
+  String get commonCancelling => 'ரத்து செய்கிறது…';
+
+  @override
+  String get homeImportCancelled => 'இறக்குமதி ரத்து செய்யப்பட்டது';
+
+  @override
+  String get cameraFlashOff => 'ஃப்ளாஷ்: அணைப்பு';
+
+  @override
+  String get cameraFlashAuto => 'ஃப்ளாஷ்: தானியங்கி';
+
+  @override
+  String get cameraFlashOn => 'ஃப்ளாஷ்: இயக்கம்';
+
+  @override
+  String get cropCornerTopLeft => 'மேல்-இடது மூலை';
+
+  @override
+  String get cropCornerTopRight => 'மேல்-வலது மூலை';
+
+  @override
+  String get cropCornerBottomRight => 'கீழ்-வலது மூலை';
+
+  @override
+  String get cropCornerBottomLeft => 'கீழ்-இடது மூலை';
+
+  @override
+  String cropCornerSemantics(String corner, int x, int y) {
+    return '$corner, இடதுபுறத்திலிருந்து $x%, மேலிருந்து $y%';
+  }
+
+  @override
+  String get cropMoveLeft => 'இடதுபுறம் நகர்த்து';
+
+  @override
+  String get cropMoveRight => 'வலதுபுறம் நகர்த்து';
+
+  @override
+  String get cropMoveUp => 'மேலே நகர்த்து';
+
+  @override
+  String get cropMoveDown => 'கீழே நகர்த்து';
 }

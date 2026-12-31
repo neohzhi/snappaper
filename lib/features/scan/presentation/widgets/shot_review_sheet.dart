@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/features/scan/application/captured_shots.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
@@ -43,7 +44,7 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                       color: Theme.of(context)
                           .colorScheme
                           .surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       child: Padding(
                         padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 14,
@@ -51,7 +52,12 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                         ),
                         child: Row(
                           children: [
-                            Expanded(child: Text(l10n.shotReviewPageRemoved)),
+                            Expanded(
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(l10n.shotReviewPageRemoved),
+                              ),
+                            ),
                             TextButton(
                               onPressed: () {
                                 final (shot, index) = _lastDeleted!;
@@ -82,7 +88,9 @@ class _ShotReviewSheetState extends State<ShotReviewSheet> {
                                 children: [
                                   Expanded(
                                     child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(
+                                        AppTheme.radiusSm,
+                                      ),
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [

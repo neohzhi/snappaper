@@ -145,7 +145,7 @@ class AboutScreen extends ConsumerWidget {
                 ),
                 const _FeatureDivider(),
                 _FeatureRow(
-                  icon: Icons.auto_fix_high_rounded,
+                  icon: Icons.filter_b_and_w_outlined,
                   color: const Color(0xFF43A047),
                   title: l10n.aboutFeatureFiltersTitle,
                   description: l10n.aboutFeatureFiltersDesc,

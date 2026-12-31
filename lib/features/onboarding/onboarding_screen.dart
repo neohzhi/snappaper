@@ -33,7 +33,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const int _slideCount = 3;
+  static const int _slideCount = 2;
   static const Duration _pageDuration = Duration(milliseconds: 280);
 
   final PageController _pages = PageController();
@@ -110,18 +110,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       title: l10n.onboardingSlide2Title,
                       body: l10n.onboardingSlide2Body,
                       preview: const _LibraryPreview(),
-                    ),
-                    _Slide(
-                      title: l10n.onboardingSlide3Title,
-                      body: null,
-                      preview: const ExcludeSemantics(
-                        child: Icon(Icons.lock_outline_rounded, size: 56),
-                      ),
-                      points: [
-                        l10n.onboardingSlide3Point1,
-                        l10n.onboardingSlide3Point2,
-                        l10n.onboardingSlide3Point3,
-                      ],
                       footer: widget.replay
                           ? _ConsentLine(state: consent)
                           : null,
@@ -152,14 +140,12 @@ class _Slide extends StatelessWidget {
     required this.title,
     required this.preview,
     this.body,
-    this.points = const [],
     this.footer,
   });
 
   final String title;
   final String? body;
   final Widget preview;
-  final List<String> points;
   final Widget? footer;
 
   @override
@@ -211,29 +197,6 @@ class _Slide extends StatelessWidget {
                       ),
                     ),
                   ],
-                  for (final p in points)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ExcludeSemantics(
-                            child: Icon(
-                              Icons.check_circle_outline_rounded,
-                              size: 22,
-                              color: scheme.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              p,
-                              style: text.bodyMedium?.copyWith(height: 1.4),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   if (footer != null) ...[const SizedBox(height: 20), footer!],
                 ],
               ),
@@ -452,7 +415,7 @@ class _LibraryPreview extends StatelessWidget {
                       color: scheme.primary,
                     ),
                     Icon(
-                      Icons.ios_share_rounded,
+                      Icons.adaptive.share,
                       size: 20,
                       color: scheme.primary,
                     ),

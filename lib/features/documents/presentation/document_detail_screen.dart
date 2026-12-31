@@ -34,13 +34,15 @@ import 'package:snappaper/features/documents/presentation/widgets/sheet_tile.dar
 import 'package:snappaper/features/scan/data/capture_service.dart';
 import 'package:snappaper/features/scan/presentation/camera_scan_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:snappaper/core/utils/file_share.dart';
 import 'package:snappaper/features/documents/application/import_queue.dart';
+import 'package:snappaper/features/home/presentation/widgets/favorite_button.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
-enum _Menu { addPages, openPdf, removeSignature, deletePage, rename, delete }
+enum _Menu { addPages, toWord, removeSignature, deletePage, rename, delete }
 
 enum _AddSource { scan, gallery }
 
@@ -348,10 +350,18 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       _snack(AppLocalizations.of(context).docManageMinPages);
       return;
     }
-    final changed = await Navigator.of(context).push<bool>(
+    final result = await Navigator.of(context).push<PageManagerResult?>(
       MaterialPageRoute(builder: (_) => PageManagerScreen(document: _doc)),
     );
-    if (changed == true) _showPage(0);
+    if (!mounted) return;
+    switch (result) {
+      case PageManagerSplit():
+        _showPage(0);
+      case PageManagerDelete(:final indices):
+        await _deletePages(indices, restoreIndex: 0);
+      case null:
+        break;
+    }
   });
 
   Future<void> _addPages() => _guardModal(() async {
@@ -432,11 +442,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       t.docAddPagesFailedPrefix,
     );
     if (ok && mounted && _pageController.hasClients) {
-      _pageController.animateToPage(
-        before,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+      _goToPage(before);
       _snack(t.docAddedPagesCount(_doc.pageCount - before));
     }
   });
@@ -448,7 +454,20 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       await _deleteDocument(onlyPage: true);
       return;
     }
-    final index = _currentPage;
+    await _deletePages({_currentPage}, restoreIndex: _currentPage);
+  }
+
+  /// Deletes [indices] and offers a 5-second Undo snackbar that restores the
+  /// backed-up document folder (coalescing consecutive page deletions).
+  Future<void> _deletePages(
+    Set<int> indices, {
+    required int restoreIndex,
+  }) async {
+    if (_busy || indices.isEmpty) return;
+    if (indices.length >= _doc.pageCount) {
+      await _deleteDocument(onlyPage: _doc.pageCount == 1);
+      return;
+    }
     final before = _doc;
     final storage = _storage;
     final active = _pendingPageUndo;
@@ -463,10 +482,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     try {
       // Only take a new backup if there is no active coalesced Undo window.
       if (!coalescing) backup = await storage.backupDocument(before);
-      await storage.deletePages(before, {index});
+      await storage.deletePages(before, indices);
       final latest = await storage.getDocument(before.id);
       afterPaths = latest?.imagePaths;
-      _showPage(index);
+      _showPage(restoreIndex);
     } catch (e) {
       await storage.discardBackup(backup);
       backup = null;
@@ -487,12 +506,15 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       return;
     }
     final token = ++_pageUndoSeq;
+    final totalRemoved = coalescing
+        ? active.count + indices.length
+        : indices.length;
     final pending = (
       before: coalescing ? active.before : before,
       backup: kept,
       expectedImagePaths: afterPaths,
-      restoreIndex: coalescing ? active.restoreIndex : index,
-      count: coalescing ? active.count + 1 : 1,
+      restoreIndex: coalescing ? active.restoreIndex : restoreIndex,
+      count: totalRemoved,
       token: token,
     );
     _pendingPageUndo = pending;
@@ -502,7 +524,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       AppSnack.show(
         context,
         pending.count == 1
-            ? snackL10n.docPageDeletedSingle(index + 1)
+            ? snackL10n.docPageDeletedSingle(indices.first + 1)
             : snackL10n.docPagesDeletedMulti(pending.count),
         duration: const Duration(seconds: 5),
         actionLabel: snackL10n.commonUndo,
@@ -552,7 +574,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 
   Future<void> _renameDocument() => _guardModal(() async {
-    final newTitle = await showDialog<String>(
+    final newTitle = await showAdaptiveDialog<String>(
       context: context,
       builder: (context) => RenameDialog(initial: _doc.title),
     );
@@ -645,52 +667,80 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       Color.alphaBlend(tint, scheme.surface),
     );
 
+    final subtitleText = _working
+        ? l10n.docEnhancingSubtitle(_doc.readyCount, _doc.pageCount)
+        : l10n.docMetaSubtitle(
+            pluralPages(_doc.pageCount, l10n: l10n),
+            _filterLabel(l10n),
+            formatDocDate(_doc.createdAt, l10n: l10n, locale: locale),
+          );
+    final scaler = MediaQuery.textScalerOf(context);
+    final titleHeight =
+        scaler.scale(theme.textTheme.titleMedium?.fontSize ?? 16) * 1.35;
+    final subtitleHeight =
+        scaler.scale(theme.textTheme.bodySmall?.fontSize ?? 12) * 1.35;
+    final toolbarHeight = math.max(
+      kToolbarHeight,
+      titleHeight + subtitleHeight + 16,
+    );
+
     return Scaffold(
       backgroundColor: stageColor,
       appBar: AppBar(
+        toolbarHeight: toolbarHeight,
         titleSpacing: 0,
         // Square corners (the bottom action bar keeps its rounded top).
         elevation: 3,
         scrolledUnderElevation: 3,
         shadowColor: Colors.black.withValues(alpha: 0.18),
-        title: InkWell(
+        title: Semantics(
+          button: true,
+          enabled: !_busy,
+          label: _doc.title,
+          value: subtitleText,
+          hint: l10n.commonRename,
+          excludeSemantics: true,
           onTap: _busy ? null : _renameDocument,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _doc.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  _working
-                      ? l10n.docEnhancingSubtitle(
-                          _doc.readyCount,
-                          _doc.pageCount,
-                        )
-                      : l10n.docMetaSubtitle(
-                          pluralPages(_doc.pageCount, l10n: l10n),
-                          _filterLabel(l10n),
-                          formatDocDate(
-                            _doc.createdAt,
-                            l10n: l10n,
-                            locale: locale,
+          child: InkWell(
+            onTap: _busy ? null : _renameDocument,
+            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _doc.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 16,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  Text(
+                    subtitleText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -700,7 +750,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             onPressed: _busy ? null : _toggleFavorite,
             icon: Icon(
               _doc.favorite ? Icons.star_rounded : Icons.star_outline_rounded,
-              color: _doc.favorite ? Colors.amber.shade600 : null,
+              color: _doc.favorite ? favoriteStarColor(context) : null,
             ),
           ),
           AppMenuButton<_Menu>(
@@ -710,8 +760,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               switch (m) {
                 case _Menu.addPages:
                   _addPages();
-                case _Menu.openPdf:
-                  _openPdf();
+                case _Menu.toWord:
+                  _share.export(DocumentExport.wordText);
                 case _Menu.removeSignature:
                   _editor.removeSignatures(_currentPage);
                 case _Menu.deletePage:
@@ -731,9 +781,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 ),
               if (_doc.pageCount > 0 && !_working)
                 appMenuItem<_Menu>(
-                  value: _Menu.openPdf,
-                  icon: Icons.open_in_new_rounded,
-                  label: l10n.docOpenPdf,
+                  value: _Menu.toWord,
+                  icon: Icons.description_outlined,
+                  label: l10n.docToolbarToWord,
                 ),
               if (!_working &&
                   _doc.hasOriginals &&
@@ -791,7 +841,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         shadowColor: Colors.black.withValues(alpha: 0.18),
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppTheme.radiusXl),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -815,7 +867,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 _editTab = 0;
               }),
               onShare: _share.showSheet,
-              onWord: () => _share.export(DocumentExport.wordText),
+              onOpenPdf: _openPdf,
               onSign: _editor.sign,
             ),
           ],
@@ -837,11 +889,18 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     onPageChanged: (index) => setState(() => _currentPage = index),
   );
 
-  void _goToPage(int index) => _pageController.animateToPage(
-    index,
-    duration: const Duration(milliseconds: 250),
-    curve: Curves.easeOut,
-  );
+  void _goToPage(int index) {
+    if (!_pageController.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(index);
+    } else {
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   /// Edit mode, built from the same [EditorScaffold] as Crop, Filter, Adjust,
   /// Sign and Eraser: page on the stage, pager pill, tools sheet, ✕ Edit ✓.
@@ -857,7 +916,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           onTap: _busy || !hasPages ? null : _editor.crop,
         ),
         EditorToolAction(
-          icon: Icons.auto_fix_high,
+          icon: Icons.filter_b_and_w_outlined,
           label: l10n.commonFilter,
           onTap: _busy || !hasPages ? null : _editor.filter,
         ),
@@ -882,7 +941,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           onTap: _busy || !hasPages ? null : _editor.sign,
         ),
         EditorToolAction(
-          icon: Icons.auto_fix_normal_outlined,
+          icon: Icons.cleaning_services_outlined,
           label: l10n.toolEraser,
           onTap: _busy || !hasPages ? null : () => _editor.erase(),
         ),
@@ -920,11 +979,6 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           icon: Icons.delete_outline,
           label: l10n.docEditDeletePage,
           onTap: _busy || !hasPages ? null : _deleteCurrentPage,
-        ),
-        EditorToolAction(
-          icon: Icons.drive_file_rename_outline,
-          label: l10n.commonRename,
-          onTap: _busy ? null : _renameDocument,
         ),
       ],
     };

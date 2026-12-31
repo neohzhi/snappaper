@@ -20,21 +20,24 @@ class SelectionMark extends StatelessWidget {
         ? Colors.transparent
         : Colors.black.withValues(alpha: 0.25);
     final unselectedBorder = onSurface ? scheme.onSurfaceVariant : Colors.white;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected ? scheme.primary : unselectedFill,
-        border: Border.all(
-          color: selected ? scheme.primary : unselectedBorder,
-          width: 2,
+    final instant = MediaQuery.disableAnimationsOf(context);
+    return ExcludeSemantics(
+      child: AnimatedContainer(
+        duration: instant ? Duration.zero : const Duration(milliseconds: 150),
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? scheme.primary : unselectedFill,
+          border: Border.all(
+            color: selected ? scheme.primary : unselectedBorder,
+            width: 2,
+          ),
         ),
+        child: selected
+            ? Icon(Icons.check, size: 18, color: scheme.onPrimary)
+            : null,
       ),
-      child: selected
-          ? Icon(Icons.check, size: 18, color: scheme.onPrimary)
-          : null,
     );
   }
 }

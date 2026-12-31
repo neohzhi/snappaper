@@ -180,6 +180,7 @@ class _ChooseDocumentViewState extends State<ChooseDocumentView> {
             doc: doc,
             match: matchDocument(doc, _query),
             selected: selected,
+            selectable: merge,
             onTap: () => _tap(doc),
             trailing: merge
                 ? Row(

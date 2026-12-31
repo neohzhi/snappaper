@@ -257,7 +257,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorTimeout => '操作超时';
 
   @override
-  String get errorUnexpected => '发生意外错误';
+  String get errorUnexpected => '未能完成此操作，请重试。';
 
   @override
   String get settingsTitle => '设置';
@@ -680,7 +680,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeEmptyTitle => '扫描您的第一份文档';
 
   @override
-  String get homeEmptySubtitle => '所有内容仅存于您的手机。';
+  String get homeEmptySubtitle => '扫描页面或导入照片即可开始。';
 
   @override
   String get homeEmptyStartScan => '开始扫描';
@@ -840,7 +840,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get homeMergeDialogBody => '这些文档的页面将按您的选择顺序合并为一份新文档和 PDF。';
+  String get homeMergeDialogBody =>
+      '这些文档的页面将按您的选择顺序合并为一份新文档和 PDF。“替换原文档”会删除原文档（完成后可立即撤销）。';
 
   @override
   String get homeMergeKeepOriginals => '保留原件';
@@ -2733,7 +2734,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String docMetaSubtitle(String pages, String filter, String date) {
-    return '$pages · $filter · $date';
+    return '$pages，$filter，$date';
   }
 
   @override
@@ -2892,6 +2893,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get defaultDocumentFileName => '文档';
+
+  @override
+  String get consentPointNoTrackingIos =>
+      '无账户、广告或追踪。在 iOS 上，Google ML Kit 文字识别可能会向 Google 发送基础诊断信息（绝不包含您的文档）。';
+
+  @override
+  String get pageManagerDeleteUndoNote => '所选页面将从此文档中移除。完成后可立即撤销。';
+
+  @override
+  String get commonSelect => '选择';
+
+  @override
+  String get commonCancelling => '正在取消…';
+
+  @override
+  String get homeImportCancelled => '已取消导入';
+
+  @override
+  String get cameraFlashOff => '闪光灯：关';
+
+  @override
+  String get cameraFlashAuto => '闪光灯：自动';
+
+  @override
+  String get cameraFlashOn => '闪光灯：开';
+
+  @override
+  String get cropCornerTopLeft => '左上角';
+
+  @override
+  String get cropCornerTopRight => '右上角';
+
+  @override
+  String get cropCornerBottomRight => '右下角';
+
+  @override
+  String get cropCornerBottomLeft => '左下角';
+
+  @override
+  String cropCornerSemantics(String corner, int x, int y) {
+    return '$corner，距左侧 $x%，距顶部 $y%';
+  }
+
+  @override
+  String get cropMoveLeft => '向左移动';
+
+  @override
+  String get cropMoveRight => '向右移动';
+
+  @override
+  String get cropMoveUp => '向上移动';
+
+  @override
+  String get cropMoveDown => '向下移动';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3144,7 +3199,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorTimeout => '操作逾時';
 
   @override
-  String get errorUnexpected => '發生意外錯誤';
+  String get errorUnexpected => '未能完成此操作，請重試。';
 
   @override
   String get settingsTitle => '設定';
@@ -3567,7 +3622,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeEmptyTitle => '掃描您的第一份文件';
 
   @override
-  String get homeEmptySubtitle => '所有內容僅存於您的手機。';
+  String get homeEmptySubtitle => '掃描頁面或匯入照片即可開始。';
 
   @override
   String get homeEmptyStartScan => '開始掃描';
@@ -3727,7 +3782,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get homeMergeDialogBody => '這些文件的頁面將依您的選擇順序合併為一份新文件與 PDF。';
+  String get homeMergeDialogBody =>
+      '這些文件的頁面將依您的選擇順序合併為一份新文件與 PDF。「取代原文件」會刪除原文件（完成後可立即復原）。';
 
   @override
   String get homeMergeKeepOriginals => '保留原件';
@@ -5621,7 +5677,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String docMetaSubtitle(String pages, String filter, String date) {
-    return '$pages · $filter · $date';
+    return '$pages，$filter，$date';
   }
 
   @override
@@ -5780,4 +5836,58 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get defaultDocumentFileName => '文件';
+
+  @override
+  String get consentPointNoTrackingIos =>
+      '無帳號、廣告或追蹤。在 iOS 上，Google ML Kit 文字辨識可能會向 Google 傳送基本診斷資訊（絕不包含您的文件）。';
+
+  @override
+  String get pageManagerDeleteUndoNote => '所選頁面將從此文件中移除。完成後可立即復原。';
+
+  @override
+  String get commonSelect => '選取';
+
+  @override
+  String get commonCancelling => '正在取消…';
+
+  @override
+  String get homeImportCancelled => '已取消匯入';
+
+  @override
+  String get cameraFlashOff => '閃光燈：關';
+
+  @override
+  String get cameraFlashAuto => '閃光燈：自動';
+
+  @override
+  String get cameraFlashOn => '閃光燈：開';
+
+  @override
+  String get cropCornerTopLeft => '左上角';
+
+  @override
+  String get cropCornerTopRight => '右上角';
+
+  @override
+  String get cropCornerBottomRight => '右下角';
+
+  @override
+  String get cropCornerBottomLeft => '左下角';
+
+  @override
+  String cropCornerSemantics(String corner, int x, int y) {
+    return '$corner，距左側 $x%，距頂部 $y%';
+  }
+
+  @override
+  String get cropMoveLeft => '向左移動';
+
+  @override
+  String get cropMoveRight => '向右移動';
+
+  @override
+  String get cropMoveUp => '向上移動';
+
+  @override
+  String get cropMoveDown => '向下移動';
 }

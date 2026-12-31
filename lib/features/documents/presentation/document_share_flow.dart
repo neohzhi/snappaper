@@ -17,7 +17,7 @@ import 'package:snappaper/l10n/app_localizations.dart';
 enum DocumentExport { wordText, wordPictures, excel, text }
 
 /// What to do with a file once its type is chosen.
-enum _Delivery { share, save, gallery }
+enum ShareDelivery { share, save, gallery }
 
 /// Sharing, saving and converting one document, on behalf of the screen that
 /// shows it.
@@ -63,10 +63,10 @@ class DocumentShareFlow {
 
   /// Second step after choosing a file type: hand it to another app, or keep a
   /// copy on this device. Null when dismissed.
-  Future<_Delivery?> _askDelivery(String what, {bool gallery = false}) {
+  Future<ShareDelivery?> _askDelivery(String what, {bool gallery = false}) {
     final theme = Theme.of(context);
     final l10n = _l10n;
-    return showModalBottomSheet<_Delivery>(
+    return showModalBottomSheet<ShareDelivery>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -87,23 +87,23 @@ class DocumentShareFlow {
                 ),
               ),
               SheetTile(
-                icon: Icons.ios_share_rounded,
+                icon: Icons.adaptive.share,
                 title: l10n.commonShare,
-                onTap: () => Navigator.pop(ctx, _Delivery.share),
+                onTap: () => Navigator.pop(ctx, ShareDelivery.share),
               ),
               // Pictures go to the gallery instead of a file on the device.
               if (!gallery)
                 SheetTile(
                   icon: Icons.save_alt_rounded,
                   title: l10n.commonSaveToDevice,
-                  onTap: () => Navigator.pop(ctx, _Delivery.save),
+                  onTap: () => Navigator.pop(ctx, ShareDelivery.save),
                 ),
               // Pictures only: straight into the phone's photo gallery.
               if (gallery)
                 SheetTile(
                   icon: Icons.photo_library_outlined,
                   title: l10n.shareSaveToGallery,
-                  onTap: () => Navigator.pop(ctx, _Delivery.gallery),
+                  onTap: () => Navigator.pop(ctx, ShareDelivery.gallery),
                 ),
             ],
           ),
@@ -146,9 +146,9 @@ class DocumentShareFlow {
     String path,
     String name,
     String mime,
-    _Delivery how,
+    ShareDelivery how,
   ) async {
-    if (how == _Delivery.share) {
+    if (how == ShareDelivery.share) {
       try {
         await FileShare.share([ShareItem(path, name, mime)], text: _doc.title);
       } catch (e) {
@@ -162,10 +162,7 @@ class DocumentShareFlow {
     await _saveToDevice(name, mime, path: path);
   }
 
-  Future<void> _sharePdf() async {
-    final l10n = _l10n;
-    final how = await _askDelivery(l10n.sharePdfLabel);
-    if (how == null || !mounted) return;
+  Future<void> _sharePdf({ShareDelivery how = ShareDelivery.share}) async {
     final ok = await _ensurePdf();
     if (!mounted) return;
     final path = _doc.pdfPath;
@@ -181,11 +178,12 @@ class DocumentShareFlow {
     }
   }
 
-  Future<void> shareImages() async {
+  Future<void> shareImages({ShareDelivery? how}) async {
     if (_doc.imagePaths.isEmpty) return;
-    final how = await _askDelivery(_l10n.shareImagesLabel, gallery: true);
-    if (how == null || !mounted) return;
-    await _deliverImages(how);
+    final delivery =
+        how ?? await _askDelivery(_l10n.shareImagesLabel, gallery: true);
+    if (delivery == null || !mounted) return;
+    await _deliverImages(delivery);
   }
 
   /// Puts every page into the photo gallery as its own picture (no zip). Each
@@ -241,14 +239,14 @@ class DocumentShareFlow {
     }
   }
 
-  Future<void> _deliverImages(_Delivery how) async {
+  Future<void> _deliverImages(ShareDelivery how) async {
     final paths = _doc.imagePaths;
     if (paths.isEmpty) return;
-    if (how == _Delivery.gallery) {
+    if (how == ShareDelivery.gallery) {
       await _saveToGallery(List<String>.of(paths));
       return;
     }
-    if (how == _Delivery.share) {
+    if (how == ShareDelivery.share) {
       try {
         await FileShare.share([
           for (var i = 0; i < paths.length; i++)
@@ -313,15 +311,17 @@ class DocumentShareFlow {
   }
 
   /// Converts the document (OCR where needed), then shares or saves the file.
-  Future<void> export(DocumentExport kind) async {
+  Future<void> export(DocumentExport kind, {ShareDelivery? how}) async {
     final l10n = _l10n;
-    final how = await _askDelivery(switch (kind) {
-      DocumentExport.wordText => l10n.shareWordDoc,
-      DocumentExport.wordPictures => l10n.shareWordPictures,
-      DocumentExport.excel => l10n.shareExcelTable,
-      DocumentExport.text => l10n.shareTextFile,
-    });
-    if (how == null || !mounted) return;
+    final delivery =
+        how ??
+        await _askDelivery(switch (kind) {
+          DocumentExport.wordText => l10n.shareWordDoc,
+          DocumentExport.wordPictures => l10n.shareWordPictures,
+          DocumentExport.excel => l10n.shareExcelTable,
+          DocumentExport.text => l10n.shareTextFile,
+        });
+    if (delivery == null || !mounted) return;
     final t = _l10n;
     _setBusy(t.commonPreparing);
     try {
@@ -356,7 +356,7 @@ class DocumentShareFlow {
         result.file.path,
         result.file.uri.pathSegments.last,
         result.mime,
-        how,
+        delivery,
       );
     } catch (e) {
       if (mounted) {
@@ -387,67 +387,109 @@ class DocumentShareFlow {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              label(l10n.commonShare),
-              if (_doc.pageCount > 0)
+      builder: (ctx) {
+        Widget saveButton(VoidCallback onSave) => IconButton(
+          icon: const Icon(Icons.save_alt_rounded),
+          tooltip: l10n.commonSaveToDevice,
+          onPressed: () {
+            Navigator.pop(ctx);
+            onSave();
+          },
+        );
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                label(l10n.commonShare),
+                if (_doc.pageCount > 0)
+                  SheetTile(
+                    icon: Icons.picture_as_pdf_rounded,
+                    title: l10n.sharePdfLabel,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _sharePdf(how: ShareDelivery.share);
+                    },
+                    trailing: saveButton(
+                      () => _sharePdf(how: ShareDelivery.save),
+                    ),
+                  ),
                 SheetTile(
-                  icon: Icons.picture_as_pdf_rounded,
-                  title: l10n.sharePdfLabel,
+                  icon: Icons.image_outlined,
+                  title: l10n.shareImagesLabel,
                   onTap: () {
                     Navigator.pop(ctx);
-                    _sharePdf();
+                    shareImages(how: ShareDelivery.share);
                   },
+                  trailing: IconButton(
+                    icon: const Icon(Icons.photo_library_outlined),
+                    tooltip: l10n.shareSaveToGallery,
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      shareImages(how: ShareDelivery.gallery);
+                    },
+                  ),
                 ),
-              SheetTile(
-                icon: Icons.image_outlined,
-                title: l10n.shareImagesLabel,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  shareImages();
-                },
-              ),
-              label(l10n.shareConvertToHeader),
-              SheetTile(
-                icon: Icons.description_outlined,
-                title: l10n.shareWordEditableRow,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  export(DocumentExport.wordText);
-                },
-              ),
-              SheetTile(
-                icon: Icons.image_search_outlined,
-                title: l10n.shareWordPicturesRow,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  export(DocumentExport.wordPictures);
-                },
-              ),
-              SheetTile(
-                icon: Icons.table_chart_outlined,
-                title: l10n.shareExcelRow,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  export(DocumentExport.excel);
-                },
-              ),
-              SheetTile(
-                icon: Icons.text_snippet_outlined,
-                title: l10n.shareTextRow,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  export(DocumentExport.text);
-                },
-              ),
-            ],
+                label(l10n.shareConvertToHeader),
+                SheetTile(
+                  icon: Icons.description_outlined,
+                  title: l10n.shareWordEditableRow,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    export(DocumentExport.wordText, how: ShareDelivery.share);
+                  },
+                  trailing: saveButton(
+                    () => export(
+                      DocumentExport.wordText,
+                      how: ShareDelivery.save,
+                    ),
+                  ),
+                ),
+                SheetTile(
+                  icon: Icons.image_search_outlined,
+                  title: l10n.shareWordPicturesRow,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    export(
+                      DocumentExport.wordPictures,
+                      how: ShareDelivery.share,
+                    );
+                  },
+                  trailing: saveButton(
+                    () => export(
+                      DocumentExport.wordPictures,
+                      how: ShareDelivery.save,
+                    ),
+                  ),
+                ),
+                SheetTile(
+                  icon: Icons.table_chart_outlined,
+                  title: l10n.shareExcelRow,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    export(DocumentExport.excel, how: ShareDelivery.share);
+                  },
+                  trailing: saveButton(
+                    () => export(DocumentExport.excel, how: ShareDelivery.save),
+                  ),
+                ),
+                SheetTile(
+                  icon: Icons.text_snippet_outlined,
+                  title: l10n.shareTextRow,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    export(DocumentExport.text, how: ShareDelivery.share);
+                  },
+                  trailing: saveButton(
+                    () => export(DocumentExport.text, how: ShareDelivery.save),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

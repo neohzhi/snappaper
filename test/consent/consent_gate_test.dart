@@ -167,4 +167,47 @@ void main() {
     await _pump(tester, {}, textScale: 2);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('ConsentScreen discloses ML Kit diagnostics on iOS only', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: AppTheme.light().copyWith(platform: TargetPlatform.iOS),
+          locale: const Locale('en'),
+          localizationsDelegates: kAppLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          localeListResolutionCallback: resolveAppLocaleList,
+          home: const ConsentScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ML Kit'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: AppTheme.light().copyWith(platform: TargetPlatform.android),
+          locale: const Locale('en'),
+          localizationsDelegates: kAppLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          localeListResolutionCallback: resolveAppLocaleList,
+          home: const ConsentScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ML Kit'), findsNothing);
+    expect(
+      find.text('No accounts, ads, analytics or tracking.'),
+      findsOneWidget,
+    );
+  });
 }

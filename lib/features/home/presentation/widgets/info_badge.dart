@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 
 class InfoBadge extends StatelessWidget {
   const InfoBadge({super.key, required this.label, this.tonal = false});
@@ -14,14 +15,13 @@ class InfoBadge extends StatelessWidget {
         color: tonal
             ? scheme.secondaryContainer
             : Colors.black.withValues(alpha: 0.62),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       ),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 11,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
           color: tonal ? scheme.onSecondaryContainer : Colors.white,
         ),

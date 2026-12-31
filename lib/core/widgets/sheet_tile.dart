@@ -27,14 +27,9 @@ class SheetTile extends StatelessWidget {
       onTap: onTap,
       selected: selected,
       selectedTileColor: scheme.primaryContainer.withValues(alpha: 0.5),
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: scheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Icon(icon, color: scheme.onSecondaryContainer),
+      leading: Icon(
+        icon,
+        color: selected ? scheme.primary : scheme.onSurfaceVariant,
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle == null ? null : Text(subtitle!),

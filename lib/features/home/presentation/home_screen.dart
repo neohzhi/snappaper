@@ -127,8 +127,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   bool get _favoritesOnly => _view.favoritesOnly;
   String get _query => _view.query;
 
+  bool _selectionMode = false;
   List<String> get _selectedIds => ref.read(selectionProvider);
-  bool get _selecting => _selectedIds.isNotEmpty;
+  bool get _selecting => _selectionMode || _selectedIds.isNotEmpty;
 
   bool get _isScanning => ref.read(libraryJobProvider).running;
 
@@ -554,7 +555,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _selection.toggle(id);
   }
 
-  void _clearSelection() => _selection.clear();
+  void _enterSelectionMode() {
+    _searchFocus.unfocus();
+    setState(() => _selectionMode = true);
+  }
+
+  void _clearSelection() {
+    _selection.clear();
+    if (_selectionMode) setState(() => _selectionMode = false);
+  }
 
   void _selectAll() =>
       _selection.selectAll(ref.read(visibleDocumentsProvider).map((d) => d.id));
@@ -609,7 +618,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: [
                       _buildAppBar(),
-                      if (!_selecting)
+                      if (!_selecting && _documents.isNotEmpty)
                         SliverToBoxAdapter(child: _buildToolsStrip()),
                       if (!_selecting && _documents.isNotEmpty)
                         SliverToBoxAdapter(child: _buildSearchArea()),
@@ -646,19 +655,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                           sliver: SliverGrid(
-                            gridDelegate:
-                                SliverGridDelegateWithMaxCrossAxisExtent(
-                                  maxCrossAxisExtent: 220,
-                                  mainAxisSpacing: 12,
-                                  crossAxisSpacing: 12,
-                                  mainAxisExtent:
-                                      240 +
-                                      (MediaQuery.textScalerOf(context)
-                                                      .scale(1) -
-                                                  1)
-                                              .clamp(0.0, 1.5) *
-                                          72,
-                                ),
+                            gridDelegate: libraryGridDelegate(context),
                             delegate: SliverChildBuilderDelegate(
                               (context, i) => _gridCard(visible[i]),
                               childCount: visible.length,
@@ -761,54 +758,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         final progress = ref.watch(
           libraryJobProvider.select((j) => j.progress),
         );
+        final canCancel = ref.watch(
+          libraryJobProvider.select((j) => j.canCancel),
+        );
         if (message == null) return const SizedBox.shrink();
         final theme = Theme.of(context);
         return BlockSemantics(
-          child: AbsorbPointer(
-            child: ColoredBox(
-              color: Colors.black45,
-              child: Center(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 28,
-                      vertical: 24,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (progress == null)
-                          const SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: CircularProgressIndicator(strokeWidth: 3),
-                          )
-                        else
-                          SizedBox(
-                            width: 220,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                minHeight: 6,
+          child: Stack(
+            children: [
+              const ModalBarrier(dismissible: false, color: Colors.black45),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 24,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (progress == null)
+                            const SizedBox(
+                              width: 36,
+                              height: 36,
+                              child: CircularProgressIndicator(strokeWidth: 3),
+                            )
+                          else
+                            SizedBox(
+                              width: 220,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  minHeight: 6,
+                                ),
                               ),
                             ),
+                          const SizedBox(height: 16),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              message,
+                              style: theme.textTheme.titleSmall,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
-                        const SizedBox(height: 16),
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            message,
-                            style: theme.textTheme.titleSmall,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
+                          if (canCancel) ...[
+                            const SizedBox(height: 16),
+                            TextButton(
+                              onPressed: ref
+                                  .read(libraryJobProvider.notifier)
+                                  .cancel,
+                              child: Text(
+                                AppLocalizations.of(context).commonCancel,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -870,9 +884,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             onPressed: _selectAll,
           ),
           IconButton(
-            icon: const Icon(Icons.ios_share),
+            icon: Icon(Icons.adaptive.share),
             tooltip: l10n.homeSharePdfs,
-            onPressed: _isScanning ? null : _actions.share,
+            onPressed: _selectedIds.isEmpty || _isScanning
+                ? null
+                : _actions.share,
           ),
           IconButton(
             icon: const Icon(Icons.merge_type),
@@ -884,7 +900,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: l10n.commonDelete,
-            onPressed: _isScanning ? null : _confirmDeleteSelected,
+            onPressed: _selectedIds.isEmpty || _isScanning
+                ? null
+                : _confirmDeleteSelected,
           ),
         ],
       );
@@ -897,34 +915,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         overflow: TextOverflow.ellipsis,
       ),
       actions: [
-        IconButton(
-          icon: Icon(_grid ? Icons.view_list_rounded : Icons.grid_view_rounded),
-          tooltip: _grid ? l10n.homeListView : l10n.homeGridView,
-          onPressed: ref.read(libraryViewProvider.notifier).toggleGrid,
-        ),
-        AppMenuButton<LibrarySort>(
-          icon: Icons.sort_rounded,
-          tooltip: l10n.homeSortTooltip,
-          initialValue: _sort,
-          onSelected: ref.read(libraryViewProvider.notifier).setSort,
-          itemBuilder: (_) => [
-            appMenuHeader<LibrarySort>(l10n.homeSortByHeader),
-            for (final s in LibrarySort.menuOrder)
-              appMenuItem<LibrarySort>(
-                value: s,
-                icon: switch (s) {
-                  LibrarySort.newest => Icons.schedule_rounded,
-                  LibrarySort.oldest => Icons.history_rounded,
-                  LibrarySort.name => Icons.sort_by_alpha_rounded,
-                  LibrarySort.nameDescending => Icons.sort_by_alpha_rounded,
-                  LibrarySort.pages => Icons.layers_outlined,
-                  LibrarySort.fewestPages => Icons.layers_outlined,
-                },
-                label: s.localizedLabel(l10n),
-                selected: s == _sort,
-              ),
-          ],
-        ),
+        if (_documents.isNotEmpty) ...[
+          IconButton(
+            icon: Icon(
+              _grid ? Icons.view_list_rounded : Icons.grid_view_rounded,
+            ),
+            tooltip: _grid ? l10n.homeListView : l10n.homeGridView,
+            onPressed: ref.read(libraryViewProvider.notifier).toggleGrid,
+          ),
+          AppMenuButton<LibrarySort>(
+            icon: Icons.sort_rounded,
+            tooltip: l10n.homeSortTooltip,
+            initialValue: _sort,
+            onSelected: ref.read(libraryViewProvider.notifier).setSort,
+            itemBuilder: (_) => [
+              appMenuHeader<LibrarySort>(l10n.homeSortByHeader),
+              for (final s in LibrarySort.menuOrder)
+                appMenuItem<LibrarySort>(
+                  value: s,
+                  icon: switch (s) {
+                    LibrarySort.newest => Icons.schedule_rounded,
+                    LibrarySort.oldest => Icons.history_rounded,
+                    LibrarySort.name => Icons.sort_by_alpha_rounded,
+                    LibrarySort.nameDescending => Icons.sort_by_alpha_rounded,
+                    LibrarySort.pages => Icons.layers_outlined,
+                    LibrarySort.fewestPages => Icons.layers_outlined,
+                  },
+                  label: s.localizedLabel(l10n),
+                  selected: s == _sort,
+                ),
+            ],
+          ),
+        ],
         // The scan and gallery buttons live on the floating buttons; this opens
         // the settings.
         IconButton(
@@ -962,52 +984,56 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             onClear: _clearSearch,
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      FilterChip(
-                        label: Text(l10n.homeFilterAll(_documents.length)),
-                        selected: !_favoritesOnly,
-                        onSelected: (_) => ref
-                            .read(libraryViewProvider.notifier)
-                            .setFavoritesOnly(false),
-                        showCheckmark: false,
-                      ),
-                      FilterChip(
-                        avatar: const Icon(Icons.star_rounded, size: 18),
-                        label: Text(l10n.homeFilterFavorites(favCount)),
-                        selected: _favoritesOnly,
-                        onSelected: (_) => ref
-                            .read(libraryViewProvider.notifier)
-                            .setFavoritesOnly(true),
-                        showCheckmark: false,
-                      ),
-                    ],
-                  ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                FilterChip(
+                  label: Text(l10n.homeFilterAll(_documents.length)),
+                  selected: !_favoritesOnly,
+                  onSelected: (_) => ref
+                      .read(libraryViewProvider.notifier)
+                      .setFavoritesOnly(false),
+                  showCheckmark: false,
                 ),
-              ),
-              if (searching)
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 8),
-                    child: Text(
-                      l10n.resultCount(found),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                FilterChip(
+                  avatar: const Icon(Icons.star_rounded, size: 18),
+                  label: Text(l10n.homeFilterFavorites(favCount)),
+                  selected: _favoritesOnly,
+                  onSelected: (_) => ref
+                      .read(libraryViewProvider.notifier)
+                      .setFavoritesOnly(true),
+                  showCheckmark: false,
+                ),
+                ActionChip(
+                  avatar: const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 18,
+                  ),
+                  label: Text(l10n.commonSelect),
+                  onPressed: _enterSelectionMode,
+                ),
+              ],
+            ),
+          ),
+          if (searching)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.resultCount(found),
+                    style: text.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
         ],
       ),
     );
@@ -1039,67 +1065,70 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Card(
       shape: _cardShape(selected),
-      child: InkWell(
-        onTap: () => _onTap(doc),
-        onLongPress: () => _toggleSelect(doc.id),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DocThumbnail(
-                    path: doc.imagePaths.isNotEmpty
-                        ? doc.imagePaths.first
-                        : null,
-                    cacheWidth: 420,
-                  ),
-                  PositionedDirectional(
-                    start: 8,
-                    end: 8,
-                    bottom: 8,
-                    child: Align(
-                      alignment: AlignmentDirectional.bottomStart,
-                      child: InfoBadge(
-                        label: _pagesLabel(doc, AppLocalizations.of(context)),
+      child: Semantics(
+        selected: _selecting ? selected : null,
+        child: InkWell(
+          onTap: () => _onTap(doc),
+          onLongPress: () => _toggleSelect(doc.id),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DocThumbnail(
+                      path: doc.imagePaths.isNotEmpty
+                          ? doc.imagePaths.first
+                          : null,
+                      cacheWidth: 420,
+                    ),
+                    PositionedDirectional(
+                      start: 8,
+                      end: 8,
+                      bottom: 8,
+                      child: Align(
+                        alignment: AlignmentDirectional.bottomStart,
+                        child: InfoBadge(
+                          label: _pagesLabel(doc, AppLocalizations.of(context)),
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: _selecting
-                        ? Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: SelectionMark(selected: selected),
-                          )
-                        : FavoriteButton(
-                            favorite: doc.favorite,
-                            onPressed: () => _toggleFavorite(doc),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HighlightedText(
-                    doc.title,
-                    ranges: match.title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    PositionedDirectional(
+                      top: 4,
+                      end: 4,
+                      child: _selecting
+                          ? Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: SelectionMark(selected: selected),
+                            )
+                          : FavoriteButton(
+                              favorite: doc.favorite,
+                              onPressed: () => _toggleFavorite(doc),
+                            ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  _subtitle(doc, match, theme),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HighlightedText(
+                      doc.title,
+                      ranges: match.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    _subtitle(doc, match, theme),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1114,6 +1143,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       doc: doc,
       match: match,
       selected: selected,
+      selectable: _selecting,
       onTap: () => _onTap(doc),
       onLongPress: () => _toggleSelect(doc.id),
       trailing: _selecting

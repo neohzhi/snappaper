@@ -153,15 +153,17 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                     ),
                     const SizedBox(height: 20),
                     _Point(
-                      icon: Icons.phone_android_rounded,
+                      icon: Icons.smartphone_rounded,
                       text: l10n.consentPointLocal,
                     ),
                     _Point(
                       icon: Icons.block_rounded,
-                      text: l10n.consentPointNoTracking,
+                      text: Theme.of(context).platform == TargetPlatform.iOS
+                          ? l10n.consentPointNoTrackingIos
+                          : l10n.consentPointNoTracking,
                     ),
                     _Point(
-                      icon: Icons.ios_share_rounded,
+                      icon: Icons.adaptive.share,
                       text: l10n.consentPointNoBackup,
                     ),
                     const SizedBox(height: 12),

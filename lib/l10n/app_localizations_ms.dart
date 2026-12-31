@@ -257,7 +257,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get errorTimeout => 'masa terlalu lama';
 
   @override
-  String get errorUnexpected => 'ralat tidak dijangka berlaku';
+  String get errorUnexpected => 'Tidak dapat menyelesaikannya. Cuba lagi.';
 
   @override
   String get settingsTitle => 'Tetapan';
@@ -706,7 +706,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get homeEmptyTitle => 'Imbas dokumen pertama anda';
 
   @override
-  String get homeEmptySubtitle => 'Semuanya kekal pada telefon anda.';
+  String get homeEmptySubtitle =>
+      'Imbas halaman atau import foto untuk bermula.';
 
   @override
   String get homeEmptyStartScan => 'Mula mengimbas';
@@ -869,7 +870,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get homeMergeDialogBody =>
-      'Halamannya digabungkan mengikut urutan pilihan anda menjadi satu dokumen dan PDF baharu.';
+      'Halamannya digabungkan mengikut urutan pilihan anda menjadi satu dokumen dan PDF baharu. \"Ganti yang asal\" memadam dokumen asal (anda boleh buat asal sejurus selepas itu).';
 
   @override
   String get homeMergeKeepOriginals => 'Simpan asal';
@@ -2853,7 +2854,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String docMetaSubtitle(String pages, String filter, String date) {
-    return '$pages · $filter · $date';
+    return '$pages, $filter, $date';
   }
 
   @override
@@ -3021,4 +3022,59 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get defaultDocumentFileName => 'dokumen';
+
+  @override
+  String get consentPointNoTrackingIos =>
+      'Tiada akaun, iklan atau penjejakan. Pada iOS, pengecaman teks Google ML Kit mungkin menghantar diagnostik asas ke Google (tidak pernah dokumen anda).';
+
+  @override
+  String get pageManagerDeleteUndoNote =>
+      'Halaman yang dipilih akan dibuang daripada dokumen ini. Anda boleh buat asal sejurus selepas itu.';
+
+  @override
+  String get commonSelect => 'Pilih';
+
+  @override
+  String get commonCancelling => 'Membatalkan…';
+
+  @override
+  String get homeImportCancelled => 'Import dibatalkan';
+
+  @override
+  String get cameraFlashOff => 'Denyar: mati';
+
+  @override
+  String get cameraFlashAuto => 'Denyar: auto';
+
+  @override
+  String get cameraFlashOn => 'Denyar: hidup';
+
+  @override
+  String get cropCornerTopLeft => 'Bucu kiri atas';
+
+  @override
+  String get cropCornerTopRight => 'Bucu kanan atas';
+
+  @override
+  String get cropCornerBottomRight => 'Bucu kanan bawah';
+
+  @override
+  String get cropCornerBottomLeft => 'Bucu kiri bawah';
+
+  @override
+  String cropCornerSemantics(String corner, int x, int y) {
+    return '$corner, $x% dari kiri, $y% dari atas';
+  }
+
+  @override
+  String get cropMoveLeft => 'Alih ke kiri';
+
+  @override
+  String get cropMoveRight => 'Alih ke kanan';
+
+  @override
+  String get cropMoveUp => 'Alih ke atas';
+
+  @override
+  String get cropMoveDown => 'Alih ke bawah';
 }

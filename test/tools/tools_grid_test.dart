@@ -40,7 +40,7 @@ void main() {
     expect(tops.length, 1);
   });
 
-  testWidgets('seven shortcuts plus More fill two rows of four', (t) async {
+  testWidgets('seven shortcuts plus More stay in one horizontal row', (t) async {
     await t.pumpWidget(
       _host(
         ToolsGrid(
@@ -56,7 +56,7 @@ void main() {
       for (final e in tiles.evaluate())
         t.getTopLeft(find.byWidget(e.widget)).dy.round(),
     };
-    expect(tops.length, 2);
+    expect(tops.length, 1);
     expect(find.text('More tools'), findsOneWidget);
   });
 

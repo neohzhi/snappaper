@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:snappaper/core/utils/friendly_error.dart';
 import 'package:snappaper/core/widgets/editor_components.dart';
 import 'package:snappaper/core/widgets/app_snack.dart';
@@ -10,8 +11,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
+/// Result returned when [PageManagerScreen] pops after an action.
+sealed class PageManagerResult {
+  const PageManagerResult();
+}
+
+final class PageManagerSplit extends PageManagerResult {
+  const PageManagerSplit();
+}
+
+final class PageManagerDelete extends PageManagerResult {
+  const PageManagerDelete(this.indices);
+  final Set<int> indices;
+}
+
 /// Grid of a document's pages. Select pages, then split them into a new
-/// document or delete them. Pops `true` when the document was changed.
+/// document or delete them. Pops a [PageManagerResult] when the user acts.
 class PageManagerScreen extends ConsumerStatefulWidget {
   final ScannedDocument document;
 
@@ -38,11 +53,15 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
     });
   }
 
-  Future<void> _run(Future<void> Function() action, String errorPrefix) async {
+  Future<void> _run(
+    Future<void> Function() action,
+    String errorPrefix, {
+    PageManagerResult? result,
+  }) async {
     setState(() => _busy = true);
     try {
       await action();
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) Navigator.pop(context, result);
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
@@ -57,41 +76,56 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
   Future<void> _split() => _run(
     () => _storage.splitPages(widget.document, Set.of(_selected)),
     AppLocalizations.of(context).pageManagerSplitFailed,
+    result: const PageManagerSplit(),
   );
 
   Future<void> _delete() async {
     if (_busy || _deleting) return;
     _deleting = true;
     try {
-      final ok = await showDialog<bool>(
+      final ok = await showAdaptiveDialog<bool>(
         context: context,
         builder: (ctx) {
           final l10n = AppLocalizations.of(ctx);
-          return AlertDialog(
-            icon: const Icon(Icons.delete_outline),
+          final theme = Theme.of(ctx);
+          final isCupertino =
+              theme.platform == TargetPlatform.iOS ||
+              theme.platform == TargetPlatform.macOS;
+          return AlertDialog.adaptive(
+            icon: isCupertino ? null : const Icon(Icons.delete_outline),
             title: Text(l10n.pageManagerDeleteTitle(_selected.length)),
-            content: Text(l10n.pageManagerCannotUndo),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(ctx).colorScheme.error,
-                ),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.commonDelete),
-              ),
-            ],
+            content: Text(l10n.pageManagerDeleteUndoNote),
+            actions: isCupertino
+                ? [
+                    CupertinoDialogAction(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(l10n.commonCancel),
+                    ),
+                    CupertinoDialogAction(
+                      isDestructiveAction: true,
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(l10n.commonDelete),
+                    ),
+                  ]
+                : [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(l10n.commonCancel),
+                    ),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.error,
+                        foregroundColor: theme.colorScheme.onError,
+                      ),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(l10n.commonDelete),
+                    ),
+                  ],
           );
         },
       );
       if (ok != true || !mounted) return;
-      await _run(
-        () => _storage.deletePages(widget.document, Set.of(_selected)),
-        AppLocalizations.of(context).pageManagerDeleteFailed,
-      );
+      Navigator.pop(context, PageManagerDelete(Set.of(_selected)));
     } finally {
       _deleting = false;
     }
@@ -164,22 +198,29 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
               itemCount: paths.length,
               itemBuilder: (context, i) {
                 final selected = _selected.contains(i);
+                final instant = MediaQuery.disableAnimationsOf(context);
                 return Semantics(
                   button: true,
+                  enabled: !_busy,
                   selected: selected,
                   label: l10n.commonPageNumber(i + 1),
                   excludeSemantics: true,
+                  onTap: _busy ? null : () => _toggle(i),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
                     onTap: _busy ? null : () => _toggle(i),
                     child: AnimatedScale(
                       scale: selected ? 0.94 : 1,
-                      duration: const Duration(milliseconds: 150),
+                      duration: instant
+                          ? Duration.zero
+                          : const Duration(milliseconds: 150),
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
+                            duration: instant
+                                ? Duration.zero
+                                : const Duration(milliseconds: 150),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
@@ -247,34 +288,49 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: _canAct ? _split : null,
-                  icon: const Icon(Icons.call_split),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(l10n.pageManagerSplitToNew, maxLines: 1),
-                  ),
+          child: Builder(
+            builder: (context) {
+              final stackButtons =
+                  MediaQuery.textScalerOf(context).scale(1) > 1.5;
+              final splitBtn = FilledButton.tonalIcon(
+                onPressed: _canAct ? _split : null,
+                icon: const Icon(Icons.call_split),
+                label: Text(
+                  l10n.pageManagerSplitToNew,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: scheme.error,
-                    foregroundColor: scheme.onError,
-                  ),
-                  onPressed: _canAct ? _delete : null,
-                  icon: const Icon(Icons.delete_outline),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(l10n.commonDelete, maxLines: 1),
-                  ),
+              );
+              final deleteBtn = FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: scheme.error,
+                  foregroundColor: scheme.onError,
                 ),
-              ),
-            ],
+                onPressed: _canAct ? _delete : null,
+                icon: const Icon(Icons.delete_outline),
+                label: Text(
+                  l10n.commonDelete,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+              if (stackButtons) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [splitBtn, const SizedBox(height: 8), deleteBtn],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: splitBtn),
+                  const SizedBox(width: 12),
+                  Expanded(child: deleteBtn),
+                ],
+              );
+            },
           ),
         ),
       ),

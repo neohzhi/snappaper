@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
 class ToolButton extends StatelessWidget {
@@ -31,11 +32,12 @@ class ToolButton extends StatelessWidget {
             ? AppLocalizations.of(context).commonActiveLabel(label)
             : label,
         excludeSemantics: true,
+        onTap: onTap,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
             child: Opacity(
               opacity: enabled ? 1 : 0.4,
               child: Column(
@@ -51,7 +53,7 @@ class ToolButton extends StatelessWidget {
                           color: highlight
                               ? scheme.primary
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                         ),
                         child: Icon(icon, size: 22, color: fg),
                       ),
@@ -75,17 +77,16 @@ class ToolButton extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: highlight
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: highlight
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],

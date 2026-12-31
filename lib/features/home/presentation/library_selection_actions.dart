@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,24 +142,48 @@ class LibrarySelectionActions {
         context: _host.context,
         builder: (ctx) {
           final dl10n = AppLocalizations.of(ctx);
+          final theme = Theme.of(ctx);
+          final isCupertino =
+              theme.platform == TargetPlatform.iOS ||
+              theme.platform == TargetPlatform.macOS;
           return AlertDialog.adaptive(
-            icon: const Icon(Icons.merge_type),
+            icon: isCupertino ? null : const Icon(Icons.merge_type),
             title: Text(dl10n.homeMergeDialogTitle(docs.length)),
             content: Text(dl10n.homeMergeDialogBody),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(dl10n.commonCancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'keep'),
-                child: Text(dl10n.homeMergeKeepOriginals),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, 'delete'),
-                child: Text(dl10n.homeMergeReplaceOriginals),
-              ),
-            ],
+            actions: isCupertino
+                ? [
+                    CupertinoDialogAction(
+                      isDefaultAction: true,
+                      onPressed: () => Navigator.pop(ctx, 'keep'),
+                      child: Text(dl10n.homeMergeKeepOriginals),
+                    ),
+                    CupertinoDialogAction(
+                      isDestructiveAction: true,
+                      onPressed: () => Navigator.pop(ctx, 'delete'),
+                      child: Text(dl10n.homeMergeReplaceOriginals),
+                    ),
+                    CupertinoDialogAction(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(dl10n.commonCancel),
+                    ),
+                  ]
+                : [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(dl10n.commonCancel),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                      ),
+                      onPressed: () => Navigator.pop(ctx, 'delete'),
+                      child: Text(dl10n.homeMergeReplaceOriginals),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, 'keep'),
+                      child: Text(dl10n.homeMergeKeepOriginals),
+                    ),
+                  ],
           );
         },
       );
@@ -169,11 +194,14 @@ class LibrarySelectionActions {
       try {
         final merged = await _storageService.mergeDocuments(
           docs,
-          deleteOriginals: choice == 'delete',
+          deleteOriginals: false,
         );
         if (_host.mounted) _clearSelection();
         _setStatus(null);
         if (!_host.mounted) return;
+        if (choice == 'delete') {
+          deleteWithUndo(docs);
+        }
         unawaited(_open(merged));
       } catch (e) {
         _showMessage(_l10n.homeMergeFailed(friendlyErrorFor(e, l10n: _l10n)));

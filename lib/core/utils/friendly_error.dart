@@ -23,7 +23,7 @@ String friendlyError(Object error, [StackTrace? stack]) {
   if (error is FormatException) return 'the file is not in a supported format';
   if (error is OutOfMemoryError) return 'the device ran out of memory';
   if (error is TimeoutException) return 'it took too long';
-  return 'an unexpected error occurred';
+  return 'Could not finish that. Try again.';
 }
 
 /// Localized variant of [friendlyError] for UI surfaces with [AppLocalizations].

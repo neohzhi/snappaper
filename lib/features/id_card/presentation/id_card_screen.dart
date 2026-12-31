@@ -660,12 +660,11 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                             ? Icons.document_scanner_outlined
                             : Icons.refresh,
                       ),
-                      label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          path == null ? l10n.commonScan : l10n.commonRetake,
-                          maxLines: 1,
-                        ),
+                      label: Text(
+                        path == null ? l10n.commonScan : l10n.commonRetake,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
@@ -674,9 +673,11 @@ class _IdCaptureScreenState extends ConsumerState<IdCaptureScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _busy ? null : () => _gallery(i),
                       icon: const Icon(Icons.photo_library_outlined),
-                      label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(l10n.commonGallery, maxLines: 1),
+                      label: Text(
+                        l10n.commonGallery,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),

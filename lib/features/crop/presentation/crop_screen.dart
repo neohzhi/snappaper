@@ -10,9 +10,16 @@ import 'package:snappaper/core/imaging/processing/perspective_crop.dart';
 import 'package:snappaper/features/crop/presentation/widgets/crop_loupe.dart';
 import 'package:snappaper/features/crop/presentation/widgets/crop_painter.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
+
+class _NudgeCornerIntent extends Intent {
+  const _NudgeCornerIntent(this.dx, this.dy);
+  final double dx;
+  final double dy;
+}
 
 /// Full-screen "crop to paper" editor: 4 corner handles + 4 edge handles,
 /// magnifier while dragging, auto-detect. Pops with the chosen [Quad]
@@ -68,16 +75,39 @@ class _CropScreenState extends State<CropScreen> {
   bool _touched = false;
 
   CropHandle? _active;
+  int? _focusedCorner;
   Offset _startFinger = Offset.zero;
   Offset _lastFinger = Offset.zero;
   ({double x, double y}) _startPoint = (x: 0, y: 0);
 
   static const double _cornerHit = 40; // touch radius (logical px)
   static const double _edgeHit = 34;
+  static const double _keyStep = 0.02;
+  static const double _coarseStep = 0.06;
 
   @override
   void initState() {
     super.initState();
+    _loadImage();
+
+    final initial = widget.initialQuad;
+    if (initial != null && PerspectiveCrop.isUsable(initial)) {
+      final e = CropGeometry.toEditorFrame(initial);
+      _q = e.quad;
+      _turns = e.turns;
+      _saved = e;
+      _detecting = false;
+    } else {
+      _autoDetect();
+    }
+  }
+
+  void _loadImage() {
+    final prevListener = _imageListener;
+    if (prevListener != null) {
+      _imageStream?.removeListener(prevListener);
+      _imageListener = null;
+    }
     final stream = _provider.resolve(const ImageConfiguration());
     _imageStream = stream;
     late final ImageStreamListener listener;
@@ -107,18 +137,42 @@ class _CropScreenState extends State<CropScreen> {
     );
     _imageListener = listener;
     stream.addListener(listener);
-
-    final initial = widget.initialQuad;
-    if (initial != null && PerspectiveCrop.isUsable(initial)) {
-      final e = CropGeometry.toEditorFrame(initial);
-      _q = e.quad;
-      _turns = e.turns;
-      _saved = e;
-      _detecting = false;
-    } else {
-      _autoDetect();
-    }
   }
+
+  Future<void> _retryLoad() async {
+    final prevListener = _imageListener;
+    if (prevListener != null) {
+      _imageStream?.removeListener(prevListener);
+      _imageListener = null;
+    }
+    await _provider.evict();
+    if (!mounted) return;
+    setState(() {
+      _loadError = false;
+      _imageSize = null;
+    });
+    _loadImage();
+    if (_saved == null) await _autoDetect();
+  }
+
+  void _nudgeCorner(int index, double dx, double dy) {
+    final p = _q[index];
+    final next = CropGeometry.moveCorner(_q, index, p.x + dx, p.y + dy);
+    if (identical(next, _q)) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _q = next;
+      _touched = true;
+      _review = false;
+    });
+  }
+
+  String _cornerName(AppLocalizations l10n, int index) => switch (index) {
+    0 => l10n.cropCornerTopLeft,
+    1 => l10n.cropCornerTopRight,
+    2 => l10n.cropCornerBottomRight,
+    _ => l10n.cropCornerBottomLeft,
+  };
 
   @override
   void dispose() {
@@ -346,6 +400,12 @@ class _CropScreenState extends State<CropScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(l10n.cropLoadError, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _retryLoad,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(l10n.commonTryAgain),
+                    ),
                   ],
                 ),
               ),
@@ -390,6 +450,134 @@ class _CropScreenState extends State<CropScreen> {
                               ),
                             ),
                           ),
+                          if (!_detecting)
+                            for (var i = 0; i < 4; i++)
+                              Builder(
+                                builder: (context) {
+                                  final pt = _px(_q[i], r);
+                                  final cornerName = _cornerName(l10n, i);
+                                  final focused = _focusedCorner == i;
+                                  return Positioned(
+                                    left: pt.dx - 24,
+                                    top: pt.dy - 24,
+                                    width: 48,
+                                    height: 48,
+                                    child: Semantics(
+                                      label: l10n.cropCornerSemantics(
+                                        cornerName,
+                                        (_q[i].x * 100).round(),
+                                        (_q[i].y * 100).round(),
+                                      ),
+                                      customSemanticsActions: {
+                                        CustomSemanticsAction(
+                                          label: l10n.cropMoveLeft,
+                                        ): () => _nudgeCorner(i, -_keyStep, 0),
+                                        CustomSemanticsAction(
+                                          label: l10n.cropMoveRight,
+                                        ): () => _nudgeCorner(i, _keyStep, 0),
+                                        CustomSemanticsAction(
+                                          label: l10n.cropMoveUp,
+                                        ): () => _nudgeCorner(i, 0, -_keyStep),
+                                        CustomSemanticsAction(
+                                          label: l10n.cropMoveDown,
+                                        ): () => _nudgeCorner(i, 0, _keyStep),
+                                      },
+                                      child: FocusableActionDetector(
+                                        shortcuts: const {
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowLeft,
+                                          ): _NudgeCornerIntent(-_keyStep, 0),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowRight,
+                                          ): _NudgeCornerIntent(_keyStep, 0),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowUp,
+                                          ): _NudgeCornerIntent(0, -_keyStep),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowDown,
+                                          ): _NudgeCornerIntent(0, _keyStep),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowLeft,
+                                            shift: true,
+                                          ): _NudgeCornerIntent(
+                                            -_coarseStep,
+                                            0,
+                                          ),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowRight,
+                                            shift: true,
+                                          ): _NudgeCornerIntent(_coarseStep, 0),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowUp,
+                                            shift: true,
+                                          ): _NudgeCornerIntent(
+                                            0,
+                                            -_coarseStep,
+                                          ),
+                                          SingleActivator(
+                                            LogicalKeyboardKey.arrowDown,
+                                            shift: true,
+                                          ): _NudgeCornerIntent(0, _coarseStep),
+                                        },
+                                        actions: {
+                                          _NudgeCornerIntent:
+                                              CallbackAction<
+                                                _NudgeCornerIntent
+                                              >(
+                                                onInvoke: (intent) {
+                                                  _nudgeCorner(
+                                                    i,
+                                                    intent.dx,
+                                                    intent.dy,
+                                                  );
+                                                  return null;
+                                                },
+                                              ),
+                                        },
+                                        onShowFocusHighlight: (v) {
+                                          if (v && _focusedCorner != i) {
+                                            setState(() => _focusedCorner = i);
+                                          } else if (!v &&
+                                              _focusedCorner == i) {
+                                            setState(
+                                              () => _focusedCorner = null,
+                                            );
+                                          }
+                                        },
+                                        child: Center(
+                                          child: AnimatedContainer(
+                                            duration:
+                                                MediaQuery.disableAnimationsOf(
+                                                  context,
+                                                )
+                                                ? Duration.zero
+                                                : const Duration(
+                                                    milliseconds: 120,
+                                                  ),
+                                            width: 40,
+                                            height: 40,
+                                            decoration: focused
+                                                ? BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                      color: Colors.white,
+                                                      width: 2,
+                                                    ),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: scheme.primary,
+                                                        spreadRadius: 2.5,
+                                                      ),
+                                                    ],
+                                                  )
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                           if (_review && !_detecting)
                             Positioned(
                               left: 8,

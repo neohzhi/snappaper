@@ -1,6 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
+/// High-contrast favorite star color: dark amber on light surfaces (>= 3:1),
+/// bright amber on dark surfaces and photo scrims.
+Color favoriteStarColor(BuildContext context, {bool onSurface = true}) {
+  if (!onSurface || Theme.brightnessOf(context) == Brightness.dark) {
+    return Colors.amber.shade400;
+  }
+  return const Color(0xFFB45309);
+}
+
 class FavoriteButton extends StatelessWidget {
   const FavoriteButton({
     super.key,
@@ -22,7 +31,7 @@ class FavoriteButton extends StatelessWidget {
       icon: Icon(
         favorite ? Icons.star_rounded : Icons.star_outline_rounded,
         color: favorite
-            ? Colors.amber.shade600
+            ? favoriteStarColor(context, onSurface: onSurface)
             : (onSurface ? scheme.onSurfaceVariant : Colors.white),
       ),
     );

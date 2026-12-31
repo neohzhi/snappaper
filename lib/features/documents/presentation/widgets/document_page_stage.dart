@@ -118,11 +118,17 @@ class _DocumentPageStageState extends State<DocumentPageStage> {
             child: EditorPager(
               index: widget.currentPage,
               count: paths.length,
-              onChanged: (i) => widget.controller.animateToPage(
-                i,
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-              ),
+              onChanged: (i) {
+                if (MediaQuery.disableAnimationsOf(context)) {
+                  widget.controller.jumpToPage(i);
+                } else {
+                  widget.controller.animateToPage(
+                    i,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                  );
+                }
+              },
             ),
           ),
       ],

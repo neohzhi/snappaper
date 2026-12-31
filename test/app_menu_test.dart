@@ -82,4 +82,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Only'), findsNothing);
   });
+
+  testWidgets('appMenuHeader renders sentence case using labelMedium', (
+    tester,
+  ) async {
+    late TextTheme themeText;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: kAppLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
+        home: Builder(
+          builder: (context) {
+            themeText = Theme.of(context).textTheme;
+            return Scaffold(
+              appBar: AppBar(
+                actions: [
+                  AppMenuButton<int>(
+                    itemBuilder: (_) => [
+                      appMenuHeader<int>('Sort by'),
+                      appMenuItem<int>(
+                        value: 1,
+                        icon: Icons.schedule_rounded,
+                        label: 'Newest',
+                      ),
+                    ],
+                    onSelected: (_) {},
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Sort by'), findsOneWidget);
+    expect(find.text('SORT BY'), findsNothing);
+    final header = tester.widget<Text>(find.text('Sort by'));
+    expect(header.style?.fontSize, themeText.labelMedium?.fontSize);
+  });
 }

@@ -20,7 +20,7 @@ void main() {
     );
     expect(
       friendlyError(Exception('boom: stack stuff')),
-      'an unexpected error occurred',
+      'Could not finish that. Try again.',
     );
   });
 }

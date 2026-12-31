@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/core/widgets/skeleton.dart';
+import 'package:snappaper/features/home/presentation/widgets/document_card.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
 /// The document list while it loads for the first time: the same cards, empty,
@@ -87,12 +88,7 @@ class _Grid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
       // The same grid as the real one.
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 220,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.74,
-      ),
+      gridDelegate: libraryGridDelegate(context),
       itemCount: LibrarySkeleton._count,
       itemBuilder: (_, _) => const Card(
         child: Column(

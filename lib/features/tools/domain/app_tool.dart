@@ -205,7 +205,7 @@ abstract final class AppTools {
     ),
     AppTool(
       id: ToolId.eraser,
-      icon: Icons.auto_fix_normal_outlined,
+      icon: Icons.cleaning_services_outlined,
       label: 'Eraser',
       section: ToolSection.edit,
       documentAction: DocumentAction.eraser,
@@ -220,7 +220,7 @@ abstract final class AppTools {
     AppTool(
       id: ToolId.removeFingers,
       icon: Icons.back_hand_outlined,
-      label: 'No fingers',
+      label: 'Remove fingers',
       section: ToolSection.edit,
       documentAction: DocumentAction.removeFingers,
     ),
@@ -233,7 +233,7 @@ abstract final class AppTools {
     ),
     AppTool(
       id: ToolId.filter,
-      icon: Icons.auto_fix_high,
+      icon: Icons.filter_b_and_w_outlined,
       label: 'Filter',
       section: ToolSection.edit,
       documentAction: DocumentAction.filter,

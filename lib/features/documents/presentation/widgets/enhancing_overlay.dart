@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
 /// Shown over a page that is still being found, cut and enhanced: the photo
@@ -16,7 +17,7 @@ class EnhancingOverlay extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),

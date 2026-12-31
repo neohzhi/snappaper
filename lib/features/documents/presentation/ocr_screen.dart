@@ -224,28 +224,41 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
-                child: SegmentedButton<OcrLanguage>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final l in OcrLanguage.values)
-                      ButtonSegment(
-                        value: l,
-                        label: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(l.localizedLabel(l10n), maxLines: 1),
-                        ),
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: box.maxWidth),
+                      child: SegmentedButton<OcrLanguage>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final l in OcrLanguage.values)
+                            ButtonSegment(
+                              value: l,
+                              label: Text(
+                                l.localizedLabel(l10n),
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
+                        ],
+                        selected: {_language},
+                        onSelectionChanged: _running
+                            ? null
+                            : (sel) async {
+                                final next = sel.first;
+                                if (next == _language) return;
+                                if (!await _confirmDiscardEdits() || !mounted) {
+                                  return;
+                                }
+                                ref
+                                    .read(ocrLanguageProvider.notifier)
+                                    .select(next);
+                                unawaited(_run());
+                              },
                       ),
-                  ],
-                  selected: {_language},
-                  onSelectionChanged: _running
-                      ? null
-                      : (sel) async {
-                          final next = sel.first;
-                          if (next == _language) return;
-                          if (!await _confirmDiscardEdits() || !mounted) return;
-                          ref.read(ocrLanguageProvider.notifier).select(next);
-                          unawaited(_run());
-                        },
+                    ),
+                  ),
                 ),
               ),
               Expanded(child: _buildBody(l10n, theme, scheme, hasText)),
@@ -256,30 +269,49 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
             ? SafeArea(
                 child: Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: _copy,
-                          icon: const Icon(Icons.copy_rounded),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(l10n.commonCopy, maxLines: 1),
-                          ),
+                  child: Builder(
+                    builder: (context) {
+                      final stackButtons =
+                          MediaQuery.textScalerOf(context).scale(1) > 1.5;
+                      final copyBtn = FilledButton.tonalIcon(
+                        onPressed: _copy,
+                        icon: const Icon(Icons.copy_rounded),
+                        label: Text(
+                          l10n.commonCopy,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _share,
-                          icon: const Icon(Icons.ios_share),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(l10n.ocrShareTextButton, maxLines: 1),
-                          ),
+                      );
+                      final shareBtn = FilledButton.icon(
+                        onPressed: _share,
+                        icon: Icon(Icons.adaptive.share),
+                        label: Text(
+                          l10n.ocrShareTextButton,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      );
+                      if (stackButtons) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            shareBtn,
+                            const SizedBox(height: 8),
+                            copyBtn,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: copyBtn),
+                          const SizedBox(width: 12),
+                          Expanded(child: shareBtn),
+                        ],
+                      );
+                    },
                   ),
                 ),
               )

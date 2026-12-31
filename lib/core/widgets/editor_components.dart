@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
@@ -112,23 +115,38 @@ class EditorScaffold extends StatelessWidget {
     BuildContext context, {
     String? message,
   }) async {
-    final discard = await showDialog<bool>(
+    final discard = await showAdaptiveDialog<bool>(
       context: context,
       builder: (ctx) {
         final l10n = AppLocalizations.of(ctx);
-        return AlertDialog(
+        final platform = Theme.of(ctx).platform;
+        final isCupertino =
+            platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+        return AlertDialog.adaptive(
           title: Text(l10n.commonDiscardChangesTitle),
           content: Text(message ?? l10n.commonDiscardChangesMessage),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonKeepEditing),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonDiscard),
-            ),
-          ],
+          actions: isCupertino
+              ? [
+                  CupertinoDialogAction(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(l10n.commonKeepEditing),
+                  ),
+                  CupertinoDialogAction(
+                    isDestructiveAction: true,
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(l10n.commonDiscard),
+                  ),
+                ]
+              : [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(l10n.commonKeepEditing),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(l10n.commonDiscard),
+                  ),
+                ],
         );
       },
     );
@@ -147,44 +165,28 @@ class EditorScaffold extends StatelessWidget {
     ],
   ];
 
-  Widget _pillRow() => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Row(
-        children: [
-          if (leading.isNotEmpty)
-            Flexible(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _spaced(leading),
-                  ),
-                ),
-              ),
-            ),
-          if (leading.isNotEmpty && trailing.isNotEmpty)
-            const SizedBox(width: 8),
-          if (trailing.isNotEmpty)
-            Flexible(
-              flex: leading.isEmpty ? 1 : 2,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _spaced(trailing),
-                  ),
-                ),
-              ),
-            ),
-        ],
+  Widget _pillRow() => LayoutBuilder(
+    builder: (context, box) => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: math.max(0.0, box.maxWidth - 32),
+          minHeight: 48,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            if (leading.isNotEmpty)
+              Row(mainAxisSize: MainAxisSize.min, children: _spaced(leading))
+            else
+              const SizedBox.shrink(),
+            if (leading.isNotEmpty && trailing.isNotEmpty)
+              const SizedBox(width: 8),
+            if (trailing.isNotEmpty)
+              Row(mainAxisSize: MainAxisSize.min, children: _spaced(trailing)),
+          ],
+        ),
       ),
     ),
   );
@@ -259,7 +261,7 @@ class EditorScaffold extends StatelessWidget {
                         surfaceTintColor: Colors.transparent,
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(24),
+                            top: Radius.circular(AppTheme.radiusXl),
                           ),
                         ),
                         clipBehavior: Clip.antiAlias,
@@ -313,7 +315,7 @@ class _BusyOverlay extends StatelessWidget {
             child: Center(
               child: Material(
                 color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 28,
@@ -358,7 +360,7 @@ class EditorPillGroup extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: EditorColors.of(context).pill,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         border: Border.all(
           color: Theme.of(context).colorScheme.outlineVariant
               .withValues(alpha: 0.6),
@@ -547,7 +549,7 @@ class EditorCompareButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               color: active ? scheme.primaryContainer : colors.pill,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppTheme.radiusXl),
               border: Border.all(
                 color: active
                     ? Colors.transparent
@@ -633,13 +635,12 @@ class EditorTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: Colors.white,
-          fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -784,12 +785,15 @@ class EditorToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tools = children.whereType<EditorToolAction>().toList();
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final minSlot = _minSlot * scale;
+    final scrollSlot = _scrollSlot * scale;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: LayoutBuilder(
         builder: (context, box) {
           final slots = children.isEmpty ? 1 : children.length;
-          if (box.maxWidth.isInfinite || box.maxWidth / slots >= _minSlot) {
+          if (box.maxWidth.isInfinite || box.maxWidth / slots >= minSlot) {
             return Row(children: children);
           }
           return SingleChildScrollView(
@@ -799,7 +803,7 @@ class EditorToolRow extends StatelessWidget {
                 // Each tool is an Expanded slot: a tight-width Row gives it the width.
                 for (final t in tools)
                   SizedBox(
-                    width: _scrollSlot,
+                    width: scrollSlot,
                     child: Row(children: [t]),
                   ),
               ],
@@ -845,29 +849,38 @@ class EditorToolAction extends StatelessWidget {
     final labelColor = !on
         ? scheme.onSurface.withValues(alpha: 0.38)
         : (selected ? scheme.onSurface : scheme.onSurfaceVariant);
+    final effectiveLabel = dot
+        ? AppLocalizations.of(context).commonActiveLabel(label)
+        : label;
+    final action = onTap ?? onDisabledTap;
+    final instant = MediaQuery.disableAnimationsOf(context);
     return Expanded(
       child: Semantics(
         button: true,
-        selected: selected,
+        selected: selected || dot,
         enabled: on,
-        label: label,
+        label: effectiveLabel,
+        excludeSemantics: true,
+        onTap: action,
         child: InkWell(
-          onTap: onTap ?? onDisabledTap,
-          borderRadius: BorderRadius.circular(16),
+          onTap: action,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
+                  duration: instant
+                      ? Duration.zero
+                      : const Duration(milliseconds: 150),
                   width: 56,
                   height: 32,
                   decoration: BoxDecoration(
                     color: selected
                         ? scheme.secondaryContainer
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                   ),
                   child: Stack(
                     clipBehavior: Clip.none,
@@ -895,12 +908,13 @@ class EditorToolAction extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(color: labelColor, fontSize: 12),
+                Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: labelColor,
                   ),
                 ),
               ],

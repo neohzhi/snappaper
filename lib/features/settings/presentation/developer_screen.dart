@@ -326,23 +326,27 @@ class _ChoiceRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          SegmentedButton<int>(
-            expandedInsets: EdgeInsets.zero,
-            showSelectedIcon: false,
-            segments: [
-              for (final n in choices)
-                ButtonSegment(
-                  value: n,
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(labelOf(n), maxLines: 1),
-                  ),
+          LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: box.maxWidth),
+                child: SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final n in choices)
+                      ButtonSegment(
+                        value: n,
+                        label: Text(labelOf(n), maxLines: 1, softWrap: false),
+                      ),
+                  ],
+                  selected: {selected},
+                  onSelectionChanged: onChanged == null
+                      ? null
+                      : (s) => onChanged!(s.first),
                 ),
-            ],
-            selected: {selected},
-            onSelectionChanged: onChanged == null
-                ? null
-                : (s) => onChanged!(s.first),
+              ),
+            ),
           ),
         ],
       ),

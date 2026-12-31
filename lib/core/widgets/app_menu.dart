@@ -142,11 +142,10 @@ PopupMenuItem<T> appMenuHeader<T>(String text) {
       builder: (context) {
         final theme = Theme.of(context);
         return Text(
-          text.toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(
+          text,
+          style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            fontWeight: FontWeight.w600,
           ),
         );
       },

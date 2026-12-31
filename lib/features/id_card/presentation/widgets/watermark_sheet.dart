@@ -182,9 +182,11 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(l10n.commonCancel, maxLines: 1),
+                    child: Text(
+                      l10n.commonCancel,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -194,9 +196,11 @@ class _WatermarkSheetState extends State<_WatermarkSheet> {
                   child: FilledButton.icon(
                     onPressed: _valid ? _apply : null,
                     icon: const Icon(Icons.check_rounded),
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(l10n.watermarkApply, maxLines: 1),
+                    label: Text(
+                      l10n.watermarkApply,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),

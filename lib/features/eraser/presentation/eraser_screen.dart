@@ -515,7 +515,7 @@ class _EraserScreenState extends State<EraserScreen> {
             ),
             if (_inkOnly)
               EditorToolAction(
-                icon: Icons.auto_fix_high_rounded,
+                icon: Icons.cleaning_services_outlined,
                 label: l10n.eraserRemovePen,
                 onTap: !_busy && _strokes.any((s) => s.inkOnly)
                     ? _applyInk

@@ -611,8 +611,8 @@ class _NewTile extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
           child: Container(
-            width: 84,
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+            constraints: const BoxConstraints(minWidth: 84),
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: scheme.outline),
@@ -622,15 +622,13 @@ class _NewTile extends StatelessWidget {
               children: [
                 Icon(Icons.draw_outlined, color: scheme.primary),
                 const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    l10n.commonNew,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: scheme.primary),
-                  ),
+                Text(
+                  l10n.commonNew,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: scheme.primary),
                 ),
               ],
             ),

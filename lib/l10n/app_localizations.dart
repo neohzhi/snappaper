@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// Unexpected error
   ///
   /// In en, this message translates to:
-  /// **'an unexpected error occurred'**
+  /// **'Could not finish that. Try again.'**
   String get errorUnexpected;
 
   /// Settings screen title
@@ -1325,7 +1325,7 @@ abstract class AppLocalizations {
   /// Empty library subtitle
   ///
   /// In en, this message translates to:
-  /// **'Everything stays on your phone.'**
+  /// **'Scan a page or import photos to get started.'**
   String get homeEmptySubtitle;
 
   /// Empty library primary button
@@ -1523,7 +1523,7 @@ abstract class AppLocalizations {
   /// Merge dialog body
   ///
   /// In en, this message translates to:
-  /// **'Their pages are combined, in the order you selected them, into one new document and PDF.'**
+  /// **'Their pages are combined, in the order you selected them, into one new document and PDF. \"Replace originals\" deletes the original documents (you can undo right after).'**
   String get homeMergeDialogBody;
 
   /// Merge keep originals button
@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// Tool label
   ///
   /// In en, this message translates to:
-  /// **'No fingers'**
+  /// **'Remove fingers'**
   String get toolRemoveFingers;
 
   /// Tool label
@@ -2699,7 +2699,7 @@ abstract class AppLocalizations {
   /// Compact Remove Sign label
   ///
   /// In en, this message translates to:
-  /// **'Remove Sign'**
+  /// **'Remove signature'**
   String get docEditRemoveSign;
 
   /// Compact Reorder label
@@ -2717,7 +2717,7 @@ abstract class AppLocalizations {
   /// Compact Delete Page label
   ///
   /// In en, this message translates to:
-  /// **'Delete Page'**
+  /// **'Delete page'**
   String get docEditDeletePage;
 
   /// Disabled reorder hint snack
@@ -4649,7 +4649,7 @@ abstract class AppLocalizations {
   /// Subtitle under document title showing page count, filter, and date
   ///
   /// In en, this message translates to:
-  /// **'{pages} · {filter} · {date}'**
+  /// **'{pages}, {filter}, {date}'**
   String docMetaSubtitle(String pages, String filter, String date);
 
   /// Default document title generated when saving a composed ID card scan
@@ -4915,6 +4915,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'document'**
   String get defaultDocumentFileName;
+
+  /// Consent privacy bullet shown on iOS disclosing ML Kit diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts, ads, or tracking. On iOS, Google ML Kit text recognition may send basic diagnostics to Google (never your documents).'**
+  String get consentPointNoTrackingIos;
+
+  /// Confirmation body when deleting selected pages in Manage pages with Undo support
+  ///
+  /// In en, this message translates to:
+  /// **'The selected pages will be removed from this document. You can undo this right after.'**
+  String get pageManagerDeleteUndoNote;
+
+  /// Button label to enter multi-select mode
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get commonSelect;
+
+  /// Status message shown while cancelling an in-progress import
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get commonCancelling;
+
+  /// Snackbar message when the user cancels a document import
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled'**
+  String get homeImportCancelled;
+
+  /// Tooltip and semantics label for camera flash when off
+  ///
+  /// In en, this message translates to:
+  /// **'Flash: off'**
+  String get cameraFlashOff;
+
+  /// Tooltip and semantics label for camera flash when set to auto
+  ///
+  /// In en, this message translates to:
+  /// **'Flash: auto'**
+  String get cameraFlashAuto;
+
+  /// Tooltip and semantics label for camera flash when on/torch
+  ///
+  /// In en, this message translates to:
+  /// **'Flash: on'**
+  String get cameraFlashOn;
+
+  /// Accessible name for the top-left crop handle
+  ///
+  /// In en, this message translates to:
+  /// **'Top-left corner'**
+  String get cropCornerTopLeft;
+
+  /// Accessible name for the top-right crop handle
+  ///
+  /// In en, this message translates to:
+  /// **'Top-right corner'**
+  String get cropCornerTopRight;
+
+  /// Accessible name for the bottom-right crop handle
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom-right corner'**
+  String get cropCornerBottomRight;
+
+  /// Accessible name for the bottom-left crop handle
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom-left corner'**
+  String get cropCornerBottomLeft;
+
+  /// Semantic description of a crop corner handle position
+  ///
+  /// In en, this message translates to:
+  /// **'{corner}, {x}% from left, {y}% from top'**
+  String cropCornerSemantics(String corner, int x, int y);
+
+  /// Custom semantics action to nudge a crop corner left
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get cropMoveLeft;
+
+  /// Custom semantics action to nudge a crop corner right
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get cropMoveRight;
+
+  /// Custom semantics action to nudge a crop corner up
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get cropMoveUp;
+
+  /// Custom semantics action to nudge a crop corner down
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get cropMoveDown;
 }
 
 class _AppLocalizationsDelegate

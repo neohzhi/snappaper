@@ -369,18 +369,32 @@ class LibraryImporter {
     }
     if (!_host.mounted) return false;
 
-    _job.start();
+    var cancelled = false;
+    _job.start(
+      onCancel: () {
+        cancelled = true;
+        _setStatus(_l10n.commonCancelling);
+      },
+    );
     _setStatus(_l10n.homeImportingFile(name));
     try {
       final doc = await _importService.importFile(
         path,
         displayName: name,
         onStatus: _setStatus,
+        isCancelled: () => cancelled,
       );
+      if (cancelled) {
+        if (_host.mounted) _showMessage(_l10n.homeImportCancelled);
+        return false;
+      }
       unawaited(HapticFeedback.mediumImpact());
       _setStatus(null);
       if (open && _host.mounted) unawaited(_open(doc, action: thenAction));
       return true;
+    } on ImportCancelledException {
+      if (_host.mounted) _showMessage(_l10n.homeImportCancelled);
+      return false;
     } catch (e) {
       _showMessage(_l10n.homeImportFailed(friendlyErrorFor(e, l10n: _l10n)));
       return false;

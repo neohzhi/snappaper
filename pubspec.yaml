@@ -31,6 +31,7 @@ dependencies:
   package_info_plus: ^10.2.2
   gal: ^3.0.2
   material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   home_widget: ^0.11.0
   url_launcher: ^6.3.3
   xml: ^7.4.0

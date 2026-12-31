@@ -269,9 +269,9 @@ void main() {
           const OnboardingScreen(replay: true),
           locale: locale,
         );
-        for (var slide = 0; slide < 3; slide++) {
+        for (var slide = 0; slide < 2; slide++) {
           expect(tester.takeException(), isNull, reason: 'slide $slide [$tag]');
-          if (slide < 2) {
+          if (slide < 1) {
             final l10n = lookupSafeAppLocalizations(locale);
             await tester.tap(find.text(l10n.commonNext));
             await tester.pumpAndSettle();

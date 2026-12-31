@@ -8,7 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The one long job the library screen runs at a time (import, scan, merge).
 @immutable
 class LibraryJob {
-  const LibraryJob({this.running = false, this.message, this.progress});
+  const LibraryJob({
+    this.running = false,
+    this.message,
+    this.progress,
+    this.canCancel = false,
+  });
 
   /// Blocks starting another job.
   final bool running;
@@ -19,15 +24,19 @@ class LibraryJob {
   /// How far the job has got, 0..1; null = no measurable progress.
   final double? progress;
 
+  /// True when the active job can be cancelled from the overlay.
+  final bool canCancel;
+
   @override
   bool operator ==(Object other) =>
       other is LibraryJob &&
       other.running == running &&
       other.message == message &&
-      other.progress == progress;
+      other.progress == progress &&
+      other.canCancel == canCancel;
 
   @override
-  int get hashCode => Object.hash(running, message, progress);
+  int get hashCode => Object.hash(running, message, progress, canCancel);
 }
 
 /// Auto-disposed with the library screen, so a job cannot stay "running" after
@@ -38,22 +47,44 @@ final libraryJobProvider =
     );
 
 class LibraryJobController extends Notifier<LibraryJob> {
+  VoidCallback? _onCancel;
+
   @override
   LibraryJob build() => const LibraryJob();
 
-  void start() => state = LibraryJob(
-    running: true,
-    message: state.message,
-    progress: state.progress,
-  );
+  void start({VoidCallback? onCancel}) {
+    _onCancel = onCancel;
+    state = LibraryJob(
+      running: true,
+      message: state.message,
+      progress: state.progress,
+      canCancel: onCancel != null,
+    );
+  }
 
   void report(String? message, {double? progress}) => state = LibraryJob(
     running: state.running,
     message: message,
     progress: message == null ? null : progress,
+    canCancel: state.canCancel,
   );
 
-  void finish() => state = const LibraryJob();
+  void cancel() {
+    final cb = _onCancel;
+    _onCancel = null;
+    state = LibraryJob(
+      running: state.running,
+      message: state.message,
+      progress: state.progress,
+      canCancel: false,
+    );
+    cb?.call();
+  }
+
+  void finish() {
+    _onCancel = null;
+    state = const LibraryJob();
+  }
 }
 
 /// Ids of the selected documents, in the order they were selected (merge uses
@@ -88,26 +119,69 @@ final searchCacheProvider = Provider<TextSearchCache>(
   (ref) => TextSearchCache(),
 );
 
-/// Search index over the library: a document's title is its main text, its
-/// extracted (OCR) text only matches when the title does not. Rebuilt only
-/// when the library changes, so typing stays cheap.
-final _documentSearchIndexProvider = Provider<TextSearchIndex<ScannedDocument>>(
-  (ref) {
-    final docs =
-        <ScannedDocument>[
-            ...(ref.watch(documentsProvider).value ??
-                const <ScannedDocument>[]),
-          ]
-          // Equal matches then come out newest first.
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return TextSearchIndex<ScannedDocument>(
-      docs,
-      names: (d) => [d.title],
-      secondaryNames: (d) => d.hasText ? [d.ocrText!] : const [],
-      cache: ref.watch(searchCacheProvider),
-    );
-  },
-);
+typedef _SearchDocEntry = ({
+  String id,
+  String title,
+  String? ocrText,
+  DateTime createdAt,
+});
+
+@immutable
+class _SearchIndexInput {
+  const _SearchIndexInput(this.entries);
+
+  final List<_SearchDocEntry> entries;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! _SearchIndexInput || other.entries.length != entries.length) {
+      return false;
+    }
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i] != other.entries[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(entries);
+}
+
+/// Search index over document IDs: a document's title is its main text, its
+/// extracted (OCR) text only matches when the title does not. Keyed only off
+/// fields that affect search matching or tie-break order so toggling
+/// `favorite` (or updating non-search fields) never re-indexes OCR text.
+@visibleForTesting
+final documentSearchIndexProvider = Provider<TextSearchIndex<String>>((ref) {
+  final input = ref.watch(
+    documentsProvider.select((asyncDocs) {
+      final docs = asyncDocs.value ?? const <ScannedDocument>[];
+      return _SearchIndexInput([
+        for (final d in docs)
+          (
+            id: d.id,
+            title: d.title,
+            ocrText: d.hasText ? d.ocrText : null,
+            createdAt: d.createdAt,
+          ),
+      ]);
+    }),
+  );
+  final sorted = [...input.entries]
+    // Equal matches then come out newest first.
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final byId = {for (final e in sorted) e.id: e};
+  return TextSearchIndex<String>(
+    [for (final e in sorted) e.id],
+    names: (id) => [byId[id]!.title],
+    secondaryNames: (id) {
+      final text = byId[id]!.ocrText;
+      return text == null ? const [] : [text];
+    },
+    cache: ref.watch(searchCacheProvider),
+  );
+});
 
 /// The documents after search, favourites filter and sort. Recomputed only
 /// when the library or the view settings change. While searching, the best
@@ -118,9 +192,16 @@ final visibleDocumentsProvider = Provider<List<ScannedDocument>>((ref) {
   final view = ref.watch(libraryViewProvider);
   final searching = normalizeSearchText(view.query).isNotEmpty;
 
-  final found = searching
-      ? ref.watch(_documentSearchIndexProvider).search(view.query)
-      : docs;
+  final List<ScannedDocument> found;
+  if (searching) {
+    final byId = {for (final d in docs) d.id: d};
+    final hitIds = ref.watch(documentSearchIndexProvider).search(view.query);
+    found = [
+      for (final id in hitIds) ?byId[id],
+    ];
+  } else {
+    found = docs;
+  }
   final list = [
     for (final d in found)
       if (!view.favoritesOnly || d.favorite) d,

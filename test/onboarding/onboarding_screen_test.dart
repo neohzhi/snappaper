@@ -54,7 +54,7 @@ Future<void> _pumpGate(
 }
 
 void main() {
-  testWidgets('Next, Next, Get started finishes the intro and shows the app', (
+  testWidgets('Next, Get started finishes the intro and shows the app', (
     tester,
   ) async {
     final prefs = await _prefs({ConsentNotifier.recordKey: _accepted});
@@ -63,9 +63,7 @@ void main() {
     expect(find.text('SAMPLE'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your scans stay with you'), findsOneWidget);
+    expect(find.text('Clean it up, then share'), findsOneWidget);
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
@@ -138,8 +136,6 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('You accepted the Terms'), findsOneWidget);
 
     await tester.tap(find.text('Done'));
@@ -190,9 +186,9 @@ void main() {
     ) async {
       final prefs = await _prefs({ConsentNotifier.recordKey: _accepted});
       await _pumpGate(tester, prefs, textScale: scale);
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 2; i++) {
         expect(tester.takeException(), isNull, reason: 'slide $i');
-        if (i < 2) {
+        if (i < 1) {
           await tester.tap(find.text('Next'));
           await tester.pumpAndSettle();
         }

@@ -348,7 +348,7 @@
   "@errorTimeout": {
     "description": "Timeout error"
   },
-  "errorUnexpected": "an unexpected error occurred",
+  "errorUnexpected": "Could not finish that. Try again.",
   "@errorUnexpected": {
     "description": "Unexpected error"
   },
@@ -950,7 +950,7 @@
   "@homeEmptyTitle": {
     "description": "Empty library title"
   },
-  "homeEmptySubtitle": "Everything stays on your phone.",
+  "homeEmptySubtitle": "Scan a page or import photos to get started.",
   "@homeEmptySubtitle": {
     "description": "Empty library subtitle"
   },
@@ -1177,7 +1177,7 @@
       }
     }
   },
-  "homeMergeDialogBody": "Their pages are combined, in the order you selected them, into one new document and PDF.",
+  "homeMergeDialogBody": "Their pages are combined, in the order you selected them, into one new document and PDF. \"Replace originals\" deletes the original documents (you can undo right after).",
   "@homeMergeDialogBody": {
     "description": "Merge dialog body"
   },
@@ -1290,7 +1290,7 @@
   "@toolRemoveInk": {
     "description": "Tool label"
   },
-  "toolRemoveFingers": "No fingers",
+  "toolRemoveFingers": "Remove fingers",
   "@toolRemoveFingers": {
     "description": "Tool label"
   },
@@ -2190,7 +2190,7 @@
   "@docEditTabPage": {
     "description": "Edit tab Page"
   },
-  "docEditRemoveSign": "Remove Sign",
+  "docEditRemoveSign": "Remove signature",
   "@docEditRemoveSign": {
     "description": "Compact Remove Sign label"
   },
@@ -2202,7 +2202,7 @@
   "@docEditManage": {
     "description": "Compact Manage label"
   },
-  "docEditDeletePage": "Delete Page",
+  "docEditDeletePage": "Delete page",
   "@docEditDeletePage": {
     "description": "Compact Delete Page label"
   },
@@ -3955,7 +3955,7 @@
       }
     }
   },
-  "docMetaSubtitle": "{pages} · {filter} · {date}",
+  "docMetaSubtitle": "{pages}, {filter}, {date}",
   "@docMetaSubtitle": {
     "description": "Subtitle under document title showing page count, filter, and date",
     "placeholders": {
@@ -4201,5 +4201,84 @@
   "defaultDocumentFileName": "document",
   "@defaultDocumentFileName": {
     "description": "Fallback base filename when a document title has no safe characters"
+  },
+  "consentPointNoTrackingIos": "No accounts, ads, or tracking. On iOS, Google ML Kit text recognition may send basic diagnostics to Google (never your documents).",
+  "@consentPointNoTrackingIos": {
+    "description": "Consent privacy bullet shown on iOS disclosing ML Kit diagnostics"
+  },
+  "pageManagerDeleteUndoNote": "The selected pages will be removed from this document. You can undo this right after.",
+  "@pageManagerDeleteUndoNote": {
+    "description": "Confirmation body when deleting selected pages in Manage pages with Undo support"
+  },
+  "commonSelect": "Select",
+  "@commonSelect": {
+    "description": "Button label to enter multi-select mode"
+  },
+  "commonCancelling": "Cancelling…",
+  "@commonCancelling": {
+    "description": "Status message shown while cancelling an in-progress import"
+  },
+  "homeImportCancelled": "Import cancelled",
+  "@homeImportCancelled": {
+    "description": "Snackbar message when the user cancels a document import"
+  },
+  "cameraFlashOff": "Flash: off",
+  "@cameraFlashOff": {
+    "description": "Tooltip and semantics label for camera flash when off"
+  },
+  "cameraFlashAuto": "Flash: auto",
+  "@cameraFlashAuto": {
+    "description": "Tooltip and semantics label for camera flash when set to auto"
+  },
+  "cameraFlashOn": "Flash: on",
+  "@cameraFlashOn": {
+    "description": "Tooltip and semantics label for camera flash when on/torch"
+  },
+  "cropCornerTopLeft": "Top-left corner",
+  "@cropCornerTopLeft": {
+    "description": "Accessible name for the top-left crop handle"
+  },
+  "cropCornerTopRight": "Top-right corner",
+  "@cropCornerTopRight": {
+    "description": "Accessible name for the top-right crop handle"
+  },
+  "cropCornerBottomRight": "Bottom-right corner",
+  "@cropCornerBottomRight": {
+    "description": "Accessible name for the bottom-right crop handle"
+  },
+  "cropCornerBottomLeft": "Bottom-left corner",
+  "@cropCornerBottomLeft": {
+    "description": "Accessible name for the bottom-left crop handle"
+  },
+  "cropCornerSemantics": "{corner}, {x}% from left, {y}% from top",
+  "@cropCornerSemantics": {
+    "description": "Semantic description of a crop corner handle position",
+    "placeholders": {
+      "corner": {
+        "type": "String"
+      },
+      "x": {
+        "type": "int"
+      },
+      "y": {
+        "type": "int"
+      }
+    }
+  },
+  "cropMoveLeft": "Move left",
+  "@cropMoveLeft": {
+    "description": "Custom semantics action to nudge a crop corner left"
+  },
+  "cropMoveRight": "Move right",
+  "@cropMoveRight": {
+    "description": "Custom semantics action to nudge a crop corner right"
+  },
+  "cropMoveUp": "Move up",
+  "@cropMoveUp": {
+    "description": "Custom semantics action to nudge a crop corner up"
+  },
+  "cropMoveDown": "Move down",
+  "@cropMoveDown": {
+    "description": "Custom semantics action to nudge a crop corner down"
   }
 }

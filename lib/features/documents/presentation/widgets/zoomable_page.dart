@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/core/widgets/skeleton.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
@@ -86,6 +87,11 @@ class _ZoomablePageState extends State<ZoomablePage>
   }
 
   void _animateTo(Matrix4 end) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _stopAnimation();
+      _controller.value = end;
+      return;
+    }
     _animation?.removeListener(_tick);
     _animation = Matrix4Tween(begin: _controller.value, end: end).animate(
       CurvedAnimation(parent: _anim, curve: Curves.easeOut),
@@ -140,7 +146,7 @@ class _ZoomablePageState extends State<ZoomablePage>
               padding: widget.padding,
               child: Material(
                 elevation: 4,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 clipBehavior: Clip.antiAlias,
                 child: Image.file(
                   File(widget.path),
@@ -151,7 +157,9 @@ class _ZoomablePageState extends State<ZoomablePage>
                       (context, child, frame, wasSynchronouslyLoaded) {
                         if (wasSynchronouslyLoaded) return child;
                         return AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 200),
                           child: frame == null
                               ? const _PagePlaceholder(key: ValueKey('loading'))
                               : KeyedSubtree(

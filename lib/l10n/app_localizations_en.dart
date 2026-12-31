@@ -260,7 +260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTimeout => 'it took too long';
 
   @override
-  String get errorUnexpected => 'an unexpected error occurred';
+  String get errorUnexpected => 'Could not finish that. Try again.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -706,7 +706,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyTitle => 'Scan your first document';
 
   @override
-  String get homeEmptySubtitle => 'Everything stays on your phone.';
+  String get homeEmptySubtitle =>
+      'Scan a page or import photos to get started.';
 
   @override
   String get homeEmptyStartScan => 'Start scanning';
@@ -870,7 +871,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeMergeDialogBody =>
-      'Their pages are combined, in the order you selected them, into one new document and PDF.';
+      'Their pages are combined, in the order you selected them, into one new document and PDF. \"Replace originals\" deletes the original documents (you can undo right after).';
 
   @override
   String get homeMergeKeepOriginals => 'Keep originals';
@@ -953,7 +954,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolRemoveInk => 'Remove ink';
 
   @override
-  String get toolRemoveFingers => 'No fingers';
+  String get toolRemoveFingers => 'Remove fingers';
 
   @override
   String get toolCrop => 'Crop';
@@ -1598,7 +1599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docEditTabPage => 'Page';
 
   @override
-  String get docEditRemoveSign => 'Remove Sign';
+  String get docEditRemoveSign => 'Remove signature';
 
   @override
   String get docEditReorder => 'Reorder';
@@ -1607,7 +1608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docEditManage => 'Manage';
 
   @override
-  String get docEditDeletePage => 'Delete Page';
+  String get docEditDeletePage => 'Delete page';
 
   @override
   String get docReorderHintSnack => 'Add a second page to reorder pages.';
@@ -2864,7 +2865,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String docMetaSubtitle(String pages, String filter, String date) {
-    return '$pages · $filter · $date';
+    return '$pages, $filter, $date';
   }
 
   @override
@@ -3029,4 +3030,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get defaultDocumentFileName => 'document';
+
+  @override
+  String get consentPointNoTrackingIos =>
+      'No accounts, ads, or tracking. On iOS, Google ML Kit text recognition may send basic diagnostics to Google (never your documents).';
+
+  @override
+  String get pageManagerDeleteUndoNote =>
+      'The selected pages will be removed from this document. You can undo this right after.';
+
+  @override
+  String get commonSelect => 'Select';
+
+  @override
+  String get commonCancelling => 'Cancelling…';
+
+  @override
+  String get homeImportCancelled => 'Import cancelled';
+
+  @override
+  String get cameraFlashOff => 'Flash: off';
+
+  @override
+  String get cameraFlashAuto => 'Flash: auto';
+
+  @override
+  String get cameraFlashOn => 'Flash: on';
+
+  @override
+  String get cropCornerTopLeft => 'Top-left corner';
+
+  @override
+  String get cropCornerTopRight => 'Top-right corner';
+
+  @override
+  String get cropCornerBottomRight => 'Bottom-right corner';
+
+  @override
+  String get cropCornerBottomLeft => 'Bottom-left corner';
+
+  @override
+  String cropCornerSemantics(String corner, int x, int y) {
+    return '$corner, $x% from left, $y% from top';
+  }
+
+  @override
+  String get cropMoveLeft => 'Move left';
+
+  @override
+  String get cropMoveRight => 'Move right';
+
+  @override
+  String get cropMoveUp => 'Move up';
+
+  @override
+  String get cropMoveDown => 'Move down';
 }

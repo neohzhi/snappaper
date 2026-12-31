@@ -18,6 +18,11 @@ import 'package:snappaper/core/perf/import_tuning.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+/// Thrown when the user cancels an in-progress import.
+class ImportCancelledException implements Exception {
+  const ImportCancelledException();
+}
+
 /// Brings outside files into the library as scanned documents, so every tool
 /// (filters, OCR, Word/Excel export, split, merge) works on them.
 ///
@@ -62,11 +67,17 @@ class ImportService {
   AppLocalizations get _l10n =>
       lookupSafeAppLocalizations(localeResolver?.call());
 
+  void _checkCancelled(bool Function()? isCancelled) {
+    if (isCancelled?.call() ?? false) throw const ImportCancelledException();
+  }
+
   Future<ScannedDocument> importFile(
     String path, {
     String? displayName,
     void Function(String status)? onStatus,
+    bool Function()? isCancelled,
   }) async {
+    _checkCancelled(isCancelled);
     final name = displayName ?? path.split(Platform.pathSeparator).last;
     final dot = name.lastIndexOf('.');
     final ext = dot == -1 ? '' : name.substring(dot + 1).toLowerCase();
@@ -75,10 +86,11 @@ class ImportService {
     // Office and text files are read in full, so check them before opening.
     const readInFull = {'docx', 'pptx', 'xlsx', 'csv', 'txt'};
     if (readInFull.contains(ext)) await _checkSize(path);
+    _checkCancelled(isCancelled);
 
     switch (ext) {
       case 'pdf':
-        return _importPdf(path, title, onStatus);
+        return _importPdf(path, title, onStatus, isCancelled: isCancelled);
       case 'docx':
       case 'txt':
         return _viaPdf(title, onStatus, (pdf) async {
@@ -90,8 +102,9 @@ class ImportService {
                 ? CsvReader.decode(bytes).split('\n')
                 : DocxBuilder.readParagraphs(bytes, messages: messages);
           });
+          _checkCancelled(isCancelled);
           await PdfTextBuilder.buildFromText(paragraphs, pdf, title: title);
-        });
+        }, isCancelled: isCancelled);
       case 'pptx':
         return _viaPdf(title, onStatus, (pdf) async {
           final l10n = _l10n;
@@ -100,13 +113,14 @@ class ImportService {
             await File(path).readAsBytes(),
             messages: messages,
           );
+          _checkCancelled(isCancelled);
           await OfficePdfBuilder.buildSlides(
             slides,
             pdf,
             title: title,
             emptySlideText: l10n.officeEmptySlide,
           );
-        });
+        }, isCancelled: isCancelled);
       case 'xlsx':
         return _viaPdf(title, onStatus, (pdf) async {
           final l10n = _l10n;
@@ -115,6 +129,7 @@ class ImportService {
             await File(path).readAsBytes(),
             messages: messages,
           );
+          _checkCancelled(isCancelled);
           await OfficePdfBuilder.buildTables(
             sheets,
             pdf,
@@ -122,7 +137,7 @@ class ImportService {
             partLabel: (name, part, total) =>
                 l10n.officePartOfTotal(name, part, total),
           );
-        });
+        }, isCancelled: isCancelled);
       case 'csv':
         return _viaPdf(title, onStatus, (pdf) async {
           final l10n = _l10n;
@@ -133,6 +148,7 @@ class ImportService {
             final text = CsvReader.decode(await File(path).readAsBytes());
             return CsvReader.parse(text, rowsTruncatedMessage: truncated);
           });
+          _checkCancelled(isCancelled);
           if (rows.isEmpty) throw StateError(l10n.importFileNoData);
           await OfficePdfBuilder.buildTables(
             [TableData(title, rows)],
@@ -141,10 +157,11 @@ class ImportService {
             partLabel: (name, part, total) =>
                 l10n.officePartOfTotal(name, part, total),
           );
-        });
+        }, isCancelled: isCancelled);
       case 'jpg':
       case 'jpeg':
       case 'png':
+        _checkCancelled(isCancelled);
         return _storage.persistNewScan(
           tempImagePaths: [path],
           autoEnhance: true,
@@ -173,15 +190,18 @@ class ImportService {
   Future<ScannedDocument> _viaPdf(
     String title,
     void Function(String status)? onStatus,
-    Future<void> Function(String pdfPath) build,
-  ) async {
+    Future<void> Function(String pdfPath) build, {
+    bool Function()? isCancelled,
+  }) async {
+    _checkCancelled(isCancelled);
     onStatus?.call(_l10n.importConvertingPdf);
     final tmp = await getTemporaryDirectory();
     final pdf =
         '${tmp.path}/convert_${DateTime.now().microsecondsSinceEpoch}.pdf';
     try {
       await build(pdf);
-      return await _importPdf(pdf, title, onStatus);
+      _checkCancelled(isCancelled);
+      return await _importPdf(pdf, title, onStatus, isCancelled: isCancelled);
     } finally {
       try {
         await File(pdf).delete();
@@ -192,8 +212,10 @@ class ImportService {
   Future<ScannedDocument> _importPdf(
     String path,
     String title,
-    void Function(String status)? onStatus,
-  ) async {
+    void Function(String status)? onStatus, {
+    bool Function()? isCancelled,
+  }) async {
+    _checkCancelled(isCancelled);
     final tmp = await getTemporaryDirectory();
     final work = Directory(
       '${tmp.path}/import_${DateTime.now().microsecondsSinceEpoch}',
@@ -217,6 +239,7 @@ class ImportService {
         (Object, StackTrace)? failure;
         try {
           for (var i = 1; i <= count && failure == null; i++) {
+            _checkCancelled(isCancelled);
             onStatus?.call(_l10n.importReadingPdfPage(i, count));
             final page = pdf.pages[i - 1];
             // ~180 dpi, but never more than 2600 px on the long side.
@@ -259,9 +282,11 @@ class ImportService {
           // Before the work folder is removed.
           await Future.wait(List.of(encoding));
         }
+        _checkCancelled(isCancelled);
         if (failure case (final error, final stack)) {
           Error.throwWithStackTrace(error, stack);
         }
+        _checkCancelled(isCancelled);
         onStatus?.call(_l10n.commonSaving);
         return await _storage.persistNewScan(
           tempImagePaths: pages,

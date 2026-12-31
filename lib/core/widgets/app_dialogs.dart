@@ -1,4 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
@@ -14,12 +16,72 @@ Future<bool> showConfirmDeleteDialog(
   Widget? preview,
   String? confirmLabel,
 }) async {
-  final result = await showDialog<bool>(
+  final result = await showAdaptiveDialog<bool>(
     context: context,
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx);
-      final scheme = Theme.of(ctx).colorScheme;
-      final text = Theme.of(ctx).textTheme;
+      final theme = Theme.of(ctx);
+      final scheme = theme.colorScheme;
+      final text = theme.textTheme;
+      final isCupertino =
+          theme.platform == TargetPlatform.iOS ||
+          theme.platform == TargetPlatform.macOS;
+      if (isCupertino) {
+        return AlertDialog.adaptive(
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (preview != null) ...[
+                const SizedBox(height: 12),
+                Material(type: MaterialType.transparency, child: preview),
+                const SizedBox(height: 12),
+              ],
+              Text(message, textAlign: TextAlign.center),
+            ],
+          ),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
+            CupertinoDialogAction(
+              isDestructiveAction: true,
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                Navigator.pop(ctx, true);
+              },
+              child: Text(confirmLabel ?? l10n.commonDelete),
+            ),
+          ],
+        );
+      }
+      final stackActions = MediaQuery.textScalerOf(ctx).scale(1) > 1.35;
+      final cancelBtn = OutlinedButton(
+        onPressed: () => Navigator.pop(ctx, false),
+        child: Text(
+          l10n.commonCancel,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+      final confirmBtn = FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.error,
+          foregroundColor: scheme.onError,
+        ),
+        onPressed: () {
+          HapticFeedback.selectionClick();
+          Navigator.pop(ctx, true);
+        },
+        child: Text(
+          confirmLabel ?? l10n.commonDelete,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
       return AlertDialog(
         icon: Container(
           width: 56,
@@ -54,36 +116,23 @@ Future<bool> showConfirmDeleteDialog(
         actionsAlignment: MainAxisAlignment.center,
         actionsPadding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
         actions: [
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(l10n.commonCancel, maxLines: 1),
-                  ),
-                ),
+          if (stackActions)
+            SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [confirmBtn, const SizedBox(height: 8), cancelBtn],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: scheme.error,
-                    foregroundColor: scheme.onError,
-                  ),
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    Navigator.pop(ctx, true);
-                  },
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(confirmLabel ?? l10n.commonDelete, maxLines: 1),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            )
+          else
+            Row(
+              children: [
+                Expanded(child: cancelBtn),
+                const SizedBox(width: 12),
+                Expanded(child: confirmBtn),
+              ],
+            ),
         ],
       );
     },
@@ -113,12 +162,12 @@ class DeletePreview extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             child: SizedBox(width: 48, height: 64, child: thumbnail),
           ),
           const SizedBox(width: 12),

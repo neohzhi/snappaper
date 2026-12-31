@@ -58,7 +58,7 @@ class LanguagePickerSheet extends ConsumerWidget {
               ),
             ),
             _LanguageOptionCard(
-              icon: Icons.phone_android_rounded,
+              icon: Icons.smartphone_rounded,
               title: l10n.languageSystemDefault,
               subtitle: l10n.languageSystemSubtitle(
                 languageEndonym(resolvedSystem),

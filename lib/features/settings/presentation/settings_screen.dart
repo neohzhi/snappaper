@@ -78,43 +78,54 @@ class SettingsScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      SegmentedButton<ThemeMode>(
-                        expandedInsets: EdgeInsets.zero,
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: ThemeMode.system,
-                            icon: const Icon(Icons.brightness_auto_outlined),
-                            label: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                l10n.settingsThemeSystem,
-                                maxLines: 1,
-                              ),
+                      LayoutBuilder(
+                        builder: (context, box) => SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minWidth: box.maxWidth),
+                            child: SegmentedButton<ThemeMode>(
+                              showSelectedIcon: false,
+                              segments: [
+                                ButtonSegment(
+                                  value: ThemeMode.system,
+                                  icon: const Icon(
+                                    Icons.brightness_auto_outlined,
+                                  ),
+                                  label: Text(
+                                    l10n.settingsThemeSystem,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
+                                ButtonSegment(
+                                  value: ThemeMode.light,
+                                  icon: const Icon(Icons.light_mode_outlined),
+                                  label: Text(
+                                    l10n.settingsThemeLight,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
+                                ButtonSegment(
+                                  value: ThemeMode.dark,
+                                  icon: const Icon(Icons.dark_mode_outlined),
+                                  label: Text(
+                                    l10n.settingsThemeDark,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
+                              ],
+                              selected: {mode},
+                              onSelectionChanged: (s) {
+                                HapticFeedback.selectionClick();
+                                ref
+                                    .read(themeModeProvider.notifier)
+                                    .select(s.first);
+                              },
                             ),
                           ),
-                          ButtonSegment(
-                            value: ThemeMode.light,
-                            icon: const Icon(Icons.light_mode_outlined),
-                            label: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(l10n.settingsThemeLight, maxLines: 1),
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: ThemeMode.dark,
-                            icon: const Icon(Icons.dark_mode_outlined),
-                            label: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(l10n.settingsThemeDark, maxLines: 1),
-                            ),
-                          ),
-                        ],
-                        selected: {mode},
-                        onSelectionChanged: (s) {
-                          HapticFeedback.selectionClick();
-                          ref.read(themeModeProvider.notifier).select(s.first);
-                        },
+                        ),
                       ),
                     ],
                   ),
@@ -146,7 +157,7 @@ class SettingsScreen extends ConsumerWidget {
                 const _CameraQualityRow(),
                 const SettingsDivider(),
                 SettingsSwitchRow(
-                  icon: Icons.auto_fix_high_outlined,
+                  icon: Icons.tune_rounded,
                   title: l10n.settingsAutoAdjustQuality,
                   subtitle: l10n.settingsAutoAdjustQualitySubtitle,
                   value: camera.autoQuality,
@@ -363,40 +374,52 @@ class _CameraQualityRow extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
-          SegmentedButton<CameraQuality>(
-            expandedInsets: EdgeInsets.zero,
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: CameraQuality.standard,
-                icon: const Icon(Icons.speed_outlined),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(l10n.settingsQualityFast, maxLines: 1),
+          LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: box.maxWidth),
+                child: SegmentedButton<CameraQuality>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: CameraQuality.standard,
+                      icon: const Icon(Icons.speed_outlined),
+                      label: Text(
+                        l10n.settingsQualityFast,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: CameraQuality.hd,
+                      icon: const Icon(Icons.hd_outlined),
+                      label: Text(
+                        l10n.settingsQualityHd,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: CameraQuality.max,
+                      icon: const Icon(Icons.high_quality_outlined),
+                      label: Text(
+                        l10n.settingsQualityMax,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
+                  ],
+                  selected: {shown},
+                  onSelectionChanged: (s) {
+                    HapticFeedback.selectionClick();
+                    ref
+                        .read(cameraSettingsProvider.notifier)
+                        .setQuality(s.first);
+                  },
                 ),
               ),
-              ButtonSegment(
-                value: CameraQuality.hd,
-                icon: const Icon(Icons.hd_outlined),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(l10n.settingsQualityHd, maxLines: 1),
-                ),
-              ),
-              ButtonSegment(
-                value: CameraQuality.max,
-                icon: const Icon(Icons.high_quality_outlined),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(l10n.settingsQualityMax, maxLines: 1),
-                ),
-              ),
-            ],
-            selected: {shown},
-            onSelectionChanged: (s) {
-              HapticFeedback.selectionClick();
-              ref.read(cameraSettingsProvider.notifier).setQuality(s.first);
-            },
+            ),
           ),
           const SizedBox(height: 10),
           Text(

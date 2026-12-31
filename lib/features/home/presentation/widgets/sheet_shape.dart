@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 
 class SheetShape extends StatelessWidget {
   const SheetShape({super.key, required this.color, this.child});
@@ -12,7 +13,7 @@ class SheetShape extends StatelessWidget {
       height: 116,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),

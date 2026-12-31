@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDialogAction, CupertinoTextField, OverlayVisibilityMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
@@ -27,28 +29,55 @@ class _RenameDialogState extends State<RenameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    final platform = Theme.of(context).platform;
+    final isCupertino =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+    return AlertDialog.adaptive(
       title: Text(l10n.docRenameTitle),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          border: const OutlineInputBorder(),
-          labelText: l10n.docRenameFieldLabel,
-        ),
-        onSubmitted: (v) => Navigator.pop(context, v.trim()),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          child: Text(l10n.commonSave),
-        ),
-      ],
+      content: isCupertino
+          ? Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: CupertinoTextField(
+                controller: _controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                placeholder: l10n.docRenameFieldLabel,
+                clearButtonMode: OverlayVisibilityMode.editing,
+                onSubmitted: (v) => Navigator.pop(context, v.trim()),
+              ),
+            )
+          : TextField(
+              controller: _controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: l10n.docRenameFieldLabel,
+              ),
+              onSubmitted: (v) => Navigator.pop(context, v.trim()),
+            ),
+      actions: isCupertino
+          ? [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.commonCancel),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(context, _controller.text.trim()),
+                child: Text(l10n.commonSave),
+              ),
+            ]
+          : [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, _controller.text.trim()),
+                child: Text(l10n.commonSave),
+              ),
+            ],
     );
   }
 }

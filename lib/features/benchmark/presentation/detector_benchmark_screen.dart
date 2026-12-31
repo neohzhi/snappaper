@@ -651,7 +651,7 @@ class _DetectorBenchmarkScreenState extends State<DetectorBenchmarkScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.ios_share_rounded),
+                : Icon(Icons.adaptive.share),
             onSelected: _export,
             itemBuilder: (_) => const [
               PopupMenuItem(

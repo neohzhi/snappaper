@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snappaper/app/theme/app_theme.dart';
 import 'package:snappaper/core/widgets/doc_thumbnail.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
@@ -49,12 +50,17 @@ class _DocumentThumbStripState extends State<DocumentThumbStrip> {
       if (!mounted || !_controller.hasClients) return;
       final width = MediaQuery.sizeOf(context).width;
       const item = 56.0;
-      final target = widget.currentPage * item - width / 2 + item / 2 + 12;
-      _controller.animateTo(
-        target.clamp(0.0, _controller.position.maxScrollExtent),
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
+      final target = (widget.currentPage * item - width / 2 + item / 2 + 12)
+          .clamp(0.0, _controller.position.maxScrollExtent);
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.jumpTo(target);
+      } else {
+        _controller.animateTo(
+          target,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
     });
   }
 
@@ -72,17 +78,21 @@ class _DocumentThumbStripState extends State<DocumentThumbStrip> {
         itemBuilder: (context, index) {
           final path = widget.paths[index];
           final selected = index == widget.currentPage;
+          final instant = MediaQuery.disableAnimationsOf(context);
           return Semantics(
             button: true,
             selected: selected,
             label: AppLocalizations.of(context)
                 .commonPageIndexOfTotal(index + 1, widget.paths.length),
             excludeSemantics: true,
+            onTap: () => widget.onSelected(index),
             child: InkWell(
               onTap: () => widget.onSelected(index),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: instant
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
                 width: 48,
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
@@ -90,7 +100,7 @@ class _DocumentThumbStripState extends State<DocumentThumbStrip> {
                     color: selected ? scheme.primary : Colors.transparent,
                     width: 2.5,
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
