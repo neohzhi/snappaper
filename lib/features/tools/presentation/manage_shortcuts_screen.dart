@@ -76,16 +76,13 @@ class ManageShortcutsScreen extends ConsumerWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 24),
               children: [
                 SectionHeader(l10n.toolsPreviewHeader),
-                // A picture of the row, not controls: no taps, no focus, and
-                // the lists below say the same thing to a screen reader.
-                ExcludeSemantics(
-                  child: IgnorePointer(
-                    child: ToolsGrid(
-                      tools: pinnedTools,
-                      onTool: (_) {},
-                      onMore: () {},
-                    ),
-                  ),
+                // A picture of the row that can still scroll horizontally so
+                // every pinned shortcut can be inspected.
+                ToolsGrid(
+                  tools: pinnedTools,
+                  interactive: false,
+                  onTool: (_) {},
+                  onMore: () {},
                 ),
                 SectionHeader(
                   l10n.toolsInQuickToolsHeader(pins.length, AppTools.maxPinned),

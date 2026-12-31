@@ -120,13 +120,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(ToolsGrid), findsOneWidget);
-      expect(find.text('Select'), findsOneWidget);
+      expect(find.text('Select'), findsNothing);
 
-      await tester.tap(find.text('Select'));
-      await tester.pumpAndSettle();
-      expect(find.text('0 selected'), findsOneWidget);
-
-      await tester.tap(find.text('Quarterly Report'));
+      await tester.longPress(find.text('Quarterly Report'));
       await tester.pumpAndSettle();
       expect(find.text('1 selected'), findsOneWidget);
       final selectedNode = tester.getSemantics(

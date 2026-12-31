@@ -14,7 +14,7 @@ class DocumentToolbar extends StatelessWidget {
     required this.onAdd,
     required this.onEdit,
     required this.onShare,
-    required this.onOpenPdf,
+    required this.onWord,
     required this.onSign,
   });
 
@@ -26,7 +26,7 @@ class DocumentToolbar extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onEdit;
   final VoidCallback onShare;
-  final VoidCallback onOpenPdf;
+  final VoidCallback onWord;
   final VoidCallback onSign;
 
   @override
@@ -51,9 +51,9 @@ class DocumentToolbar extends StatelessWidget {
         onTap: enabled ? onShare : null,
       ),
       ToolButton(
-        icon: Icons.picture_as_pdf_outlined,
-        label: l10n.docOpenPdf,
-        onTap: enabled && hasPages ? onOpenPdf : null,
+        icon: Icons.description_outlined,
+        label: l10n.docToolbarToWord,
+        onTap: enabled ? onWord : null,
       ),
       ToolButton(
         icon: Icons.draw_outlined,

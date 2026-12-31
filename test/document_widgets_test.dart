@@ -30,13 +30,13 @@ void main() {
       onAdd: () => taps.add('add'),
       onEdit: () => taps.add('edit'),
       onShare: () => taps.add('share'),
-      onOpenPdf: () => taps.add('pdf'),
+      onWord: () => taps.add('word'),
       onSign: () => taps.add('sign'),
     );
   }
 
   Future<void> tapAll(WidgetTester tester) async {
-    for (final label in ['Add', 'Edit', 'Share', 'Open PDF', 'Sign']) {
+    for (final label in ['Add', 'Edit', 'Share', 'To Word', 'Sign']) {
       await tester.tap(find.text(label), warnIfMissed: false);
     }
   }
@@ -45,7 +45,7 @@ void main() {
     final taps = <String>[];
     await tester.pumpWidget(_app(toolbar(taps)));
     await tapAll(tester);
-    expect(taps, ['add', 'edit', 'share', 'pdf', 'sign']);
+    expect(taps, ['add', 'edit', 'share', 'word', 'sign']);
   });
 
   testWidgets('a busy toolbar does nothing', (tester) async {
@@ -55,13 +55,11 @@ void main() {
     expect(taps, isEmpty);
   });
 
-  testWidgets('without pages there is nothing to edit, open or sign', (
-    tester,
-  ) async {
+  testWidgets('without pages there is nothing to edit or sign', (tester) async {
     final taps = <String>[];
     await tester.pumpWidget(_app(toolbar(taps, pages: false)));
     await tapAll(tester);
-    expect(taps, ['add', 'share']);
+    expect(taps, ['add', 'share', 'word']);
   });
 
   testWidgets('edit tabs report the chosen tab', (tester) async {

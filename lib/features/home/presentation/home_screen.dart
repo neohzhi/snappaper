@@ -127,9 +127,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   bool get _favoritesOnly => _view.favoritesOnly;
   String get _query => _view.query;
 
-  bool _selectionMode = false;
   List<String> get _selectedIds => ref.read(selectionProvider);
-  bool get _selecting => _selectionMode || _selectedIds.isNotEmpty;
+  bool get _selecting => _selectedIds.isNotEmpty;
 
   bool get _isScanning => ref.read(libraryJobProvider).running;
 
@@ -555,15 +554,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _selection.toggle(id);
   }
 
-  void _enterSelectionMode() {
-    _searchFocus.unfocus();
-    setState(() => _selectionMode = true);
-  }
-
-  void _clearSelection() {
-    _selection.clear();
-    if (_selectionMode) setState(() => _selectionMode = false);
-  }
+  void _clearSelection() => _selection.clear();
 
   void _selectAll() =>
       _selection.selectAll(ref.read(visibleDocumentsProvider).map((d) => d.id));
@@ -1006,14 +997,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       .read(libraryViewProvider.notifier)
                       .setFavoritesOnly(true),
                   showCheckmark: false,
-                ),
-                ActionChip(
-                  avatar: const Icon(
-                    Icons.check_circle_outline_rounded,
-                    size: 18,
-                  ),
-                  label: Text(l10n.commonSelect),
-                  onPressed: _enterSelectionMode,
                 ),
               ],
             ),

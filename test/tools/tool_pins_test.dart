@@ -211,5 +211,49 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Only More tools is shown.'), findsOneWidget);
     });
+
+    testWidgets('preview strip scrolls horizontally without triggering taps', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(360, 800);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final prefs = await _prefs();
+      final c = _container(prefs);
+      final pins = c.read(toolPinsProvider.notifier);
+      for (final id in [
+        ToolId.sign,
+        ToolId.eraser,
+        ToolId.crop,
+        ToolId.filter,
+      ]) {
+        pins.add(id);
+      }
+      await t.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: kAppLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
+            localeListResolutionCallback: resolveAppLocaleList,
+            theme: AppTheme.light(),
+            home: const ManageShortcutsScreen(),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      final previewScroll = find.byType(SingleChildScrollView);
+      final scrollableState = t.state<ScrollableState>(
+        find.descendant(of: previewScroll, matching: find.byType(Scrollable)),
+      );
+      expect(scrollableState.position.maxScrollExtent, greaterThan(0));
+      expect(scrollableState.position.pixels, 0);
+
+      await t.drag(previewScroll, const Offset(-200, 0));
+      await t.pumpAndSettle();
+      expect(scrollableState.position.pixels, greaterThan(0));
+    });
   });
 }

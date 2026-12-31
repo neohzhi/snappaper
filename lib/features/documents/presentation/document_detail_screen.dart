@@ -42,7 +42,7 @@ import 'package:snappaper/features/documents/application/import_queue.dart';
 import 'package:snappaper/features/home/presentation/widgets/favorite_button.dart';
 import 'package:snappaper/l10n/app_localizations.dart';
 
-enum _Menu { addPages, toWord, removeSignature, deletePage, rename, delete }
+enum _Menu { addPages, openPdf, removeSignature, deletePage, rename, delete }
 
 enum _AddSource { scan, gallery }
 
@@ -760,8 +760,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               switch (m) {
                 case _Menu.addPages:
                   _addPages();
-                case _Menu.toWord:
-                  _share.export(DocumentExport.wordText);
+                case _Menu.openPdf:
+                  _openPdf();
                 case _Menu.removeSignature:
                   _editor.removeSignatures(_currentPage);
                 case _Menu.deletePage:
@@ -781,9 +781,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 ),
               if (_doc.pageCount > 0 && !_working)
                 appMenuItem<_Menu>(
-                  value: _Menu.toWord,
-                  icon: Icons.description_outlined,
-                  label: l10n.docToolbarToWord,
+                  value: _Menu.openPdf,
+                  icon: Icons.open_in_new_rounded,
+                  label: l10n.docOpenPdf,
                 ),
               if (!_working &&
                   _doc.hasOriginals &&
@@ -867,7 +867,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 _editTab = 0;
               }),
               onShare: _share.showSheet,
-              onOpenPdf: _openPdf,
+              onWord: () => _share.export(DocumentExport.wordText),
               onSign: _editor.sign,
             ),
           ],
