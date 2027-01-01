@@ -609,7 +609,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: [
                       _buildAppBar(),
-                      if (!_selecting && _documents.isNotEmpty)
+                      if (!_selecting)
                         SliverToBoxAdapter(child: _buildToolsStrip()),
                       if (!_selecting && _documents.isNotEmpty)
                         SliverToBoxAdapter(child: _buildSearchArea()),

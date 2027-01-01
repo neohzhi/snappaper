@@ -92,7 +92,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(ToolsGrid), findsNothing);
+      expect(find.byType(ToolsGrid), findsOneWidget);
+      expect(find.text('ID card'), findsOneWidget);
+      expect(find.text('More tools'), findsOneWidget);
       expect(find.byTooltip('List view'), findsNothing);
       expect(find.byTooltip('Grid view'), findsNothing);
       expect(find.byTooltip('Sort'), findsNothing);
